@@ -393,7 +393,7 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [ ] Each template contains multiple workouts:
   - [ ] Strength workouts (traditional sets × reps × weight)
   - [ ] HIIT For Time workouts (countdown timer, AMRAP or fixed workout)
-  - [ ] HIIT For Rounds workouts (count up, complete X rounds)
+  - [x] HIIT For Rounds workouts (count up, complete X rounds, same execution UI as AMRAP but timer counts up)
 - [ ] Users can mix strength and HIIT in one template, or separate them
 - [ ] Custom exercises with proper measurement types feed into these workouts
 
@@ -401,9 +401,9 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [ ] For Time:
   - [ ] AMRAP (as many rounds/reps as possible in X minutes)
   - [ ] Fixed workout against countdown clock
-- [ ] For Rounds:
-  - [ ] Clock counts up
-  - [ ] Complete X rounds of circuit
+- [x] For Rounds:
+  - [x] Clock counts up
+  - [x] Complete X rounds of circuit
 
 **Backend:** WorkoutTemplate type enum already has `hiit` — UI needs to support creating HIIT workouts with these structures
 
