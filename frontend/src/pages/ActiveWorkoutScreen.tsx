@@ -39,6 +39,7 @@ export default function ActiveWorkoutScreen({
   const [exercises, setExercises] = useState<ExerciseEntry[]>([]);
   const [template, setTemplate] = useState<WorkoutTemplate | null>(null);
   const isAmrap = template?.type === "hiit" && template?.hiit_format === "amrap";
+  const isForRounds = template?.type === "hiit" && template?.hiit_format === "for_rounds";
   const [logs, setLogs] = useState<SetLog[]>([]);
   const [globalRest, setGlobalRest] = useState(90);
   const [exerciseRestOverrides, setExerciseRestOverrides] = useState<Record<number, number>>({});
@@ -1532,22 +1533,28 @@ export default function ActiveWorkoutScreen({
         </div>
       )}
 
-      {isAmrap && (
+      {(isAmrap || isForRounds) && (
         <div className="space-y-6">
-          {/* Countdown timer */}
+          {/* Timer */}
           <div className="flex flex-col items-center justify-center py-8">
             {(() => {
+              const isCountingDown = isAmrap;
               const timeLimit = template?.time_limit_seconds || 600;
-              const remaining = Math.max(0, timeLimit - workoutElapsed);
-              const mins = Math.floor(remaining / 60);
-              const secs = Math.floor(remaining % 60);
+              const displayTime = isCountingDown
+                ? Math.max(0, timeLimit - workoutElapsed)
+                : workoutElapsed;
+              const mins = Math.floor(displayTime / 60);
+              const secs = Math.floor(displayTime % 60);
+              const label = isCountingDown
+                ? `AMRAP ${Math.floor(timeLimit / 60)}:00`
+                : "Elapsed";
               return (
                 <>
                   <div className="text-6xl font-bold text-slate-100 tabular-nums tracking-wider">
                     {mins}:{String(secs).padStart(2, '0')}
                   </div>
                   <div className="text-sm text-slate-400 mt-3">
-                    AMRAP {Math.floor(timeLimit / 60)}:00
+                    {label}
                   </div>
                 </>
               );
@@ -1675,7 +1682,7 @@ export default function ActiveWorkoutScreen({
       )}
 
       {/* Traditional exercise list — strength workouts only */}
-      {!isAmrap && (
+      {!isAmrap && !isForRounds && (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={handleDragCancel} modifiers={[restrictToVerticalAxis]}>
           <SortableContext items={visibleExercises.map((ex) => ex.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-3">

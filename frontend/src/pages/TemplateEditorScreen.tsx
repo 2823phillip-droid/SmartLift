@@ -74,6 +74,7 @@ export default function TemplateEditorScreen({
   const [type, setType] = useState("strength");
   const [hiitFormat, setHiitFormat] = useState("amrap");
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(10);
+  const [roundCount, setRoundCount] = useState(4);
   const [exercises, setExercises] = useState<DraftExercise[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -110,7 +111,7 @@ export default function TemplateEditorScreen({
     }
   };
 
-  const loadDraft = (): { name: string; type: string; hiitFormat: string; timeLimitMinutes: number; exercises: DraftExercise[] } | null => {
+  const loadDraft = (): { name: string; type: string; hiitFormat: string; timeLimitMinutes: number; roundCount: number; exercises: DraftExercise[] } | null => {
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return null;
@@ -120,7 +121,7 @@ export default function TemplateEditorScreen({
     }
   };
 
-  const saveDraft = (data: { name: string; type: string; hiitFormat: string; timeLimitMinutes: number; exercises: DraftExercise[] }) => {
+  const saveDraft = (data: { name: string; type: string; hiitFormat: string; timeLimitMinutes: number; roundCount: number; exercises: DraftExercise[] }) => {
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
     } catch {}
@@ -147,6 +148,7 @@ export default function TemplateEditorScreen({
           setType(tpl.type);
           setHiitFormat(tpl.hiit_format || "amrap");
           setTimeLimitMinutes(tpl.time_limit_seconds ? Math.round(tpl.time_limit_seconds / 60) : 10);
+          setRoundCount(tpl.round_count || 4);
           setExercises(
             (tpl.exercises || []).map((ex: any) => {
               const key = `server-${ex.id}`;
@@ -208,8 +210,8 @@ export default function TemplateEditorScreen({
 
   useEffect(() => {
     if (templateId) return;
-    saveDraft({ name, type, hiitFormat, timeLimitMinutes, exercises });
-  }, [name, type, hiitFormat, timeLimitMinutes, exercises, templateId]);
+    saveDraft({ name, type, hiitFormat, timeLimitMinutes, roundCount, exercises });
+  }, [name, type, hiitFormat, timeLimitMinutes, roundCount, exercises, templateId]);
 
   const updateSet = (exIdx: number, setIdx: number, patch: Partial<SetRow>) => {
     setExercises((list) => {
@@ -276,6 +278,7 @@ export default function TemplateEditorScreen({
           type,
           hiit_format: hiitFormat,
           time_limit_seconds: timeLimitMinutes * 60,
+          round_count: hiitFormat === "for_rounds" ? roundCount : undefined,
         })) as WorkoutTemplate;
       } else {
         tpl = (await api.createTemplate({
@@ -285,6 +288,7 @@ export default function TemplateEditorScreen({
           order: 0,
           hiit_format: hiitFormat,
           time_limit_seconds: timeLimitMinutes * 60,
+          round_count: hiitFormat === "for_rounds" ? roundCount : undefined,
         })) as WorkoutTemplate;
       }
 
@@ -633,7 +637,9 @@ export default function TemplateEditorScreen({
                   className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3.5 text-sm"
                 >
                   <option value="amrap">AMRAP — As Many Rounds As Possible</option>
+                  <option value="for_rounds">For Rounds — Fixed Number of Rounds</option>
                 </select>
+                {hiitFormat === "amrap" ? (
                 <div className="flex items-center gap-2">
                   <label className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Time Limit</label>
                   <select
@@ -648,6 +654,28 @@ export default function TemplateEditorScreen({
                     <option value={30}>30 minutes</option>
                   </select>
                 </div>
+                ) : (
+                <div className="flex items-center gap-2">
+                  <label className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Number of Rounds</label>
+                  <select
+                    value={roundCount}
+                    onChange={(e) => setRoundCount(Number(e.target.value))}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3.5 text-sm"
+                  >
+                    <option value={1}>1 round</option>
+                    <option value={2}>2 rounds</option>
+                    <option value={3}>3 rounds</option>
+                    <option value={4}>4 rounds</option>
+                    <option value={5}>5 rounds</option>
+                    <option value={6}>6 rounds</option>
+                    <option value={8}>8 rounds</option>
+                    <option value={10}>10 rounds</option>
+                    <option value={12}>12 rounds</option>
+                    <option value={15}>15 rounds</option>
+                    <option value={20}>20 rounds</option>
+                  </select>
+                </div>
+                )}
               </div>
               )}
 

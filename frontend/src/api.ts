@@ -259,6 +259,7 @@ export interface Template {
   coach_rules?: string;
   hiit_format?: string;
   time_limit_seconds?: number;
+  round_count?: number;
   exercises: Exercise[];
 }
 

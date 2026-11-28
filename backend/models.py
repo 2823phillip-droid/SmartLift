@@ -111,6 +111,7 @@ class WorkoutTemplate(Base):
     # HIIT sub-format fields (only relevant when type = hiit)
     hiit_format = Column(String, nullable=True)  # "amrap" | "for_rounds" | "intervals"
     time_limit_seconds = Column(Integer, nullable=True)  # for AMRAP / fixed-time formats
+    round_count = Column(Integer, nullable=True)  # for "for_rounds" format
 
     user = relationship("User", back_populates="templates")
     context = relationship("Context", back_populates="templates")

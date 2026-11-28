@@ -91,6 +91,7 @@ export default function PostWorkoutScreen({
   };
 
   const isAmrap = workoutTemplate?.type === "hiit" && workoutTemplate?.hiit_format === "amrap";
+  const isForRounds = workoutTemplate?.type === "hiit" && workoutTemplate?.hiit_format === "for_rounds";
 
   // Initialize round data when rounds change — defaults to planned values
   useEffect(() => {
@@ -354,7 +355,7 @@ export default function PostWorkoutScreen({
 
   return (
     <div className="space-y-5">
-      {isAmrap ? (
+      {(isAmrap || isForRounds) ? (
         <>
           <div className="text-center">
             <div className="w-14 h-14 rounded-full bg-amber-950/50 border border-amber-800 flex items-center justify-center mx-auto mb-3">
@@ -362,9 +363,11 @@ export default function PostWorkoutScreen({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold tracking-tight">{workoutTemplate?.name || "AMRAP Workout"}</h2>
+            <h2 className="text-2xl font-bold tracking-tight">{workoutTemplate?.name || "HIIT Workout"}</h2>
             <p className="text-xs text-slate-500 mt-1">
-              AMRAP {workoutTemplate?.time_limit_seconds ? Math.floor(workoutTemplate.time_limit_seconds / 60) : 10}:00
+              {isAmrap
+                ? `AMRAP ${workoutTemplate?.time_limit_seconds ? Math.floor(workoutTemplate.time_limit_seconds / 60) : 10}:00`
+                : `For Rounds — ${workoutTemplate?.round_count || 4} rounds`}
             </p>
           </div>
 
@@ -514,7 +517,7 @@ export default function PostWorkoutScreen({
             disabled={finishing}
             className="w-full rounded-2xl bg-amber-600 px-5 py-4 text-base font-semibold hover:bg-amber-500 active:scale-[0.98] transition-all shadow-lg shadow-amber-900/30 disabled:opacity-60 disabled:cursor-wait disabled:active:scale-100"
           >
-            Save AMRAP Result
+            {isAmrap ? "Save AMRAP Result" : "Save For Rounds Result"}
           </button>
         </>
       ) : (
@@ -555,7 +558,7 @@ export default function PostWorkoutScreen({
         </>
       )}
 
-      {!isAmrap && (
+      {!isAmrap && !isForRounds && (
         <button
           onClick={endWorkout}
           disabled={finishing}

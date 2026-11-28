@@ -71,6 +71,7 @@ export interface WorkoutTemplate {
   coach_rules?: string;
   hiit_format?: string;       // "amrap" | "for_rounds" | "intervals"
   time_limit_seconds?: number; // for AMRAP / fixed-time formats
+  round_count?: number;        // for "for_rounds" format
   exercises: ExerciseEntry[];
 }
 
@@ -82,6 +83,7 @@ export interface WorkoutTemplateUpdate {
   coach_rules?: string;
   hiit_format?: string;
   time_limit_seconds?: number;
+  round_count?: number;
 }
 
 export interface WorkoutSession {

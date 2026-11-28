@@ -368,6 +368,8 @@ def _run_migrations():
                 conn.commit()
             if "time_limit_seconds" not in tcols:
                 conn.execute(_text("ALTER TABLE workout_templates ADD COLUMN time_limit_seconds INTEGER"))
+            if "round_count" not in tcols:
+                conn.execute(_text("ALTER TABLE workout_templates ADD COLUMN round_count INTEGER"))
                 conn.commit()
 
             scols = cols("workout_sessions")
@@ -595,6 +597,7 @@ class WorkoutTemplateCreate(BaseModel):
     # HIIT sub-format fields
     hiit_format: Optional[str] = None  # "amrap" | "for_rounds" | "intervals"
     time_limit_seconds: Optional[int] = None  # for AMRAP / fixed-time formats
+    round_count: Optional[int] = None  # for "for_rounds" format
 
 class WorkoutTemplateOut(BaseModel):
     id: int
@@ -607,6 +610,7 @@ class WorkoutTemplateOut(BaseModel):
     # HIIT sub-format fields
     hiit_format: Optional[str] = None
     time_limit_seconds: Optional[int] = None
+    round_count: Optional[int] = None
     exercises: List[ExerciseEntryOut] = []
 
     class Config:
@@ -621,6 +625,7 @@ class WorkoutTemplateUpdate(BaseModel):
     # HIIT sub-format fields
     hiit_format: Optional[str] = None
     time_limit_seconds: Optional[int] = None
+    round_count: Optional[int] = None
 
 class ApiBaseModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -1330,6 +1335,7 @@ def _template_out(tpl: WorkoutTemplate) -> WorkoutTemplateOut:
         coach_rules=tpl.coach_rules,
         hiit_format=getattr(tpl, "hiit_format", None),
         time_limit_seconds=getattr(tpl, "time_limit_seconds", None),
+        round_count=getattr(tpl, "round_count", None),
         exercises=[
             ExerciseEntryOut(
                 id=e.id,
@@ -5455,6 +5461,7 @@ def list_settings(db: Session = Depends(get_db), current_user: User = Depends(ge
         coach_rules=tpl.coach_rules,
         hiit_format=getattr(tpl, "hiit_format", None),
         time_limit_seconds=getattr(tpl, "time_limit_seconds", None),
+        round_count=getattr(tpl, "round_count", None),
         exercises=[
             ExerciseEntryOut(
                 id=e.id,
