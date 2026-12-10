@@ -195,6 +195,16 @@ Format: DATE | FILE | TYPE | SUMMARY
 
 ---
 
+## 2026-12-09
+
+| Date | File | Type | Summary |
+|---|---|---|---|
+| 2026-12-09 | `frontend/src/pages/ActiveWorkoutScreen.tsx` | fixed | Elapsed timer stuck at 0 for non-AMRAP workouts (b52ecc7). Tick effect required timerStarted=true, but only AMRAP sets it via Start button. Regular workouts never started. Fixed: only require timerStarted for AMRAP; regular workouts use workoutStart.getTime() as base. |
+| 2026-12-09 | `TODO.md` | updated | Added elapsed timer bug to bugs list (fixed) and previous bugs resolved. |
+| 2026-12-09 | `MEMORY-INDEX.md` | updated | Status line → `26cb548`. Expanded AMRAP timer details. |
+
+---
+
 ## 2026-07-29
 
 | File | Type | Summary |
