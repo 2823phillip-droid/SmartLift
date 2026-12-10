@@ -427,6 +427,7 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [ ] "Cannot save changes when trying to edit a set" — Frontend error when editing sets. PARTIALLY ADDRESSED (2026-11-02). Added validation error messages in SortableExerciseCard commitEditSet (weight/reps/effort validation now alerts user instead of silently returning). Still needs testing to identify any API-level failures.
 - [ ] "Need to find arsenal strength fly machine" — Missing exercise reference. NOT YET ADDRESSED.
 - [ ] Custom exercise creation — Users need to create exercises not in the library (e.g., Arsenal Strength Fly Machine). Backend: added user_id, is_custom, and measurement_type fields to ExerciseLibrary, POST /api/exercise-library endpoint. Frontend: built CustomExerciseCreateScreen with tile-based UI including Measurement Type field. IMPLEMENTED.
+- [ ] Elapsed timer stuck at 0 for all non-AMRAP workouts — FIXED (2026-12-09, commit b52ecc7). Root cause: tick effect required timerStarted=true, but timerStarted only gets set true when user taps Start button (AMRAP-only). Regular workouts never set timerStarted, so elapsed timer never ran. Fix: only require timerStarted for AMRAP workouts; regular workouts use workoutStart.getTime() as base.
 
 ### Existing exercises needing measurement type updates
 
@@ -462,6 +463,7 @@ See "Foundation Phase Logic Work (Phase 5 — In Progress)" section above for fu
 - [x] Session targets including cancelled sessions — FIXED (filter by ended_at.isnot(None))
 - [x] probe() failing — FIXED (use /healthz instead of /settings/api_base)
 - [x] Incline at 6 reps (below Foundation range) — FIXED (form_quality/effort gates now keep rep target in range)
+- [x] Elapsed timer stuck at 0 for non-AMRAP workouts — FIXED (2026-12-09, b52ecc7). Tick effect required timerStarted=true but only AMRAP sets it; regular workouts never started. Fixed: only require timerStarted for AMRAP.
 
 ## What We Just Learned
 
