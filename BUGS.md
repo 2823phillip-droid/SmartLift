@@ -7,6 +7,14 @@ Last updated: 2026-12-09
 ### Exercise Library Detail View
 - Detail view doesn't scroll to top when opened from lower position in list — user has to manually scroll up to see exercise details. The ExerciseDetailView component mounts with scroll position inherited from the list. Need to explicitly reset scroll position on mount.
 
+### Completed set: delete button cutoff
+- On completed set during live workout, edit button is visible but trash can for delete is cutoff ("_|"). UI layout issue on the set card after completion.
+
+## Weight Entry
+
+### 57.5 lbs rounds to 58
+- On Tricep pushdowns, entered 57.5 but it rounded to 58. Need to investigate whether this is intentional rounding behavior or a bug.
+
 ## Set Editing
 
 ### "Cannot save changes when trying to edit a set"
