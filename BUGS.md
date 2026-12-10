@@ -15,6 +15,14 @@ Last updated: 2026-12-09
 ### 57.5 lbs rounds to 58
 - On Tricep pushdowns, entered 57.5 but it rounded to 58. Need to investigate whether this is intentional rounding behavior or a bug.
 
+## Template Editor
+
+### Weird weight values populated on some exercises
+- When editing a template (e.g., "Chest & Triceps (Monday)"), Barbell Bench Press shows weight 253.53160151 and Incline Barbell Bench Press shows 209.4391490
+- These look like raw float values (possibly kg-to-lbs conversion artifacts or uninitialized state)
+- Other exercises are blank — inconsistent behavior
+- Values are also cutoff in the UI, can't read the full number
+
 ## Image Upload
 
 ### Exercise image upload fails with "file must be 5MB or less"
