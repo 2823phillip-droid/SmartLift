@@ -25,11 +25,6 @@ Last updated: 2026-12-09
 ### "Cannot save changes when trying to edit a set"
 - Frontend error when editing sets. PARTIALLY ADDRESSED (2026-11-02). Added validation error messages in SortableExerciseCard commitEditSet (weight/reps/effort validation now alerts user instead of silently returning). Still needs testing to identify any API-level failures.
 
-## Missing Exercises
-
-### "Need to find arsenal strength fly machine"
-- Missing exercise reference. NOT YET ADDRESSED.
-
 ## Measurement Type Updates Needed
 
 The following exercises in the library need their measurement_type updated:
