@@ -220,17 +220,21 @@ Every session — whether debugging, building, or investigating — follows this
 
 ---
 
-## Production Fix Workflow
+## Release Management
 
-Moving forward, with a working app in users' hands, changes follow a **one-thing-at-a-time** model. Pick a single fix, validate it, then save. Do not batch multiple unrelated changes into one push.
+### File structure
+
+- **`BUGS.md`** — active bugs only. One bug per entry with enough detail to reproduce.
+- **`FEATURE-REQUESTS.md`** — feature requests, separate from bugs.
+- **`RELEASE-NOTES.md`** — each validated fix goes here under a release header (commit hash + date). Testers check this before testing a new build.
 
 ### The cycle
 
-1. **Identify** — User reports a bug or Hermes finds one during investigation. Write it into `TODO.md` "Bugs to fix" if it's not there already. One bug per row, with enough detail to reproduce.
+1. **Identify** — User reports a bug. Add to `BUGS.md`. One bug per entry with detail to reproduce.
 
 2. **Investigate** — User says "investigate" (or Hermes picks it up as the next item). Find root cause. Identify the specific file(s) and line(s). Stop at understanding — do not start fixing yet.
 
-3. **Implement** — Fix the specific issue. Scope: one bug, one commit. If investigation surfaces a second issue, that's a separate item — note it in TODO and come back later.
+3. **Implement** — Fix the issue. Can batch multiple related fixes in one commit.
 
 4. **Commit** — Commit with a descriptive message. Include the bug name and the fix in the message body. Push to origin/master from Linux.
 
@@ -239,59 +243,43 @@ Moving forward, with a working app in users' hands, changes follow a **one-thing
 6. **Build** — Mac does Clean Build Folder + Run in Xcode (user action — only they can do this). Hermes waits.
 
 7. **Validate** — User tests the specific fix on device. Reports back: fixed, or still broken, or new issue. Hermes does not declare victory — only the user's validation counts.
-### Release or revert
+### When a bug is fixed
 
-- **If fixed:**
-  1. Update `TODO.md` — move the bug to "Bugs fixed", mark `[x]`, include the fix commit hash and a one-line summary.
-  2. Add `memory/changelog.md` entry for the date.
-  3. Update `MEMORY-INDEX.md` status line to the current HEAD.
-  4. Update Notion "Completed Fixes" — see Notion release format below.
+1. Add entry to `RELEASE-NOTES.md` under a new release header: `## Release <commit-hash> — YYYY-MM-DD`
+2. One line per fix with short description
+3. Remove from `BUGS.md` (or `FEATURE-REQUESTS.md` if it was a feature)
+4. Add `memory/changelog.md` entry for the date
+5. Update `MEMORY-INDEX.md` status line to current HEAD
 
-- **If not fixed:** Revert the commit (`git revert`), push the revert, sync to Mac. The bug goes back to "Bugs to fix" untouched. No damage done.
+### Release notes format
 
-### Notion release format (Completed Fixes section)
-
-Each validated release gets one to-do block under the Notion "Completed Fixes" H2. Format:
-
-- **Block type:** `to_do`, **unchecked** (no strikethrough — the fact it's under "Completed Fixes" is enough).
-- **Title line:** `Release <commit-short-hash> — YYYY-MM-DD`
-- **Body:** one bullet-style line per fix: `- <short description> (<commit-short-hash>)`
-- **Ordering:** newest release on top. Next release inserts above the current one. The current one gets pushed down.
-
-Example:
 ```
-[ ] Release 633f4d6 — 2026-09-27
-- effort persistence across navigation (f1c0c14)
-- no set target after last set (14cef4f)
-- average weight prompt typo (2429afb)
-- set target message for increase (633f4d6)
-- rest timer, elapsed time, set target persistence (10ac957)
-```
+## Release 41c3b39 — 2026-12-09
 
-How to do it (when the Notion API works): PATCH the to-do block's `rich_text` with the formatted text and `checked: false`. When the Notion API is blocked (Cloudflare), use the browser to edit the page directly.
-
-### Rollback labeling
-
-Every validated release gets a rollback anchor. The simplest approach:
-
-- The commit that lands the fix is the release point.
-- If a later change breaks things, `git revert` back to before that later change, or `git reset --hard` to the labeled release commit, then push --force-with-lease and sync.
-
-The rollback label lives in the commit message. Look for commits starting with `rollback:` — those are the save points. The most recent one is `9787e7d` as of this writing.
-
-### What this prevents
-- Pushing 5 unrelated changes and having no idea which one broke the app
-- "Did the bug fix land, or was it the other thing?" ambiguity
-- Rolling back a whole batch because one item in it was bad
-- Sessions that leave the app in an unknown state
-
-### What this does NOT require
-- Batching — each fix is its own cycle
-- Perfect documentation mid-cycle — document at the end of the validated fix
-- Asking permission — this is the operating model now
+- Delete button cutoff on completed set
+- 57.5 lbs rounding to 58
 
 ---
 
+_Add new releases above this line_
+```
+
+Newest release at the top. Each release section labeled with commit hash + date. No separate bug IDs — the commit hash is the identifier.
+
+### Rollback
+
+- The commit that lands the fix is the release point
+- If a later change breaks things, `git revert` or `git reset --hard` to the labeled release commit, push, sync
+- Look for commits starting with `rollback:` for save points
+
+### What this prevents
+
+- Pushing unrelated changes and not knowing which one broke the app
+- "Did the bug fix land, or was it the other thing?" ambiguity
+- Rolling back a whole batch because one item was bad
+- Sessions that leave the app in an unknown state
+
+---
 ## Tagging conventions
 
 Use lowercase, single-word tags. Pick the dominant domain first, then add a secondary system if needed:
