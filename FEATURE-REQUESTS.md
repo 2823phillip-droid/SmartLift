@@ -19,3 +19,19 @@ Last updated: 2026-12-09
 ### More prominent pre/post workout notes in history
 - Make the notes given pre and post workout more visible in workout history
 - Currently they may be easy to miss
+
+## Reminders
+
+### Reminders send actual notifications
+- The reminders button on the home screen needs to send actual local notifications
+- Use case: remind to take supplements at specific times
+- Currently reminders appear to be UI-only without notification delivery
+- Need to implement iOS local notifications (UNUserNotificationCenter)
+
+## Measurements
+
+### Log measurements section on home screen
+- Add a section next to reminders and timer to log measurements
+- First measurement type: blood pressure
+- Should store readings with date/time for tracking over time
+- Consider other measurements: weight, heart rate, etc.
