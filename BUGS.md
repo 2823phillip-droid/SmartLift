@@ -15,6 +15,11 @@ Last updated: 2026-12-09
 ### 57.5 lbs rounds to 58
 - On Tricep pushdowns, entered 57.5 but it rounded to 58. Need to investigate whether this is intentional rounding behavior or a bug.
 
+## Image Upload
+
+### Exercise image upload fails with "file must be 5MB or less"
+- Tried to upload a picture to a new custom exercise, got error that file must be 5MB or less. Need to investigate: is the image actually over 5MB, or is there a bug in the validation/upload logic?
+
 ## Set Editing
 
 ### "Cannot save changes when trying to edit a set"
