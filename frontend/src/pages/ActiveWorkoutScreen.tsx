@@ -542,7 +542,7 @@ export default function ActiveWorkoutScreen({
   }, []);
 
   useEffect(() => {
-    if (!workoutStart || !timerStarted) return;
+    if (!workoutStart || (isAmrap && !timerStarted)) return;
     let lastElapsed = 0;
     const tick = () => {
       if (timerPaused) return;
