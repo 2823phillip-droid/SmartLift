@@ -71,6 +71,23 @@ File | When to read
 - Warning: `backend/scripts/generate_roadmap.py` was removed. Do not regenerate `roadmap.html` automatically from `TODO.md` without explicit approval and manual verification.
 - Bullet legend: ✓ = completed, ○ = incomplete/waiting, 🔗 amber box = dependency/blocker
 
+### TODO.md "Any tuning the user wants after testing" section
+
+**Purpose:** A catch-all for progression algorithm refinements that come up during testing or user feedback but don't fit the bug/feature categories. These are behavior tweaks to how the progression engine decides when to increase weight, change reps, or adjust coaching — not bugs (something broken) and not features (new capability).
+
+**When to add here:**
+- User says "I want the foundation phase to only go up if effort is ≤7" (algorithm behavior change)
+- User says "lateral raises should progress in 2.5 lb increments, not 5" (tuning)
+- User says "the session target message should mention the rep cap differently" (messaging tweak)
+- Anything that changes how existing progression logic behaves, without adding new endpoints, UI, or capabilities
+
+**When NOT to use this:**
+- Something is broken → `BUGS.md`
+- New capability or UI → `FEATURE-REQUESTS.md`
+- A complete new phase or model → add to the Phase Plan section in TODO.md
+
+**Workflow:** Items here stay until the user explicitly says to implement them. When implementation starts, move the item to the appropriate Phase Plan section with a task checkbox, or create a dedicated phase if it's substantial.
+
 ## Session History
 - Hermes session DB: `/home/phillip2823/.hermes/memories/` (SQLite + memory files)
 - Hermes logs: `~/.hermes/logs/`

@@ -42,3 +42,33 @@ The following exercises in the library need their measurement_type updated:
 - **Assisted Pull-Up** — should be `inverted_weight_reps`, currently uses default (Weight & Reps)
 
 These need to be updated via the database or a new endpoint. The progression engine also needs to handle inverted weight (decrease instead of increase) and distance (increase distance over time).
+
+---
+
+## Natalie's Testing (2026-12-12)
+
+Three issues surfaced during user testing with Natalie (new account, no questionnaire completed, no workouts logged):
+
+### 1. Coach recommendation "switch from linear to linear" on empty account
+
+**Symptom:** On the home screen, Natalie sees a coach recommendation banner: "Consider switching from linear to linear progression." She has not logged any workouts.
+
+**Root cause:** `backend/rules.py:evaluate_phase_effectiveness()` (line 913-920) returns `should_switch=True` when there's no training history, with `recommended_phase="linear"`. When the user is already in the "linear" phase, this produces a nonsensical "switch from linear to linear" recommendation. The frontend (`HomeScreen.tsx:337`) renders the banner whenever `should_switch` is true.
+
+**Fix:** Set `should_switch=False` when there's no history — there's nothing to switch from.
+
+### 2. Questionnaire re-trigger on app reopen
+
+**Symptom:** Natalie never completed the onboarding questionnaire. Closing and reopening the app drops her straight back into the questionnaire.
+
+**Root cause:** `App.tsx:177` checks two conditions before showing the questionnaire: (a) fitness profile is empty, and (b) `localStorage.getItem("askeo_questionnaire_done")` is null. The `askeo_questionnaire_done` flag is only set **after** successful questionnaire completion (`QuestionnaireScreen.tsx:533`). If the user opens the questionnaire and closes the app before finishing, the flag is never set. On reopen: empty profile + no flag → back to questionnaire.
+
+**Fix:** Set the `askeo_questionnaire_done` flag when the questionnaire is first opened (or persist partial progress), so a mid-completion state doesn't look like a never-started state.
+
+### 3. Units settings — pounds highlighted, kilograms not clickable
+
+**Symptom:** In Settings → Units, both pounds and kilograms were initially grayed out. Now pounds is highlighted/selected but kilograms cannot be clicked.
+
+**Root cause:** TBD — need to verify whether the `saving` state is getting stuck after an API call failure, or if there's a different UI state issue. Both buttons call `save("units_preference", ...)` which disables them while `saving === "units_preference"`. The save function clears `saving` after 2 seconds (`SettingsScreen.tsx:137`), but if the API call fails the state may not reset properly.
+
+**Fix:** Investigate whether the API call to set units preference is failing, and ensure the `saving` state always clears (add error handling that resets `saving` on failure).

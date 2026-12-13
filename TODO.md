@@ -313,6 +313,7 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [ ] Custom videos for missing exercises (see GIF/Video Creation section)
 - [ ] End-to-end testing from Xcode (user testing)
 - [ ] Any tuning the user wants after testing
+  - Foundation phase: only increase weight if all sets logged effort ≤7. If any set is 8+, hold weight (too heavy to progress)
 
 ## Exercise Library Enhancements
 

@@ -4,6 +4,17 @@ Last updated: 2026-12-09
 
 ## Progression
 
+### Phase Recommendation Banner (User-Controlled Mode)
+
+**Problem:** The coach recommendation banner on the home screen currently shows nonsensical suggestions (e.g., "switch from linear to linear" for new accounts with no history). It's currently disabled.
+
+**Desired behavior:**
+- When `coach_progression` is ON (auto-advance): no banner needed — the coach handles transitions silently.
+- When `coach_progression` is OFF (user-controlled): if the app detects a plateau or pattern that suggests a different progression model would work better, show a sensible recommendation.
+- Must handle edge cases: no history, very limited history, already in the recommended phase.
+
+**Status:** Deferred. Needs proper implementation before re-enabling.
+
 ### Per-exercise progression toggle
 - Add a toggle per exercise to disable progression logic
 - Use case: exercises like lateral raises where there's not much progression to be done
