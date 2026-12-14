@@ -215,11 +215,25 @@ export default function CustomWorkoutBuilderScreen({
   }, [library]);
 
   const filteredLibrary = useMemo(() => {
-    let list = library;
-    if (searchQuery.trim()) {
-      const q = searchQuery.trim().toLowerCase();
-      list = list.filter((ex) => ex.name.toLowerCase().includes(q));
-    }
+    let list = library.map((ex) => {
+      let score = 0;
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        const nameLower = ex.name.toLowerCase();
+        if (nameLower === q) {
+          score = 100;
+        } else if (nameLower.startsWith(q)) {
+          score = 50;
+        } else if (nameLower.includes(q)) {
+          score = 10;
+        } else {
+          return { ...ex, _score: -1 };
+        }
+      }
+      return { ...ex, _score: score };
+    });
+    list = list.filter((ex) => ex._score >= 0);
+    list = list.sort((a, b) => b._score - a._score || a.name.localeCompare(b.name));
     if (filterMuscle !== "all") {
       list = list.filter((ex) => (ex.muscle_group || "") === filterMuscle);
     }
