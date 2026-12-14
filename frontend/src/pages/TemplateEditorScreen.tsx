@@ -469,11 +469,25 @@ export default function TemplateEditorScreen({
   }, [library, equipmentEnabled]);
 
   const results = useMemo(() => {
-    let items = library;
-    const q = search.trim().toLowerCase();
-    if (q.length >= 2) {
-      items = items.filter((ex) => ex.name.toLowerCase().includes(q));
-    }
+    let items = library.map((ex) => {
+      let score = 0;
+      const q = search.trim().toLowerCase();
+      if (q.length >= 2) {
+        const nameLower = ex.name.toLowerCase();
+        if (nameLower === q) {
+          score = 100;
+        } else if (nameLower.startsWith(q)) {
+          score = 50;
+        } else if (nameLower.includes(q)) {
+          score = 10;
+        } else {
+          return { ...ex, _score: -1 };
+        }
+      }
+      return { ...ex, _score: score };
+    });
+    items = items.filter((ex) => ex._score >= 0);
+    items = items.sort((a, b) => b._score - a._score || a.name.localeCompare(b.name));
     if (selectedMuscle) {
       items = items.filter((ex) => {
         // Map raw muscle group to consolidated name
