@@ -580,6 +580,8 @@ export default function CustomWorkoutBuilderScreen({
                   placeholder="Rest"
                 />
               </div>
+              {/* DEBUG */}
+              {console.log('Exercise in workout:', { localId: ex.localId, name: ex.name, measurement_type: ex.measurement_type, sets: ex.sets })}
                   </SortableItem>
                 ))}
               </div>
