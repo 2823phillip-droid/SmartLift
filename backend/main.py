@@ -296,8 +296,38 @@ def get_db():
 def on_startup():
     init_db()
     _run_migrations()
+    _fix_measurement_types()
 
 import json as _json
+
+def _fix_measurement_types():
+    """Fix measurement_type for exercises where it's null but should be distance-based."""
+    try:
+        from sqlalchemy import text as _text
+        from db import SessionLocal, engine
+        from models import ExerciseLibrary
+        from exercise_whitelist import _canonical_name
+        
+        with SessionLocal() as db:
+            # Find exercises with null measurement_type
+            null_exercises = db.query(ExerciseLibrary).filter(
+                ExerciseLibrary.measurement_type == None
+            ).all()
+            
+            updated = 0
+            for ex in null_exercises:
+                # Use canonical name to determine measurement type
+                canon = _canonical_name(ex.name)
+                if canon and "run" in canon.name.lower():
+                    ex.measurement_type = "distance"
+                    updated += 1
+                    logging.info(f"Fixed measurement_type for {ex.id} {ex.name}: null -> distance")
+            
+            if updated > 0:
+                db.commit()
+                logging.info(f"Fixed measurement_type for {updated} exercises")
+    except Exception as e:
+        logging.error(f"Error fixing measurement types: {e}")
 
 def _run_migrations():
     try:
