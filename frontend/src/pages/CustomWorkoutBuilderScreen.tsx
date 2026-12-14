@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { api, withRetry } from "../api";
 import { log } from "../utils/logger";
 import { toTitle } from "../utils/format";
+import { getUnitsPreference } from "../utils/units";
 import type { ExerciseLibraryItem } from "../types";
 import {
   DndContext,
@@ -28,9 +29,10 @@ interface DraftExercise {
   id?: number;
   libraryExerciseId?: number;
   name: string;
-  sets: { weight: number; reps: number }[];
+  sets: { weight?: number; reps?: number; distance?: number }[];
   rest_seconds: number;
   muscle_group?: string;
+  measurement_type?: string;
   tier?: number;
   group_id?: string | null;
   isOption?: boolean;
@@ -259,9 +261,12 @@ export default function CustomWorkoutBuilderScreen({
         localId: uid(),
         libraryExerciseId: ex.id,
         name: toTitle(ex.name),
-        sets: [{ weight: 0, reps: 10 }],
+        sets: ex.measurement_type === "distance"
+          ? [{ distance: 0 }]
+          : [{ weight: 0, reps: 10 }],
         rest_seconds: 90,
         muscle_group: ex.muscle_group,
+        measurement_type: ex.measurement_type,
         group_id: currentGroupId,
         isOption: !!currentGroupId,
       });
@@ -528,7 +533,7 @@ export default function CustomWorkoutBuilderScreen({
                   Sets: {ex.sets.length}
                 </span>
                 <span className="rounded-lg bg-slate-900 px-2 py-1 border border-slate-800">
-                  Reps: {ex.sets[0]?.reps || 10}
+                  {ex.measurement_type === "distance" ? "Distance" : "Reps"}: {ex.measurement_type === "distance" ? ex.sets[0]?.distance || 0 : ex.sets[0]?.reps || 10}
                 </span>
                 <span className="rounded-lg bg-slate-900 px-2 py-1 border border-slate-800">
                   Rest: {ex.rest_seconds}s
@@ -540,18 +545,33 @@ export default function CustomWorkoutBuilderScreen({
                 )}
               </div>
               <div className="flex gap-2">
-                <input
-                  type="number"
-                  value={ex.sets[0]?.reps || 10}
-                  onChange={(e) => {
-                    const reps = parseInt(e.target.value, 10) || 10;
-                    updateExercise(activeDayIndex, ex.localId, {
-                      sets: [{ weight: ex.sets[0]?.weight || 0, reps }],
-                    });
-                  }}
-                  className="w-16 rounded-lg border border-slate-800 bg-slate-950 px-2 py-1 text-xs text-slate-300 text-center"
-                  placeholder="Reps"
-                />
+                {ex.measurement_type === "distance" ? (
+                  <input
+                    type="number"
+                    value={ex.sets[0]?.distance || 0}
+                    onChange={(e) => {
+                      const distance = parseFloat(e.target.value) || 0;
+                      updateExercise(activeDayIndex, ex.localId, {
+                        sets: [{ distance, weight: 0, reps: 0 }],
+                      });
+                    }}
+                    className="w-16 rounded-lg border border-slate-800 bg-slate-950 px-2 py-1 text-xs text-slate-300 text-center"
+                    placeholder={getUnitsPreference() === "metric" ? "Meters" : "Miles"}
+                  />
+                ) : (
+                  <input
+                    type="number"
+                    value={ex.sets[0]?.reps || 10}
+                    onChange={(e) => {
+                      const reps = parseInt(e.target.value, 10) || 10;
+                      updateExercise(activeDayIndex, ex.localId, {
+                        sets: [{ weight: ex.sets[0]?.weight || 0, reps }],
+                      });
+                    }}
+                    className="w-16 rounded-lg border border-slate-800 bg-slate-950 px-2 py-1 text-xs text-slate-300 text-center"
+                    placeholder="Reps"
+                  />
+                )}
                 <input
                   type="number"
                   value={ex.rest_seconds}

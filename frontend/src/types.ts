@@ -28,6 +28,7 @@ export interface ExerciseLibraryItem {
   progressions?: string[];
   regressions?: string[];
   is_compound?: boolean;
+  measurement_type?: string;
 }
 
 export interface SetSuggestion {
