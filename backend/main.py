@@ -22,6 +22,8 @@ from models import (
     AppSetting,
     Reminder,
     BlockState,
+    CardioLog,
+    ExerciseLibrary,
 )
 from progression import model_picker, get_block_targets, advance_block, is_block_complete, build_set_target_message
 import secrets
@@ -57,7 +59,7 @@ from rules import compute_prescription, RuleInput, SetRecord, Prescription, Work
 from services.generation import build_full_draft
 COACH_MODEL = os.getenv("COACH_MODEL", "deepseek/deepseek-chat")
 
-from exercise_whitelist import _canonical_name
+from exercise_whitelist import _canonical_name, canonical_name_by_id
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 AUTH_TOKEN_PREFIX = "Bearer "
@@ -84,10 +86,20 @@ def _normalize_gif_url(raw: Optional[str]) -> Optional[str]:
     return None
 
 
-def _canonical_name_for_exercise(name: Optional[Any]) -> str:
-    """Return canonical display name if matched, otherwise original."""
+def _canonical_name_for_exercise(name: Optional[Any], exercise_db_id: Optional[str] = None) -> str:
+    """Return canonical display name if matched, otherwise original.
+    
+    If exercise_db_id is provided and matches a canonical entry, uses that.
+    Otherwise falls back to name-based matching.
+    """
     if not name or not isinstance(name, str):
         return str(name) if name is not None else ""
+    # Try ID-based lookup first (more precise)
+    if exercise_db_id:
+        canon_name = canonical_name_by_id(exercise_db_id)
+        if canon_name:
+            return canon_name
+    # Fall back to name-based matching
     canon = _canonical_name(name)
     return canon.name if canon else name
 
@@ -771,6 +783,39 @@ class BodyWeightLogOut(ApiBaseModel):
     class Config:
         from_attributes = True
 
+
+# --- Cardio Log Schemas ---
+class CardioLogCreate(BaseModel):
+    """Create a cardio log entry. If duration_minutes and distance_miles are both provided,
+    pace_min_per_mile is auto-calculated."""
+    cardio_type: str  # run, walk, bike, row, elliptical, etc.
+    duration_minutes: int
+    distance_miles: Optional[float] = None
+    calories: Optional[int] = None
+    avg_heart_rate: Optional[int] = None
+    notes: Optional[str] = None
+    session_id: Optional[int] = None
+    exercise_library_id: Optional[int] = None
+
+
+class CardioLogOut(ApiBaseModel):
+    id: int
+    cardio_type: str
+    duration_minutes: int
+    distance_miles: Optional[float]
+    pace_min_per_mile: Optional[float]  # auto-calculated: duration / distance
+    calories: Optional[int]
+    avg_heart_rate: Optional[int]
+    notes: Optional[str]
+    completed_at: datetime
+    session_id: Optional[int]
+    exercise_library_id: Optional[int]
+    exercise_name: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
 # --- Auth ---
 
 class UserCreate(BaseModel):
@@ -1341,7 +1386,7 @@ def _template_out(tpl: WorkoutTemplate) -> WorkoutTemplateOut:
                 id=e.id,
                 template_id=e.template_id,
                 exercise_library_id=e.exercise_library_id,
-                name=_canonical_name_for_exercise(e.name),
+                name=_canonical_name_for_exercise(e.name, e.exercise_library.exercise_db_id),
                 sets_target=e.sets_target,
                 reps_target=e.reps_target,
                 start_weight=e.start_weight,
@@ -1502,7 +1547,7 @@ def list_exercises(db: Session = Depends(get_db), current_user: User = Depends(g
             id=e.id,
             template_id=e.template_id,
             exercise_library_id=e.exercise_library_id,
-            name=_canonical_name_for_exercise(e.name),
+            name=_canonical_name_for_exercise(e.name, e.exercise_library.exercise_db_id),
             sets_target=e.sets_target,
             reps_target=e.reps_target,
             start_weight=e.start_weight,
@@ -1529,7 +1574,7 @@ def list_template_exercises(template_id: int, db: Session = Depends(get_db), cur
             id=e.id,
             template_id=e.template_id,
             exercise_library_id=e.exercise_library_id,
-            name=_canonical_name_for_exercise(e.name),
+            name=_canonical_name_for_exercise(e.name, e.exercise_library.exercise_db_id),
             sets_target=e.sets_target,
             reps_target=e.reps_target,
             start_weight=e.start_weight,
@@ -1558,7 +1603,7 @@ def search_exercise_library(q: str = "", db: Session = Depends(get_db), current_
     return [
         ExerciseLibraryOut(
             id=e.id,
-            name=_canonical_name_for_exercise(e.name),
+            name=_canonical_name_for_exercise(e.name, e.exercise_db_id),
             muscle_group=e.muscle_group,
             equipment=e.equipment,
             primary_equipment=getattr(e, "primary_equipment", None),
@@ -1602,6 +1647,49 @@ def delete_custom_exercise(exercise_id: int, db: Session = Depends(get_db), curr
     logging.info(f"Custom exercise deleted: id={exercise_id}, name={exercise.name}")
     return {"ok": True}
 
+
+def _get_measurement_type(name: str) -> Optional[str]:
+    """Determine measurement_type based on exercise name.
+    
+    Distance-based cardio exercises track distance (miles/km) instead of weight/reps.
+    """
+    name_lower = name.lower()
+    
+    # Explicitly exclude exercises that are reps-based even if they have run/walk in name
+    if any(kw in name_lower for kw in (
+        "crunch",           # core exercises
+        "lunge",            # lunge variations (walking lunge is strength)
+        "stretch",          # stretching
+        "flex",             # flexibility
+        "warmup",           # warmup movements
+        "cool down",        # cooldown
+        "cooldown",         # cooldown
+        "farmers walk",     # strength exercise (walking with weights)
+        "monster walk",     # mobility/band exercise
+        "medicine ball",    # medicine ball exercises (plyometric)
+        "throw",            # throwing exercises
+        "release",          # release exercises
+    )):
+        return None
+    
+    # Distance-based cardio keywords
+    if any(kw in name_lower for kw in (
+        "run",              # running
+        " walk",            # walking (leading space avoids matching "row")
+        "sprint",           # sprinting
+        "jog",              # jogging
+        "stationary bike",  # stationary bike
+        "treadmill",        # treadmill
+        "stepmill",         # stepmill
+        "elliptical",       # elliptical trainer
+        "ski erg",          # ski ergometer
+        "rowing machine",   # rowing machine
+        "assault bike",     # assault bike
+    )):
+        return "distance"
+    return None
+
+
 @app.post("/api/exercise-library/sync")
 def sync_exercise_library(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
     """Re-seed exercise_library from local ExerciseDB JSON."""
@@ -1644,6 +1732,8 @@ def sync_exercise_library(db: Session = Depends(get_db), current_user: User = De
                 ("regressions", json.dumps(item.get("regressions", [])) if item.get("regressions") else None),
                 ("exercise_db_id", ex_id),
                 ("gif_url", gif_url),
+                # Update measurement_type for distance-based cardio exercises
+                ("measurement_type", _get_measurement_type(name)),
             ]:
                 if val is not None and getattr(existing, field) != val:
                     setattr(existing, field, val)
@@ -1667,6 +1757,7 @@ def sync_exercise_library(db: Session = Depends(get_db), current_user: User = De
             exercise_db_id=ex_id,
             gif_url=gif_url,
             default_rest_seconds=90,
+            measurement_type=_get_measurement_type(name),
         ))
         synced += 1
     db.commit()
@@ -5449,34 +5540,96 @@ def list_settings(db: Session = Depends(get_db), current_user: User = Depends(ge
     logger.info("[settings] GET returned keys=%s", [x.key for x in out])
     return out
 
-# --- Body Weight ---
-    exercises = sorted(tpl.exercises or [], key=lambda e: e.order)
-    return WorkoutTemplateOut(
-        id=tpl.id,
-        context_id=tpl.context_id,
-        name=tpl.name,
-        type=tpl.type.value,
-        order=tpl.order,
-        default_rest_seconds=tpl.default_rest_seconds,
-        coach_rules=tpl.coach_rules,
-        hiit_format=getattr(tpl, "hiit_format", None),
-        time_limit_seconds=getattr(tpl, "time_limit_seconds", None),
-        round_count=getattr(tpl, "round_count", None),
-        exercises=[
-            ExerciseEntryOut(
-                id=e.id,
-                template_id=e.template_id,
-                exercise_library_id=e.exercise_library_id,
-                name=e.name,
-                sets_target=e.sets_target,
-                reps_target=e.reps_target,
-                start_weight=e.start_weight,
-                rest_seconds=e.rest_seconds,
-                order=e.order,
-                notes=e.notes,
-                per_set_data=e.per_set_data,
-                image_url=_normalize_gif_url(getattr(getattr(e, "exercise_library", None), "image_url", None)),
-            )
-            for e in exercises
-        ],
+
+# --- Cardio Logs ---
+
+@app.get("/api/cardio", response_model=List[CardioLogOut])
+def list_cardio_logs(
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_dep),
+):
+    """List user's cardio logs, most recent first."""
+    logs = (
+        db.query(CardioLog)
+        .filter(CardioLog.user_id == current_user.id)
+        .order_by(CardioLog.completed_at.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
     )
+    result = []
+    for log in logs:
+        pace = (log.duration_minutes / log.distance_miles) if (log.distance_miles and log.distance_miles > 0) else None
+        exercise_name = log.exercise_library.name if log.exercise_library else None
+        result.append(CardioLogOut(
+            id=log.id,
+            cardio_type=log.cardio_type,
+            duration_minutes=log.duration_minutes,
+            distance_miles=log.distance_miles,
+            pace_min_per_mile=pace,
+            calories=log.calories,
+            avg_heart_rate=log.avg_heart_rate,
+            notes=log.notes,
+            completed_at=log.completed_at,
+            session_id=log.session_id,
+            exercise_library_id=log.exercise_library_id,
+            exercise_name=exercise_name,
+        ))
+    return result
+
+
+@app.post("/api/cardio", response_model=CardioLogOut)
+def create_cardio_log(payload: CardioLogCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
+    """Create a cardio log entry. If duration_minutes and distance_miles are both provided,
+    pace_min_per_mile is auto-calculated."""
+    pace_min_per_mile = None
+    if payload.distance_miles and payload.distance_miles > 0:
+        pace_min_per_mile = payload.duration_minutes / payload.distance_miles
+    
+    log = CardioLog(
+        cardio_type=payload.cardio_type,
+        duration_minutes=payload.duration_minutes,
+        distance_miles=payload.distance_miles,
+        calories=payload.calories,
+        avg_heart_rate=payload.avg_heart_rate,
+        notes=payload.notes,
+        session_id=payload.session_id,
+        exercise_library_id=payload.exercise_library_id,
+        user_id=current_user.id,
+    )
+    db.add(log)
+    db.commit()
+    db.refresh(log)
+    
+    exercise_name = None
+    if log.exercise_library_id:
+        exercise = db.query(ExerciseLibrary).filter(ExerciseLibrary.id == log.exercise_library_id).first()
+        if exercise:
+            exercise_name = exercise.name
+    
+    return CardioLogOut(
+        id=log.id,
+        cardio_type=log.cardio_type,
+        duration_minutes=log.duration_minutes,
+        distance_miles=log.distance_miles,
+        pace_min_per_mile=pace_min_per_mile,
+        calories=log.calories,
+        avg_heart_rate=log.avg_heart_rate,
+        notes=log.notes,
+        completed_at=log.completed_at,
+        session_id=log.session_id,
+        exercise_library_id=log.exercise_library_id,
+        exercise_name=exercise_name,
+    )
+
+
+@app.delete("/api/cardio/{log_id}")
+def delete_cardio_log(log_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
+    log = db.query(CardioLog).filter(CardioLog.id == log_id, CardioLog.user_id == current_user.id).first()
+    if not log:
+        raise HTTPException(status_code=404, detail="Cardio log not found")
+    db.delete(log)
+    db.commit()
+    return {"ok": True}

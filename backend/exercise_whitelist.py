@@ -57,8 +57,8 @@ _CANONICAL: List[CanonicalExercise] = [
     CanonicalExercise("mountain climber", "cardio", 2, "bodyweight", ["mountain climber"], "0630"),
     CanonicalExercise("push to run", "cardio", 2, "bodyweight", ["push to run"], "3638"),
     CanonicalExercise("quick feet run", "cardio", 2, "bodyweight", ["quick feet run"], "3196"),
-    CanonicalExercise("run", "cardio", 2, "bodyweight", ["run"], "0685"),
-    CanonicalExercise("run (equipment)", "cardio", 2, "bodyweight", ["run", "run (equipment)"], "0684"),
+    CanonicalExercise("Run", "cardio", 2, "bodyweight", ["run"], "0685"),
+    CanonicalExercise("Run (Treadmill)", "cardio", 2, "bodyweight", ["run (equipment)"], "0684"),
     CanonicalExercise("scissor jumps (male)", "cardio", 2, "bodyweight", ["scissor jumps (male)", "scissor jumps"], "3219"),
     CanonicalExercise("semi squat jump (male)", "cardio", 2, "bodyweight", ["semi squat jump", "semi squat jump (male)"], "3222"),
     CanonicalExercise("short stride run", "cardio", 2, "bodyweight", ["short stride run"], "3656"),
@@ -1210,4 +1210,14 @@ def _canonical_name(name: str) -> Optional[CanonicalExercise]:
     for kw, canonical in sorted_keywords:
         if name_lower in kw or kw in name_lower:
             return canonical
+    return None
+
+
+def canonical_name_by_id(exercise_db_id: Optional[str]) -> Optional[str]:
+    """Return canonical display name for an ExerciseDB id, or None if not found."""
+    if not exercise_db_id:
+        return None
+    for c in _CANONICAL:
+        if c.exercise_db_id == exercise_db_id:
+            return c.name
     return None
