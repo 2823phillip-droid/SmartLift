@@ -202,6 +202,7 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-12 | `BUGS.md` | added | Three bugs from Natalie's user testing: (1) coach recommendation "switch from linear to linear" on empty account, (2) questionnaire re-trigger on app reopen, (3) units settings pounds highlighted but kilograms not clickable. |
 | 2026-12-12 | `FEATURE-REQUESTS.md` | added | Phase Recommendation Banner (User-Controlled Mode): deferred feature to show progression model suggestions only when coach_progression is OFF and recommendations are sensible. |
 | 2026-12-12 | `TODO.md` | cleaned | Removed bugs and feature request that were temporarily added here — moved to BUGS.md and FEATURE-REQUESTS.md respectively. |
+| 2026-12-12 | `RELEASE-NOTES.md` | updated | Added validation note for elapsed timer fix (b52ecc7) — user tested on device, confirmed working. |
 
 ---
 
