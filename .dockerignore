@@ -13,5 +13,4 @@ logs
 memory
 docs
 workout.db
-*.db
 .DS_Store
