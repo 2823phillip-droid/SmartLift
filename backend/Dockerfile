@@ -12,6 +12,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ ./
 COPY TODO.md ./TODO.md
 
+# DEBUG: verify DB is copied
+RUN ls -la /app/workout.db && sqlite3 /app/workout.db "SELECT id, name, measurement_type FROM exercise_library WHERE id IN (1106, 1107);" || echo "DB NOT FOUND OR ERROR"
+
 RUN mkdir -p /app/logs
 
 EXPOSE 8000
