@@ -270,6 +270,7 @@ export default function CustomWorkoutBuilderScreen({
         group_id: currentGroupId,
         isOption: !!currentGroupId,
       });
+      console.log('Added exercise:', { name: toTitle(ex.name), measurement_type: ex.measurement_type, sets: ex.measurement_type === "distance" ? [{ distance: 0 }] : [{ weight: 0, reps: 10 }] });
       next[dayIndex] = day;
       return next;
     });
@@ -580,8 +581,6 @@ export default function CustomWorkoutBuilderScreen({
                   placeholder="Rest"
                 />
               </div>
-              {/* DEBUG */}
-              {console.log('Exercise in workout:', { localId: ex.localId, name: ex.name, measurement_type: ex.measurement_type, sets: ex.sets })}
                   </SortableItem>
                 ))}
               </div>
