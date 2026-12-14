@@ -227,6 +227,13 @@ export default function ExerciseLibraryScreen({ onBack }: { onBack: () => void }
     return true;
   });
 
+  // DEBUG: log search/filter state
+  console.log('=== SEARCH DEBUG ===');
+  console.log('searchQuery:', JSON.stringify(searchQuery));
+  console.log('exercises count:', exercises.length);
+  console.log('filtered count:', filtered.length);
+  console.log('filtered IDs:', filtered.map(e => ({ id: e.id, name: e.name, is_custom: e.is_custom })));
+
   const resetFilters = () => {
     setSearchQuery("");
     setFilterMuscle(null);
