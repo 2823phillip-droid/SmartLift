@@ -1,9 +1,9 @@
 # Askeo Project Knowledge System
-last_updated: 2026-10-30
+last_updated: 2026-12-14
 created: 2026-10-17
 tags: [meta]
 related: README.md, TODO.md
-status: Mac Studio M5 Max only, master branch HEAD `26cb548`. Backend deployed to Fly (commits through `5ba9c39`). Backend healthy at smartlift-api.fly.dev/healthz. Frontend built and synced to iOS at `frontend/ios/App/App/public/assets/` (Nov 28, 14:09). AMRAP HIIT workout templates v1 deployed: template editor shows HIIT format (AMRAP / For Rounds) + time limit (AMRAP) or round count (For Rounds, 1-20) + per-round weight/reps/distance editor (cardio=distance, bodyweight=reps only, weighted=weight+reps); distance uses miles (mi) for imperial, meters (m) for metric; all number inputs (rounds, reps/round, distance) don't default to 0 on every keystroke (empty stays empty, typing '1' shows '1', '.5' shows '0.5'); foundation/block-state pill only shows for strength templates (not HIIT); AMRAP view shows countdown timer + exercise tiles + Complete button (traditional exercise list hidden for AMRAP); AMRAP timer has manual start/pause control (doesn't auto-start, user taps Start to begin); timer uses timer start time (not workout start time) for countdown — added timerStartTimeRef; waiting 30s to start now correctly shows full time limit; pause/resume now accounts for pause duration — timerStartTimeRef adjusted on resume so timer continues smoothly; timer starts/resumes properly when Start/Pause buttons tapped (fixed useEffect dependency bug); AMRAP auto-ends when time limit reached; Complete button ends workout and navigates to post_workout summary; post-workout shows AMRAP result entry with per-exercise rounds/actual weight/reps/distance + per-round tracking (each round defaults to planned values, user can edit individual rounds); Save AMRAP Result button also ends workout and navigates home; Finish Workout button hidden for AMRAP (Save AMRAP Result handles everything); amrap_result returned in all session endpoints (POST /api/sessions, GET /api/sessions/{id}, GET /api/sessions list) — visible in workout history; AMRAP results shown in workout history detail view (per-exercise rounds + per-round weight/reps/distance parsed from amrap_result JSON + time limit from template); Coach Notes section removed from history detail view (user only wants AMRAP results). For Rounds HIIT template format added: template editor shows For Rounds option + round count selector (1-20 rounds); ActiveWorkoutScreen shows elapsed timer counting up (instead of countdown) for For Rounds + exercise tiles + Complete button; traditional exercise list hidden for For Rounds; PostWorkoutScreen shows same per-round tracking form for For Rounds (Save For Rounds Result button, Finish Workout hidden); amrap_result stores rounds data for both AMRAP and For Rounds; Rollback tag `rollback-before-amrap` at `28c28cf`.
+status: Mac Studio M5 Max only, master branch HEAD `d1290d1`. Backend deployed to Fly (commits through `5ba9c39`). Backend healthy at smartlift-api.fly.dev/healthz. Frontend built and synced to iOS at `frontend/ios/App/App/public/assets/` (Dec 12, 16:40). AMRAP HIIT workout templates v1 deployed: template editor shows HIIT format (AMRAP / For Rounds) + time limit (AMRAP) or round count (For Rounds, 1-20) + per-round weight/reps/distance editor (cardio=distance, bodyweight=reps only, weighted=weight+reps); distance uses miles (mi) for imperial, meters (m) for metric; all number inputs (rounds, reps/round, distance) don't default to 0 on every keystroke (empty stays empty, typing '1' shows '1', '.5' shows '0.5'); foundation/block-state pill only shows for strength templates (not HIIT); AMRAP view shows countdown timer + exercise tiles + Complete button (traditional exercise list hidden for AMRAP); AMRAP timer has manual start/pause control (doesn't auto-start, user taps Start to begin); timer uses timer start time (not workout start time) for countdown — added timerStartTimeRef; waiting 30s to start now correctly shows full time limit; pause/resume now accounts for pause duration — timerStartTimeRef adjusted on resume so timer continues smoothly; timer starts/resumes properly when Start/Pause buttons tapped (fixed useEffect dependency bug); AMRAP auto-ends when time limit reached; Complete button ends workout and navigates to post_workout summary; post-workout shows AMRAP result entry with per-exercise rounds/actual weight/reps/distance + per-round tracking (each round defaults to planned values, user can edit individual rounds); Save AMRAP Result button also ends workout and navigates home; Finish Workout button hidden for AMRAP (Save AMRAP Result handles everything); amrap_result returned in all session endpoints (POST /api/sessions, GET /api/sessions/{id}, GET /api/sessions list) — visible in workout history; AMRAP results shown in workout history detail view (per-exercise rounds + per-round weight/reps/distance parsed from amrap_result JSON + time limit from template); Coach Notes section removed from history detail view (user only wants AMRAP results). For Rounds HIIT template format added: template editor shows For Rounds option + round count selector (1-20 rounds); ActiveWorkoutScreen shows elapsed timer counting up (instead of countdown) for For Rounds + exercise tiles + Complete button; traditional exercise list hidden for For Rounds; PostWorkoutScreen shows same per-round tracking form for For Rounds (Save For Rounds Result button, Finish Workout hidden); amrap_result stores rounds data for both AMRAP and For Rounds; Rollback tag `rollback-before-amrap` at `28c28cf`.
 - Global rest timer setting in Settings UI
 - Template editor: per-exercise toggle (ON=override, OFF=use global), shows DB value for overridden exercises
 - Active workout: resolves rest time per exercise using is_overridden flag + global setting
@@ -17,13 +17,23 @@ This file explains where every type of project knowledge lives and when to use i
 
 #### Repo
 - **Branch:** master
-- **HEAD:** `5a3dd21` — "docs: update MEMORY-INDEX.md and BUILD-NOTES.md for rest timer feature"
-- **Remote (GitHub):** committed and pushed (9d64ffb).
-- **Deployed to Fly:** commits through `864b839` (backend healthy). Frontend at `5a3dd21` — built and synced to iOS.
+- **HEAD:** `4a9dd11` — "fix: use exercise_db_id for canonical name lookup"
+- **Remote (GitHub):** committed and pushed (4a9dd11).
+- **Deployed to Fly:** commits through `4a9dd11` (backend healthy). Frontend at `4a9dd11` — built and synced to iOS.
 
 #### Frontend
 - **Build target:** Capacitor iOS app, Xcode project on Mac Studio. Run from Xcode → Product > Run.
-- **Build:** Nov 23, synced to iOS at `frontend/ios/App/App/public/assets/`
+- **Build:** Dec 14, synced to iOS at `frontend/ios/App/App/public/assets/`
+
+#### Backend Database
+
+- **Production:** 
+  - **User/Auth data:** PostgreSQL on Fly.io (managed)
+  - **Exercise/Workout data:** SQLite at `/app/workout.db` in Fly.io container
+- **Source:** `backend/workout.db` (10.3MB, 1384 exercises) copied to `/app/workout.db` by Dockerfile
+- **Local dev:** `workout.db` at repo root is empty (0 bytes) - use `backend/workout.db` for local testing
+- **Sync:** `POST /api/exercise-library/sync` re-seeds from `backend/exercisedb_data.json` (13MB ExerciseDB source)
+- **Schema changes:** Update `backend/workout.db` locally, then `fly deploy`
 
 #### Progression System Status
 - **Phase 4:** COMPLETE — all 6 model classes, transitions, phase advancement, session targets, coaching messages
