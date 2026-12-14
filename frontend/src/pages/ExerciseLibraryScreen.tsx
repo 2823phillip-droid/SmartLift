@@ -230,9 +230,24 @@ export default function ExerciseLibraryScreen({ onBack }: { onBack: () => void }
   // DEBUG: log search/filter state
   console.log('=== SEARCH DEBUG ===');
   console.log('searchQuery:', JSON.stringify(searchQuery));
+  console.log('filterMuscle:', JSON.stringify(filterMuscle));
+  console.log('filterEquipment:', JSON.stringify(filterEquipment));
+  console.log('filterMeasurement:', JSON.stringify(filterMeasurement));
+  console.log('showCustomOnly:', showCustomOnly);
   console.log('exercises count:', exercises.length);
   console.log('filtered count:', filtered.length);
-  console.log('filtered IDs:', filtered.map(e => ({ id: e.id, name: e.name, is_custom: e.is_custom })));
+  // Check if ID1106 is in exercises and filtered
+  const has1106 = exercises.some(e => e.id === 1106);
+  const has1107 = exercises.some(e => e.id === 1107);
+  const filtered1106 = filtered.some(e => e.id === 1106);
+  const filtered1107 = filtered.some(e => e.id === 1107);
+  console.log('ID1106 in exercises:', has1106, '| in filtered:', filtered1106);
+  console.log('ID1107 in exercises:', has1107, '| in filtered:', filtered1107);
+  if (!filtered1106 && has1106) {
+    const ex1106 = exercises.find(e => e.id === 1106);
+    console.log('ID1106 details:', JSON.stringify({ name: ex1106?.name, muscle_group: ex1106?.muscle_group, measurement_type: ex1106?.measurement_type, is_custom: ex1106?.is_custom }));
+  }
+  console.log('filtered IDs sample:', filtered.slice(0, 15).map(e => ({ id: e.id, name: e.name })));
 
   const resetFilters = () => {
     setSearchQuery("");
