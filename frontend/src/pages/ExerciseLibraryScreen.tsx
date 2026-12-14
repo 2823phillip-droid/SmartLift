@@ -215,17 +215,32 @@ export default function ExerciseLibraryScreen({ onBack }: { onBack: () => void }
     return () => { cancelled = true; };
   }, []);
 
-  const filtered = exercises.filter((ex) => {
-    if (showCustomOnly && !ex.is_custom) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.trim().toLowerCase();
-      if (!ex.name.toLowerCase().includes(q)) return false;
-    }
-    if (filterMuscle && ex.muscle_group !== filterMuscle) return false;
-    if (filterEquipment && ex.primary_equipment !== filterEquipment) return false;
-    if (filterMeasurement && ex.measurement_type !== filterMeasurement) return false;
-    return true;
-  });
+  // Search with ranking: exact > prefix > substring
+  const filtered = exercises
+    .map((ex) => {
+      let score = 0;
+      if (showCustomOnly && !ex.is_custom) return { ...ex, _score: -1 }; // filtered out
+      if (filterMuscle && ex.muscle_group !== filterMuscle) return { ...ex, _score: -1 };
+      if (filterEquipment && ex.primary_equipment !== filterEquipment) return { ...ex, _score: -1 };
+      if (filterMeasurement && ex.measurement_type !== filterMeasurement) return { ...ex, _score: -1 };
+      
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        const nameLower = ex.name.toLowerCase();
+        if (nameLower === q) {
+          score = 100; // exact match
+        } else if (nameLower.startsWith(q)) {
+          score = 50; // prefix match
+        } else if (nameLower.includes(q)) {
+          score = 10; // substring match
+        } else {
+          return { ...ex, _score: -1 }; // no match
+        }
+      }
+      return { ...ex, _score: score };
+    })
+    .filter((ex) => ex._score >= 0)
+    .sort((a, b) => b._score - a._score || a.name.localeCompare(b.name));
 
   // DEBUG: log search/filter state
   console.log('=== SEARCH DEBUG ===');
