@@ -12,5 +12,5 @@ frontend/ios
 logs
 memory
 docs
-./workout.db
+/workout.db
 .DS_Store

@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { api, type SessionHistory, type SetLogUpdate, type SetLog } from "../api";
-import { formatWeight, getUnitsPreference, lbsToKg } from "../utils/units";
+import { formatWeight, formatDistance, getUnitsPreference, lbsToKg } from "../utils/units";
 
 type SessionDetail = {
   session: SessionHistory;
@@ -79,6 +79,7 @@ export default function HistoryScreen({
   const [templates, setTemplates] = useState<Record<string, string>>({});
   const [templateLimits, setTemplateLimits] = useState<Record<number, number>>({});
   const [exerciseMap, setExerciseMap] = useState<Record<number, string>>({});
+  const [exerciseMeasurementMap, setExerciseMeasurementMap] = useState<Record<number, string>>({});
 
   const [selectedExercise, setSelectedExercise] = useState<string>("all");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -120,11 +121,14 @@ export default function HistoryScreen({
     api
       .getAllExercises()
       .then((items: any[]) => {
-        const map: Record<number, string> = {};
+        const nameMap: Record<number, string> = {};
+        const measurementMap: Record<number, string> = {};
         items.forEach((e) => {
-          map[e.id] = e.name || `Exercise ${e.id}`;
+          nameMap[e.id] = e.name || `Exercise ${e.id}`;
+          if (e.measurement_type) measurementMap[e.id] = e.measurement_type;
         });
-        setExerciseMap(map);
+        setExerciseMap(nameMap);
+        setExerciseMeasurementMap(measurementMap);
       })
       .catch(() => {});
   }, []);
@@ -475,6 +479,7 @@ export default function HistoryScreen({
                     </div>
                     {groupLogsByExercise(detail.logs, exerciseMap).map(([exerciseId, logs]) => {
                       const exerciseName = exerciseMap[exerciseId] || `Exercise ${exerciseId}`;
+                      const measurementType = exerciseMeasurementMap[exerciseId];
                       return (
                         <div key={exerciseId} className="space-y-1">
                           <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-1 pt-1 pb-0.5">
@@ -487,23 +492,24 @@ export default function HistoryScreen({
                                   <div className="text-xs font-semibold text-indigo-200">{exerciseName} · Edit set</div>
                                   <div className="grid grid-cols-2 gap-2">
                                     <div>
-                                      <div className="text-[10px] text-slate-500">Weight</div>
+                                      <div className="text-[10px] text-slate-500">{measurementType === 'distance' ? 'Distance' : 'Weight'}</div>
                                       <input
                                         type="number"
-                                        defaultValue={getUnitsPreference() === "imperial" ? Math.round(log.actual_weight ?? 0) : Math.round(lbsToKg(log.actual_weight ?? 0))}
+                                        defaultValue={measurementType === 'distance' ? log.actual_weight ?? "" : (getUnitsPreference() === "imperial" ? Math.round(log.actual_weight ?? 0) : Math.round(lbsToKg(log.actual_weight ?? 0)))}
                                         onChange={(e) => ((editingLog as any).log = { ...editingLog.log, actual_weight: e.target.value === "" ? null : Number(e.target.value) })}
                                         className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-2 text-sm text-slate-200"
                                       />
                                     </div>
                                     <div>
-                                      <div className="text-[10px] text-slate-500">Reps</div>
+                                      <div className="text-[10px] text-slate-500">{measurementType === 'distance' ? 'Time (min)' : 'Reps'}</div>
                                       <input
                                         type="number"
-                                        defaultValue={log.actual_reps ?? ""}
-                                        onChange={(e) => ((editingLog as any).log = { ...editingLog.log, actual_reps: e.target.value === "" ? null : Number(e.target.value) })}
+                                        defaultValue={measurementType === 'distance' ? (() => { const s = log.actual_reps || 0; return Math.floor(s / 60); })() : log.actual_reps ?? ""}
+                                        onChange={(e) => ((editingLog as any).log = { ...editingLog.log, actual_reps: measurementType === 'distance' ? (Number(e.target.value) * 60) : e.target.value === "" ? null : Number(e.target.value) })}
                                         className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-2 text-sm text-slate-200"
                                       />
                                     </div>
+                                    {measurementType !== 'distance' && (
                                     <div>
                                       <div className="text-[10px] text-slate-500">Effort /10</div>
                                       <input
@@ -515,6 +521,7 @@ export default function HistoryScreen({
                                         className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-2 text-sm text-slate-200"
                                       />
                                     </div>
+                                    )}
                                     <div>
                                       <div className="text-[10px] text-slate-500">Notes</div>
                                       <input
@@ -556,7 +563,7 @@ export default function HistoryScreen({
                                 <div className="flex-1 min-w-0">
                                   <div className="text-xs text-slate-500 font-semibold">{exerciseName}</div>
                                   <div className="text-xs text-slate-400">
-                                    Set {log.set_index} · {formatWeight(log.actual_weight ?? 0, getUnitsPreference())} × {log.actual_reps ?? "—"} · {log.effort != null ? `E${log.effort}/10` : "effort not logged"}
+                                    Set {log.set_index} · {measurementType === 'distance' ? formatDistance(log.actual_weight ?? 0, getUnitsPreference()) : formatWeight(log.actual_weight ?? 0, getUnitsPreference())} {measurementType === 'distance' ? '· ' + (() => { const s = log.actual_reps || 0; const m = Math.floor(s / 60); return m + ' min'; })() : '× ' + log.actual_reps + ' reps'} · {log.effort != null && measurementType !== 'distance' ? `E${log.effort}/10` : measurementType === 'distance' && (log as any).form_quality != null ? ['Easy', 'Moderate', 'Hard'][(log as any).form_quality] : log.effort != null ? `E${log.effort}/10` : 'effort not logged'}
                                   </div>
                                 </div>
                                 <button

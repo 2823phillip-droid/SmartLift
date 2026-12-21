@@ -24,7 +24,7 @@ import {
 } from "@dnd-kit/sortable";
 import { GripVertical } from "lucide-react";
 
-type SetRow = { weight: number; reps: number; distance?: number };
+type SetRow = { weight?: number; reps?: number; distance?: number; time_seconds?: number };
 
 type DraftExercise = {
   localId: string;
@@ -38,6 +38,7 @@ type DraftExercise = {
   gif_url?: string | null;
   category?: string;
   primary_equipment?: string;
+  measurement_type?: string;
 };
 
 const DRAFT_KEY = "new-routine-draft-v1";
@@ -346,11 +347,12 @@ export default function TemplateEditorScreen({
       libraryExerciseId: ex.id,
       name: toTitle(ex.name),
       gif_url: ex.gif_url ?? null,
-      sets: [{ weight: 0, reps: 0 }],
+      sets: ex.measurement_type === "distance" ? [{ distance: 0 }] : [{ weight: 0, reps: 0 }],
       rest_seconds: globalRest,
       is_overridden: false,
       category: ex.category ?? undefined,
       primary_equipment: ex.primary_equipment ?? undefined,
+      measurement_type: ex.measurement_type ?? undefined,
     };
     setExercises((e) => [...e, newEx]);
     setSearch("");
@@ -810,52 +812,54 @@ export default function TemplateEditorScreen({
                     className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm text-slate-200"
                     placeholder="Exercise name"
                   />
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1">
-                      <input
-                        type="number"
-                        value={exerciseRestDraft[ex.localId] ?? String(exerciseRestEditing[ex.localId] ? ex.rest_seconds : globalRest)}
-                        disabled={!exerciseRestEditing[ex.localId]}
-                        onChange={(e) => {
-                          commitExerciseRest(ex, e.target.value);
-                          setExerciseRestDraft((prev) => ({ ...prev, [ex.localId]: e.target.value }));
-                        }}
-                        className={`w-12 rounded-md border px-1.5 py-0.5 text-center text-xs tabular-nums transition-colors ${
-                          exerciseRestEditing[ex.localId]
-                            ? "border-indigo-500 bg-slate-950 text-slate-200 focus:outline-none focus:border-indigo-400"
-                            : "border-slate-700 bg-slate-900 text-slate-500 cursor-not-allowed"
-                        }`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => toggleExerciseRestEdit(ex, !exerciseRestEditing[ex.localId])}
-                        className={`flex h-5 w-9 items-center rounded-full border px-0.5 transition-colors ${
-                          exerciseRestEditing[ex.localId]
-                            ? "border-indigo-500 bg-indigo-600 justify-end"
-                            : "border-slate-700 bg-slate-800 justify-start"
-                        }`}
-                        title={exerciseRestEditing[ex.localId] ? "Override rest" : "Use global rest"}
-                      >
-                        <div className="h-3 w-3 rounded-full bg-white shadow-sm" />
-                      </button>
+                  {ex.measurement_type !== "distance" && (
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number"
+                          value={exerciseRestDraft[ex.localId] ?? String(exerciseRestEditing[ex.localId] ? ex.rest_seconds : globalRest)}
+                          disabled={!exerciseRestEditing[ex.localId]}
+                          onChange={(e) => {
+                            commitExerciseRest(ex, e.target.value);
+                            setExerciseRestDraft((prev) => ({ ...prev, [ex.localId]: e.target.value }));
+                          }}
+                          className={`w-12 rounded-md border px-1.5 py-0.5 text-center text-xs tabular-nums transition-colors ${
+                            exerciseRestEditing[ex.localId]
+                              ? "border-indigo-500 bg-slate-950 text-slate-200 focus:outline-none focus:border-indigo-400"
+                              : "border-slate-700 bg-slate-900 text-slate-500 cursor-not-allowed"
+                          }`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => toggleExerciseRestEdit(ex, !exerciseRestEditing[ex.localId])}
+                          className={`flex h-5 w-9 items-center rounded-full border px-0.5 transition-colors ${
+                            exerciseRestEditing[ex.localId]
+                              ? "border-indigo-500 bg-indigo-600 justify-end"
+                              : "border-slate-700 bg-slate-800 justify-start"
+                          }`}
+                          title={exerciseRestEditing[ex.localId] ? "Override rest" : "Use global rest"}
+                        >
+                          <div className="h-3 w-3 rounded-full bg-white shadow-sm" />
+                        </button>
+                      </div>
+                      <span className="text-xs text-slate-500">sec</span>
                     </div>
-                    <span className="text-xs text-slate-500">sec</span>
-                    <div className="inline-flex items-center gap-1 ml-1">
-                      <button
-                        onClick={() => moveExercise(idx, -1)}
-                        disabled={idx === 0}
-                        className="text-xs text-slate-500 hover:text-slate-200 disabled:opacity-30 px-1.5 py-1 rounded-lg hover:bg-slate-800/60"
-                      >
-                        ↑
-                      </button>
-                      <button
-                        onClick={() => moveExercise(idx, 1)}
-                        disabled={idx === exercises.length - 1}
-                        className="text-xs text-slate-500 hover:text-slate-200 disabled:opacity-30 px-1.5 py-1 rounded-lg hover:bg-slate-800/60"
-                      >
-                        ↓
-                      </button>
-                    </div>
+                  )}
+                  <div className="inline-flex items-center gap-1 ml-1">
+                    <button
+                      onClick={() => moveExercise(idx, -1)}
+                      disabled={idx === 0}
+                      className="text-xs text-slate-500 hover:text-slate-200 disabled:opacity-30 px-1.5 py-1 rounded-lg hover:bg-slate-800/60"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      onClick={() => moveExercise(idx, 1)}
+                      disabled={idx === exercises.length - 1}
+                      className="text-xs text-slate-500 hover:text-slate-200 disabled:opacity-30 px-1.5 py-1 rounded-lg hover:bg-slate-800/60"
+                    >
+                      ↓
+                    </button>
                   </div>
                 </div>
 
@@ -947,6 +951,182 @@ export default function TemplateEditorScreen({
                           </div>
                         </>
                       )}
+                    </div>
+                  ) : ex.measurement_type === "distance" ? (
+                    <div className="grid gap-2">
+                      {ex.sets.map((s, setIdx) => (
+                        <div
+                          key={setIdx}
+                          className="bg-slate-950/50 rounded-xl px-2 py-1.5"
+                        >
+                          <div className="text-[11px] font-bold text-slate-500 mb-1">Set {setIdx + 1}</div>
+                          <div className="grid grid-cols-[1fr_1fr] gap-2">
+                            <div>
+                              <label className="text-[10px] text-slate-500 mb-0.5 block">Distance</label>
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  value={s.distance || ""}
+                                  onChange={(e) => updateSet(idx, setIdx, { distance: Number(e.target.value) || 0 })}
+                                  placeholder={getUnitsPreference() === "metric" ? "Meters" : "Miles"}
+                                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
+                                />
+                                <span className="text-xs text-slate-500 self-center">{getUnitsPreference() === "metric" ? "m" : "mi"}</span>
+                              </div>
+                            </div>
+                            <div>
+                              <label className="text-[10px] text-slate-500 mb-0.5 block">Time</label>
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  value={Math.floor((s.time_seconds || 0) / 60) || ""}
+                                  onChange={(e) => {
+                                    const mins = Number(e.target.value) || 0;
+                                    updateSet(idx, setIdx, { time_seconds: mins * 60 });
+                                  }}
+                                  placeholder="Min"
+                                  className="w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
+                                />
+                                <span className="text-xs text-slate-500">:</span>
+                                <input
+                                  type="number"
+                                  value={((s.time_seconds || 0) % 60) || ""}
+                                  onChange={(e) => {
+                                    const mins = Math.floor((s.time_seconds || 0) / 60);
+                                    const secs = Number(e.target.value) || 0;
+                                    updateSet(idx, setIdx, { time_seconds: mins * 60 + secs });
+                                  }}
+                                  placeholder="Sec"
+                                  className="w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
+                                />
+                                <span className="text-xs text-slate-500 self-center">sec</span>
+                              </div>
+                            </div>
+                          </div>
+                          {(s.distance || 0) > 0 && (s.time_seconds || 0) > 0 && (
+                            <div className="mt-1.5 flex items-center gap-2 text-xs">
+                              <span className="text-slate-500">Pace:</span>
+                              <span className="font-semibold text-indigo-400">
+                                {getUnitsPreference() === "metric"
+                                  ? `${((s.time_seconds || 0) / 60 / ((s.distance || 0) / 1000)).toFixed(1)} min/km`
+                                  : `${((s.time_seconds || 0) / 60 / (s.distance || 0)).toFixed(1)} min/mi`}
+                              </span>
+                            </div>
+                          )}
+                          {ex.sets.length > 1 && (
+                            <button
+                              onClick={() => removeSet(idx, setIdx)}
+                              className="text-rose-500/80 hover:text-rose-400 transition-colors px-2 py-1 rounded-lg hover:bg-rose-950/30 mt-1 inline-flex"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                              </svg>
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : ex.measurement_type === "distance" ? (
+                    <div className="grid gap-2">
+                      {ex.sets.map((s, setIdx) => (
+                        <div
+                          key={setIdx}
+                          className="bg-slate-950/50 rounded-xl px-2 py-1.5"
+                        >
+                          <div className="text-[11px] font-bold text-slate-500 mb-1">Set {setIdx + 1}</div>
+                          <div className="grid grid-cols-[1fr_1fr] gap-2">
+                            <div>
+                              <label className="text-[10px] text-slate-500 mb-0.5 block">Distance</label>
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  value={s.distance || ""}
+                                  onChange={(e) => updateSet(idx, setIdx, { distance: Number(e.target.value) || 0 })}
+                                  placeholder={getUnitsPreference() === "metric" ? "Meters" : "Miles"}
+                                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
+                                />
+                                <span className="text-xs text-slate-500 self-center">{getUnitsPreference() === "metric" ? "m" : "mi"}</span>
+                              </div>
+                            </div>
+                            <div>
+                              <label className="text-[10px] text-slate-500 mb-0.5 block">Time</label>
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  value={Math.floor((s.time_seconds || 0) / 60) || ""}
+                                  onChange={(e) => {
+                                    const mins = Number(e.target.value) || 0;
+                                    updateSet(idx, setIdx, { time_seconds: mins * 60 });
+                                  }}
+                                  placeholder="Min"
+                                  className="w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
+                                />
+                                <span className="text-xs text-slate-500">:</span>
+                                <input
+                                  type="number"
+                                  value={((s.time_seconds || 0) % 60) || ""}
+                                  onChange={(e) => {
+                                    const mins = Math.floor((s.time_seconds || 0) / 60);
+                                    const secs = Number(e.target.value) || 0;
+                                    updateSet(idx, setIdx, { time_seconds: mins * 60 + secs });
+                                  }}
+                                  placeholder="Sec"
+                                  className="w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
+                                />
+                                <span className="text-xs text-slate-500 self-center">sec</span>
+                              </div>
+                            </div>
+                          </div>
+                          {(s.distance || 0) > 0 && (s.time_seconds || 0) > 0 && (
+                            <div className="mt-1.5 flex items-center gap-2 text-xs">
+                              <span className="text-slate-500">Pace:</span>
+                              <span className="font-semibold text-indigo-400">
+                                {getUnitsPreference() === "metric"
+                                  ? `${((s.time_seconds || 0) / 60 / ((s.distance || 0) / 1000)).toFixed(1)} min/km`
+                                  : `${((s.time_seconds || 0) / 60 / (s.distance || 0)).toFixed(1)} min/mi`}
+                              </span>
+                            </div>
+                          )}
+                          {ex.sets.length > 1 && (
+                            <button
+                              onClick={() => removeSet(idx, setIdx)}
+                              className="text-rose-500/80 hover:text-rose-400 transition-colors px-2 py-1 rounded-lg hover:bg-rose-950/30 mt-1 inline-flex"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                              </svg>
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : ex.primary_equipment === "bodyweight" ? (
+                    <div className="grid gap-2">
+                      {ex.sets.map((s, setIdx) => (
+                        <div
+                          key={setIdx}
+                          className="grid grid-cols-[auto_1fr_auto] items-center gap-1.5 bg-slate-950/50 rounded-xl px-2 py-1.5"
+                        >
+                          <div className="text-[11px] font-bold text-slate-500 w-6 text-center">{setIdx + 1}</div>
+                          <input
+                            type="number"
+                            value={s.reps || ""}
+                            onChange={(e) => updateSet(idx, setIdx, { reps: Number(e.target.value) || 0 })}
+                            placeholder="Reps"
+                            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
+                          />
+                          {ex.sets.length > 1 && (
+                            <button
+                              onClick={() => removeSet(idx, setIdx)}
+                              className="text-rose-500/80 hover:text-rose-400 transition-colors px-2 py-1 rounded-lg hover:bg-rose-950/30"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                              </svg>
+                            </button>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   ) : (
                     <div className="grid gap-2">

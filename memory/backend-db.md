@@ -1,40 +1,47 @@
-# Backend DB: Fly.io + Postgres + SQLAlchemy
+# Backend DB: Fly.io + SQLite + SQLAlchemy
 
-last_updated: 2026-07-31
+last_updated: 2026-12-14
 created: 2026-07-31
-tags: [backend, database, fly, postgres, sqlalchemy, migrations]
+tags: [backend, database, fly, sqlite, sqlalchemy]
 related: Askeo.md, debugging.md
 
-## Production vs local schema drift
-- Production uses managed Postgres on Fly; local uses SQLite via `DATABASE_URL=sqlite:///./workout.db`.
-- `create_all()` only runs on local SQLite. **Never rely on it for production schema.**
-- If backend returns `500` on a query path that works locally, check production schema first.
-- Common culprit: `order` column expected by `Context.order` but not present in production.
+## Production database
 
-## Known schema fields to verify
-- `contexts`: id, user_id, name, description, equipment_tags, is_active, created_at, default_rest_seconds, **order**
-- `workout_templates`: id, user_id, context_id, name, type, **order**, created_at, default_rest_seconds, coach_rules
-- `exercise_entries`: id, user_id, template_id, exercise_library_id, name, sets_target, reps_target, start_weight, rest_seconds, **order**
+- **Production:** SQLite at `/app/workout.db` in the Fly.io container
+- The `backend/workout.db` (10.3MB, 1384 exercises) is copied to `/app/workout.db` by the Dockerfile
+- No PostgreSQL - the app uses SQLite via `DATABASE_URL=sqlite:///./workout.db`
+- The `[[mounts]]` in fly.toml is for `exercisedb_gifs` only (GIF files), not the database
 
-## Schema change pattern on Fly
-- Secure DB shell:
-  ```
-  fly ssh console -C 'python3 -c "import os; ..."' -a smartlift-api
-  ```
-- Use SQLAlchemy engine with `DATABASE_URL` from env:
-  ```
-  engine = create_engine(os.environ["DATABASE_URL"])
-  with engine.begin() as conn:
-      conn.execute(text("ALTER TABLE ... ADD COLUMN ..."))
-  ```
-- Check whether column exists first; `ALTER TABLE` will error on duplicate.
-- Observe production logs after migration:
-  ```
-  fly logs -a smartlift-api --no-tail
-  ```
+## Local database
 
-## SQLAlchemy quoting
-- `"order"` is a reserved keyword in Postgres. Always quote with `\"order\"` in raw SQL or use `Column("order", ...)` in models.
+- **Local dev:** SQLite at `workout.db` (repo root)
+- Default: empty (0 bytes) - not the productive database
+- To use the productive DB locally: `cp backend/workout.db workout.db` or set `DATABASE_URL=sqlite:///./backend/workout.db`
+- **Never use `workout.db` at repo root for production data** - it's a dev copy
+
+## Database files
+
+| File | Size | Purpose |
+|------|------|---------|
+| `backend/workout.db` | ~10.3MB | **Production database** - contains all exercises, users, workouts |
+| `workout.db` (repo root) | 0 bytes | Empty dev copy - do not use for production data |
+| `backend/exercise_v2.db` | ~10MB | Older copy (1359 exercises), not currently used |
+| `backend/exercisedb_data.json` | 13MB | ExerciseDB source file (read-only, do not modify) |
+
+## Schema changes
+
+- Schema changes require updating `backend/workout.db` locally, then redeploying
+- The Dockerfile copies `backend/` to `/app/`, so updated `backend/workout.db` gets deployed
+- No separate migration system - direct SQL updates + redeploy
+- `measurement_type` column: added via migration, values: `weight_reps | inverted_weight_reps | time_reps | reps_only | distance`
+
+## Sync endpoint
+
+- `POST /api/exercise-library/sync` re-seeds from `backend/exercisedb_data.json`
+- Sets `measurement_type='distance'` for cardio exercises (run, walk, bike, etc.)
+- Only affects new syncs - doesn't retroactively fix existing entries
 
 ## Change log
+
+- 2026-12-14 — Updated from Postgres to SQLite (actual production setup)
 - 2026-07-31 — Created from production DB column missing investigation

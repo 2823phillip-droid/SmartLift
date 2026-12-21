@@ -41,8 +41,9 @@ async function request(path: string, options: RequestInit = {}) {
     "Content-Type": "application/json",
     ...(options.headers as Record<string, string> | undefined),
   };
-  if (authToken) {
-    headers["Authorization"] = `Bearer ${authToken}`;
+  const token = authToken;
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
   }
 
   const makeRequest = async (attemptBase: string) => {

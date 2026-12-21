@@ -60,6 +60,7 @@ export interface ExerciseEntry {
   gif_url?: string | null;
   group_id?: string | null;
   is_compound?: boolean;
+  measurement_type?: string;
 }
 
 export interface WorkoutTemplate {

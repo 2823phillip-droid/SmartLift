@@ -81,6 +81,7 @@ export default function ActiveWorkoutScreen({
   const [draftWeight, setDraftWeight] = useState("");
   const autoExpandCompleteRef = useRef(false);
   const [draftReps, setDraftReps] = useState("");
+  const [draftTimeSeconds, setDraftTimeSeconds] = useState(0);
   const [draftEffort, setDraftEffort] = useState<number | null>(null);
   const [draftFormQuality, setDraftFormQuality] = useState<number>(0);
   const [notesMap, setNotesMap] = useState<Record<number, string>>({});
@@ -330,12 +331,14 @@ export default function ActiveWorkoutScreen({
           // Update draft weight for this exercise if it's the first exercise or expanded,
           // but only if the auto-expand hasn't completed yet (to avoid race condition).
           if ((exercise.id === expandedExerciseId || !expandedExerciseId) && !autoExpandCompleteRef.current) {
-            const displayWeight = getUnitsPreference() === "imperial"
-              ? Math.round(data.suggested_weight)
-              : Math.round(lbsToKg(data.suggested_weight));
-            setDraftWeight(String(displayWeight));
+            // For distance exercises, don't set a default weight - leave it blank
+            if (exercise.measurement_type !== 'distance') {
+              const displayWeight = getUnitsPreference() === "imperial"
+                ? Math.round(data.suggested_weight)
+                : Math.round(lbsToKg(data.suggested_weight));
+              setDraftWeight(String(displayWeight));
+            }
             setDraftReps(String(data.rep_floor));
-            console.log("[ActiveWorkoutScreen] Updated draft from progression:", displayWeight, "x", data.rep_floor);
           }
         }
       } catch (err) {
@@ -906,19 +909,40 @@ export default function ActiveWorkoutScreen({
       return true;
     }
 
-    if (!currentExercise || !draftWeight || !draftReps) {
-      setDebugMessage(`logSet early return: isLogging=${isLogging}, exercise=${!!currentExercise}, weight=${!!draftWeight}, reps=${!!draftReps}`);
+    if (!currentExercise) {
+      setDebugMessage(`logSet early return: no currentExercise`);
       return false;
+    }
+    const isDistance = currentExercise.measurement_type === 'distance';
+    if (isDistance) {
+      if (!draftWeight || !draftTimeSeconds) {
+        setDebugMessage(`logSet early return: distance requires distance and time, have distance=${!!draftWeight}, time=${!!draftTimeSeconds}`);
+        return false;
+      }
+    } else {
+      if (!draftWeight || !draftReps) {
+        setDebugMessage(`logSet early return: weight requires weight and reps, have weight=${!!draftWeight}, reps=${!!draftReps}`);
+        return false;
+      }
     }
     setIsLogging(true);
     const w = parseFloat(draftWeight);
-    const r = parseInt(draftReps, 10);
-    const units = getUnitsPreference();
-    const weightLbs = units === "imperial" ? w : kgToLbs(w);
+    // For distance: actual_weight = distance, actual_reps = time_seconds
+    // For weight: actual_weight = weight_lbs, actual_reps = reps
+    let actualWeight: number;
+    let actualReps: number | undefined;
+    if (isDistance) {
+      actualWeight = w; // distance in miles/km (no conversion)
+      actualReps = Math.round(draftTimeSeconds); // time in seconds
+    } else {
+      const units = getUnitsPreference();
+      actualWeight = units === "imperial" ? w : kgToLbs(w);
+      actualReps = parseInt(draftReps, 10);
+    }
     const suggestions = parseSetSuggestions(currentExercise);
     const existing = logs.filter((l: SetLog) => l.exercise_entry_id === currentExercise.id && !(l.is_warmup ?? false)).length;
     const setIndex = existing + 1;
-    console.warn(`[ActiveWorkoutScreen] logSet called for ${currentExercise.name}, setIndex=${setIndex}, weight=${weightLbs}, reps=${r}`);
+    console.warn(`[ActiveWorkoutScreen] logSet called for ${currentExercise.name}, setIndex=${setIndex}, weight=${actualWeight}, reps=${actualReps}`);
     const sugg = suggestions[setIndex - 1];
     const isExtraSet = addSetExerciseId === currentExercise.id;
     const nextTarget = getNextSetTarget(currentExercise);
@@ -961,8 +985,8 @@ export default function ActiveWorkoutScreen({
         set_index: setIndex,
         suggested_weight: sugg?.weight ?? suggestedWeightLbs,
         suggested_reps: sugg?.reps ?? nextTarget.reps,
-        actual_weight: weightLbs,
-        actual_reps: r,
+        actual_weight: actualWeight,
+        actual_reps: actualReps,
         effort: draftEffort ?? undefined,
         form_quality: draftFormQuality,
         notes: notesMap[currentExercise.id] || undefined,
@@ -1002,8 +1026,8 @@ export default function ActiveWorkoutScreen({
           exercise_library_id: currentExercise.exercise_library_id,
           session_id: sessionId,
           prev_set_data: {
-            weight: weightLbs,
-            reps: r,
+            weight: actualWeight,
+            reps: actualReps,
             set_index: setIndex,
           },
           is_set_target: true, // True for Set 2+ (current session) - don't increase weight mid-session
@@ -1045,8 +1069,8 @@ export default function ActiveWorkoutScreen({
           // Detect weight drop between sets and append acknowledgment
           const effortMatch = calcData.coaching_message?.match(/effort\s+(\d+)/);
           const currentEffort = draftEffort ?? (effortMatch ? Number(effortMatch[1]) : null);
-          if (prevSetWeight != null && weightLbs < prevSetWeight && weightLbs > 0) {
-            const dropLbs = prevSetWeight - weightLbs;
+          if (prevSetWeight != null && actualWeight < prevSetWeight && actualWeight > 0) {
+            const dropLbs = prevSetWeight - actualWeight;
             // Good drop: weight decreased and effort is in target range (4-7) or lower
             if (currentEffort != null && currentEffort <= 7) {
               updatedPrescription.coaching_message += `\n\nGood drop — went down ${Math.round(dropLbs)} lbs. `;
@@ -1149,7 +1173,10 @@ export default function ActiveWorkoutScreen({
     setNotesMap((prev) => ({ ...prev, [currentExercise.id]: "" }));
     if (!workoutIsDone) {
       if (updatedPrescription) {
-        setDraftWeight(String(Math.round(updatedPrescription.next_weight * 10) / 10));
+        // For distance exercises, don't set a default weight - leave it blank
+        if (currentExercise.measurement_type !== 'distance') {
+          setDraftWeight(String(Math.round(updatedPrescription.next_weight * 10) / 10));
+        }
         setDraftReps(String(updatedPrescription.next_reps));
         // Update the per-exercise prescription so the card shows the latest
         // coaching message after each set, not the pre-workout one.
@@ -1355,7 +1382,7 @@ export default function ActiveWorkoutScreen({
   };
 
   const isResting = restSeconds !== null && restSeconds > 0;
-  const canLog = Boolean(draftWeight) && Boolean(draftReps);
+  const canLog = Boolean(draftWeight) && (getCurrentExercise()?.measurement_type === 'distance' ? Boolean(draftTimeSeconds) : Boolean(draftReps));
 
   return (
     <div className="space-y-4 pb-4">
@@ -1760,9 +1787,11 @@ export default function ActiveWorkoutScreen({
                   }}
                   draftWeight={draftWeight}
                   draftReps={draftReps}
+                  draftTimeSeconds={draftTimeSeconds}
                   draftEffort={draftEffort}
                   onDraftWeightChange={setDraftWeight}
                   onDraftRepsChange={setDraftReps}
+                  onDraftTimeChange={setDraftTimeSeconds}
                   onDraftEffortChange={setDraftEffort}
                   draftFormQuality={draftFormQuality}
                   onDraftFormQualityChange={setDraftFormQuality}
@@ -1780,6 +1809,7 @@ export default function ActiveWorkoutScreen({
                   repCap={exerciseProgression[exercise.id]?.rep_cap}
                   shouldIncrease={exerciseProgression[exercise.id]?.should_increase}
                   isWarmupSet={warmupSetTypes[exercise.id] ?? false}
+                  lastSessionLogs={lastSessionByExercise[exercise.id] ?? []}
                 />
               );
             })}

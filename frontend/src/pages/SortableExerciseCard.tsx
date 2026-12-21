@@ -2,7 +2,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { useState } from "react";
 import { GripVertical } from "lucide-react";
 import type { ExerciseEntry, SetLog } from "../types";
-import { formatWeight, getUnitsPreference, weightInputPlaceholder } from "../utils/units";
+import { formatWeight, formatDistance, getUnitsPreference, weightInputPlaceholder, distanceInputPlaceholder } from "../utils/units";
 import { resolveMediaUrl } from "../api";
 import type { Prescription } from "../rules";
 
@@ -27,10 +27,14 @@ export interface SortableExerciseCardProps {
   onRestChange: (val: string) => void;
   draftWeight: string;
   draftReps: string;
+  draftTimeSeconds: number;
   draftEffort: number | null;
   onDraftWeightChange: (val: string) => void;
   onDraftRepsChange: (val: string) => void;
+  onDraftTimeChange: (val: number) => void;
   onDraftEffortChange: (val: number) => void;
+  /** Last session's set logs for this exercise (for distance summaries) */
+  lastSessionLogs?: { set_index: number; actual_weight: number; actual_reps: number; started_at?: string; effort?: number; form_quality?: number | null }[];
   draftFormQuality: number;
   onDraftFormQualityChange: (val: number) => void;
   showNotes: boolean;
@@ -69,10 +73,13 @@ export function SortableExerciseCard({
   onRestChange,
   draftWeight,
   draftReps,
+  draftTimeSeconds,
   draftEffort,
   onDraftWeightChange,
   onDraftRepsChange,
+  onDraftTimeChange,
   onDraftEffortChange,
+  lastSessionLogs,
   draftFormQuality,
   onDraftFormQualityChange,
   showNotes,
@@ -107,6 +114,25 @@ export function SortableExerciseCard({
     setEditWeight("");
     setEditReps("");
     setEditEffort(null);
+  };
+
+  // Build a "last session" summary for distance exercises
+  const buildDistanceSummary = (): string => {
+    if (!lastSessionLogs || lastSessionLogs.length === 0) return "";
+    const totalDistance = lastSessionLogs.reduce((sum, log) => sum + (log.actual_weight || 0), 0);
+    const totalTimeSeconds = lastSessionLogs.reduce((sum, log) => sum + (log.actual_reps || 0), 0);
+    if (totalDistance <= 0 || totalTimeSeconds <= 0) return "";
+    const units = getUnitsPreference();
+    const distanceDisplay = units === "metric"
+      ? `${(totalDistance / 1000).toFixed(1)} km`
+      : `${totalDistance.toFixed(1)} mi`;
+    const minutes = Math.floor(totalTimeSeconds / 60);
+    const seconds = totalTimeSeconds % 60;
+    const timeDisplay = `${minutes}:${seconds.toString().padStart(2, "0")}`;
+    // Pace: min per mile (imperial) or min per km (metric)
+    const paceMinutes = totalTimeSeconds / 60 / (units === "metric" ? totalDistance / 1000 : totalDistance);
+    const paceDisplay = `${paceMinutes.toFixed(1)} min/${units === "metric" ? "km" : "mi"}`;
+    return `Last time: ${distanceDisplay} in ${timeDisplay} · ${paceDisplay} avg pace`;
   };
 
   const commitEditSet = async () => {
@@ -212,7 +238,7 @@ export function SortableExerciseCard({
                 <div className="flex-1">
                   <div className="text-sm font-semibold text-slate-200 break-words">{exercise.name}</div>
                   <div className="text-[11px] text-slate-500 mt-0.5">
-                    {completed}/{displayTarget} sets · {formatWeight(suggestion?.next_weight ?? exercise.start_weight, getUnitsPreference())} × {suggestion?.next_reps ?? inferRepsTarget(exercise.is_compound ?? true)} reps target
+                    {completed}/{displayTarget} sets · {exercise.measurement_type === 'distance' ? `${formatDistance(suggestion?.next_weight ?? exercise.start_weight, getUnitsPreference())} distance target` : `${formatWeight(suggestion?.next_weight ?? exercise.start_weight, getUnitsPreference())} × ${suggestion?.next_reps ?? inferRepsTarget(exercise.is_compound ?? true)} reps target}`}
                   </div>
                 </div>
               </div>
@@ -299,17 +325,31 @@ export function SortableExerciseCard({
                             </button>
                           </div>
                           <div className="grid grid-cols-3 gap-2">
-                            <div>
-                              <div className="text-[10px] text-slate-500">Weight</div>
-                              <input
-                                type="number"
-                                step="0.1"
-                                inputMode="decimal"
-                                value={editWeight}
-                                onChange={(e) => setEditWeight(e.target.value)}
-                                className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
-                              />
-                            </div>
+                            {exercise.measurement_type === 'distance' ? (
+                              <div>
+                                <div className="text-[10px] text-slate-500">Distance</div>
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  inputMode="decimal"
+                                  value={editWeight}
+                                  onChange={(e) => setEditWeight(e.target.value)}
+                                  className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
+                                />
+                              </div>
+                            ) : (
+                              <div>
+                                <div className="text-[10px] text-slate-500">Weight</div>
+                                <input
+                                  type="number"
+                                  step="0.1"
+                                  inputMode="decimal"
+                                  value={editWeight}
+                                  onChange={(e) => setEditWeight(e.target.value)}
+                                  className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
+                                />
+                              </div>
+                            )}
                             <div>
                               <div className="text-[10px] text-slate-500">Reps</div>
                               <input
@@ -361,7 +401,7 @@ export function SortableExerciseCard({
                           </span>
                           <div className="flex items-center gap-2">
                             <span className="text-xs text-slate-300 font-semibold">
-                              {`${formatWeight(log.actual_weight ?? 0, getUnitsPreference())}`} × {log.actual_reps} reps
+                              {exercise.measurement_type === 'distance' ? formatDistance(log.actual_weight ?? 0, getUnitsPreference()) : `${formatWeight(log.actual_weight ?? 0, getUnitsPreference())} × ${log.actual_reps} reps`}
                               {log.effort != null && ` · E${log.effort}/10`}
                             </span>
                             <button
@@ -404,7 +444,11 @@ export function SortableExerciseCard({
                         : "Set Target"}
                     </div>
                     <div className="text-xs text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap">
-                      {exerciseLogs.length === 0 && suggestion.session_target ? suggestion.session_target : suggestion.coaching_message}
+                      {exercise.measurement_type === 'distance' && lastSessionLogs && lastSessionLogs.length > 0
+                        ? buildDistanceSummary()
+                        : exerciseLogs.length === 0 && suggestion.session_target
+                          ? suggestion.session_target
+                          : suggestion.coaching_message}
                     </div>
                     {suggestion.source === "local" && (
                       <div className="text-[10px] text-amber-500/80 mt-1 font-medium">Local fallback — session targets unavailable</div>
@@ -423,50 +467,102 @@ export function SortableExerciseCard({
                       </button>
                     )}
                     <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <input
-                          type="number"
-                          step="0.1"
-                          inputMode="decimal"
-                          enterKeyHint="next"
-                          value={draftWeight}
-                          onChange={(e) => onDraftWeightChange(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              const next = e.currentTarget.parentElement?.nextElementSibling?.querySelector("input");
-                              (next as HTMLInputElement | undefined)?.focus();
-                            }
-                          }}
-                          placeholder={`Weight (${weightInputPlaceholder(getUnitsPreference())})`}
-                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-50 focus:border-indigo-500 focus:outline-none"
-                        />
-                        <div className="text-[10px] text-slate-500 text-center mt-1 uppercase tracking-wider">Weight</div>
-                        <div className="text-[10px] text-slate-600 text-center mt-0.5">For unilateral exercises, log the heavier side</div>
-                      </div>
-                      <div>
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          enterKeyHint="go"
-                          value={draftReps}
-                          onChange={(e) => onDraftRepsChange(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              if (canLog && !isLogging) {
-                                onLogSet();
+                      {exercise.measurement_type === 'distance' ? (
+                        <div>
+                          <input
+                            type="number"
+                            step="0.01"
+                            inputMode="decimal"
+                            enterKeyHint="next"
+                            value={exercise.measurement_type === 'distance' && draftWeight === '0' ? '' : draftWeight}
+                            onChange={(e) => onDraftWeightChange(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                const next = e.currentTarget.parentElement?.nextElementSibling?.querySelector("input");
+                                (next as HTMLInputElement | undefined)?.focus();
                               }
-                            }
-                          }}
-                          placeholder="Reps"
-                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-50 focus:border-indigo-500 focus:outline-none"
-                        />
-                        <div className="text-[10px] text-slate-500 text-center mt-1 uppercase tracking-wider">Reps</div>
+                            }}
+                            placeholder={`Distance (${distanceInputPlaceholder(getUnitsPreference())})`}
+                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-50 focus:border-indigo-500 focus:outline-none"
+                          />
+                          <div className="text-[10px] text-slate-500 text-center mt-1 uppercase tracking-wider">Distance</div>
+                          <div className="text-[10px] text-slate-600 text-center mt-0.5">Distance for this round/set</div>
+                        </div>
+                      ) : (
+                        <div>
+                          <input
+                            type="number"
+                            step="0.1"
+                            inputMode="decimal"
+                            enterKeyHint="next"
+                            value={draftWeight}
+                            onChange={(e) => onDraftWeightChange(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                const next = e.currentTarget.parentElement?.nextElementSibling?.querySelector("input");
+                                (next as HTMLInputElement | undefined)?.focus();
+                              }
+                            }}
+                            placeholder={`Weight (${weightInputPlaceholder(getUnitsPreference())})`}
+                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-50 focus:border-indigo-500 focus:outline-none"
+                          />
+                          <div className="text-[10px] text-slate-500 text-center mt-1 uppercase tracking-wider">Weight</div>
+                          <div className="text-[10px] text-slate-600 text-center mt-0.5">For unilateral exercises, log the heavier side</div>
+                        </div>
+                      )}
+                      <div>
+                        {exercise.measurement_type === 'distance' ? (
+                          <>
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              enterKeyHint="go"
+                              value={Math.floor((draftTimeSeconds || 0) / 60) || ""}
+                              onChange={(e) => {
+                                const mins = Number(e.target.value) || 0;
+                                onDraftTimeChange(mins * 60);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  if (canLog && !isLogging) {
+                                    onLogSet();
+                                  }
+                                }
+                              }}
+                              placeholder="Min"
+                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-50 focus:border-indigo-500 focus:outline-none"
+                            />
+                            <div className="text-[10px] text-slate-500 text-center mt-1 uppercase tracking-wider">Time</div>
+                          </>
+                        ) : (
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            enterKeyHint="go"
+                            value={draftReps}
+                            onChange={(e) => onDraftRepsChange(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                if (canLog && !isLogging) {
+                                  onLogSet();
+                                }
+                              }
+                            }}
+                            placeholder="Reps"
+                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-50 focus:border-indigo-500 focus:outline-none"
+                          />
+                        )}
+                        <div className="text-[10px] text-slate-500 text-center mt-1 uppercase tracking-wider">
+                          {exercise.measurement_type === 'distance' ? 'Time (min)' : 'Reps'}
+                        </div>
                       </div>
                     </div>
 
-                    {!isWarmupSet && (
+                    {!isWarmupSet && exercise.measurement_type !== 'distance' && (
                     <div className="space-y-1.5">
                       <label className="text-xs text-slate-500 uppercase tracking-widest font-semibold">
                         Effort {draftEffort !== null ? `${draftEffort}/10` : "—"}
@@ -492,30 +588,54 @@ export function SortableExerciseCard({
 
                     <div className="space-y-1.5">
                       <label className="text-xs text-slate-500 uppercase tracking-widest font-semibold">
-                        Form Quality
+                        {exercise.measurement_type === 'distance' ? 'Session Effort' : 'Form Quality'}
                       </label>
                       <div className="grid grid-cols-3 gap-1.5">
-                        {[
-                          { value: 0, label: "Clean" },
-                          { value: 1, label: "Struggled" },
-                          { value: 2, label: "Broke" },
-                        ].map(({ value, label }) => (
-                          <button
-                            key={value}
-                            onClick={() => onDraftFormQualityChange(value)}
-                            className={`py-2.5 text-xs font-bold rounded-xl border transition-all ${
-                              draftFormQuality === value
-                                ? value === 0
-                                  ? "bg-emerald-600 border-emerald-500 text-white"
-                                  : value === 1
-                                  ? "bg-amber-600 border-amber-500 text-white"
-                                  : "bg-rose-600 border-rose-500 text-white"
-                                : "border-slate-700 text-slate-400 hover:border-slate-600 hover:text-slate-300"
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        ))}
+                        {exercise.measurement_type === 'distance' ? (
+                          [
+                            { value: 0, label: "Easy" },
+                            { value: 1, label: "Moderate" },
+                            { value: 2, label: "Hard" },
+                          ].map(({ value, label }) => (
+                            <button
+                              key={value}
+                              onClick={() => onDraftFormQualityChange(value)}
+                              className={`py-2.5 text-xs font-bold rounded-xl border transition-all ${
+                                draftFormQuality === value
+                                  ? value === 0
+                                    ? "bg-emerald-600 border-emerald-500 text-white"
+                                    : value === 1
+                                    ? "bg-amber-600 border-amber-500 text-white"
+                                    : "bg-rose-600 border-rose-500 text-white"
+                                  : "border-slate-700 text-slate-400 hover:border-slate-600 hover:text-slate-300"
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))
+                        ) : (
+                          [
+                            { value: 0, label: "Clean" },
+                            { value: 1, label: "Struggled" },
+                            { value: 2, label: "Broke" },
+                          ].map(({ value, label }) => (
+                            <button
+                              key={value}
+                              onClick={() => onDraftFormQualityChange(value)}
+                              className={`py-2.5 text-xs font-bold rounded-xl border transition-all ${
+                                draftFormQuality === value
+                                  ? value === 0
+                                    ? "bg-emerald-600 border-emerald-500 text-white"
+                                    : value === 1
+                                    ? "bg-amber-600 border-amber-500 text-white"
+                                    : "bg-rose-600 border-rose-500 text-white"
+                                  : "border-slate-700 text-slate-400 hover:border-slate-600 hover:text-slate-300"
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))
+                        )}
                       </div>
                     </div>
 

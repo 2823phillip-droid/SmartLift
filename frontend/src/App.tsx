@@ -26,6 +26,7 @@ import AiTrainerScreen from "./pages/AiTrainerScreen";
 import RemindersScreen from "./pages/RemindersScreen";
 import CustomExerciseCreateScreen from "./pages/CustomExerciseCreateScreen";
 import ExerciseLibraryScreen from "./pages/ExerciseLibraryScreen";
+import CardioScreen from "./pages/CardioScreen";
 
 type View =
   | "home"
@@ -50,7 +51,8 @@ type View =
   | "reminders"
   | "ai_trainer"
   | "create_custom_exercise"
-  | "exercise_library";
+  | "exercise_library"
+  | "cardio";
 
 const tabRootToView: Record<Tab, View> = {
   home: "home",
@@ -77,13 +79,14 @@ const viewToTab: Record<View, Tab | null> = {
   signup: null,
   debug_log: "settings",
   questionnaire: null,
-  transition_history: "workouts",
+  transition_history: "history",
   custom_builder: "workouts",
-  timer: "home",
-  reminders: "home",
+  timer: "workouts",
+  reminders: "settings",
   ai_trainer: "ai_trainer",
-  create_custom_exercise: "workouts",
+  create_custom_exercise: "settings",
   exercise_library: "workouts",
+  cardio: "history",
 };
 
 export default function App() {
@@ -574,6 +577,7 @@ export default function App() {
               {view === "ai_trainer" && <AiTrainerScreen onBack={goBack} />}
               {view === "create_custom_exercise" && <CustomExerciseCreateScreen onBack={goBack} />}
               {view === "exercise_library" && <ExerciseLibraryScreen onBack={goBack} />}
+              {view === "cardio" && <CardioScreen />}
             </ErrorBoundary>
           </div>
         )}

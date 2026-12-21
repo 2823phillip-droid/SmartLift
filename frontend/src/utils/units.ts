@@ -52,6 +52,17 @@ export function weightInputPlaceholder(units: UnitsPreference): string {
   return units === "imperial" ? "lbs" : "kg";
 }
 
+export function distanceInputPlaceholder(units: UnitsPreference): string {
+  return units === "imperial" ? "miles" : "km";
+}
+
+export function formatDistance(value: number, units: UnitsPreference): string {
+  if (units === "imperial") {
+    return `${value.toFixed(2)} mi`;
+  }
+  return `${value.toFixed(2)} km`;
+}
+
 export function heightInputPlaceholder(units: UnitsPreference): string {
   return units === "imperial" ? "inches" : "cm";
 }

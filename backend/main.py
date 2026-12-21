@@ -2,7 +2,7 @@ from fastapi import FastAPI, Depends, HTTPException, Header, Request, Query, Upl
 from fastapi.responses import JSONResponse, FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, ConfigDict, field_validator, model_serializer
@@ -591,6 +591,7 @@ class ExerciseEntryOut(BaseModel):
     image_url: Optional[str] = None
     group_id: Optional[str] = None
     is_compound: Optional[bool] = None
+    measurement_type: Optional[str] = None
 
     @field_validator("name", mode="before")
     @classmethod
@@ -1592,13 +1593,27 @@ def list_exercises(db: Session = Depends(get_db), current_user: User = Depends(g
             is_compound=getattr(e.exercise_library, "is_compound", True) if e.exercise_library else True,
             gif_url=_normalize_gif_url(getattr(getattr(e, "exercise_library", None), "gif_url", None)),
             image_url=_normalize_gif_url(getattr(getattr(e, "exercise_library", None), "image_url", None)),
+            measurement_type=getattr(e.exercise_library, "measurement_type", None) if e.exercise_library else None,
         )
         for e in entries
     ]
 
 @app.get("/api/templates/{template_id}/exercises", response_model=List[ExerciseEntryOut])
 def list_template_exercises(template_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    entries = db.query(ExerciseEntry).filter(ExerciseEntry.template_id == template_id, ExerciseEntry.user_id == current_user.id).order_by(ExerciseEntry.order).all()
+    entries = db.query(ExerciseEntry).filter(
+        ExerciseEntry.template_id == template_id,
+        ExerciseEntry.user_id == current_user.id
+    ).order_by(ExerciseEntry.order).all()
+    
+    # Build a map of exercise_library_id -> measurement_type
+    lib_ids = [e.exercise_library_id for e in entries if e.exercise_library_id is not None]
+    measurement_map = {}
+    if lib_ids:
+        libs = db.query(ExerciseLibrary.id, ExerciseLibrary.measurement_type).filter(
+            ExerciseLibrary.id.in_(lib_ids)
+        ).all()
+        measurement_map = {lib.id: lib.measurement_type for lib in libs}
+
     return [
         ExerciseEntryOut(
             id=e.id,
@@ -1619,6 +1634,7 @@ def list_template_exercises(template_id: int, db: Session = Depends(get_db), cur
             is_compound=getattr(e.exercise_library, "is_compound", True) if e.exercise_library else True,
             gif_url=_normalize_gif_url(getattr(getattr(e, "exercise_library", None), "gif_url", None)),
             image_url=_normalize_gif_url(getattr(getattr(e, "exercise_library", None), "image_url", None)),
+            measurement_type=measurement_map.get(e.exercise_library_id),
         )
         for e in entries
     ]
@@ -3037,6 +3053,25 @@ def calculate_progression(
             "is_compound": exercise.is_compound if hasattr(exercise, "is_compound") else None,
             "movement_type": exercise.movement_type if hasattr(exercise, "movement_type") else None,
         }
+        # Check if this is a distance-based exercise (running, cycling, etc.)
+        # Distance exercises don't use weight-based progression - skip model_picker
+        if hasattr(exercise, "measurement_type") and exercise.measurement_type == "distance":
+            # Get phase from block_state if available
+            phase = None
+            if isinstance(block_state, BlockState) and block_state and block_state.phase:
+                phase = str(block_state.phase)
+            return ProgressionCalculateResponse(
+                rep_floor=8,
+                rep_cap=10,
+                increment=5,
+                suggested_weight=0,
+                should_increase=False,
+                block_mode=block_mode,
+                block_phase=phase or "unknown",
+                is_block_complete=False,
+                next_reps=10,
+                coaching_message="",
+            )
     
     # Get history from payload or DB
     history = payload.history
@@ -4588,6 +4623,21 @@ def _do_session_targets(payload: SessionTargetRequest, db: Session, current_user
             ExerciseLibrary.id == exercise_entry.exercise_library_id
         ).first()
         if not exercise:
+            continue
+        
+        # Skip distance exercises - no weight-based progression needed
+        if hasattr(exercise, "measurement_type") and exercise.measurement_type == "distance":
+            targets.append(SessionTargetResponse(
+                exercise_id=exercise_entry.id,
+                exercise_name=exercise.name,
+                suggested_weight=0,
+                rep_floor=8,
+                rep_cap=10,
+                next_reps=10,
+                coaching_message="",
+                block_mode=block_mode,
+                session_target="",
+            ))
             continue
         
         # Get set logs for this exercise
