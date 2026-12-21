@@ -6,6 +6,22 @@ Format: DATE | FILE | TYPE | SUMMARY
 
 ---
 
+## 2026-12-21
+
+| Date | File | Type | Summary |
+|---|---|---|---|
+| 2026-12-21 | `memory-index.md` | rewritten | Replaced the 21KB knowledge dump with a 78-line map: current state, roles, bootstrap order, file purposes, sources of truth, gotchas, process, archive list. |
+| 2026-12-21 | `PHASE_2_BLUEPRINT.md`, `AskeoWorking.txt`, `ReleaseNotes/` | moved | Archived to `docs/archive/`. |
+| 2026-12-21 | `check_run_details.py`, `check_run_exercises.py` | moved | Moved to `scripts/`. |
+| 2026-12-21 | `workout.db` | replaced | Root copy replaced with a symlink to `backend/workout.db` (single source). |
+| 2026-12-21 | `TODO.md` | updated | Current State refreshed to HEAD 0410b52 / build index-Co7Yv1Qg.js / release 8b2e015; removed the 2026-11-02 accomplishments log (moved to session-log.md). |
+| 2026-12-21 | `memory/session-log.md` | updated | Added 2026-11-02 credentials/WireGuard/DB/backup entry. |
+| 2026-12-21 | `memory/session-lifecycle.md` | updated | Repointed to memory-index.md; local single-machine sync audit; removed macbook/Linux rows. |
+| 2026-12-21 | `PERSONA.md`, `CONTEXT.md`, `Askeo.md`, `BUGS.md`, `FEATURE-REQUESTS.md`, `RELEASE-NOTES.md` | updated | Added purpose lines; Askeo retitled as architecture reference; CONTEXT refreshed. |
+| 2026-12-21 | `memory/README.md` | updated | Added session-lifecycle and session-log to catalog; repointed to memory-index.md. |
+
+---
+
 ## 2026-10-07
 
 | Date | File | Type | Summary |

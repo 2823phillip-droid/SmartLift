@@ -1,24 +1,24 @@
 # Session Lifecycle — Askeo/Workout-Logger
 
-Mandatory envelope every Hermes session follows. Not optional. Governed by `MEMORY-INDEX.md` §Session Lifecycle.
+Mandatory envelope every Hermes session follows. Not optional. Governed by `memory-index.md` §Session Lifecycle.
 
 ## Start of session (before any work)
 
-1. Read bootstrap: `CONTEXT.md`, `PROJECT.md`, `TODO.md`, `MEMORY-INDEX.md` (in that order). Already in Usage rules §1.
+1. Read bootstrap: `CONTEXT.md`, `PROJECT.md`, `TODO.md`, `memory-index.md` (in that order). Already in Usage rules §1.
 2. **Run sync audit** — check 6 items, report results to user before doing any work:
 
    | Check | Command | Expected |
    |-------|---------|----------|
-   | Linux git status | `cd ~/workout-logger && git status` | clean, up to date with origin/master |
-   | Mac git status | `ssh macbook 'cd ~/workout-logger && git status'` | clean, up to date with origin/master |
-   | Both at same commit | compare `git rev-parse HEAD` on both | identical hash |
-   | Backend reachable | `curl -s https://askeo.fit/healthz` | `{"status":"ok"}` |
-   | Frontend dist on Mac | check `frontend/ios/App/App/public/assets/index-*.js` exists | matches latest `frontend/dist/` |
-   | No stale root files | `ls *.tsx *.py` at repo root on Mac | no matches |
+   | Repo clean | `cd ~/Projects/askeo/repo && git status` | clean, up to date with origin/master |
+   | Backend reachable | `curl -s https://smartlift-api.fly.dev/healthz` | OK |
+   | Frontend dist current | check `frontend/ios/App/App/public/assets/index-*.js` exists | matches latest build |
+   | No stale root files | `ls *.tsx *.py` at repo root | no matches |
+   | Local DB current | `readlink -f workout.db` points at `backend/workout.db` | same file |
+   | Index HEAD current | `git log -1 --format=%h` | matches memory-index.md |
 
    If anything is dirty, flag it explicitly. Decide: fix it now, or document why it's pending.
 
-3. Update `MEMORY-INDEX.md` status line to actual HEAD if it changed.
+3. Update `memory-index.md` status line to actual HEAD if it changed.
 4. Establish a clear goal. If none exists (e.g. "look at logs"), establish one before acting.
 
 ## During session
@@ -31,16 +31,16 @@ Mandatory envelope every Hermes session follows. Not optional. Governed by `MEMO
 ## End of session (before saying "ready for you to test" or similar)
 
 9. **Run sync audit again** — same 6 checks. If anything is dirty, either clean it up or explicitly tell the user what's pending and why.
-10. **Update `MEMORY-INDEX.md` status line** to actual current HEAD if it changed.
+10. **Update `memory-index.md` status line** to actual current HEAD if it changed.
 11. **Report final state to user** — what changed, what's committed, what's deployed (or not), what's still pending. The user should never have to ask "what state are we in?"
-12. **Never end with uncommitted tracked changes on either machine.** If something can't be committed (needs user decision, needs more work), stash it and say so explicitly.
+12. **Never end with uncommitted tracked changes.** If something can't be committed (needs user decision, needs more work), stash it and say so explicitly.
 
 ## What this prevents
 
 - Uncommitted changes accumulating across sessions (the 5-file drift problem, Sept 18 2026)
 - Stale files appearing without anyone noticing (root `ActiveWorkoutScreen.tsx` was being compiled by Xcode)
-- "We thought we were synced but weren't" (Linux was 11 commits behind origin/master)
-- Documentation that doesn't match reality (MEMORY-INDEX.md status line pointing at wrong HEAD)
+- "We thought we were synced but weren't" (the Linux machine was 11 commits behind origin/master)
+- Documentation that doesn't match reality (memory-index.md status line pointing at wrong HEAD)
 - Sessions that leave the project in an untestable state without saying so
 
 ## What is NOT required
@@ -52,9 +52,9 @@ Mandatory envelope every Hermes session follows. Not optional. Governed by `MEMO
 
 ## How to use this at session start
 
-1. Read bootstrap: `CONTEXT.md`, `PROJECT.md`, `TODO.md`, `MEMORY-INDEX.md` (MEMORY-INDEX.md §Bootstrap order)
-2. **Read session log:** `/home/phillip2823/workout-logger/memory/session-log.md` — chronological record of sessions that changed project state. Read the most recent entry to understand current state + what's pending.
-3. Run sync audit (MEMORY-INDEX.md §Sync audit trail) — don't assume state from session log is current
+1. Read bootstrap: `CONTEXT.md`, `PROJECT.md`, `TODO.md`, `memory-index.md` (memory-index.md §Bootstrap order)
+2. **Read session log:** `/Users/phillipwalters/Projects/askeo/repo/memory/session-log.md` — chronological record of sessions that changed project state. Read the most recent entry to understand current state + what's pending.
+3. Run sync audit (memory-index.md §Sync audit trail) — don't assume state from session log is current
 4. If you need more detail on a specific past session, search the session DB via `session_search(query="...")` or read the reference file in this directory
 
 ## Known issues this process caught

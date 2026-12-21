@@ -1,6 +1,6 @@
 # Session Log — Askeo / Workout-Logger
 
-last_updated: 2026-09-18 (updated at end of each session)
+last_updated: 2026-11-02 (updated at end of each session)
 purpose: chronological record of Hermes sessions that changed project state. Read this to catch up on recent work before starting a new session.
 
 This file is the curated index. Full session transcripts are in the Hermes session DB and can be searched via `session_search(query="...")`. Individual session notes for debugging sessions are in `../.hermes/skills/software-development/smartlift-deploy-debug/references/` (97 session reference files as of 2026-09-18).
@@ -83,7 +83,7 @@ Each entry: DATE — goal (one line) → outcome, HEAD at end of session, key fi
 1. Read `MEMORY.md` (auto-injected — has pointer to this file)
 2. Read the most recent entry here to understand current state + what's pending
 3. If you need more detail on a specific past session, search the session DB or read the reference file
-4. Before starting work, run the sync audit (MEMORY-INDEX.md §Session Lifecycle) — don't assume state from this log is current
+4. Before starting work, run the sync audit (memory-index.md §Session Lifecycle) — don't assume state from this log is current
 5. When a session gets compacted (context compression), update this log with what was lost before the new session starts
 
 ---
@@ -155,3 +155,21 @@ cp dist/index.html public/index.html
 **Sync state:** Both machines at `0b98162`. Linux clean. Mac dirty (uncommitted index.html + public/). Origin/master at `0b98162`.
 
 **Files touched:** frontend/index.html, frontend/src/pages/SettingsScreen.tsx, frontend/src/pages/ActiveWorkoutScreen.tsx, frontend/src/rules.ts, frontend/ios/App/App.xcodeproj/project.pbxproj (read-only audit), Mac DerivedData (cleaned + rebuilt)
+
+---
+
+## 2026-11-02 — Credentials, WireGuard, production database, backups
+
+**Goal:** Set up production access and backup/security basics while continuing exercise-library work.
+
+**Outcome:** Setup items completed; DNS/Fly tunnel and direct Postgres connectivity issues remained at the time of the note.
+
+**What happened:**
+- LastPass set up with the production DATABASE_URL; lpass CLI installed at `/opt/homebrew/bin/lpass`.
+- WireGuard tunnel reset on the Mac Studio (new peer); Fly.io logged in with Google OAuth; `FLY_ACCESS_TOKEN` unset.
+- DNS did not resolve Fly.io hostnames (system DNS pointed at the router, 192.168.1.1); SSH to Fly via the tunnel worked; direct Postgres connections from the Mac Studio failed.
+- Confirmed 15 exercises with NULL auto-tag fields (stretching + squat variations); started the classification script.
+- Confirmed ability to query production logs; added a manual pg_dump backup process to `~/Projects/askeo/backups/`; `.gitignore` excludes `backups/`.
+- TODO.md updated with the backup process and dynamic warmup plan.
+
+**Known issues left:** DNS not resolving Fly.io hostnames; direct Postgres connections from the Mac Studio failing; classification in progress; dynamic warmup not started.

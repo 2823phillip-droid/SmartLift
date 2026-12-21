@@ -1,5 +1,7 @@
 # Active Bugs
 
+Purpose: active bugs only. Fixed bugs move to RELEASE-NOTES.md.
+
 Last updated: 2026-12-09
 
 ## UI Bugs
@@ -33,15 +35,31 @@ Last updated: 2026-12-09
 ### "Cannot save changes when trying to edit a set"
 - Frontend error when editing sets. PARTIALLY ADDRESSED (2026-11-02). Added validation error messages in SortableExerciseCard commitEditSet (weight/reps/effort validation now alerts user instead of silently returning). Still needs testing to identify any API-level failures.
 
-## Measurement Type Updates Needed
+### Measurement Type Updates Needed
 
 The following exercises in the library need their measurement_type updated:
 
-- **Running** — should be `distance`, currently uses default (Weight & Reps)
-- **Walking** — should be `distance`, currently uses default (Weight & Reps)
+- **Running** — should be `distance`, currently uses default (Weight & Reps) — FIXING
+- **Walking** — should be `distance`, currently uses default (Weight & Reps) — FIXING
 - **Assisted Pull-Up** — should be `inverted_weight_reps`, currently uses default (Weight & Reps)
 
 These need to be updated via the database or a new endpoint. The progression engine also needs to handle inverted weight (decrease instead of increase) and distance (increase distance over time).
+
+#### Distance-based cardio exercises identified:
+- run, run (equipment), backwards run, quick feet run, push to run, short stride run, wheel run
+- walking on incline treadmill, walking on stepmill
+- walk elliptical cross trainer, walk wave machine
+- stationary bike run v.3, stationary bike walk
+- ski ergometer, wind sprints
+
+The sync_exercise_library endpoint has been updated to set measurement_type='distance' for these exercises automatically. A migration script (backend/migration_measurement_type.py) is available to update existing database entries.
+
+#### Cardio Log Feature (NEW)
+Added cardio logging capability:
+- Backend: `POST/GET/DELETE /api/cardio` endpoints with auto-calculated pace
+- Frontend: CardioScreen with log form and history view
+- Home screen: Added "Cardio" button to quick-access cardio logging
+- Pace auto-calculated when both duration and distance are provided
 
 ---
 

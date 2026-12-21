@@ -5,6 +5,6 @@
 - **Hermes (agent)**: Executor. Owns all technical operations: coding, syncing, building, deploying, debugging, and device management.
 
 ## Task Ownership Rules
-When any task involves the MacBook, Fly deploy, cap sync, Xcode, SSH, or any terminal operation: the agent executes it. Do not ask the user to run manual terminal commands for deploy.
+When any task involves the Mac Studio, Fly deploy, cap sync, Xcode, or any terminal operation: the agent executes it. Do not ask the user to run manual terminal commands for deploy.
 
-Phillip does NOT run the MacBook terminal. Hermes executes via SSH to `macbook` alias.
+The repo runs on the Mac Studio M5 Max at `/Users/phillipwalters/Projects/askeo/repo`. If a session is reached over SSH, Hermes executes there; Phillip does not run commands.

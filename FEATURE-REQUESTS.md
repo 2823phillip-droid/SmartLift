@@ -1,5 +1,7 @@
 # Feature Requests
 
+Purpose: requested features and their status. Use BUGS.md for active defects.
+
 Last updated: 2026-12-09
 
 ## Progression
@@ -25,6 +27,24 @@ Last updated: 2026-12-09
 - Default progression is 5 lbs
 - Allow changing progression rate per exercise (e.g., 2.5 lbs for exercises that need smaller increments)
 
+### Adjustable progression parameters (user-tunable knobs)
+**Problem:** All progression parameters are hard-coded per block mode. Users ride whatever the coach decides with no ability to tune how progression works for their preferences.
+
+**Desired behavior:** Let users adjust how progression works via configurable parameters. Initially via global presets ("Conservative", "Aggressive", "Custom"), eventually with per-block sliders.
+
+**Parameters to expose (in order of priority):**
+1. **Weight increment** — override the default 3/5 lb increment per block (e.g., 2.5 lbs for smaller jumps, 10 lbs for aggressive)
+2. **Rep range** — override rep_floor/rep_cap per block (e.g., 6-8 throughout instead of block-specific ranges)
+3. **Progression style** — linear vs double vs undulating, as a user preference that affects how the model computes targets
+4. **Block duration** — how many weeks before auto-advance triggers (shorter/longer than defaults)
+5. **Load meter threshold** — user-adjustable auto-advance threshold per block (already exists as `coach_load_pct`, make it per-block and user-settable)
+6. **Starting weight offset** — tune the `_estimate_starting_weight` fallback (45/10 lb defaults)
+7. **Deload settings** — frequency (every N blocks) and severity (10%/20%/30% reduction)
+
+**Architecture:** A `ProgressionPreferences` model holding user overrides. `get_block_targets()` checks preferences before falling back to `BLOCK_REP_TARGETS`. Model_picker and auto-advance logic read from the same preferences. UI: presets first, per-block sliders later.
+
+**Status:** Backlog. Discuss scope before implementation.
+
 ## History / UI
 
 ### More prominent pre/post workout notes in history
@@ -46,3 +66,12 @@ Last updated: 2026-12-09
 - First measurement type: blood pressure
 - Should store readings with date/time for tracking over time
 - Consider other measurements: weight, heart rate, etc.
+
+## Settings / UX
+
+### Keep Screen Awake toggle
+- **Problem:** Work phone locks after 1 minute and user can't change the device settings. During workouts the screen keeps locking.
+- **Desired behavior:** A toggle in Settings ("Keep Screen Awake") that prevents the screen from sleeping while the app is in use. When enabled, the app uses the Screen Wake Lock API (or Capacitor native equivalent) to keep the display on.
+- **Platform:** iOS (Capacitor WebView) — use `navigator.wakeLock.request('screen')` with fallback handling.
+- **Persistence:** Save as a user setting (`keep_screen_awake`) so it survives app restarts.
+- **Status:** Backlog.

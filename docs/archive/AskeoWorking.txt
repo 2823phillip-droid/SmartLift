@@ -1,0 +1,192 @@
+Rest Timer Diagram
+
+
+
+                                        GLOBAL Settings                  
+                                               |
+                                               |
+             -------------------  -----------------------------------------
+             |                 |                        |                 |
+             |                 |                        |                 |
+             |                 \ <--- Broke             |                 \ <--- Broke 
+       Template Editor  Template Editor           Exercise Editor   Exercise Editor
+          Toggle Off      Toggle On                    Toggle Off       Toggle On
+
+
+Global rest timer updated
+   - Pushes out to everything still connectedt to it.
+   - All Templates Saved.
+      - The overridden values are saved too, but still have their original value because if the toggle is on, its cut off from the global timer.
+   - If the toggle is toggled to Off, and reconnected to the Global timer, it needs to do a pull and updated correctly, and then save the template again.
+
+
+
+
+
+
+
+
+
+
+
+-----------------------
+|Askeo                |
+|                     |
+|Back and Biecps      |
+| --------------------|
+| |   FOUNDATION     || 
+| --------------------|
+|  ET F C             |
+|---------------------|
+||   Barbell Deadlift||
+||   Session Targert ||
+||      Summary      ||
+||                   ||
+||   Weight  Reps    ||
+||   Effort          ||
+||   Form Qaulity    ||
+||-------------------||
+||-------------------||
+|| Other exercises   ||
+||-------------------||
+-----------------------
+
+-----------------------
+|Askeo                |
+|                     |
+|Back and Biecps      |
+| --------------------|
+| |   FOUNDATION     || 
+| --------------------|
+|  ET F C             |
+|---------------------|
+||   Barbell Deadlift||
+||   Session Targert ||
+||      Summary      ||
+||                   ||
+||   Weight  Reps    ||
+||   Effort          ||
+||   Form Qaulity    ||
+||-------------------||
+||-------------------||
+|| Settings Tab   ||
+||-------------------||
+-----------------------
+
+
+ET= Elapsed Timer
+F=Finish Button
+C=Cancel Button
+
+#
+Model_Picker=Foundation
+!
+Frontend loads - Calls model picker
+Frontend then calls Foundation model
+Frontend loads foundation active workout progression
+   Session Target
+      Still pulls backend last session for set 1, but uses Foundation model logic.
+      Need a way to determine if last session was foundational or something else.
+         If same model, run progression logic based off last weight and reps
+         If different, than the weight will likely need to change too. If the user did 100 lbs for 6 reps because last session was linear, than if this session is the session that goes to Foundational, and needs 8 reps, then weight will need to decrease. Need to figure that out.
+         Set 1
+            Session Target - Last session you did x weight for y reps. This session you will do x and y.
+            Weight - Matches Session target weight
+            Reps - Matches Session target reps
+   Set Target (for all sets except set 1)
+      Just uses Model_Picker logic to update notes, weight, and reps since this will just use the previous set data.
+
+
+
+Models (Foundation, Linear, Double, any other one)
+   So everything for the models is built here. Frontend just calls model picker, and model picker points to which model to use. then front end just calls the model for all information. Nothing static should be built in the front end. Flipping the model should be as easy as the Model_Picker replying to the call from the front end with any of the Models, and then the frontend produces the correct logic throughout. Notes, weight, and reps.
+
+Model_Picker Logic on rotating models.
+   Load Meter
+   Time
+   Number of Completed workouts
+   Manual Change by the user.
+#
+
+Logs:
+[Warning] [ActiveWorkoutScreen] Component rendering (index-Zi6q_cSh.js, line 75, x3)
+[Warning] [ActiveWorkoutScreen] Component rendering (index-Zi6q_cSh.js, line 75)
+[Warning] [ActiveWorkoutScreen] Component rendering (index-Zi6q_cSh.js, line 75)
+[Log] [WorkoutsScreen] contexts loaded – 5 (index-Zi6q_cSh.js, line 65)
+[Log] [WorkoutsScreen] templates loaded – 6 (index-Zi6q_cSh.js, line 65)
+[Warning] [ActiveWorkoutScreen] Component rendering (index-Zi6q_cSh.js, line 75)
+[Log] [ActiveWorkoutScreen] Fetching block state... (index-Zi6q_cSh.js, line 75)
+[Log] [ActiveWorkoutScreen] Block state response: (index-Zi6q_cSh.js, line 75)
+Object
+block_mode: "foundation"
+created_at: "2026-10-10T19:51:08.720259+00:00"
+id: 3
+phase: "foundation_1"
+phase_description: "Foundation 1 — This is where we build your base — movement quality, connective tissue strength, the fundamentals. And honestly, this isn'…"
+start_date: "2026-10-10T19:51:08.720252+00:00"
+updated_at: "2026-10-10T19:51:08.720260+00:00"
+week_number: 1
+Object Prototype
+[Log] [ActiveWorkoutScreen] Block state set: – "foundation" (index-Zi6q_cSh.js, line 75)
+[Warning] [ActiveWorkoutScreen] Component rendering (index-Zi6q_cSh.js, line 75)
+[Log] [ActiveWorkoutScreen] Fetching progression for – 1 – "exercises..." (index-Zi6q_cSh.js, line 75)
+[Log] [ActiveWorkoutScreen] Calculating for exercise 560 (Run (Treadmill)), library_id=1107 (index-Zi6q_cSh.js, line 75)
+[Warning] [ActiveWorkoutScreen] Component rendering (index-Zi6q_cSh.js, line 75)
+[Log] [ActiveWorkoutScreen] Calculate response for 560: – {rep_floor: 8, rep_cap: 10, increment: 5, …} (index-Zi6q_cSh.js, line 75)
+{rep_floor: 8, rep_cap: 10, increment: 5, suggested_weight: 0, should_increase: false, …}Object
+[Log] [ActiveWorkoutScreen] Updated draft from progression: – 0 – "x" – 8 (index-Zi6q_cSh.js, line 75)
+[Log] [ActiveWorkoutScreen] Progression data: – {560: Object} (index-Zi6q_cSh.js, line 75)
+{560: Object}Object
+[Warning] [ActiveWorkoutScreen] Component rendering (index-Zi6q_cSh.js, line 75, x2)
+[Log] [ActiveWorkoutScreen] lastSessionByExercise – {560: []} (index-Zi6q_cSh.js, line 75)
+[Warning] [ActiveWorkoutScreen] Component rendering (index-Zi6q_cSh.js, line 75)
+[Log] [ActiveWorkoutScreen] Fetching session targets... (index-Zi6q_cSh.js, line 75)
+[Log] [ActiveWorkoutScreen] Session targets received: – 1 – "exercises" (index-Zi6q_cSh.js, line 75)
+[Log] [ActiveWorkoutScreen] auto-expand – 0 – "x" – 10 – "source:" – "backend" (index-Zi6q_cSh.js, line 75)
+[Warning] [ActiveWorkoutScreen] Component rendering (index-Zi6q_cSh.js, line 75, x6)
+End Log:
+
+
+
+
+Today, we're continuing at 140 lbs for 10 reps.
+
+The goal of Foundation is to hit 10 reps on ALL sets at the SAME weight, with effort ~6 on the first set. Let's build consistency at 140."
+[Log] [ActiveWorkoutScreen] Set logged — calcData coaching_message: – "Last set: 140 lbs × 10 reps E-10. Stay at 140 lbs — hit this next set at the same weight. Target: 10 reps.↵↵That first set felt heav…" (index-DLVAQm-y.js, line 73)
+"Last set: 140 lbs × 10 reps E-10. Stay at 140 lbs — hit this next set at the same weight. Target: 10 reps.
+
+That first set felt heavy (effort 10). 1 targets effort ~6 on the first set. If you want to build comfort at this weight, stay at 140.0 and aim for effort ~6 before we increase next session."
+[Warning] [ActiveWorkoutScreen] Updated progression after set 1: weight=140, reps=10 (index-DLVAQm-y.js, line 73)
+[Warning] [ActiveWorkoutScreen] Component rendering (index-DLVAQm-y.js, line 73, x26)
+[Warning] [ActiveWorkoutScreen] Component rendering (index-DLVAQm-y.js, line 73)
+[Warning] [ActiveWorkoutScreen] Component rendering (index-DLVAQm-y.js, line 73, x6)
+
+Last Summary Given (2026-10-30)
+Done. Updated all three documents to reflect the current state:
+
+MEMORY-INDEX.md:
+- Updated HEAD to 72ca366
+- Labeled Phase 5 as COMPLETE — LATEST KNOWN GOOD POINT
+- Documented all completed implementation tasks
+- Added LATEST KNOWN GOOD POINT section with test instructions
+
+TODO.md:
+- Updated Current State section with Phase 5 completion
+- Rewrote Foundation Phase Logic Work section as COMPLETE
+- Added all implementation tasks as completed
+- Documented architecture for reusability
+- Added LATEST KNOWN GOOD POINT section
+
+progression_tasks.md:
+- Updated Foundation Phase Logic Redesign as COMPLETE
+- Updated all design requirements, implementation tasks, message examples
+- Added LATEST KNOWN GOOD POINT section
+
+Summary:
+- All Phase 5 Foundation logic redesign work is complete
+- Session target + Set 2+ messaging working correctly
+- Architecture supports easy reuse for other phases
+- Frontend decoupled from phase logic
+- Label: LATEST KNOWN GOOD POINT at commit 72ca366
+
+You can test for a few days and report any bugs. When you're ready to move to Hypertrophy, we just need to create the Hypertrophy model with its params and the frontend will work automatically.

@@ -1,11 +1,14 @@
 # TODO
-last_updated: 2026-11-27
+last_updated: 2026-12-21
+
+Purpose: roadmap and phase plan. Architecture detail belongs in memory/progression-glossary.md; decisions belong in memory/decisions.md; session history belongs in memory/session-log.md. The "What We Just Learned" and "Architecture Decision" sections are reference notes, not plan items.
 
 ## Current State (as of this update)
 
-- **Git HEAD:** `96bb12f` — "docs: update MEMORY-INDEX status to 45c5868, document session targets UnboundLocalError fix"
-- **Build:** Nov 1, synced to iOS at `frontend/ios/App/App/public/assets/index-DzR_LrvL.js`
-- **Deploy status:** Backend deployed to Fly (commits through `96bb12f`). Health OK.
+- **Git HEAD:** `0410b52` — "deploy: version info" (2026-12-14)
+- **Build:** Dec 15, synced to iOS at `frontend/ios/App/App/public/assets/index-Co7Yv1Qg.js`
+- **Release:** 8b2e015 (2026-12-14, cardio logging entry)
+- **Deploy status:** Backend on Fly (smartlift-api); verify health before deploying.
 - **Progression system:** Phase 4 COMPLETE, Phase 5 Foundation logic redesign COMPLETE. All changes deployed:
   - Foundation 2 removed — single 6-week foundation phase with 60% load threshold
   - Linear baseline removed as block mode (Strength A/B/C implement linear progression)
@@ -314,6 +317,7 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [ ] End-to-end testing from Xcode (user testing)
 - [ ] Any tuning the user wants after testing
   - Foundation phase: only increase weight if all sets logged effort ≤7. If any set is 8+, hold weight (too heavy to progress)
+  - First set of a new session should use the last set's weight from the previous session (not re-derive from history)
 
 ## Exercise Library Enhancements
 
@@ -333,6 +337,25 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [ ] Frontend reuses CustomExerciseCreateScreen component with initial values passed as props
 
 **UX note:** Show inherited attributes pre-selected so user can see what they're getting and adjust. No blocking warning popup — just a small note "Cloned from <Exercise Name> — review attributes below."
+
+### Workout Cloning / Exercise Variants
+- [ ] Clone a workout or exercise variant (e.g., assisted dip machine) with GIF copied
+- [ ] Allow relabeling the cloned variant (e.g., "Gym A Assisted Dip", "Gym B Assisted Dip")
+- [ ] Support multiple gyms or similar machines with different weight setups — each gets its own variant entry
+- [ ] Build a dynamic routine system where you can slot in the specific variant of an exercise per gym/context
+- [ ] Variant picker: when building a routine, choose which variant of an exercise to use (defaults to primary, swapable per workout)
+
+**Rationale:** User goes to multiple gyms with different equipment. Need to clone the exercise (with GIF) and label it per gym/machine, then build routines that can swap in the right variant depending on where they are.
+
+### Live Workout Exercise Swap
+- [ ] During a live workout, allow swapping the current exercise for another (variant or different exercise)
+- [ ] If swapping to a variant of the same movement (e.g., Assisted Dip Gym A → Assisted Dip Gym B), carry over logged set history to the new variant
+- [ ] If swapping to a completely different exercise, drop the logged sets for the old exercise (clean slate)
+- [ ] Swap UI: tap a swap button on the exercise card, pick from similar exercises or variants
+- [ ] Variant-aware swap: if the exercise has variants (variant_of/parent_exercise_id), show those first in the swap picker
+- [ ] After swap, the new exercise inherits the set count/progression state appropriately
+
+**Rationale:** Machine taken, different gym, or just want to switch — user shouldn't have to end the workout and recreate it. The variant system from the previous section enables this: you clone the exercise per gym/machine, and during the workout you swap to whichever variant is available.
 
 ### Image Upload for Custom Exercises
 
@@ -476,42 +499,7 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ---
 
-## Today's Accomplishments (2026-11-02)
-
-**LastPass & Credentials:**
-- Set up LastPass with production DATABASE_URL (stored as "SmartLift Production DATABASE_URL", Password type)
-- lpass CLI installed at `/opt/homebrew/bin/lpass`, login works
-
-**WireGuard & DNS:**
-- Reset WireGuard tunnel on Mac Studio (created new peer `interactive-PhillipacStudio-...`)
-- Logged into Fly.io with Google OAuth (`fly auth login`)
-- Unset `FLY_ACCESS_TOKEN` to use new access token
-- flyctl agent running, WireGuard tunnel up (utun interfaces), but DNS not resolving Fly.io hostname
-- DNS issue: system DNS pointing to local router (`192.168.1.1`), not Fly.io DNS
-- SSH to Fly.io works (via tunnel), but direct Postgres connections from Mac Studio failing
-- Can run commands inside SSH session to access production Postgres
-
-**Production Database:**
-- Confirmed 15 exercises with NULL auto-tag fields (stretching exercises + squat variations)
-- Started classification script for those exercises (background process)
-- Confirmed ability to query user logs in production for troubleshooting
-- Added backup process:
-  - Store backups in `~/Projects/askeo/backups/` on Mac Studio
-  - Manual `pg_dump` before and after changes
-  - Fly.io Postgres is unmanaged — no automated backups
-
-**Documentation:**
-- Updated TODO.md with backup process, dynamic warmup feature, and today's accomplishments
-- Created backup directory: `~/Projects/askeo/backups/`
-- Updated `.gitignore` to exclude `backups/`
-
-**Current Status:**
-- WireGuard tunnel up, flyctl agent running, but DNS not resolving
-- SSH to Fly.io works, can access production Postgres via SSH
-- 15 exercises with NULL auto-tag fields identified, classification in progress
-- Ready to add warmup exercises and start dynamic warmup feature tomorrow
-
----
+## Future work (unbuilt)
 
 - [ ] Web interface (workout builder, progression view, exercise library, routine management)
 - [ ] Apple Watch companion (quick logging, rest timer, current set)

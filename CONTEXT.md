@@ -1,5 +1,7 @@
 # Active Context
-last_updated: 2026-10-05
+last_updated: 2026-12-21
+
+Purpose: the live task and next actions for the current session. Rewrite this file when the task changes; if the Current Task below does not match what you are doing right now, the latest user message wins.
 
 Updated when work in progress changes.
 

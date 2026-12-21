@@ -1,5 +1,6 @@
-# Askeo Architecture / "Index"
+# Askeo — Architecture Reference
 last_updated: 2026-10-07
+purpose: Stack, endpoints, data model, and operational gotchas. The agent map is memory-index.md; use this file for architecture detail, not for the project plan.
 
 ## Stack
 - Backend: FastAPI + SQLAlchemy 2.0 + Pydantic v2

@@ -1,7 +1,23 @@
 # Release Notes
 
+Purpose: shipped release notes, newest first. Testers check this before testing a new build to see what changed.
+
 Each release section lists the fixes and changes included in that build.
 Testers: check this before testing a new build to see what changed.
+
+---
+
+## Release 8b2e015 — 2026-12-14
+
+### New Feature: Cardio Logging
+- Added `/api/cardio` endpoints (POST, GET, DELETE) for logging cardio workouts
+- Auto-calculates pace (min/mile) when both duration and distance are provided
+- CardioScreen UI: log form with type/duration/distance/notes, history view
+- Home screen: added "Cardio" quick-access button
+- measurement_type='distance' now auto-set for cardio exercises on sync
+
+### Fixes
+- Running/Walking exercises now properly tagged as distance-based cardio
 
 ---
 
