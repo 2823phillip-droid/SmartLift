@@ -7,6 +7,15 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (2) — 2026-12-23 (TestFlight)
+- Brings TestFlight up to the code previously only running on the Xcode-connected
+  device: distance/cardio and `measurement_type` backend changes, plus the
+  current frontend bundle (`index-BBvjcpGP.js`).
+- Backend deployed at commit `edfe366`; `scripts/deploy.py` pipeline green.
+- `CURRENT_PROJECT_VERSION` bumped 1 -> 2; `ITSAppUsesNonExemptEncryption=false`
+  added to avoid repeat export-compliance prompts.
+- Headless Release archive + `xcodebuild -exportArchive` upload succeeded.
+
 ## Release 8b2e015 — 2026-12-14
 
 ### New Feature: Cardio Logging
