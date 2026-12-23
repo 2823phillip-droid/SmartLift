@@ -1,6 +1,6 @@
 # Session Log — Askeo / Workout-Logger
 
-last_updated: 2026-11-02 (updated at end of each session)
+last_updated: 2026-12-23 (updated at end of each session)
 purpose: chronological record of Hermes sessions that changed project state. Read this to catch up on recent work before starting a new session.
 
 This file is the curated index. Full session transcripts are in the Hermes session DB and can be searched via `session_search(query="...")`. Individual session notes for debugging sessions are in `../.hermes/skills/software-development/smartlift-deploy-debug/references/` (97 session reference files as of 2026-09-18).
@@ -8,6 +8,23 @@ This file is the curated index. Full session transcripts are in the Hermes sessi
 ## Format
 
 Each entry: DATE — goal (one line) → outcome, HEAD at end of session, key files touched, known issues left for next session.
+
+---
+
+## 2026-12-23 — TestFlight distribution of current local build
+
+**Goal:** Bring the TestFlight build up to the code running on the Xcode-connected device.
+
+**Outcome:** Done. TestFlight build 1.0 (2) reached "Testing" and went straight to testers without another Beta App Review; both devices now run the same bundle.
+
+**What happened:**
+- `scripts/deploy.py` pipeline green: backend deployed at `edfe366` (was `27c9e1c`), frontend rebuilt to `index-BBvjcpGP.js`, `npx cap sync ios` run.
+- `CURRENT_PROJECT_VERSION` 1 -> 2 and `ITSAppUsesNonExemptEncryption=false` in Info.plist; no repeat export-compliance prompt.
+- Headless Release archive (`Askeo-1.0-2.xcarchive`) + `xcodebuild -exportArchive` upload succeeded; simulator build green.
+- Build 1.0 (2) added to the external TestFlight group -> "Testing" (subsequent build of version 1.0, no full review).
+- Documentation audit and checkpoint: CONTEXT.md, MEMORY-INDEX.md, TODO.md, RELEASE-NOTES.md, BUGS.md, BUILD-NOTES.md.
+
+**Known issues left:** Active bugs listed in BUGS.md (including Assisted Pull-Up `inverted_weight_reps`); no build blockers.
 
 ---
 

@@ -68,3 +68,21 @@ Each entry records what a build did, so we know what each one contains without d
   - Exercise list displays resolved rest time (not DB value)
   - Debug logging removed from resolveRest()
 - **Verified:** Exercise list shows correct rest times (override=75, global=30) when global timer changed
+
+### Build `BBvjcpGP` — 2026-12-23
+- **Commit:** `edfe366` (backend deployed) / `a932a11` (build-info); source delta
+  mostly `b9116e8` (measurement_type + distance/cardio) and `b52ecc7` (elapsed
+  timer fix)
+- **Minified:** YES (932KB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 1 -> 2; TestFlight build 1.0 (2)
+- **What changed:**
+  - Cardio Log feature: `/api/cardio` endpoints, CardioScreen, Home "Cardio"
+    button, pace calculation, Recent Logs
+  - `measurement_type='distance'` for distance-based cardio exercises;
+    `backend/migration_measurement_type.py`; distance input on workout cards,
+    template editor and history
+  - Elapsed timer fix for non-AMRAP workouts
+  - `ITSAppUsesNonExemptEncryption=false` in Info.plist
+- **Verified:** `scripts/deploy.py` pipeline green, simulator BUILD SUCCEEDED,
+  release archive + `xcodebuild -exportArchive` upload succeeded, build 1.0 (2)
+  reached "Testing" in TestFlight without another Beta App Review

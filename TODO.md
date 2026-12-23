@@ -1,14 +1,16 @@
 # TODO
-last_updated: 2026-12-21
+last_updated: 2026-12-23
 
 Purpose: roadmap and phase plan. Architecture detail belongs in memory/progression-glossary.md; decisions belong in memory/decisions.md; session history belongs in memory/session-log.md. The "What We Just Learned" and "Architecture Decision" sections are reference notes, not plan items.
 
 ## Current State (as of this update)
 
-- **Git HEAD:** `0410b52` — "deploy: version info" (2026-12-14)
-- **Build:** Dec 15, synced to iOS at `frontend/ios/App/App/public/assets/index-Co7Yv1Qg.js`
-- **Release:** 8b2e015 (2026-12-14, cardio logging entry)
-- **Deploy status:** Backend on Fly (smartlift-api); verify health before deploying.
+- **Git HEAD:** see `git log -1` (last doc checkpoint 2026-12-23)
+- **Build:** Dec 23, `frontend/ios/App/App/public/assets/index-BBvjcpGP.js`
+- **Release:** TestFlight build 1.0 (2), status "Testing" (2026-12-23); backend
+  deployed at `edfe366`
+- **Deploy status:** Backend on Fly (smartlift-api); `/healthz` returns ok;
+  `scripts/deploy.py` owns the pipeline.
 - **Progression system:** Phase 4 COMPLETE, Phase 5 Foundation logic redesign COMPLETE. All changes deployed:
   - Foundation 2 removed — single 6-week foundation phase with 60% load threshold
   - Linear baseline removed as block mode (Strength A/B/C implement linear progression)

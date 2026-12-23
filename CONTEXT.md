@@ -6,17 +6,18 @@ Purpose: the live task and next actions for the current session. Rewrite this fi
 Updated when work in progress changes.
 
 ## Current Task
-TestFlight distribution of the current local build. The Xcode-run device had newer code than the TestFlight build (1.0 (1), `index-C31xOAIx.js`). Deployed the latest backend, rebuilt the frontend, synced iOS, bumped to build 1.0 (2), and uploaded a Release archive to App Store Connect (`Askeo-1.0-2.xcarchive`, bundle `index-BBvjcpGP.js`). User now adds build 1.0 (2) to TestFlight groups.
+TestFlight distribution is current. The Xcode-run device had newer code than the TestFlight build (1.0 (1), `index-C31xOAIx.js`); deployed the latest backend, rebuilt the frontend, synced iOS, bumped to build 1.0 (2), and uploaded a Release archive (`Askeo-1.0-2.xcarchive`, bundle `index-BBvjcpGP.js`). Build 1.0 (2) was added to the external group and went straight to **Testing** without a new review; the second device now has the update.
 
 ## Completed
-- Full documentation audit and rewrite (PROJECT.md, deploy.md, MEMORY-INDEX.md)
-- All references to Linux server / MacBook SSH removed from docs
-- `scripts/deploy.py` confirmed as full local 7-stage pipeline
-- iOS bundle verified in `frontend/ios/App/App/public/assets/` — current
+- `scripts/deploy.py` pipeline green: backend deployed at `edfe366`, frontend rebuilt, `npx cap sync ios` run.
+- `CURRENT_PROJECT_VERSION` 1 -> 2; `ITSAppUsesNonExemptEncryption=false` added to Info.plist.
+- Headless Release archive + `xcodebuild -exportArchive` upload succeeded; simulator build green.
+- Build 1.0 (2) reached "Testing" in TestFlight; testers notified / second device updated.
+- Docs checkpointed and pushed; working tree clean.
 
 ## Next Actions
-- In App Store Connect: wait for build 1.0 (2) to finish processing, then add it to the TestFlight internal group (instant) or external group (Beta App Review if required). Notify testers so the second device gets the new bundle.
-- After testing: address any bugs found, continue the app
+- Address any bugs found in device testing.
+- For the next update, keep `MARKETING_VERSION` at 1.0 and bump only `CURRENT_PROJECT_VERSION`; subsequent builds of this version skip Beta App Review.
 
 ## Notes
 - Knowledge hierarchy documented in `MEMORY-INDEX.md`; always read it before starting work.

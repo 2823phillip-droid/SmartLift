@@ -6,6 +6,18 @@ Format: DATE | FILE | TYPE | SUMMARY
 
 ---
 
+## 2026-12-23
+
+| Date | File | Type | Summary |
+|---|---|---|---|
+| 2026-12-23 | `CONTEXT.md`, `MEMORY-INDEX.md`, `TODO.md` | updated | Current state refreshed: TestFlight build 1.0 (2) "Testing", backend `edfe366`, bundle `index-BBvjcpGP.js`, head convention changed to "master HEAD (see git log -1)". |
+| 2026-12-23 | `RELEASE-NOTES.md` | corrected | Cardio logging / distance / measurement_type / elapsed timer work correctly attributed to `b9116e8` and `b52ecc7`, shipped in build 1.0 (2); `8b2e015` was only a deploy/version-info commit. |
+| 2026-12-23 | `BUGS.md` | updated | Shipped cardio/distance items removed from active bugs; only Assisted Pull-Up `inverted_weight_reps` remains. |
+| 2026-12-23 | `BUILD-NOTES.md` | updated | Added build `BBvjcpGP` entry with commit, bundle, changes and verification. |
+| 2026-12-23 | `memory/session-log.md` | updated | Added 2026-12-23 TestFlight distribution entry. |
+
+---
+
 ## 2026-12-21
 
 | Date | File | Type | Summary |

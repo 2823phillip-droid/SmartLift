@@ -2,7 +2,7 @@
 
 last_verified: 2026-12-23
 head: master HEAD (see git log -1); last doc checkpoint 2026-12-23
-release: 8b2e015 (2026-12-14, cardio logging entry)
+release: TestFlight build 1.0 (2), 2026-12-23 (deploy commit edfe366 / a932a11); previous checkpoint 8b2e015
 deploy: Fly app smartlift-api — verify with curl -s https://smartlift-api.fly.dev/healthz
 stack: FastAPI + SQLAlchemy backend, Vite + React + TypeScript frontend, Capacitor iOS
 
