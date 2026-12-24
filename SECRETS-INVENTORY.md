@@ -26,7 +26,7 @@ this file records names, locations and recovery notes only.
 | Item | Holds |
 |---|---|
 | `Askeo/App Store Connect Hermes API` | Active **Admin** ASC API key `X4CVUC5G52` (the only active key), Issuer ID, Team ID, and attachment `att-4443843193097268278-69922` (`AuthKey_X4CVUC5G52.txt`, byte-identical to the working `.p8`). Drives `scripts/upload-testflight.sh`. |
-| `Askeo/Fly smartlift-api Secrets` | `DATABASE_URL`, `CORS_ORIGINS`, `OPENROUTER_API_KEY`, `NOUS_API_KEY`, `ADMIN_BOOTSTRAP_SECRET` (captured from the running machine's env). |
+| `Askeo/Fly smartlift-api Secrets` | `DATABASE_URL`, `CORS_ORIGINS`, `OPENROUTER_API_KEY`, `ADMIN_BOOTSTRAP_SECRET`. `NOUS_API_KEY` is recorded as RETIRED — unset from Fly with the ADR-017 bundled-AI removal. |
 | `Askeo/Fly askeo-meal-planner-api Secrets` | `DATABASE_URL`, `APP_ENCRYPTION_KEY`, `APP_SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CREDENTIALS_JSON`, `CALENDAR_OAUTH_SUCCESS_URL`, `FRONTEND_URL`. |
 | `Askeo/SmartLift Production DATABASE_URL` | Legacy single-item copy of the production Postgres URL (pre-dates the Fly backfill). |
 | `Askeo/Askeo`, `Askeo/SmartLift` | Pre-existing account items. |

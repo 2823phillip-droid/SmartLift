@@ -6,7 +6,7 @@ Purpose: the live task and next actions for the current session. Rewrite this fi
 Updated when work in progress changes.
 
 ## Current Task
-Code review remediation of the Askeo Fitness codebase (findings in `CODE-REVIEW.md`). Work proceeds in commit → push → deploy → verify batches. **Items 1-5 of the ordered fix plan are complete and deployed; item 6 is next.** Item 5 changed the web bundle, so on-device testing needs a fresh TestFlight archive/upload before the user can exercise the fixes.
+Code review remediation of the Askeo Fitness codebase (findings in `CODE-REVIEW.md`). Work proceeds in commit → push → deploy → verify batches. **Items 1-5 of the ordered fix plan are complete and deployed; item 6 is in progress.** TestFlight build 1.0 (3) shipped the item 5 bundle and the user confirmed the tabs work on device. Item 6 batch 1 (bundled-AI removal) is done; MCP integration remains under discussion.
 
 ## Completed (2026-12-24)
 - Four independent reviews (progression engine, FastAPI layer, frontend, engineering posture) written up in `CODE-REVIEW.md` with an ordered 6-item fix plan and per-batch verification notes.

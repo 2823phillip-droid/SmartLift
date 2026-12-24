@@ -50,10 +50,12 @@ gateway; how far write tools go. **Decided (ADR-017):** the entire bundled
 LLM-backed AI surface is removed — endpoints, models, secrets, and UI — so
 MCP is the only AI path. Removal inventory in `memory/decisions.md`.
 
-**Status:** Backlog — no implementation until the build is approved. Also
-tracked as the UI/backend removal task (ADR-016 + ADR-017). Scope caution:
-session targets, the FOUNDATION pill, `get_coach_state`, and
-`coaching_message` are deterministic progression features and stay.
+**Status:** Build 1.0 (3) approved and shipped, so the implementation gate
+is lifted; the bundled-AI removal (ADR-016 + ADR-017) is complete. MCP remains
+under discussion — open questions: OAuth vs token first, one server per app vs
+a shared gateway, how far write tools go. Scope caution: session targets, the
+FOUNDATION pill, `get_coach_state`, and `coaching_message` are deterministic
+progression features and stay.
 
 ## Progression
 

@@ -291,6 +291,21 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       confirmed or skipped, so the popup is reachable. The advancement-check
       endpoint also excludes warmup sets.
 - [ ] 6. ADR-016/ADR-017 AI removal and MCP integration.
+      **Batch 1 (bundled-AI removal, complete):** removed the entire LLM-backed
+      surface in one reviewed change per ADR-017. Backend (~1,100 lines):
+      `/api/coach/chat`, `/api/coach/health`, `/api/ai-coach/*`,
+      `/api/admin/coach-costs*`, their schemas, `_estimate_coach_cost`, the
+      tool-call validator, `CoachUsageLog` / `AiCoachConversation` /
+      `AiCoachMessage` models, and `COACH_MODEL`. Frontend (564 lines):
+      `AiTrainerScreen`, the `ai_trainer` tab/view mappings, the "Ask the
+      Coach" block in `PreWorkoutScreen`, and the five AI API helpers;
+      `httpx`/`asyncio` stay for Google tokeninfo and the request timeout.
+      `NOUS_API_KEY` unset from Fly. Added `test_ai_removal.py` guarding both
+      the removed routes and the deterministic keep-list (`/api/coach/state`,
+      `/api/coach/session-targets`, `/api/trainer/generate`,
+      `/api/coach-messages`, `AITrainerAdjustment`).
+      **Remaining for item 6:** MCP server integration (spec still "under
+      discussion" in FEATURE-REQUESTS.md).
 
 Progress on these items is recorded here; no item is checked until verified by
 a real test/build run.
