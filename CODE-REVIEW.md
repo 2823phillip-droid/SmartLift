@@ -202,7 +202,7 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       retires them.
 - [ ] 4. Unify progression state + prescription contract; make the picker's
       output authoritative; delete dead engines duplicate code.
-      **In progress (two batches done, deployed):** deload now cycles back to
+      **In progress (three batches done, deployed):** deload now cycles back to
       hypertrophy; `strength_peak` selects StrengthCModel and `deload` selects
       MaintenanceModel; MaintenanceModel deloads from the most recent weight;
       `is_block_complete` guards None and mirrors phase thresholds; auto-advance
@@ -214,10 +214,18 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       phases; both local mappings and the local 7-phase advance sequence
       (which could reach the removed `foundation_2`) are gone; stale 1-5 effort
       comment corrected to 1-10.
-      **Remaining:** effort-scale thresholds in `rules.py` (defaults still
-      tuned for a 5-point scale), the incomplete transition matrix, and dead
-      code (seven copy-pasted compute() bodies, unreachable `is_set_target`
-      branches, orphaned models, the second engine in rules.py).
+      Third batch (ADR-018): `backend/effort.py` is the single source of truth
+      for effort — easy 1-4, moderate 5-8, hard 9-10, with too-easy 1-3 and
+      too-hard 10 as messaging-only extremes. All 1-5-era magic numbers in
+      `rules.py`, `progression.py` and `main.py` replaced (including
+      `compute_load`'s effort/4 scoring, missing-effort coercion, seven model
+      gates, autoregulation and phase evaluation); rule defaults now
+      `hard=8` / `easy=4`; `BLOCK_EFFORT_TARGETS` added with Foundation 6 and
+      other blocks unchanged pending tuning; 21 boundary tests added and
+      1-5-era test fixtures updated to 9.
+      **Remaining:** the incomplete transition matrix, and dead code (seven
+      copy-pasted compute() bodies, unreachable `is_set_target` branches,
+      orphaned models, the second engine in rules.py).
 - [ ] 5. Fix units with one conversion contract; typed API responses; fix
       `is_warmup`, `sets_target`/`rest_seconds`, effect deps, popup.
 - [ ] 6. ADR-016/ADR-017 AI removal and MCP integration.
@@ -262,3 +270,6 @@ a real test/build run.
 - Item 4 second batch: `3239533` (phase normalization), `73d5d06` (deploy).
   40 backend tests pass, frontend build exit 0, deploy health + smoke OK,
   `/api/version` shows `3239533`, CI green.
+- Item 4 third batch: `7118da8` (1-10 effort bands, ADR-018),
+  `13d438d` (deploy). 61 backend tests pass, frontend build exit 0, deploy
+  health + smoke OK, `/api/version` shows `7118da8`, CI green on both commits.

@@ -381,6 +381,42 @@ secrets) rather than piecemeal.
 
 ---
 
+## ADR-018 — Effort uses a 1-10 scale with easy 1-4 / moderate 5-8 / hard 9-10
+
+Status: accepted
+Date: 2026-12-24
+Tags: [progression, effort, rules, backend]
+
+**Context:** The app originally recorded effort on a 1-5 scale, then switched
+to 1-10 (the UI's 1-10 effort buttons), but 1-5-era thresholds survived across
+`rules.py`, `progression.py` and `main.py` — e.g. `hard_effort_threshold=4`,
+`easy_effort_threshold=2`, `effort / 4 * 50`, `effort <= 3` gates. The same
+column was read on different scales by the two engines. Target effort ~6 is a
+Foundation-phase parameter, not an app-wide constant.
+
+**Options considered:**
+1. Keep 1-5 and convert UI input
+2. Keep the scattered 1-10 comparisons but tune them by hand
+3. Centralize one non-overlapping 1-10 band definition and use it everywhere
+
+**Decision:** Option 3. Canonical bands for logic: easy 1-4, moderate 5-8,
+hard 9-10. "Too easy" (1-3) and "too hard" (10) are messaging-only extremes,
+not separate classifications — overlapping labels are fine in prose but
+ambiguous in `if/elif` chains. `backend/effort.py` owns `effort_band`,
+`is_easy`/`is_moderate`/`is_hard`, the extremes, `normalize_effort` (missing
+values become neutral 5), and the threshold constants. Decisions still combine
+effort with reps and form quality; RPE subjectivity is not encoded in finer
+bands. Per-block target effort lives in `progression.BLOCK_EFFORT_TARGETS`;
+Foundation stays 6 and other blocks are explicit knobs, unchanged until tuned.
+
+**Consequence:** One place to retune effort semantics; no more divergent
+scales. Legacy 1-5 test fixtures were updated to 9 (hard). Rule-engine
+defaults become `hard_effort_threshold=8` (used as "not hard") and
+`easy_effort_threshold=4`; `compute_load` scores effort out of 10 and a
+missing effort no longer down-weights a set by 7x.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -388,3 +424,4 @@ secrets) rather than piecemeal.
 - 2026-08-06 — Added ADR-015 (agent deploy ownership)
 - 2026-12-23 — Added ADR-016 (retire in-app AI coach tab in favor of MCP)
 - 2026-12-23 — Added ADR-017 (no bundled AI; full removal inventory, MCP is the only AI path)
+- 2026-12-24 — Added ADR-018 (1-10 effort bands: easy 1-4 / moderate 5-8 / hard 9-10)
