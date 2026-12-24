@@ -2936,7 +2936,6 @@ class FoundationModel:
         week_number: int = 1,
         reps_target: int | None = None,
         increment: int | None = None,
-        context: dict | None = None,
         phase: str | None = None,
     ) -> dict:
         """
@@ -2955,7 +2954,6 @@ class FoundationModel:
         inc = _effective_increment(increment if increment is not None else base_increment)
         
         top_set = _get_top_set(history)
-        is_set_target = context.get("is_set_target", False) if context else False
         exercise_name = exercise.get("name", "this exercise") if isinstance(exercise, dict) else getattr(exercise, "name", "this exercise")
         
         if not top_set:
@@ -3005,11 +3003,6 @@ class FoundationModel:
             held = True
             next_weight = weight
             next_reps = reps_target_val
-        elif is_set_target and reps < rep_floor:
-            held = True
-            status = "hard"
-            next_weight = weight
-            next_reps = reps
         elif is_hard(effort):
             # Foundation: no max effort — hold weight, but keep rep target in range
             held = True
@@ -3036,24 +3029,6 @@ class FoundationModel:
         should_increase = next_weight > weight
         
         # Set 2+ coaching message: reference previous set performance + progression guidance
-        if is_set_target:
-            if should_increase:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Great work — we're increasing to {next_weight:.0f} lbs. "
-                    f"Foundation: stay in the {rep_floor}-{rep_cap} rep range, RPE 4-6, no max effort. "
-                    f"Focus on form and slow eccentrics."
-                )
-            else:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Stay at {next_weight:.0f} lbs — aim for {rep_cap} reps next set. "
-                    f"Foundation: double progression means we hit the top of the range before adding weight. "
-                    f"RPE 4-6, no max effort, focus on form and slow eccentrics."
-                )
-        else:
-            # Set 1 (session target) keeps the phase-appropriate coaching message
-            pass  # coaching_message already set above for Foundation 1 or Foundation 2
         
         return {
             "suggested_weight": round(next_weight, 1),
@@ -3089,7 +3064,6 @@ class HypertrophyModel:
         week_number: int = 1,
         reps_target: int | None = None,
         increment: int | None = None,
-        context: dict | None = None,
         phase: str | None = None,
     ) -> dict:
         """
@@ -3104,7 +3078,6 @@ class HypertrophyModel:
         inc = _effective_increment(increment if increment is not None else base_increment)
         
         top_set = _get_top_set(history)
-        is_set_target = context.get("is_set_target", False) if context else False
         exercise_name = exercise.get("name", "this exercise") if isinstance(exercise, dict) else getattr(exercise, "name", "this exercise")
         
         if not top_set:
@@ -3150,11 +3123,6 @@ class HypertrophyModel:
             held = True
             next_weight = weight
             next_reps = reps_target_val
-        elif is_set_target and reps < rep_floor:
-            held = True
-            status = "hard"
-            next_weight = weight
-            next_reps = reps
         elif is_hard(effort):
             held = True
             status = "hard"
@@ -3178,24 +3146,7 @@ class HypertrophyModel:
         
         should_increase = next_weight > weight
         # Set 2+ coaching message: personalized based on actual performance
-        if is_set_target:
-            if should_increase:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Great work — we're increasing to {next_weight:.0f} lbs. "
-                    f"Hypertrophy: stay in the {rep_floor}-{rep_cap} rep range, focus on volume and time under tension. "
-                    f"Smaller increments (3 lbs) help smooth progression — control the weight through the full range of motion."
-                )
-            else:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Stay at {next_weight:.0f} lbs — aim for {rep_cap} reps next set. "
-                    f"Hypertrophy: double progression means we hit the top of the range before adding weight. "
-                    f"Focus on the mind-muscle connection and controlled eccentrics."
-                )
-        else:
-            # Set 1 (session target) keeps the phase-appropriate coaching message
-            coaching_message = "Hypertrophy block — volume focus for muscle growth. Work in the 10-12 rep range, and only increase weight when you can hit 12 reps with good form. Metabolic stress and time under tension are the priorities. Smaller increments (3 lbs) help smooth progression."
+        coaching_message = "Hypertrophy block — volume focus for muscle growth. Work in the 10-12 rep range, and only increase weight when you can hit 12 reps with good form. Metabolic stress and time under tension are the priorities. Smaller increments (3 lbs) help smooth progression."
 
         return {
             "suggested_weight": round(next_weight, 1),
@@ -3231,7 +3182,6 @@ class StrengthAModel:
         week_number: int = 1,
         reps_target: int | None = None,
         increment: int | None = None,
-        context: dict | None = None,
         phase: str | None = None,
     ) -> dict:
         """
@@ -3246,7 +3196,6 @@ class StrengthAModel:
         inc = _effective_increment(increment if increment is not None else base_increment)
         
         top_set = _get_top_set(history)
-        is_set_target = context.get("is_set_target", False) if context else False
         exercise_name = exercise.get("name", "this exercise") if isinstance(exercise, dict) else getattr(exercise, "name", "this exercise")
         
         if not top_set:
@@ -3292,11 +3241,6 @@ class StrengthAModel:
             held = True
             next_weight = weight
             next_reps = reps_target_val
-        elif is_set_target and reps < rep_floor:
-            held = True
-            status = "hard"
-            next_weight = weight
-            next_reps = reps
         elif is_hard(effort):
             if reps <= rep_floor + 1:
                 held = True
@@ -3315,26 +3259,7 @@ class StrengthAModel:
         
         should_increase = next_weight > weight
         # Set 2+ coaching message: personalized based on actual performance
-        if is_set_target:
-            if should_increase:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Great work — we're increasing to {next_weight:.0f} lbs. "
-                    f"Strength Phase A: building toward heavier loads. Work in the {rep_floor}-{rep_cap} rep range "
-                    f"with a focus on mechanical tension. Increase weight when you hit the top of the range with solid form. "
-                    f"Heavier starting point than hypertrophy — your body is adapting to more demanding work."
-                )
-            else:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Stay at {next_weight:.0f} lbs — aim for {rep_cap} reps next set. "
-                    f"Strength Phase A: focus on mechanical tension and solid form. "
-                    f"If you can hit the top of the range consistently, we'll push the weight up. "
-                    f"Heavier loads require more recovery — prioritize sleep and nutrition."
-                )
-        else:
-            # Set 1 (session target) keeps the phase-appropriate coaching message
-            coaching_message = "Strength Phase A — building toward heavier loads. Work in the 8-10 rep range with a focus on mechanical tension. Increase weight when you hit the top of the range with solid form. Heavier starting point than hypertrophy — your body is adapting to more demanding work."
+        coaching_message = "Strength Phase A — building toward heavier loads. Work in the 8-10 rep range with a focus on mechanical tension. Increase weight when you hit the top of the range with solid form. Heavier starting point than hypertrophy — your body is adapting to more demanding work."
 
         return {
             "suggested_weight": round(next_weight, 1),
@@ -3370,7 +3295,6 @@ class StrengthBModel:
         week_number: int = 1,
         reps_target: int | None = None,
         increment: int | None = None,
-        context: dict | None = None,
         phase: str | None = None,
     ) -> dict:
         """
@@ -3385,7 +3309,6 @@ class StrengthBModel:
         inc = _effective_increment(increment if increment is not None else base_increment)
         
         top_set = _get_top_set(history)
-        is_set_target = context.get("is_set_target", False) if context else False
         exercise_name = exercise.get("name", "this exercise") if isinstance(exercise, dict) else getattr(exercise, "name", "this exercise")
         
         if not top_set:
@@ -3431,11 +3354,6 @@ class StrengthBModel:
             held = True
             next_weight = weight
             next_reps = reps_target_val
-        elif is_set_target and reps < rep_floor:
-            held = True
-            status = "hard"
-            next_weight = weight
-            next_reps = reps
         elif is_hard(effort):
             if reps <= rep_floor + 1:
                 held = True
@@ -3454,26 +3372,7 @@ class StrengthBModel:
         
         should_increase = next_weight > weight
         # Set 2+ coaching message: personalized based on actual performance
-        if is_set_target:
-            if should_increase:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Great work — we're increasing to {next_weight:.0f} lbs. "
-                    f"Strength Phase B: heavier loads, CNS adaptation. Working in the {rep_floor}-{rep_cap} rep range now. "
-                    f"Increase weight when you hit the top of the range with solid form. "
-                    f"Your nervous system is adapting to heavier work — prioritize recovery between sessions."
-                )
-            else:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Stay at {next_weight:.0f} lbs — aim for {rep_cap} reps next set. "
-                    f"Strength Phase B: heavier loads demand more from your CNS. "
-                    f"Focus on recovery between sessions — sleep and nutrition matter more here. "
-                    f"Solid form at this weight builds the foundation for heavier work."
-                )
-        else:
-            # Set 1 (session target) keeps the phase-appropriate coaching message
-            coaching_message = "Strength Phase B — heavier loads, CNS adaptation. Working in the 6-8 rep range now. Increase weight when you hit 8 reps with solid form. Your nervous system is adapting to heavier work — prioritize recovery between sessions."
+        coaching_message = "Strength Phase B — heavier loads, CNS adaptation. Working in the 6-8 rep range now. Increase weight when you hit 8 reps with solid form. Your nervous system is adapting to heavier work — prioritize recovery between sessions."
 
         return {
             "suggested_weight": round(next_weight, 1),
@@ -3510,7 +3409,6 @@ class MaintenanceModel:
         week_number: int = 1,
         reps_target: int | None = None,
         increment: int | None = None,
-        context: dict | None = None,
         phase: str | None = None,
     ) -> dict:
         """
@@ -3525,7 +3423,6 @@ class MaintenanceModel:
         inc = _effective_increment(increment if increment is not None else base_increment)
         
         top_set = _get_top_set(history)
-        is_set_target = context.get("is_set_target", False) if context else False
         exercise_name = exercise.get("name", "this exercise") if isinstance(exercise, dict) else getattr(exercise, "name", "this exercise")
         
         # Determine base weight from history (most recent weight)
@@ -3659,7 +3556,6 @@ def model_picker(
     week_number: int = 1,
     reps_target: int = None,
     increment: int = None,
-    is_set_target: bool = False,
 ) -> dict:
     """
     Determine progression targets for an exercise based on block state and history.
@@ -3675,7 +3571,6 @@ def model_picker(
         week_number: Current week number
         reps_target: Target reps for this exercise (optional, uses block default if not provided)
         increment: Weight increment in lbs (optional, uses block default if not provided)
-        is_set_target: True when computing for Set 2+ (has a seed set from this workout)
     
     Returns:
         Model prescription dict with:
@@ -3692,9 +3587,6 @@ def model_picker(
     elif block_mode is None:
         block_mode = "foundation"
     
-    # Build context dict for the model
-    context = {"is_set_target": is_set_target} if is_set_target else None
-    
     # Delegate to the appropriate model
     model = _get_model_for_block(block_mode)
     # Extract phase from block_state dict if available
@@ -3707,7 +3599,6 @@ def model_picker(
         week_number=week_number,
         reps_target=reps_target,
         increment=increment,
-        context=context,
         phase=phase,
     )
     return prescription
@@ -3729,7 +3620,6 @@ class StrengthCModel:
         week_number: int = 1,
         reps_target: int | None = None,
         increment: int | None = None,
-        context: dict | None = None,
         phase: str | None = None,
     ) -> dict:
         """
@@ -3744,7 +3634,6 @@ class StrengthCModel:
         inc = _effective_increment(increment if increment is not None else base_increment)
 
         top_set = _get_top_set(history)
-        is_set_target = context.get("is_set_target", False) if context else False
         exercise_name = exercise.get("name", "this exercise") if isinstance(exercise, dict) else getattr(exercise, "name", "this exercise")
 
         if not top_set:
@@ -3789,10 +3678,6 @@ class StrengthCModel:
             held = True
             next_weight = weight
             next_reps = reps_target_val
-        elif is_set_target and reps < rep_floor:
-            held = True
-            next_weight = weight
-            next_reps = reps
         elif is_hard(effort):
             # Near max effort — hold unless reps exceeded floor
             if reps >= rep_cap:
@@ -3821,25 +3706,7 @@ class StrengthCModel:
 
         should_increase = next_weight > weight
         # Set 2+ coaching message: personalized based on actual performance
-        if is_set_target:
-            if should_increase:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Great work — we're increasing to {next_weight:.0f} lbs. "
-                    f"Strength Peak: max effort phase, working in the {rep_floor}-{rep_cap} rep range. "
-                    f"This is where you push to your limits. Increase weight when you hit {rep_cap} reps with solid form. "
-                    f"Prioritize recovery — this is demanding work."
-                )
-            else:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Stay at {next_weight:.0f} lbs — aim for {rep_cap} reps next set. "
-                    f"Strength Peak: pushing to your limits. If you can hit {rep_cap} reps with solid form, we'll go heavier. "
-                    f"Prioritize recovery between sessions — this is the most demanding week of the cycle."
-                )
-        else:
-            # Set 1 (session target) keeps the phase-appropriate coaching message
-            coaching_message = "Strength Peak — max effort phase. Working in the 3-5 rep range. This is where you push to your limits. Increase weight when you hit 5 reps with solid form. Prioritize recovery — this is demanding work."
+        coaching_message = "Strength Peak — max effort phase. Working in the 3-5 rep range. This is where you push to your limits. Increase weight when you hit 5 reps with solid form. Prioritize recovery — this is demanding work."
 
         return {
             "suggested_weight": round(next_weight, 1),

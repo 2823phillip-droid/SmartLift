@@ -44,6 +44,19 @@ def test_model_picker_reads_legacy_block_state_dict():
     assert out["rep_cap"] == 8
 
 
+@pytest.mark.parametrize("mode", BLOCK_MODES)
+def test_model_picker_history_path_returns_full_prescription(mode):
+    """Every model must produce a coaching message with real history too."""
+    history = [
+        {"actual_weight": 100, "actual_reps": 10, "effort": 6,
+         "form_quality": 0, "completed_at": None},
+    ]
+    out = p.model_picker(EXERCISE, history, block_mode=mode)
+    assert set(out) == PRESCRIPTION_KEYS
+    assert out["coaching_message"]
+    assert out["suggested_weight"] > 0
+
+
 def test_model_picker_with_history_produces_a_weight():
     history = [
         {"actual_weight": 135, "actual_reps": 10, "effort": 6,
