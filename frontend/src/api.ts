@@ -455,62 +455,6 @@ export const api = {
   getAiCoachMessages: (conversationId: number) =>
     request(`/ai-coach/conversations/${conversationId}/messages`),
 
-  nextPrescription: (data: {
-    start_weight: number;
-    reps_target: number;
-    sets_target: number;
-    rest_seconds: number;
-    progression_type: string;
-    history: Array<{
-      actual_weight: number;
-      actual_reps: number;
-      effort?: number | null;
-      rir?: number | null;
-      is_seeded?: boolean;
-      completed_at?: string | null;
-      form_quality?: number | null;
-      set_index?: number | null;
-    }>;
-    is_compound?: boolean;
-    linear_increment?: number;
-    double_increment?: number;
-    double_success_threshold?: number;
-    estimated_1rm?: number | null;
-    percentage_of_1rm?: number;
-    pct_increment_success?: number;
-    pct_decrement_fail?: number;
-    force_deload?: boolean;
-    deload_volume_factor?: number;
-    deload_intensity_factor?: number;
-    hard_effort_threshold?: number;
-    easy_effort_threshold?: number;
-    ai_progression_sensitivity?: number | null;
-    ai_volume_tolerance?: number | null;
-    ai_recovery_multiplier?: number | null;
-    ai_preferred_rir?: number | null;
-    ai_stress_fatigue_adjustment?: number | null;
-    ai_calibrated_1rm?: number | null;
-    current_phase?: string | null;
-    custom_phase_order?: string[] | null;
-    exercise_entry_id?: number | null;
-    exercise_name?: string | null;
-    routine_name?: string | null;
-    seed_set?: {
-      actual_weight: number;
-      actual_reps: number;
-      effort?: number | null;
-      rir?: number | null;
-      is_seeded?: boolean;
-      completed_at?: string | null;
-      form_quality?: number | null;
-      set_index?: number | null;
-    } | null;
-  }) =>
-    request("/rules/next-prescription", {
-      method: "POST",
-      body: JSON.stringify(data),
-    }),
-
   getAlgorithmState: (exerciseEntryId: number) =>
     request(`/rules/algorithm-state/${exerciseEntryId}`),
 
