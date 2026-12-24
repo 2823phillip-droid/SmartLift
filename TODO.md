@@ -503,6 +503,18 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
+- [ ] Remove all bundled AI features (ADR-016 + ADR-017): `AiTrainerScreen`
+      and `ai_trainer` tab mapping, `/api/coach/chat`, `/api/coach/health`,
+      `/api/ai-coach/*`, `/api/admin/coach-costs*`, `CoachUsageLog` /
+      `AiCoachConversation` / `AiCoachMessage`, and the `NOUS_API_KEY` /
+      `COACH_MODEL` secrets. Keep deterministic coaching features (session
+      targets, FOUNDATION pill, `get_coach_state`, `coaching_message`),
+      `/api/trainer/generate`, and `/api/coach-messages`. One reviewed
+      backend + UI + secrets change; no code until the build is approved.
+- [ ] MCP server for bring-your-own AI (per product): Streamable HTTP `/mcp`,
+      scoped personal access token, read-only tools first; see
+      FEATURE-REQUESTS.md → AI / Integrations. Under discussion, no code
+      until the build is approved.
 - [ ] Web interface (workout builder, progression view, exercise library, routine management)
 - [ ] Apple Watch companion (quick logging, rest timer, current set)
 - [ ] Custom videos for missing exercises (see GIF/Video Creation section)

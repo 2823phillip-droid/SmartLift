@@ -4,6 +4,57 @@ Purpose: requested features and their status. Use BUGS.md for active defects.
 
 Last updated: 2026-12-09
 
+## AI / Integrations
+
+### MCP server for bring-your-own AI (under discussion)
+
+**Idea:** skip building a bundled AI chat UI in the apps; expose an MCP
+server per product so the user's own AI (Claude, Grok, a local model, …)
+connects as the client. No in-app AI tab for the meal planner; Askeo
+Fitness already has `AiTrainerScreen` + `/api/coach/chat`,
+`/api/ai-coach/conversations`, and `/api/admin/coach-costs`; **ADR-016
+decides this tab gets pulled**, so MCP replaces it rather than sitting
+alongside it. Consistent with ADR-010 (AI is a pure interface layer; the
+backend stays deterministic and owns generation).
+
+**Sketch:**
+- Remote MCP over Streamable HTTP at `/mcp` on each existing Fly app
+  (`askeo.fit`, `mealplanner.askeo.fit`), official Python `mcp` SDK /
+  FastMCP mounted alongside FastAPI — no new database or LLM billing.
+- Auth is the crux: start with a per-user, revocable, scope-limited
+  personal access token issued in Settings ("Connect your AI"), passed as
+  `Authorization: Bearer`; reuse `get_current_user_dep` so every tool call
+  is stamped with `user_id`. Add OAuth 2.1 + PKCE / dynamic client
+  registration later if a client requires it.
+- Tools are thin, task-shaped wrappers over existing endpoints, not a 1:1
+  mirror: e.g. `get_workout_history`, `get_session_detail`,
+  `get_progression_state`, `list_exercises`, `create_template` for Askeo;
+  `list_recipes`, `get_recipe_nutrition`, `get_meal_plan`,
+  `get_shopping_list`, `apply_tag` for the meal planner.
+- Read-only tools first; writes explicit and typed, with a per-token audit
+  log, rate limits, and no destructive bulk tools.
+
+**Example requests:** "how have I been progressing?", "what kind of routine
+should I do for X?", "build me a routine", "modify a routine". Tool mapping:
+`get_progression_state` (block mode, week, load%) +
+`get_workout_history` / `get_exercise_progress` (backend-computed trends,
+the AI narrates them) for the first question; `list_exercises`,
+`get_profile`, `list_templates`, `get_progression_state` for advice; and
+`create_template` / `update_template` for building or modifying a routine.
+Consistent with ADR-010: the AI chooses structure and explains, while the
+backend's deterministic generator and template endpoints do the actual
+work — no second generator behind MCP.
+
+**Open questions:** OAuth vs token first; one server per app vs a shared
+gateway; how far write tools go. **Decided (ADR-017):** the entire bundled
+LLM-backed AI surface is removed — endpoints, models, secrets, and UI — so
+MCP is the only AI path. Removal inventory in `memory/decisions.md`.
+
+**Status:** Backlog — no implementation until the build is approved. Also
+tracked as the UI/backend removal task (ADR-016 + ADR-017). Scope caution:
+session targets, the FOUNDATION pill, `get_coach_state`, and
+`coaching_message` are deterministic progression features and stay.
+
 ## Progression
 
 ### Phase Recommendation Banner (User-Controlled Mode)

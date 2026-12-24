@@ -289,8 +289,102 @@ Tags: [process, deploy, ios, ssh]
 
 ---
 
+## ADR-016 — Retire the in-app AI coach tab in favor of MCP
+
+Status: accepted
+Date: 2026-12-23
+Tags: [ai, mcp, ios, ui, architecture]
+
+**Context:** Askeo Fitness ships an `AiTrainerScreen` with an `ai_trainer` tab,
+`/api/coach/chat`, `/api/ai-coach/conversations`, and `/api/admin/coach-costs`.
+Users increasingly have their own AI (Claude, Grok, local models). A bundled
+chat tab means owning the chat UI, LLM spend, prompts, and model upkeep with
+no differentiating value; the app's differentiator is the progression engine.
+
+**Options considered:**
+1. Keep the AI tab and add MCP alongside it
+2. Keep the AI tab, add MCP later
+3. Pull the AI tab; make MCP the AI integration path
+
+**Decision:** Pull the AI coach tab from Askeo Fitness. No in-app AI chat is to
+be built for the meal planner either. Expose an MCP server per product instead
+so the user's own AI is the client (see FEATURE-REQUESTS.md → AI / Integrations
+and the meal planner backlog).
+
+**Consequence:** Removes LLM billing (`/api/admin/coach-costs` becomes moot)
+and chat/prompt maintenance. The AI chooses strategy and narrates; the
+deterministic backend still owns generation (ADR-010). **Scope caution:** this
+is the chat tab, NOT the deterministic coaching layer — session targets,
+FOUNDATION pill, `get_coach_state`, and `coaching_message` fields are
+progression features and stay. Whether to also retire the `/api/coach/chat`
+and `/api/ai-coach/*` endpoints (vs leave them dormant) is a follow-up.
+Execution is gated until the TestFlight build is approved.
+
+---
+
+## ADR-017 — No bundled AI: remove all LLM-backed features, hand reasoning to the user's AI
+
+Status: accepted
+Date: 2026-12-23
+Tags: [ai, mcp, architecture, backend, ios]
+
+**Context:** ADR-016 retired the AI coach tab, leaving open whether to also
+remove the chat endpoints. The decision is broader: there is no reason to
+ship any AI feature inside either app. Users already have a personal AI
+(Claude, Grok, local models); the apps should expose tools to it via MCP and
+stop owning chat UI, prompts, model choice, and LLM spend.
+
+**Options considered:**
+1. Keep AI features but stop developing them
+2. Remove the tab only, leave endpoints dormant
+3. Remove the entire bundled-AI surface and make MCP the only AI path
+
+**Decision:** Option 3. Remove the complete LLM-backed AI surface from Askeo
+Fitness; build no AI features in the meal planner. MCP is the single AI
+integration path for both products. Confirmed scope: the progression engine
+**is** the logic of the app and stays intact — what goes is only the AI chat
+layer where the user opens the AI Trainer tab and talks to an AI agent.
+
+**Removal inventory (verified against code, not implemented yet):**
+- Frontend: `AiTrainerScreen.tsx` and its `ai_trainer` tab/view mappings in
+  `App.tsx` + `TabBar.tsx`; `coachChat`, `getCoachHealth`,
+  `listAiCoachConversations`, `createAiCoachConversation`,
+  `getAiCoachMessages` in `api.ts`; the offline-coach fallback and suggested
+  questions.
+- Backend: `/api/coach/chat` (Nous API via httpx, `COACH_MODEL`
+  default `deepseek/deepseek-chat`, `NOUS_API_KEY`, prompt/context assembly
+  and tool-call handling), `/api/coach/health`,
+  `/api/ai-coach/conversations*`, `/api/admin/coach-costs` and
+  `/api/admin/coach-costs/top-talkers`, `_estimate_coach_cost`, and the
+  `CoachUsageLog` / `AiCoachConversation` / `AiCoachMessage` models.
+- Config/secrets: `NOUS_API_KEY` and `COACH_MODEL` can be dropped.
+
+**Explicitly NOT AI — keep:**
+- Deterministic progression and coaching layer: `/api/coach/state`,
+  `/api/coach/phase-recommendation`, `/api/coach/override`,
+  `/api/coach/session-targets`, `get_coach_state`, `coaching_message`,
+  session targets, FOUNDATION pill (ADR-010: backend owns tactics).
+- `/api/trainer/generate` and `build_full_draft()` — deterministic profile-
+  based draft generation, no LLM call.
+- `/api/coach-messages` + `CoachMessage` — pre/post-workout feedback notes,
+  not chat; they back the "more prominent notes" feature request.
+- Legacy `ai_*` field names in `RuleRequestIn` (`ai_progression_sensitivity`,
+  `ai_calibrated_1rm`, …) and `deload_mode="ai_driven"` are deterministic
+  tuning knobs despite the name; `AITrainerAdjustment` likewise. Rename
+  later if desired, but do not delete on the strength of the prefix alone.
+
+**Consequence:** No LLM billing, no API keys, no prompt maintenance. The
+user's AI supplies reasoning and narration over small, typed MCP tools; app
+behavior stays deterministic. Execution is gated until the TestFlight build
+is approved; removal should happen as one reviewed change (backend + UI +
+secrets) rather than piecemeal.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
 - 2026-08-04 — Added ADR-010 through ADR-014
 - 2026-08-06 — Added ADR-015 (agent deploy ownership)
+- 2026-12-23 — Added ADR-016 (retire in-app AI coach tab in favor of MCP)
+- 2026-12-23 — Added ADR-017 (no bundled AI; full removal inventory, MCP is the only AI path)

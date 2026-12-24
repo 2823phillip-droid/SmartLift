@@ -1,0 +1,209 @@
+# Code Review — Askeo Fitness
+
+Date: 2026-12-23
+Method: four independent read-only reviews (progression engine, FastAPI layer,
+frontend, engineering posture), plus direct verification of the top findings.
+Companion baseline: the meal-planner repo (89 passing tests, Alembic revisions,
+deploy preflight that refuses a dirty tree).
+
+## Verdict
+
+Feature-rich but engineering-thin. `backend/main.py` is 5,715 lines / 108 routes,
+`backend/progression.py` is 4,160 lines, and there is exactly one test file
+(`backend/tests/test_next_prescription.py`, 7 tests, one endpoint) which cannot
+run because pytest is absent from both venvs and undeclared in requirements.
+`tsc -b --noEmit` is the only enforced automated check. No CI, no lint/test gate,
+no versioned migrations.
+
+## Critical — security
+
+1. `fly.toml:34` commits a live `DEBUG_SECRET`. It gates
+   `/api/debug/recent-workouts` (all users' sessions, weights, sets) and
+   `DELETE /api/debug/set-logs/{session_id}/{log_id}` with no per-user auth;
+   comparison is non-constant-time. fly.toml itself says secrets must not be put
+   there, and memory-index.md declares "do not commit secrets" a hard rule.
+2. `/api/auth/google` (`backend/main.py:995-1007`) never checks the token `aud`
+   (client ID) or issuer, and `if not data.get("email_verified")` treats the
+   string `"false"` as truthy. A token minted for any app, or an unverified
+   email, is accepted and `_find_or_create_user_by_email` logs the caller into
+   the existing account with that email (account takeover). The tokeninfo call
+   has no network/JSON error handling.
+3. Scoping is convention, not enforcement:
+   - client-supplied `session_id` / `exercise_entry_id` trusted on writes
+     (`main.py:2150-2160`, `2336-2340`, `5460-5478`) — IDOR;
+   - `/api/exercise-names` (`main.py:2204-2213`) returns names across all users;
+   - `/api/exercises/{id}/progress` (`2181-2184`) fetches by PK with no owner
+     check; `/api/exercise-names/last-session` (`2262`) loads the whole table;
+   - `import_workout_library` (`5549-5593`) and `/api/seed` (`5346-5407`) create
+     `Context`, `WorkoutTemplate`, `ExerciseEntry`, `WorkoutLibrary` rows without
+     `user_id`, so the user-scoped list endpoints can never see them;
+   - `/api/exercise-library/sync` (`1739-1810`) is a destructive global re-seed
+     with no admin gate and a name-only overwrite;
+   - CORS is allow-all with credentials (`main.py:206-210`, `226`).
+4. Duplicate route `POST /api/coach/override`: the first registration
+   (`main.py:2915-2926`) is truncated mid-loop and shadows the complete
+   implementation at `3422-3449` (Starlette matches in registration order), so
+   the endpoint silently writes nothing and returns 200 null.
+5. `main.py:968` logs password length and the first two plaintext characters of
+   every login attempt into the rotating `backend/logs/workout.log`.
+
+## Progression engine (model picker + per-model logic)
+
+The picker exists but its output mostly never reaches the user:
+
+1. **Critical** — `/api/coach/session-targets` (`main.py:4824-4826`) overwrites
+   `suggested_weight` and `next_reps` with hardcoded `FOUNDATION_PARAMS`
+   (10 reps, +5 lb) for **every** block, discarding the model prescription,
+   phase-transition weight adjustment, rep caps and increments for Hypertrophy,
+   Strength A/B/Peak and Maintenance.
+2. Auto-advance (`main.py:3016-3025`) commits `phase` and `week_number` but not
+   `block_mode` (local variable only) — persisted phase and model diverge, so
+   the rotation does not happen in stored state.
+3. `get_block_mode_for_phase` (`progression.py:2554-2555`) maps
+   `strength_peak → strength_b` and `deload → foundation`, making StrengthC and
+   Maintenance models unreachable from the rotation.
+4. `can_advance_phase` / `get_next_phase` (`progression.py:2498-2519`) treat
+   deload as terminal, so the documented loop back to hypertrophy never fires;
+   `advance_block` loops a different 5-block sequence.
+5. `MaintenanceModel` (`progression.py:3714-3731`) walks `reversed(history)`
+   though history is most-recent-first, applying -20% to the oldest weight.
+6. `SetLog.effort` is documented 1-5 (`models.py:225`), models assume 1-10 RPE
+   (`progression.py:3194`, `main.py:3226`), `rules.py` assumes 1-5 — same
+   column, two engines, different meaning; `rpe` column unused.
+7. Two incompatible legacy numeric-phase normalizations coexist
+   (`main.py:2737-2747` vs `4741-4748`); `advance_block_state` cycles a 7-phase
+   sequence including `foundation_2`, absent from `PHASE_SEQUENCE`.
+8. `is_block_complete` (`progression.py:4093-4108`) has no None guard while
+   `calculate_progression` can pass `block_state=None` → 500; its max-weeks
+   table contradicts `PHASE_ADVANCEMENT_THRESHOLDS` and the endpoint's table.
+9. `confirm_advancement` (`main.py:3408`) assigns `block_state.started_at`, but
+   the column is `start_date` (`models.py:292`) — silently unmapped attribute.
+10. Debt: seven `compute()` implementations copy a ~140-line six-gate skeleton;
+    `held`, `held_weight`, `exercise_name`, `block_state`, `week_number`,
+    `phase` are unused; no caller passes `is_set_target`, so ~300 lines of Set 2+
+    coaching are unreachable; `LinearModel`, `_build_prescription`,
+    `_get_block_phase`, `is_reentry_to_foundation` are orphaned. `rules.py`
+    declares itself the "single source of truth" and remains live — a second
+    progression engine. Prescription shapes diverge across `_build_prescription`
+    (10 keys), models (14), `rules.Prescription` (8) and
+    `SessionTargetResponse` (8).
+
+**Verdict:** one state machine and one prescription contract before adding
+models. Today the documented block rules are unexercised and effectively
+untestable.
+
+## Frontend — data-corruption class bugs
+
+1. **Critical** — metric users: `TemplateEditorScreen.tsx:167-170` converts
+   lbs→kg on load but `save()` (`:308-325`) writes the values straight into
+   `start_weight` / `per_set_data` with no `kgToLbs`, shrinking stored lbs ~0.45×
+   per edit/save cycle.
+2. **Critical** — `is_warmup` is sent by `api.ts:424` /
+   `ActiveWorkoutScreen.tsx:993` but has no backend field (zero hits in
+   `backend/*.py`), so all warmup guards are dead and warmups count as working
+   sets.
+3. `ActiveWorkoutScreen.tsx` stores `next_weight` as kg for metric users (`:499`)
+   then converts with `lbsToKg` again (`:518`, `:790`, `:1013`, `:1139`) or
+   `kgToLbs` (`:604`, `:1768`) or not at all (`:1178`) — ~4.8× inflation on one
+   path.
+4. Frontend reads `target.sets_target` / `target.rest_seconds` from
+   `/coach/session-targets` (`:503-504`), but `SessionTargetResponse` defines
+   neither — always 3 sets / 90s rest; `getSessionTargets` is untyped `any`.
+5. `api.ts` `request()` returns `any` and redeclares `Context`, `SetLog`,
+   `SessionHistory` with shapes divergent from `types.ts` — two type universes,
+   backend shape drift invisible to TypeScript.
+6. `frontend/src/rules.ts` (982 lines) claims behavior-identity with
+   `backend/rules.py` but is imported and never called, implements calendar-cycle
+   deloads the backend removed, and has extra fields the backend lacks.
+7. Effect dependency arrays omit values read in the body
+   (`ActiveWorkoutScreen.tsx:536`, `:579`; `TemplateEditorScreen.tsx:212-215`);
+   the block-advancement popup is unreachable (`1309-1326`, `1877-1935`) because
+   `onEnd` unmounts the component first.
+8. Distance has three conventions (meters in per-set data, miles/km in set logs,
+   `formatDistance()` appends a unit without converting); inline set editing
+   (`SortableExerciseCard.tsx:107`, `:335-348`, `:404`) shows raw lbs in a
+   metric-labelled input and converts again on save (~2.2× inflation).
+9. Debt: `App.tsx` is a 24-view state machine with a ~190-line conditional
+   render chain, three ad-hoc navigation maps, no router/URL state;
+   `App.tsx` and `HomeScreen.tsx` each define their own `View` type;
+   `ActiveWorkoutScreen.tsx` has 42 `useState`, 12 `useRef`, 14 `useEffect`;
+   `SortableExerciseCardProps` has 44 props. `noUnusedLocals` is false, so dead
+   code is invisible to the compiler.
+
+Informational, not defects: `AiTrainerScreen`, `ai_trainer` tab and the
+LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
+
+## Engineering posture / docs
+
+1. Only one test file (7 tests, one endpoint); no test imports `progression.py`,
+   `rules.py`, `compute_prescription` or `model_picker`. A
+   `test_progression.cpython-311.pyc` exists in `__pycache__` but the module was
+   never committed.
+2. pytest is undeclared and absent from both venvs; no pytest.ini, pyproject,
+   setup.cfg or conftest.py.
+3. `scripts/deploy.py:44-91` prints (not enforces) git status, swallows commit
+   failure with `|| true`, pushes anyway, and has no test/lint/build stage. No
+   `.github/workflows`, no pre-commit, no coverage config. `curl -sk` disables
+   TLS verification in the health check.
+4. ~40 hand-written startup `ALTER TABLE`s (`main.py:332-501`) in one try/except
+   that logs and continues — any failure silently skips the rest; no Alembic.
+   `deploy.py:56` runs `create_all` despite ADR-002.
+5. Doc contradictions: `memory/deploy.md:88-89` says Fly Postgres is unmanaged /
+   no automated backups vs `deploy.py:8,66-68` says managed snapshots; deploy
+   stage order and health URL differ between PROJECT.md/memory/deploy.md and
+   deploy.py; ADR-014/ADR-015 still "accepted" but prescribe the retired
+   SSH/MacBook topology; `scripts/sync-check.sh` points at a nonexistent repo
+   and the router IP; `RELEASE-NOTES.md:39-52` labels a docs-only commit a
+   Release and duplicates a fix; TODO.md "Phase 4/5 COMPLETE, all changes
+   deployed" has no test/migration/CI evidence; `MEMORY-INDEX.md` casing is
+   wrong on case-sensitive filesystems.
+
+## Ordered fix plan
+
+- [x] 1. Rotate/revoke `DEBUG_SECRET`; remove or properly gate debug routes;
+      fix Google token `aud`/issuer/`email_verified` and error handling.
+      **Done 2026-12-23:** removed the committed value from `fly.toml`, unset
+      the Fly secret and blanked the production machine env (debug route now
+      404, `/healthz` ok). Debug routes now require an admin session AND a
+      constant-time secret compare. Google login verifies `aud`, `iss`, string
+      `"true"` for `email_verified`, and handles network/JSON failures.
+- [x] 2. Delete the duplicate `/api/coach/override` stub; add ownership checks
+      on writes and per-user filters on reads; stop logging password material;
+      tighten CORS to known origins. **Code done, verified — pending deploy.**
+      **Done locally:** duplicate stub removed; `create_set_log`,
+      `create_coach_message`, `save_ai_trainer_adjustments` verify session
+      ownership; AI-trainer adjustment rows carry `user_id`;
+      `/api/exercise-names`, `/api/exercise-names/progress`,
+      `/api/exercise-names/last-session`, `/api/exercises/{id}/progress` are
+      user-scoped; `/api/exercise-library/sync` is admin-only; global
+      workout-library rows are visible and imports stamp `user_id` on
+      Context/Template/ExerciseEntry; login no longer logs password material;
+      CORS/TrustedHost/exception-handler use an explicit `ALLOWED_ORIGINS`
+      allowlist (no wildcard origins with credentials).
+- [ ] 3. Safety net: declare pytest, add tests for the progression engine and
+      auth/ownership, adopt Alembic, make deploy preflight refuse a dirty tree
+      and run tests + build. **In progress:** `backend/requirements-dev.txt`
+      declares pytest; `backend/tests/test_security_fixes.py` adds 14
+      regression tests for the item 1-2 fixes. Still open: progression-engine
+      tests, Alembic, deploy preflight/CI gates.
+- [ ] 4. Unify progression state + prescription contract; make the picker's
+      output authoritative; delete dead engines duplicate code.
+- [ ] 5. Fix units with one conversion contract; typed API responses; fix
+      `is_warmup`, `sets_target`/`rest_seconds`, effect deps, popup.
+- [ ] 6. ADR-016/ADR-017 AI removal and MCP integration.
+
+Progress on these items is recorded here; no item is checked until verified by
+a real test/build run.
+
+## Verification (2026-12-23)
+
+- `cd backend && .venv/bin/python -m pytest tests -q` → **20 passed** (6
+  pre-existing + 14 new).
+- `cd frontend && npm run build` → exit 0 (932 kB bundle, size warning only).
+- `py_compile backend/main.py` and `import main` → OK; `app.routes` shows 102
+  unique `/api/` routes, no duplicates.
+- Production: `DEBUG_SECRET` unset via `fly secrets unset`, machine env blanked,
+  `/api/debug/recent-workouts` returns 404 with the leaked secret,
+  `https://smartlift-api.fly.dev/healthz` returns `{"status":"ok"}`.
+- Production still runs the pre-fix image; deploying the local fixes (commit,
+  push, `scripts/deploy.py`) is the next step and has NOT been done.
