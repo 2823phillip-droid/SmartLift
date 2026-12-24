@@ -345,7 +345,7 @@ integration path for both products. Confirmed scope: the progression engine
 **is** the logic of the app and stays intact — what goes is only the AI chat
 layer where the user opens the AI Trainer tab and talks to an AI agent.
 
-**Removal inventory (verified against code, not implemented yet):**
+**Removal inventory (verified against code; implemented 2026-12-24 in build 1.0 (4), `9596db1`):**
 - Frontend: `AiTrainerScreen.tsx` and its `ai_trainer` tab/view mappings in
   `App.tsx` + `TabBar.tsx`; `coachChat`, `getCoachHealth`,
   `listAiCoachConversations`, `createAiCoachConversation`,

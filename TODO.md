@@ -7,21 +7,20 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 
 - **Git HEAD:** see `git log -1` (last doc checkpoint 2026-12-24)
 - **Build:** Dec 24 web bundle `index-Bkk8GfC4.js` (AI removal); TestFlight
-  build 1.0 (4) IN_BETA_TESTING for internal + external groups. Previous
-  1.0 (3) carried `index-BjjZDs2a.js`.; TestFlight build 1.0 (3)
-  uploaded and `IN_BETA_TESTING` for internal + external groups. Headless
-  upload path: Admin ASC API key `X4CVUC5G52` in LastPass +
+  build 1.0 (4) IN_BETA_TESTING for internal + external groups, confirmed good
+  on device. Previous 1.0 (3) carried `index-BjjZDs2a.js`. Headless upload
+  path: Admin ASC API key `X4CVUC5G52` in LastPass +
   `scripts/upload-testflight.sh` (no Xcode Apple ID session needed).
-- **Release:** TestFlight build 1.0 (2), status "Testing" (2026-12-23).
+- **Release:** TestFlight build 1.0 (4), `IN_BETA_TESTING` (2026-12-24).
 - **Deploy status:** Backend on Fly (smartlift-api), `/healthz` returns ok,
-  `/api/version` shows `1bab317`; `scripts/deploy.py` owns the pipeline and
+  `/api/version` shows `9596db1`; `scripts/deploy.py` owns the pipeline and
   gates on a clean tree, pytest, `npm run test:units` and `npm run build`.
   Alembic runs in `backend/entrypoint.sh` before gunicorn. GitHub Actions CI
   green on master.
-- **Code review remediation:** `CODE-REVIEW.md` items 1-5 complete and deployed.
-  108 backend tests and 4 frontend units-contract tests pass. Next: fresh
-  TestFlight build for the item 5 bundle, then item 6 (ADR-016/017 AI removal
-  + MCP).
+- **Code review remediation:** `CODE-REVIEW.md` items 1-5 complete and deployed;
+  item 6 batch 1 (ADR-016/017 AI removal) shipped in build 1.0 (4) and confirmed
+  on device. 113 backend tests and 4 frontend units-contract tests pass. Only
+  the MCP integration half of item 6 remains (deferred by the user).
 - **Progression system:** Phase 4 COMPLETE, Phase 5 Foundation logic redesign COMPLETE. All changes deployed:
   - Foundation 2 removed — single 6-week foundation phase with 60% load threshold
   - Linear baseline removed as block mode (Strength A/B/C implement linear progression)

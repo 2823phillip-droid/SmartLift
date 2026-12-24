@@ -18,15 +18,14 @@ Code review remediation of the Askeo Fitness codebase (findings in `CODE-REVIEW.
   - Frontend: `utils/units.ts` is the single conversion contract (canonical lbs + meters at rest; display lbs/kg and miles/meters only at the boundary). Fixed the TemplateEditor metric load/save shrink, all `ActiveWorkoutScreen` `next_weight` double conversions, inline set editing in `SortableExerciseCard`/`HistoryScreen`, AMRAP round distance in `PostWorkoutScreen`, and `formatDistance`/placeholders. `api.ts` `request<T>` is generic and re-exports canonical `types.ts` shapes; `getSessionTargets` returns `SessionTarget[]`.
   - Effects + popup: deps now list only values read (with `useCallback` for draft helpers), AMRAP effects include `isAmrap`/`timerStarted`; `endWorkout` awaits `checkAdvancement()` before `onEnd()` and defers navigation until the popup is confirmed/skipped, so it is reachable.
   - New test gate: `npm run test:units` (4 tests) wired into CI and deploy preflight.
-- ADR-016/017 (retire in-app AI tab / LLM-backed features in favor of MCP) and ADR-018 (1-10 effort bands) recorded in `memory/decisions.md`.
-- **Verification at HEAD:** 108 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `1bab317`, CI green, tree clean, local == origin/master. Deploy version-info commit `8688274`; synced web bundle `index-BjjZDs2a.js`.
+- ADR-016/017 (retire in-app AI tab / LLM-backed features in favor of MCP) implemented and shipped in TestFlight build 1.0 (4); MCP integration is the deferred follow-on. ADR-018 (1-10 effort bands) recorded in `memory/decisions.md`.
+- **Verification at HEAD:** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
 - **On-device check (done):** build 1.0 (4) confirmed good by the user after updating.
 - MCP integration (deferred by the user; open questions in FEATURE-REQUESTS.md).
-- Fly secrets are backfilled into LastPass (`Askeo/Fly ... Secrets`) with a names-only inventory in `SECRETS-INVENTORY.md`. Admin ASC key `X4CVUC5G52` is the only active key. `trading-bot/.env` purged from local history; rotate the exposed Alpaca keys in the Alpaca dashboard (user action).
-- **TestFlight:** build 1.0 (3) uploaded and `IN_BETA_TESTING` for internal and external groups. Durable headless path now in place: Admin ASC API key `X4CVUC5G52` (Issuer `5f1aef38-a400-40a9-9e00-9e8991468e33`), `.p8` in `~/.appstoreconnect/private_keys/`, identifiers + attachment in LastPass note `Askeo/App Store Connect Hermes API`, automation in `scripts/upload-testflight.sh`. Retired Developer key `B9HJ58PBRZ` should be revoked in ASC.
-- Then **item 6**: ADR-016/ADR-017 AI removal (AI Trainer tab, LLM endpoints, models/secrets) and the MCP integration.
+- Fly secrets are backfilled into LastPass (`Askeo/Fly ... Secrets`) with a names-only inventory in `SECRETS-INVENTORY.md`. Admin ASC key `X4CVUC5G52` is the only active key; retired Developer key `B9HJ58PBRZ` revoked. `trading-bot/.env` purged from local history and the Alpaca paper key regenerated, stored in LastPass `Alpaca/Alpaca API key`, and verified HTTP 200.
+- **TestFlight:** build 1.0 (4) uploaded and `IN_BETA_TESTING` for internal and external groups; user confirmed good on device. Durable headless path now in place: Admin ASC API key `X4CVUC5G52` (Issuer `5f1aef38-a400-40a9-9e00-9e8991468e33`), `.p8` in `~/.appstoreconnect/private_keys/`, identifiers + attachment in LastPass note `Askeo/App Store Connect Hermes API`, automation in `scripts/upload-testflight.sh`.
 - Address any bugs found in device testing.
 
 ## Notes

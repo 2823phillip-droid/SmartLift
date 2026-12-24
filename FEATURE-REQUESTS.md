@@ -2,7 +2,7 @@
 
 Purpose: requested features and their status. Use BUGS.md for active defects.
 
-Last updated: 2026-12-09
+Last updated: 2026-12-24
 
 ## AI / Integrations
 
@@ -11,10 +11,10 @@ Last updated: 2026-12-09
 **Idea:** skip building a bundled AI chat UI in the apps; expose an MCP
 server per product so the user's own AI (Claude, Grok, a local model, …)
 connects as the client. No in-app AI tab for the meal planner; Askeo
-Fitness already has `AiTrainerScreen` + `/api/coach/chat`,
-`/api/ai-coach/conversations`, and `/api/admin/coach-costs`; **ADR-016
-decides this tab gets pulled**, so MCP replaces it rather than sitting
-alongside it. Consistent with ADR-010 (AI is a pure interface layer; the
+Askeo Fitness had `AiTrainerScreen` + `/api/coach/chat`,
+`/api/ai-coach/conversations`, and `/api/admin/coach-costs`; **ADR-016/017
+removed that tab and the whole bundled-AI surface (shipped 2026-12-24 in
+build 1.0 (4))**, so MCP replaces it rather than sitting alongside it. Consistent with ADR-010 (AI is a pure interface layer; the
 backend stays deterministic and owns generation).
 
 **Sketch:**
@@ -50,8 +50,9 @@ gateway; how far write tools go. **Decided (ADR-017):** the entire bundled
 LLM-backed AI surface is removed — endpoints, models, secrets, and UI — so
 MCP is the only AI path. Removal inventory in `memory/decisions.md`.
 
-**Status:** Build 1.0 (3) approved and shipped, so the implementation gate
-is lifted; the bundled-AI removal (ADR-016 + ADR-017) is complete. MCP remains
+**Status:** Build 1.0 (4) approved and shipped, so the implementation gate
+is lifted; the bundled-AI removal (ADR-016 + ADR-017) is complete and confirmed
+on device. **MCP is deferred by the user.** It remains
 under discussion — open questions: OAuth vs token first, one server per app vs
 a shared gateway, how far write tools go. Scope caution: session targets, the
 FOUNDATION pill, `get_coach_state`, and `coaching_message` are deterministic

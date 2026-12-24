@@ -1,13 +1,13 @@
 # Askeo — Index
 
 last_verified: 2026-12-24
-head: master HEAD (see git log -1); last doc checkpoint 2026-12-24 (item 5 complete)
+head: master HEAD (see git log -1); last doc checkpoint 2026-12-24 (item 6 batch 1 complete)
 release: TestFlight build 1.0 (4), 2026-12-24 (`index-Bkk8GfC4.js`, AI removal); previous 1.0 (3) `index-BjjZDs2a.js`; first build 1.0 (2) `index-BBvjcpGP.js`
 deploy: Fly app smartlift-api — verify with curl -s https://smartlift-api.fly.dev/healthz
 stack: FastAPI + SQLAlchemy backend, Vite + React + TypeScript frontend, Capacitor iOS
 
 ## What this is
-AI trainer / workout logging app: mobile-first web wrapped in Capacitor, with an AI coach, workout history, templates, and an exercise library. Production API: https://askeo.fit/api.
+Workout logging app: mobile-first web wrapped in Capacitor, with deterministic progression/coaching, workout history, templates, and an exercise library. The bundled AI coach was removed (ADR-016/017); MCP is a deferred future AI path. Production API: https://askeo.fit/api.
 
 ## Roles and preferences
 - Phillip: director and product decisions; tests on device or simulator and validates fixes. He does not run terminal, build, or deploy commands.

@@ -11,6 +11,54 @@ Each entry: DATE — goal (one line) → outcome, HEAD at end of session, key fi
 
 ---
 
+## 2026-12-24 — Items 1-5 closeout, item 6 AI removal, TestFlight build 1.0 (4)
+
+**Goal:** Finish the `CODE-REVIEW.md` remediation, retire the bundled-AI
+surface (ADR-016/017), secure credential storage, and ship a fresh TestFlight
+build for on-device testing.
+
+**Outcome:** Items 1-5 and item 6 batch 1 are complete, deployed and verified.
+TestFlight build 1.0 (4) (`index-Bkk8GfC4.js`, 917.31 kB) is IN_BETA_TESTING
+for both internal and external groups and the user confirmed the app looks
+good after updating. MCP integration is deferred by the user.
+
+**What happened:**
+- Item 5 shipped in three commit/push/deploy/verify batches: `utils/units.ts`
+  single conversion contract + `npm run test:units` (4 tests, wired into CI and
+  deploy preflight), typed API responses, `SetLog.is_warmup` with query
+  exclusions, real `sets_target`/`rest_seconds`, effect deps, reachable
+  advancement popup. Build 1.0 (3) shipped that bundle; user clicked through
+  the tabs and confirmed.
+- Item 6 batch 1 removed ~3,000 lines of LLM-backed AI: `/api/coach/chat`,
+  `/api/coach/health`, `/api/ai-coach/*`, `/api/admin/coach-costs*`, AI
+  models, `COACH_MODEL`, `AiTrainerScreen`, the `ai_trainer` tab, the "Ask the
+  Coach" box, five API helpers, and dead root-level `frontend/App.tsx` /
+  `frontend/api.ts` duplicates. Deterministic coaching keep-list guarded by
+  `backend/tests/test_ai_removal.py`. `NOUS_API_KEY` unset from Fly.
+- Incident: the first deploy crash-looped production via an orphaned
+  `coach_usage_logs` migration guard (`KeyError`); fixed in `9596db1` and
+  redeployed. No data loss.
+- Credentials: `Askeo/Fly ... Secrets` LastPass items backfilled (5 + 7 keys,
+  readback verified); `SECRETS-INVENTORY.md` names-only map created; retired
+  ASC Developer key `B9HJ58PBRZ` revoked (ASC 401); Admin `X4CVUC5G52` is the
+  only active key; `trading-bot/.env` purged from local history with the user's
+  uncommitted work preserved; Alpaca paper key regenerated, stored in LastPass
+  `Alpaca/Alpaca API key`, verified HTTP 200.
+- Build 1.0 (4) uploaded headlessly via `scripts/upload-testflight.sh`; ASC
+  processing was still pending when the script distributed, so the group
+  assignment and beta review were completed via the ASC API afterwards.
+
+**HEAD at end of session:** see `git log -1`.
+
+**Known issues left:** MCP integration (deferred; open questions in
+`FEATURE-REQUESTS.md`). Optional tidy-ups: make `scripts/upload-testflight.sh`
+wait for ASC processing automatically, scrub the app's remaining dead
+root-level frontend files, and optionally backfill local-only `.env` keys and
+Google OAuth client-secret files into LastPass. `CODE-REVIEW.md` item 6 remains
+unchecked until MCP is built; all cleanup/defect remediation is done.
+
+---
+
 ## 2026-12-24 — TestFlight build 1.0 (3) + LastPass/ASC API key setup
 
 **Goal:** Unblock the item 5 web bundle for on-device testing, and stop depending on an interactive Xcode Apple ID session.
