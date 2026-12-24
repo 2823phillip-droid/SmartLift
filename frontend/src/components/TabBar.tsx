@@ -1,12 +1,11 @@
-import { Home, Dumbbell, History, Settings, Sparkles } from "lucide-react";
+import { Home, Dumbbell, History, Settings } from "lucide-react";
 
-export type Tab = "home" | "workouts" | "history" | "settings" | "ai_trainer";
+export type Tab = "home" | "workouts" | "history" | "settings";
 
 const tabs: { id: Tab; label: string; Icon: React.FC<{ className?: string }> }[] = [
   { id: "home", label: "Home", Icon: Home },
   { id: "workouts", label: "Workouts", Icon: Dumbbell },
   { id: "history", label: "History", Icon: History },
-  { id: "ai_trainer", label: "Coach", Icon: Sparkles },
   { id: "settings", label: "Settings", Icon: Settings },
 ];
 

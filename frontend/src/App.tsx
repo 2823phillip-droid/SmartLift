@@ -22,7 +22,6 @@ import TabBar, { type Tab } from "./components/TabBar";
 import DebugLogScreen from "./pages/DebugLogScreen";
 import CustomWorkoutBuilderScreen from "./pages/CustomWorkoutBuilderScreen";
 import TimerScreen from "./pages/TimerScreen";
-import AiTrainerScreen from "./pages/AiTrainerScreen";
 import RemindersScreen from "./pages/RemindersScreen";
 import CustomExerciseCreateScreen from "./pages/CustomExerciseCreateScreen";
 import ExerciseLibraryScreen from "./pages/ExerciseLibraryScreen";
@@ -49,7 +48,6 @@ type View =
   | "custom_builder"
   | "timer"
   | "reminders"
-  | "ai_trainer"
   | "create_custom_exercise"
   | "exercise_library"
   | "cardio";
@@ -58,7 +56,6 @@ const tabRootToView: Record<Tab, View> = {
   home: "home",
   workouts: "workouts",
   history: "history",
-  ai_trainer: "ai_trainer",
   settings: "settings",
 };
 
@@ -83,7 +80,6 @@ const viewToTab: Record<View, Tab | null> = {
   custom_builder: "workouts",
   timer: "workouts",
   reminders: "settings",
-  ai_trainer: "ai_trainer",
   create_custom_exercise: "settings",
   exercise_library: "workouts",
   cardio: "history",
@@ -316,7 +312,6 @@ export default function App() {
       case "transition_history":
       case "timer":
       case "reminders":
-      case "ai_trainer":
       default:
         return "home";
     }
@@ -574,7 +569,6 @@ export default function App() {
               )}
               {view === "timer" && <TimerScreen onBack={goBack} />}
               {view === "reminders" && <RemindersScreen onBack={goBack} />}
-              {view === "ai_trainer" && <AiTrainerScreen onBack={goBack} />}
               {view === "create_custom_exercise" && <CustomExerciseCreateScreen onBack={goBack} />}
               {view === "exercise_library" && <ExerciseLibraryScreen onBack={goBack} />}
               {view === "cardio" && <CardioScreen />}
