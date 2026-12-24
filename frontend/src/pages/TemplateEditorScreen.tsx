@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
 import { api, resolveMediaUrl } from "../api";
@@ -115,7 +115,7 @@ export default function TemplateEditorScreen({
     }
   };
 
-  const loadDraft = (): { name: string; type: string; hiitFormat: string; timeLimitMinutes: number; roundCount: number; exercises: DraftExercise[] } | null => {
+  const loadDraft = useCallback((): { name: string; type: string; hiitFormat: string; timeLimitMinutes: number; roundCount: number; exercises: DraftExercise[] } | null => {
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return null;
@@ -123,13 +123,13 @@ export default function TemplateEditorScreen({
     } catch {
       return null;
     }
-  };
+  }, []);
 
-  const saveDraft = (data: { name: string; type: string; hiitFormat: string; timeLimitMinutes: number; roundCount: number; exercises: DraftExercise[] }) => {
+  const saveDraft = useCallback((data: { name: string; type: string; hiitFormat: string; timeLimitMinutes: number; roundCount: number; exercises: DraftExercise[] }) => {
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
     } catch {}
-  };
+  }, []);
 
   const clearDraft = () => {
     try {
@@ -215,12 +215,12 @@ export default function TemplateEditorScreen({
     return () => {
       cancelled = true;
     };
-  }, [templateId]);
+  }, [templateId, loadDraft]);
 
   useEffect(() => {
     if (templateId) return;
     saveDraft({ name, type, hiitFormat, timeLimitMinutes, roundCount, exercises });
-  }, [name, type, hiitFormat, timeLimitMinutes, roundCount, exercises, templateId]);
+  }, [name, type, hiitFormat, timeLimitMinutes, roundCount, exercises, templateId, saveDraft]);
 
   const updateSet = (exIdx: number, setIdx: number, patch: Partial<SetRow>) => {
     setExercises((list) => {

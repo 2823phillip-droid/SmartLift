@@ -16,9 +16,9 @@ import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { api, withRetry } from "../api";
 import type { ExerciseEntry, SetLog, WorkoutTemplate, SetSuggestion, SessionTarget } from "../types";
 import { SortableExerciseCard } from "./SortableExerciseCard";
-import { type Prescription, type SetRecord, type WorkloadStatus } from "../rules";
+import { type Prescription, type WorkloadStatus } from "../rules";
 import {
-  getUnitsPreference, toDisplayWeight, fromDisplayWeight, toDisplayDistance,
+  getUnitsPreference, toDisplayWeight, fromDisplayWeight,
   fromDisplayDistance, formatWeight, formatDistance,
 } from "../utils/units";
 import { resolveMediaUrl } from "../api";
@@ -128,6 +128,12 @@ export default function ActiveWorkoutScreen({
   const loggedSetCountRef = useRef<Record<number, number>>({});
   const isBuildingWorkoutRef = useRef(false);
   const expandTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The advancement popup must render BEFORE onEnd() unmounts this screen, so
+  // defer the navigation until the user confirms or skips the popup.
+  const pendingEndRef = useRef<(() => void) | null>(null);
+  // Keep the AMRAP auto-end effect's callback fresh without listing an
+  // unstable function in its dependency array.
+  const finishWorkoutRef = useRef<() => void>(() => {});
 
   console.warn("[ActiveWorkoutScreen] Component rendering");
 
@@ -157,26 +163,6 @@ export default function ActiveWorkoutScreen({
         console.error("[ActiveWorkoutScreen] Block state fetch failed:", err);
       });
   }, []);
-
-  // Prescription history = completed sessions ONLY. Current in-progress session
-  // sets must not retroactively change the "next session" target mid-workout.
-  const buildPrescriptionHistory = (exercise: ExerciseEntry): SetRecord[] => {
-    const history: SetRecord[] = [];
-    const lastSession = lastSessionByExercise[exercise.id] || [];
-    const sessionDate = lastSession[0]?.started_at
-      ? new Date(lastSession[0].started_at).toISOString()
-      : new Date(Date.now() - 86400000).toISOString();
-    for (const s of lastSession) {
-      history.push({
-        actual_weight: s.actual_weight,
-        actual_reps: s.actual_reps,
-        effort: s.effort,
-        form_quality: s.form_quality ?? undefined,
-        completed_at: sessionDate,
-      });
-    }
-    return history;
-  };
 
   const lastSessionFetchedRef = useRef(false);
 
@@ -526,7 +512,7 @@ export default function ActiveWorkoutScreen({
       isBuildingWorkoutRef.current = false;
     }
   })();
-  }, [isBuildingWorkout, exercises, logs, lastSessionByExercise, displaySetsTarget, template?.name]);
+  }, [isBuildingWorkout, exercises, logs, prescriptions, sessionId]);
 
   // Clear timeout on unmount
   useEffect(() => {
@@ -560,16 +546,16 @@ export default function ActiveWorkoutScreen({
         elapsedTimerRef.current = null;
       }
     };
-  }, [workoutStart, timerStarted, timerPaused]);
+  }, [workoutStart, timerStarted, timerPaused, isAmrap]);
 
   // Auto-end AMRAP when time runs out
   useEffect(() => {
     if (!isAmrap || !workoutStart || !timerStarted) return;
     const timeLimit = template?.time_limit_seconds || 600;
     if (workoutElapsed >= timeLimit) {
-      finishWorkout();
+      finishWorkoutRef.current();
     }
-  }, [workoutElapsed, isAmrap, template?.time_limit_seconds, workoutStart]);
+  }, [workoutElapsed, isAmrap, template?.time_limit_seconds, workoutStart, timerStarted]);
 
   const getCurrentExercise = (): ExerciseEntry | undefined => {
     return exercises.find((e) => e.id === expandedExerciseId);
@@ -1295,13 +1281,18 @@ export default function ActiveWorkoutScreen({
     } catch (err) {
       console.error("[ActiveWorkoutScreen] post_workout message failed", err);
     }
-    onEnd?.(buildEndSummary());
-
-    // Check for advancement after workout
-    checkAdvancement();
+    // Check advancement BEFORE leaving the screen. onEnd() unmounts this
+    // component, so any state set after it can never render the popup.
+    const summary = buildEndSummary();
+    const ready = await checkAdvancement();
+    if (ready) {
+      pendingEndRef.current = () => onEnd?.(summary);
+      return;
+    }
+    onEnd?.(summary);
   };
 
-  const checkAdvancement = async () => {
+  const checkAdvancement = async (): Promise<boolean> => {
     try {
       const data = await api.get(`/api/progression/advancement/check`);
       if (data && data.ready_to_advance) {
@@ -1313,10 +1304,18 @@ export default function ActiveWorkoutScreen({
           message: data.message,
         });
         setShowAdvancementPopup(true);
+        return true;
       }
     } catch (err) {
       console.error("[ActiveWorkoutScreen] advancement check failed", err);
     }
+    return false;
+  };
+
+  const completePendingEnd = () => {
+    const pending = pendingEndRef.current;
+    pendingEndRef.current = null;
+    pending?.();
   };
 
   const confirmAdvancement = async () => {
@@ -1332,6 +1331,7 @@ export default function ActiveWorkoutScreen({
           week_number: blockData.week_number || 1,
         });
       }
+      completePendingEnd();
     } catch (err) {
       console.error("[ActiveWorkoutScreen] advancement confirm failed", err);
       alert("Could not confirm advancement. Please try again.");
@@ -1341,11 +1341,13 @@ export default function ActiveWorkoutScreen({
   const skipAdvancement = () => {
     setShowAdvancementPopup(false);
     setAdvancementData(null);
+    completePendingEnd();
   };
 
   const finishWorkout = async () => {
     await endWorkout(0);
   };
+  finishWorkoutRef.current = () => { void finishWorkout(); };
 
   const cancelWorkout = async () => {
     if (!sessionId) return;

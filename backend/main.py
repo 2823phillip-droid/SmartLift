@@ -3107,6 +3107,7 @@ def check_advancement(
     logs = db.query(SetLog).filter(
         SetLog.user_id == current_user.id,
         SetLog.completed_at >= cutoff,
+        SetLog.is_warmup.is_not(True),
     ).all()
 
     history = []
