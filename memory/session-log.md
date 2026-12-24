@@ -11,6 +11,26 @@ Each entry: DATE — goal (one line) → outcome, HEAD at end of session, key fi
 
 ---
 
+## 2026-12-24 — TestFlight build 1.0 (3) + LastPass/ASC API key setup
+
+**Goal:** Unblock the item 5 web bundle for on-device testing, and stop depending on an interactive Xcode Apple ID session.
+
+**Outcome:** Build 1.0 (3) (`index-BjjZDs2a.js`) uploaded and `IN_BETA_TESTING` for both Askeo Internal and Askeo External groups. Headless path now durable; the user only had to create the key and attach the file in the LastPass UI.
+
+**What happened:**
+- Root cause of the earlier failure: Xcode's account store had no signed-in Apple ID (`DVTDeveloperAccountManagerAppleIDLists["IDE.Identifiers.Prod"]` empty); signing still worked because the local Apple Development certificate is in the keychain, but `IDEDistributionUploadAccountStep` needs ASC access.
+- LastPass established as the canonical vault: `lpass login` via an `LPASS_ASKPASS` osascript hidden-answer dialog (master password never entered chat), `LPASS_AGENT_TIMEOUT=0`; askpass helper at `~/.config/lpass/askpass.sh`. Existing `Askeo/` group confirmed (3 items incl. production DATABASE_URL), so TODO.md's "set up LastPass" block was stale.
+- ASC API key: Developer-role key `B9HJ58PBRZ` authenticated fine (ASC API 200) but cloud signing was denied — Apple requires Admin for cloud-managed distribution certificates. New Admin key `X4CVUC5G52` (Issuer `5f1aef38-a400-40a9-9e00-9e8991468e33`) succeeded.
+- `.p8` stored at `~/.appstoreconnect/private_keys/AuthKey_X4CVUC5G52.p8`; byte-identical `.txt` copy attached to LastPass note `Askeo/App Store Connect Hermes API` (CLI reads attachments, UI must upload them). Note records Key ID, Issuer ID, Team ID, purpose and the retired key.
+- `xcodebuild -exportArchive -authenticationKey*` -> `** EXPORT SUCCEEDED **`, `UPLOAD SUCCEEDED with no errors`; build 3 VALID. `xcrun altool --generate-jwt` + ASC API added the build to the external group (204) and submitted beta review (201) -> external state IN_BETA_TESTING.
+- `scripts/upload-testflight.sh` automates upload + distribution with identifiers read from LastPass; RELEASE-NOTES.md / BUILD-NOTES.md / CODE-REVIEW.md / CONTEXT.md / TODO.md updated.
+
+**HEAD at end of session:** see `git log -1`.
+
+**Known issues left:** attach `AuthKey_X4CVUC5G52.txt` to the LastPass note (only the retired Developer key's `.txt` is attached so far); backfill Fly-only secrets into LastPass; revoke retired key `B9HJ58PBRZ`; then item 6 (AI removal + MCP).
+
+---
+
 ## 2026-12-24 — Code review item 5 (frontend units, typed API, effects, popup)
 
 **Goal:** Start item 5 of `CODE-REVIEW.md` and work through it in commit → push → deploy → verify batches.

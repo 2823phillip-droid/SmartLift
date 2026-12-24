@@ -306,16 +306,21 @@ was uploaded yet: item 5 changed the web bundle, so on-device testing needs a
 fresh archive/upload — keep `MARKETING_VERSION` 1.0 and bump only
 `CURRENT_PROJECT_VERSION`.
 
-**TestFlight status:** build 1.0 (3) was archived locally
-(`Askeo-1.0-3.xcarchive`, `CFBundleVersion=3`, `MARKETING_VERSION` kept at
-1.0) and verified to carry `index-BjjZDs2a.js`. `xcodebuild -exportArchive`
-failed with "Failed to Use Accounts — App Store Connect access for Z754V7H9QR
-is required", so nothing was uploaded. This needs the user to re-sign into the
-Apple account in Xcode (or supply an ASC API key); it cannot be fixed from the
-terminal without credentials.
+**TestFlight status:** build 1.0 (3) (`CFBundleVersion=3`,
+`MARKETING_VERSION` 1.0, bundle `index-BjjZDs2a.js`) is uploaded and
+`IN_BETA_TESTING` for both Askeo Internal and Askeo External groups. The
+original `exportArchive` failure was an expired Xcode Apple ID session; it is
+now replaced by a durable headless path: an Admin App Store Connect API key
+(Key ID `X4CVUC5G52`) stored in LastPass (`Askeo/App Store Connect Hermes API`)
+with the `.p8` in `~/.appstoreconnect/private_keys/`, driven by
+`scripts/upload-testflight.sh`. A Developer-role key authenticated fine but
+could not cloud-sign; Admin is required for cloud-managed distribution
+certificates. `xcrun altool --generate-jwt` adds the build to the external
+group and submits it for beta review.
 
-**Next session:** finish the TestFlight upload once Xcode account access is
-restored, then item 6 (ADR-016/017 AI removal + MCP integration).
+**Next session:** backfill the remaining Fly-only secrets into LastPass (they
+are write-only in Fly), revoke the retired Developer key `B9HJ58PBRZ`, then
+item 6 (ADR-016/017 AI removal + MCP integration).
 
 ## Verification (2026-12-23)
 

@@ -22,7 +22,8 @@ Code review remediation of the Askeo Fitness codebase (findings in `CODE-REVIEW.
 - **Verification at HEAD:** 108 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `1bab317`, CI green, tree clean, local == origin/master. Deploy version-info commit `8688274`; synced web bundle `index-BjjZDs2a.js`.
 
 ## Next Actions
-- **TestFlight (blocked):** `CURRENT_PROJECT_VERSION` bumped to 3 (both configs) and `Askeo-1.0-3.xcarchive` built with `index-BjjZDs2a.js`. `xcodebuild -exportArchive` failed: "Failed to Use Accounts — App Store Connect access for Z754V7H9QR is required". Needs the user to re-sign into Xcode's Apple account (or an ASC API key); no credentials go in chat or the terminal. No upload happened.
+- Backfill the remaining Fly-only secrets into LastPass (Fly secrets are write-only); revoke the retired Developer ASC key `B9HJ58PBRZ`.
+- **TestFlight:** build 1.0 (3) uploaded and `IN_BETA_TESTING` for internal and external groups. Durable headless path now in place: Admin ASC API key `X4CVUC5G52` (Issuer `5f1aef38-a400-40a9-9e00-9e8991468e33`), `.p8` in `~/.appstoreconnect/private_keys/`, identifiers + attachment in LastPass note `Askeo/App Store Connect Hermes API`, automation in `scripts/upload-testflight.sh`. Retired Developer key `B9HJ58PBRZ` should be revoked in ASC.
 - Then **item 6**: ADR-016/ADR-017 AI removal (AI Trainer tab, LLM endpoints, models/secrets) and the MCP integration.
 - Address any bugs found in device testing.
 

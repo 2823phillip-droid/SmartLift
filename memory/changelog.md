@@ -18,6 +18,9 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-24 | `CODE-REVIEW.md`, `CONTEXT.md`, `TODO.md`, `memory-index.md`, `CODE-REVIEW.md` | updated | Item 5 marked complete with three verified batches; live task/docs now point at the TestFlight build then item 6. 108 backend + 4 frontend units tests pass, `/api/version` `1bab317`, synced bundle `index-BjjZDs2a.js`. |
 | 2026-12-24 | `frontend/src/utils/units.ts`, `frontend/src/types.ts`, `frontend/src/api.ts`, `frontend/tests/` | changed | Single units conversion contract (canonical lbs/meters), typed API responses, 4-test `npm run test:units` gate wired into CI and deploy preflight. |
 | 2026-12-24 | `backend/migrations/versions/0002_is_warmup.py`, `backend/tests/test_item5_backend_contract.py` | created | Persist `is_warmup`; regression tests for warmup exclusion and real `sets_target`/`rest_seconds`. |
+| 2026-12-24 | `RELEASE-NOTES.md`, `BUILD-NOTES.md`, `CODE-REVIEW.md`, `CONTEXT.md`, `TODO.md`, `CODE-REVIEW.md` | updated | TestFlight build 1.0 (3) shipped with the item 5 bundle; blocker resolved via Admin ASC API key in LastPass + headless upload script. |
+| 2026-12-24 | `scripts/upload-testflight.sh` | created | Vault-driven headless TestFlight upload + external-group distribution; no credentials in the script. |
+| 2026-12-24 | `memory/session-log.md` | updated | Added TestFlight/ASC-key setup entry. |
 
 ---
 

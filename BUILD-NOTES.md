@@ -86,3 +86,16 @@ Each entry records what a build did, so we know what each one contains without d
 - **Verified:** `scripts/deploy.py` pipeline green, simulator BUILD SUCCEEDED,
   release archive + `xcodebuild -exportArchive` upload succeeded, build 1.0 (2)
   reached "Testing" in TestFlight without another Beta App Review
+
+### Build `BjjZDs2a` — 2026-12-24
+- **Commit:** `1bab317` (item 5 batch 3) / `3012bff` (units + typed API) /
+  `230ab7b` (backend contract); deploy version-info `8688274`
+- **Minified:** YES (932.58 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 2 -> 3; TestFlight build 1.0 (3)
+- **What changed:** CODE-REVIEW item 5 — units conversion contract, typed API
+  responses, persisted `is_warmup`, real `sets_target`/`rest_seconds`, effect
+  deps, reachable advancement popup, units-contract test gate
+- **Verified:** 108 backend + 4 frontend units tests pass, frontend build exit 0,
+  deploy health + smoke OK, CI green; archive carries `index-BjjZDs2a.js`;
+  headless `xcodebuild -exportArchive` with Admin ASC API key -> `Upload
+  succeeded`, build 3 VALID and IN_BETA_TESTING for both TestFlight groups
