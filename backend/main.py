@@ -1,8 +1,8 @@
 from fastapi import FastAPI, Depends, HTTPException, Header, Request, Query, UploadFile, File
-from fastapi.responses import JSONResponse, FileResponse, HTMLResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, FileResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session
 from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, ConfigDict, field_validator, model_serializer
@@ -25,14 +25,12 @@ from models import (
     CardioLog,
     ExerciseLibrary,
 )
-from progression import model_picker, get_block_targets, advance_block, is_block_complete, build_set_target_message, normalize_phase
+from progression import model_picker, advance_block, is_block_complete, build_set_target_message, normalize_phase
 import secrets
 import hashlib
 import httpx
 import asyncio
-import shutil
 import dataclasses
-from collections import defaultdict
 from logging.handlers import RotatingFileHandler
 from passlib.context import CryptContext
 
@@ -55,7 +53,7 @@ from models import (
     WorkoutLibrary, WorkoutLibraryExercise, BodyWeightLog, AITrainerAdjustment, CoachUsageLog,
     AiCoachConversation, AiCoachMessage
 )
-from rules import compute_prescription, RuleInput, SetRecord, Prescription, WorkloadStatus, ProgressionType, compute_coach_state, CoachState, evaluate_phase_effectiveness, PhaseRecommendation
+from rules import compute_prescription, RuleInput, SetRecord, ProgressionType, compute_coach_state, evaluate_phase_effectiveness
 from effort import (HARD_EFFORT_THRESHOLD, EASY_EFFORT_THRESHOLD,
                    is_easy, is_hard, is_too_easy, effort_band)
 from services.generation import build_full_draft
@@ -66,7 +64,6 @@ GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID") or "257512152576-tsl8n16eq5hej5
 
 from exercise_whitelist import _canonical_name, canonical_name_by_id
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 AUTH_TOKEN_PREFIX = "Bearer "
 
 # Explicit origin allowlist — no wildcard origins with credentials.
@@ -309,7 +306,6 @@ def on_startup():
     _run_migrations()
     _fix_measurement_types()
 
-import json as _json
 
 def _fix_measurement_types():
     """Fix measurement_type for exercises where it's null but should be distance-based."""
@@ -2934,14 +2930,6 @@ def get_algorithm_state(exercise_entry_id: int, db: Session = Depends(get_db), c
     if not state:
         raise HTTPException(status_code=404, detail="algorithm_state_not_found")
     return state
-
-
-@app.get("/api/rules/transitions", response_model=List[ProgressionTransitionOut])
-def list_progression_transitions(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    transitions = db.query(ProgressionTransition).filter(
-        ProgressionTransition.user_id == current_user.id,
-    ).order_by(ProgressionTransition.created_at.desc()).limit(200).all()
-    return transitions
 
 
 @app.get("/api/progression/transitions", response_model=List[ProgressionTransitionOut])

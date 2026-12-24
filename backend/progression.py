@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
-from exercise_whitelist import _canonical_name, all_canonical_exercises, canonical_display_name
+from exercise_whitelist import _canonical_name, canonical_display_name
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
@@ -2610,35 +2610,6 @@ def _effective_increment(base: float, ai_sensitivity: float | None = None) -> fl
     return round(base * ai_sensitivity, 1)
 
 
-def _build_prescription(
-    next_weight: float,
-    next_reps: int,
-    next_sets: int,
-    rest_seconds: int,
-    coaching_message: str,
-    workload_status: str,
-    prescription_type: str,
-    is_deload: bool,
-    exercise_name: str = "",
-    routine_name: str = "",
-    is_set_target: bool = False,
-) -> dict:
-    """Build a prescription dict. Matches frontend buildPrescription."""
-    min_weight = 5
-    rounded = round(next_weight / 5) * 5
-    return {
-        "next_weight": max(min_weight, rounded),
-        "next_reps": next_reps,
-        "next_sets": next_sets,
-        "rest_seconds": rest_seconds,
-        "coaching_message": coaching_message,
-        "workload_status": workload_status,
-        "prescription_type": prescription_type,
-        "is_deload": is_deload,
-        "exercise_name": exercise_name,
-        "routine_name": routine_name,
-        "is_set_target": is_set_target,
-    }
 
 
 def _get_top_set(history: list) -> dict | None:
@@ -2661,183 +2632,6 @@ def _get_block_name(block_mode: str) -> str:
     }.get(block_mode, f"{block_mode.replace('_', ' ').title()} Block")
 
 
-class LinearModel:
-    """
-    Linear progression model. Reference: frontend rules.ts linearRule (lines 445-551).
-    
-    Linear progression: add weight each session, let reps find their level.
-    Rep targets slide naturally from 8-10 down to 6-8 as weight increases.
-    When reps stall at 6-8, the block ends and auto-switches to Double Progression.
-    """
-    
-    def compute(
-        self,
-        exercise: dict,
-        history: list,
-        block_state: dict | None = None,
-        *,
-        block_mode: str = "strength_b",
-        week_number: int = 1,
-        reps_target: int | None = None,
-        increment: int | None = None,
-        context: dict | None = None,
-        phase: str | None = None,
-    ) -> dict:
-        """
-        Compute the prescription for a linear progression exercise.
-        
-        Args:
-            exercise: Exercise data dict with id, name, is_compound attributes
-            history: List of past set logs (dicts with actual_weight, actual_reps, effort, form_quality)
-            block_state: Block state dict (optional)
-            block_mode: Current block mode
-            week_number: Current week number
-            reps_target: Target reps for this exercise
-            increment: Weight increment in lbs
-            context: Optional context dict with:
-                - is_set_target: bool — True when computing for Set 2+ (has seed set)
-                - last_session_data: dict — last session's set log data (for Set 1 message)
-                - previous_set_data: dict — previous set's data (for Set 2+ message)
-        
-        Returns:
-            {
-                suggested_weight: float,
-                rep_floor: int,
-                rep_cap: int,
-                increment: float,
-                coaching_message: str,
-                block_name: str,
-                should_increase: bool,
-                next_weight: float,
-                next_reps: int,
-                next_sets: int,
-                rest_seconds: int,
-                workload_status: str,
-                prescription_type: str,
-                is_deload: bool,
-            }
-        """
-        preset = BLOCK_REP_TARGETS.get(block_mode, BLOCK_REP_TARGETS["strength_b"])
-        rep_floor = preset.get("rep_floor", 8)
-        rep_cap = preset.get("rep_cap", 10)
-        base_increment = preset.get("increment", 5)
-        inc = _effective_increment(increment if increment is not None else base_increment)
-        
-        top_set = _get_top_set(history)
-        is_set_target = context.get("is_set_target", False) if context else False
-        exercise_name = exercise.get("name", "this exercise") if isinstance(exercise, dict) else getattr(exercise, "name", "this exercise")
-        routine_name = exercise.get("routine_name", None) if isinstance(exercise, dict) else getattr(exercise, "routine_name", None)
-        
-        if not top_set:
-            # No history — first set; use estimated starting weight
-            coaching_message = "Starting your linear progression. Weight will increase each session — reps will find their level. Aim for 8-10 reps to start, and as weight goes up, reps will naturally slide toward 6-8."
-            starting_weight = _estimate_starting_weight(exercise)
-            return {
-                "suggested_weight": starting_weight,
-                "rep_floor": rep_floor,
-                "rep_cap": rep_cap,
-                "increment": inc,
-                "coaching_message": coaching_message,
-                "block_name": _get_block_name(block_mode),
-                "should_increase": False,
-                "next_weight": starting_weight,
-                "next_reps": reps_target or 6,
-                "next_sets": 3,
-                "rest_seconds": 90,
-                "workload_status": "moderate",
-                "prescription_type": "linear",
-                "is_deload": False,
-            }
-        
-        # Has history — apply linear progression logic
-        weight = top_set.get("actual_weight", 0) or 0.0
-        reps = top_set.get("actual_reps", 0) or 0
-        effort = top_set.get("effort", None)
-        form_quality = top_set.get("form_quality", None)
-        
-        reps_target_val = reps_target if reps_target is not None else 6
-        rep_floor_local = 6 if reps_target_val <= 6 else 8
-        held_weight = round(weight)
-        
-        held = False
-        status = "moderate"
-        next_weight = weight
-        next_reps = reps_target_val
-        
-        # Gate 1: form broke -> hold (hard)
-        if form_quality is not None and form_quality >= 2:
-            held = True
-            status = "hard"
-            next_weight = weight
-            next_reps = reps
-        # Gate 2: form struggled -> hold (moderate)
-        elif form_quality is not None and form_quality == 1:
-            held = True
-            next_weight = weight
-            next_reps = reps
-        # Gate 3 (set 2+ only): reps below rep floor -> hold (hard)
-        elif is_set_target and reps < rep_floor_local:
-            held = True
-            status = "hard"
-            next_weight = weight
-            next_reps = reps
-        # Gate 4: high effort (9-10)
-        elif is_hard(effort):
-            if reps <= rep_floor_local + 1:
-                held = True
-                next_weight = weight
-                next_reps = reps
-            else:
-                next_weight = weight + inc
-                next_reps = reps_target_val
-        # Gate 5: easy effort (1-3) -> increase
-        elif is_easy(effort):
-            status = "easy"
-            next_weight = weight + inc
-            next_reps = reps_target_val
-        # Gate 6: default -> increase (moderate)
-        else:
-            next_weight = weight + inc
-            next_reps = reps_target_val
-        
-        should_increase = next_weight > weight
-        # Set 2+ coaching message: personalized based on actual performance
-        if is_set_target:
-            if should_increase:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Great work — we're increasing to {next_weight:.0f} lbs. "
-                    f"Linear progression: add weight each session and let reps find their level. "
-                    f"Start with 8-10 reps, and as weight increases, reps will naturally slide toward 6-8. "
-                    f"Consistency across sessions is what drives progress here."
-                )
-            else:
-                coaching_message = (
-                    f"You hit {reps} reps" + (f" with effort {effort}" if effort is not None else "") + ". "
-                    f"Stay at {next_weight:.0f} lbs — aim for {rep_cap} reps next set. "
-                    f"Linear progression: if reps stall at 6-8, the block ends and we switch to double progression. "
-                    f"Keep pushing — consistency across sessions is what drives progress."
-                )
-        else:
-            # Set 1 (session target) keeps the phase-appropriate coaching message
-            coaching_message = "Linear progression — add weight each session and let reps find their level. Start with 8-10 reps, and as weight increases, reps will naturally slide toward 6-8. Consistency across sessions is what drives progress here."
-
-        return {
-            "suggested_weight": round(next_weight, 1),
-            "rep_floor": rep_floor,
-            "rep_cap": rep_cap,
-            "increment": inc,
-            "coaching_message": coaching_message,
-            "block_name": _get_block_name(block_mode),
-            "should_increase": should_increase,
-            "next_weight": round(next_weight, 1),
-            "next_reps": next_reps,
-            "next_sets": 3,
-            "rest_seconds": 90,
-            "workload_status": status,
-            "prescription_type": "linear",
-            "is_deload": False,
-        }
 
 # ============================================================================
 # Phase-Agnostic Foundation Logic Functions
@@ -3802,6 +3596,21 @@ def _round_to_nearest_5(weight: float) -> float:
     """Round weight to nearest 5 pounds."""
     return round(weight / 5) * 5
 
+# Weight multipliers for documented (from, to) phase pairs. Kept at module
+# level so callers and tests can inspect the transition contract.
+PHASE_TRANSITION_MULTIPLIERS = {
+    ("hypertrophy", "strength_a"): 1.05,       # Increase (10-12 -> 8-10)
+    ("strength_a", "strength_b"): 1.05,        # Increase (8-10 -> 6-8)
+    ("strength_b", "strength_peak"): 1.05,     # Increase (6-8 -> 4-6)
+    ("deload", "hypertrophy"): 1.05,           # Small increase out of deload
+    ("maintenance", "hypertrophy"): 1.05,      # Out of maintenance
+    ("foundation_1", "hypertrophy"): 1.05,     # Foundation -> any increase
+    ("strength_a", "hypertrophy"): 0.95,       # Strength -> higher reps: decrease
+    ("strength_b", "hypertrophy"): 0.95,
+    ("strength_peak", "hypertrophy"): 0.95,
+}
+
+
 def resolve_model_transition(previous_phase: str, current_phase: str, prescription: dict) -> dict:
     """
     Adjust prescription weight based on phase transition rules.
@@ -3814,34 +3623,29 @@ def resolve_model_transition(previous_phase: str, current_phase: str, prescripti
     Returns:
         Modified prescription with adjusted suggested_weight
     """
-    # Weight multipliers for each (from, to) phase pair
-    PHASE_TRANSITION_MULTIPLIERS = {
-        ("hypertrophy", "strength_a"): 1.05,       # Increase (10-12 -> 8-10)
-        ("strength_a", "strength_b"): 1.05,        # Increase (8-10 -> 6-8)
-        ("strength_b", "strength_peak"): 1.05,     # Increase (6-8 -> 4-6)
-        ("strength_peak", "deload"): 0.80,         # -20% deload
-        ("deload", "hypertrophy"): 1.05,           # Small increase coming out of deload
-    }
-
-    # Special case: Any -> Foundation_1 (re-entry after long break)
-    # Only adjust weight — the coaching_message is handled by the model's compute()
-    # based on the phase parameter. Set 1 (session_targets) and Set 2+ (calculate)
-    # both get the model's phase-appropriate coaching_message.
+    # Special case: Any -> Foundation_1 (re-entry after long break).
+    # coaching_message is chosen by the model's compute() from the phase.
     if current_phase == "foundation_1" and previous_phase != "foundation_1":
         old_weight = prescription.get("suggested_weight", 0)
         prescription["suggested_weight"] = _round_to_nearest_5(old_weight * 0.85)
         if "next_weight" in prescription:
             prescription["next_weight"] = prescription["suggested_weight"]
+        prescription["should_increase"] = False
         return prescription
 
-    # Apply transition multiplier if rule exists
+    # NOTE: entering "deload" is NOT in this matrix. get_block_mode_for_phase
+    # selects MaintenanceModel for deload, which already applies the -20%
+    # reduction from recent work; a multiplier here would double-deload.
     key = (previous_phase, current_phase)
     if key in PHASE_TRANSITION_MULTIPLIERS:
         multiplier = PHASE_TRANSITION_MULTIPLIERS[key]
         old_weight = prescription.get("suggested_weight", 0)
-        prescription["suggested_weight"] = _round_to_nearest_5(old_weight * multiplier)
+        new_weight = _round_to_nearest_5(old_weight * multiplier)
+        prescription["suggested_weight"] = new_weight
         if "next_weight" in prescription:
-            prescription["next_weight"] = prescription["suggested_weight"]
+            prescription["next_weight"] = new_weight
+        # Keep the prescription internally consistent after the adjustment.
+        prescription["should_increase"] = new_weight > old_weight
 
     return prescription
 
@@ -4080,9 +3884,6 @@ def advance_block(block_mode: str) -> str:
     return BLOCK_SEQUENCE[next_idx]
 
 
-def _get_block_phase(block_mode: str) -> int:
-    """Get the phase number for a block mode (1-6)."""
-    return BLOCK_PHASES.get(block_mode, 3)
 
 
 def _estimate_starting_weight(exercise: dict | any) -> float:

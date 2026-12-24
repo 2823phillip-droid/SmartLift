@@ -23,8 +23,8 @@ from enum import Enum
 from typing import List, Optional
 
 from effort import (
-    EASY_MAX, EFFORT_MAX, HARD_EFFORT_THRESHOLD, EASY_EFFORT_THRESHOLD,
-    effort_band, is_easy, is_hard, is_too_easy, normalize_effort,
+    EFFORT_MAX, HARD_EFFORT_THRESHOLD, EASY_EFFORT_THRESHOLD,
+    is_easy, is_hard, is_too_easy, normalize_effort,
 )
 
 

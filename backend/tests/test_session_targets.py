@@ -108,6 +108,12 @@ def test_session_targets_uses_model_prescription_for_hypertrophy():
         assert len(targets) == 1
         target = targets[0]
         expected = expected_prescription(db, lib, entry, completed, "hypertrophy")
+        # The endpoint applies a documented cross-phase adjustment after the
+        # picker; foundation_1 -> hypertrophy is +5%. The picker is still
+        # authoritative — no FOUNDATION_PARAMS override of weight/reps.
+        expected = progression.resolve_model_transition(
+            "foundation_1", "hypertrophy", expected
+        )
         assert target.rep_cap == 12
         assert target.next_reps == expected["next_reps"]
         assert target.suggested_weight == expected["suggested_weight"]

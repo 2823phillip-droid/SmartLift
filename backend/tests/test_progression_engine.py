@@ -124,17 +124,38 @@ def test_resolve_model_transition_multipliers():
     p.resolve_model_transition("hypertrophy", "strength_a", rx)
     assert rx["suggested_weight"] == 105.0 and rx["next_weight"] == 105.0
 
-    rx = {"suggested_weight": 100.0, "next_weight": 100.0}
+    # Deload is handled by MaintenanceModel (-20% from recent work); the
+    # transition matrix must not apply a second 0.80 multiplier.
+    rx = {"suggested_weight": 100.0, "next_weight": 100.0, "should_increase": True}
     p.resolve_model_transition("strength_peak", "deload", rx)
-    assert rx["suggested_weight"] == 80.0
+    assert rx["suggested_weight"] == 100.0
+    assert ("strength_peak", "deload") not in p.PHASE_TRANSITION_MULTIPLIERS
 
-    rx = {"suggested_weight": 100.0, "next_weight": 100.0}
+    rx = {"suggested_weight": 100.0, "next_weight": 100.0, "should_increase": False}
     p.resolve_model_transition("deload", "hypertrophy", rx)
     assert rx["suggested_weight"] == 105.0
+    assert rx["should_increase"] is True
 
     rx = {"suggested_weight": 100.0, "next_weight": 100.0}
     p.resolve_model_transition("strength_b", "foundation_1", rx)
     assert rx["suggested_weight"] == 85.0
+    assert rx["should_increase"] is False
+
+
+@pytest.mark.parametrize("previous,current,expected", [
+    ("foundation_1", "hypertrophy", 105.0),
+    ("strength_a", "hypertrophy", 95.0),
+    ("strength_b", "hypertrophy", 95.0),
+    ("strength_peak", "hypertrophy", 95.0),
+    ("maintenance", "hypertrophy", 105.0),
+    ("strength_a", "strength_a", 100.0),  # no transition rule
+])
+def test_transition_matrix_documented_pairs(previous, current, expected):
+    rx = {"suggested_weight": 100.0, "next_weight": 100.0, "should_increase": False}
+    p.resolve_model_transition(previous, current, rx)
+    assert rx["suggested_weight"] == expected
+    assert rx["next_weight"] == expected
+    assert rx["should_increase"] == (expected > 100.0)
 
 
 def test_maintenance_deload_uses_recent_weight():
