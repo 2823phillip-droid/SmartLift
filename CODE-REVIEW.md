@@ -180,7 +180,7 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       Context/Template/ExerciseEntry; login no longer logs password material;
       CORS/TrustedHost/exception-handler use an explicit `ALLOWED_ORIGINS`
       allowlist (no wildcard origins with credentials).
-- [ ] 3. Safety net: declare pytest, add tests for the progression engine and
+- [x] 3. Safety net: declare pytest, add tests for the progression engine and
       auth/ownership, adopt Alembic, make deploy preflight refuse a dirty tree
       and run tests + build. **Mostly done:** `backend/requirements-dev.txt`
       declares pytest; `backend/tests/test_security_fixes.py` adds 14
@@ -193,8 +193,13 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       ci.yml` runs backend tests + frontend build on push/PR.
       `_run_migrations()` now fails loudly instead of booting on a partial
       schema, and the Postgres `phase` type conversion only runs when needed.
-      **Still open:** Alembic (versioned revisions + `alembic stamp` on the
-      existing production database) — a separate, riskier batch.
+      **Done — Alembic:** `alembic.ini`, `migrations/env.py`,
+      `migrations/versions/0001_baseline.py` (idempotent `create_all` on the
+      existing production Postgres, full schema on fresh databases), and
+      `backend/entrypoint.sh` runs `alembic upgrade head` before gunicorn.
+      `alembic==1.13.3` added to requirements. Legacy `_run_migrations()`
+      column guards remain for SQLite dev databases until a future revision
+      retires them.
 - [ ] 4. Unify progression state + prescription contract; make the picker's
       output authoritative; delete dead engines duplicate code.
 - [ ] 5. Fix units with one conversion contract; typed API responses; fix
@@ -227,3 +232,11 @@ a real test/build run.
   deploy completed with health + smoke OK. GitHub Actions CI is green at HEAD
   (backend 23s, frontend 37s); the two earlier red runs were the
   missing-build-info discovery and are historical.
+- Alembic batch: `7c99369` (migrations + entrypoint + requirements),
+  `0d13c30` (deploy). Local `alembic upgrade head` on a temp SQLite DB created
+  22 tables and `alembic_version=0001_baseline`; a second upgrade was a no-op.
+  Deploy succeeded with the new entrypoint (health + smoke OK), which means
+  `alembic upgrade head` ran successfully in production — `set -e` would have
+  aborted startup otherwise. CI green on both commits. `fly ssh console` was
+  unavailable (tunnel timeout), so `alembic current` could not be run directly
+  against the production DB.
