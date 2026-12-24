@@ -2498,6 +2498,18 @@ def can_advance_phase(
     return True, "Ready to advance"
 
 
+# Legacy numeric phases map onto the current six-phase sequence by position.
+NUMERIC_PHASE_MAP = {str(i + 1): phase for i, phase in enumerate(PHASE_SEQUENCE)}
+
+
+def normalize_phase(phase) -> str | None:
+    """Single source of truth for legacy numeric -> descriptive phase names."""
+    if phase is None:
+        return None
+    text = str(phase)
+    return NUMERIC_PHASE_MAP.get(text, text)
+
+
 def get_next_phase(current_phase: str) -> str | None:
     """
     Get the next phase in the sequence.

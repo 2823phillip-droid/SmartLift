@@ -81,6 +81,16 @@ def test_advance_block_cycles_the_sequence():
     assert p.advance_block("unknown") == "hypertrophy"
 
 
+def test_normalize_phase_is_single_source_of_truth():
+    assert p.NUMERIC_PHASE_MAP == {str(i + 1): ph for i, ph in enumerate(p.PHASE_SEQUENCE)}
+    for i, phase in enumerate(p.PHASE_SEQUENCE, 1):
+        assert p.normalize_phase(str(i)) == phase
+        assert p.normalize_phase(i) == phase
+        assert p.normalize_phase(phase) == phase
+    assert p.normalize_phase(None) is None
+    assert p.normalize_phase("unknown") == "unknown"
+
+
 def test_phase_thresholds_and_next_phase():
     assert p.can_advance_phase("hypertrophy", 3)[0] is False
     assert "1 more week" in p.can_advance_phase("hypertrophy", 3)[1]

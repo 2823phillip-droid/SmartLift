@@ -25,7 +25,7 @@ from models import (
     CardioLog,
     ExerciseLibrary,
 )
-from progression import model_picker, get_block_targets, advance_block, is_block_complete, build_set_target_message
+from progression import model_picker, get_block_targets, advance_block, is_block_complete, build_set_target_message, normalize_phase
 import secrets
 import hashlib
 import httpx
@@ -2792,17 +2792,8 @@ class BlockStateAdvance(ApiBaseModel):
     new_phase: Optional[str] = None
 
 
-# Map old numeric phases to new descriptive phases
-# Old system: 1=foundation, 2=hypertrophy, 3=strength_a, 4=strength_b, 5=strength_peak, 6=maintenance
-# New system: foundation_1, foundation_2, hypertrophy, strength_a, strength_b, strength_peak, deload
-NORMALIZE_PHASE = {
-    "1": "foundation_1",
-    "2": "foundation_2",
-    "3": "hypertrophy",
-    "4": "strength_a",
-    "5": "strength_b",
-    "6": "deload",
-}
+# Phase normalization lives in progression.normalize_phase (single source of
+# truth); the old local NORMALIZE_PHASE dict used a removed 7-phase vocabulary.
 
 
 def _check_reentry_to_foundation(db: Session, user_id: int, current_phase: str) -> bool:
@@ -2859,7 +2850,7 @@ def get_block_state(db: Session = Depends(get_db), current_user: User = Depends(
         db.commit()
         db.refresh(block_state)
     # Normalize phase: convert old numeric phases to new descriptive phases
-    normalized_phase = NORMALIZE_PHASE.get(str(block_state.phase), str(block_state.phase))
+    normalized_phase = normalize_phase(block_state.phase)
     setattr(block_state, "phase", normalized_phase)
     
     # Get phase description for Ready screen (model-agnostic message for frontend)
@@ -2920,13 +2911,9 @@ def advance_block_state(data: BlockStateAdvance, db: Session = Depends(get_db), 
             from progression import get_block_mode_for_phase
             block_state.block_mode = get_block_mode_for_phase(data.new_phase)
         else:
-            # Auto-advance to next phase in sequence
-            phase_sequence = ["foundation_1", "foundation_2", "hypertrophy", "strength_a", "strength_b", "strength_peak", "deload"]
-            current_idx = phase_sequence.index(block_state.phase) if block_state.phase in phase_sequence else 0
-            next_idx = (current_idx + 1) % len(phase_sequence)
-            block_state.phase = phase_sequence[next_idx]
-            # Update block_mode to match the new phase
-            from progression import get_block_mode_for_phase
+            # Auto-advance uses the canonical phase sequence, not a local copy.
+            from progression import get_block_mode_for_phase, get_next_phase
+            block_state.phase = get_next_phase(block_state.phase) or "hypertrophy"
             block_state.block_mode = get_block_mode_for_phase(block_state.phase)
         block_state.week_number = 1
         block_state.start_date = datetime.now(timezone.utc)
@@ -3198,7 +3185,7 @@ def calculate_progression(
     # Save phase from original block_state before creating dict for model_picker
     # Normalize old numeric phases (1, 2, 3...) to new format (foundation_1, foundation_2...)
     raw_phase = str(block_state.phase) if isinstance(block_state, BlockState) and block_state and block_state.phase else None
-    normalized_phase = NORMALIZE_PHASE.get(raw_phase, raw_phase) if raw_phase else None
+    normalized_phase = normalize_phase(raw_phase)
     block_state_phase = normalized_phase
     block_state_dict = {
         "block_mode": block_mode,
@@ -4782,17 +4769,8 @@ def _do_session_targets(payload: SessionTargetRequest, db: Session, current_user
         current_phase_raw = block_state.phase if block_state and block_state.phase else None
         # Normalize phase: convert numeric phases to descriptive phases
         current_phase = str(current_phase_raw) if current_phase_raw is not None else None
-        # Map numeric phases to descriptive (same logic as get_block_state)
-        numeric_to_descriptive = {
-            "1": "foundation_1",
-            "2": "hypertrophy",
-            "3": "strength_a",
-            "4": "strength_b",
-            "5": "strength_peak",
-            "6": "deload",
-        }
-        if current_phase in numeric_to_descriptive:
-            current_phase = numeric_to_descriptive[current_phase]
+        # Same normalization as get_block_state / calculate (single source).
+        current_phase = normalize_phase(current_phase)
         transition_from = previous_phase_for_model_check
 
         # If long gap since last session (> 6 months), force transition to foundation_1
