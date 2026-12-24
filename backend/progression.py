@@ -2917,6 +2917,47 @@ FOUNDATION_PARAMS = {
 
 
 
+def _model_prescription(
+    *,
+    weight: float,
+    rep_floor: int,
+    rep_cap: int,
+    increment: float,
+    coaching_message: str,
+    block_mode: str,
+    next_reps: int,
+    status: str,
+    prescription_type: str,
+    should_increase: bool = False,
+    is_deload: bool = False,
+    next_sets: int = 3,
+    rest_seconds: int = 90,
+) -> dict:
+    """One prescription contract for every block model.
+
+    The six models previously each repeated both this dict (history and
+    no-history paths); keeping it here guarantees the 14-key shape and the
+    suggested_weight/next_weight rounding stay identical.
+    """
+    w = round(weight, 1)
+    return {
+        "suggested_weight": w,
+        "rep_floor": rep_floor,
+        "rep_cap": rep_cap,
+        "increment": increment,
+        "coaching_message": coaching_message,
+        "block_name": _get_block_name(block_mode),
+        "should_increase": should_increase,
+        "next_weight": w,
+        "next_reps": next_reps,
+        "next_sets": next_sets,
+        "rest_seconds": rest_seconds,
+        "workload_status": status,
+        "prescription_type": prescription_type,
+        "is_deload": is_deload,
+    }
+
+
 class FoundationModel:
     """
     Foundation block model. Focus on form, slow eccentrics, no max effort.
@@ -2959,22 +3000,21 @@ class FoundationModel:
         if not top_set:
             coaching_message = "Foundation phase — building movement quality and connective tissue strength. Use double progression: work within 8-10 reps, and only increase weight when you can hit 10 reps with good form. Keep RPE around 4-6 — this is not about max effort."
             starting_weight = _estimate_starting_weight(exercise)
-            return {
-                "suggested_weight": starting_weight,
-                "rep_floor": rep_floor,
-                "rep_cap": rep_cap,
-                "increment": inc,
-                "coaching_message": coaching_message,
-                "block_name": _get_block_name(block_mode),
-                "should_increase": False,
-                "next_weight": starting_weight,
-                "next_reps": reps_target or 8,
-                "next_sets": 3,
-                "rest_seconds": 90,
-                "workload_status": "moderate",
-                "prescription_type": prescription_type,
-                "is_deload": False,
-            }
+            return _model_prescription(
+                weight=starting_weight,
+                rep_floor=rep_floor,
+                rep_cap=rep_cap,
+                increment=inc,
+                coaching_message=coaching_message,
+                block_mode=block_mode,
+                should_increase=False,
+                next_reps=reps_target or 8,
+                status='moderate',
+                prescription_type=prescription_type,
+                is_deload=False,
+                next_sets=3,
+                rest_seconds=90,
+            )
         
         weight = top_set.get("actual_weight", 0) or 0.0
         reps = top_set.get("actual_reps", 0) or 0
@@ -3030,22 +3070,21 @@ class FoundationModel:
         
         # Set 2+ coaching message: reference previous set performance + progression guidance
         
-        return {
-            "suggested_weight": round(next_weight, 1),
-            "rep_floor": rep_floor,
-            "rep_cap": rep_cap,
-            "increment": inc,
-            "coaching_message": coaching_message,
-            "block_name": _get_block_name(block_mode),
-            "should_increase": should_increase,
-            "next_weight": round(next_weight, 1),
-            "next_reps": next_reps,
-            "next_sets": 3,
-            "rest_seconds": 90,
-            "workload_status": status,
-            "prescription_type": prescription_type,
-            "is_deload": False,
-        }
+        return _model_prescription(
+            weight=next_weight,
+            rep_floor=rep_floor,
+            rep_cap=rep_cap,
+            increment=inc,
+            coaching_message=coaching_message,
+            block_mode=block_mode,
+            should_increase=should_increase,
+            next_reps=next_reps,
+            status=status,
+            prescription_type=prescription_type,
+            is_deload=False,
+            next_sets=3,
+            rest_seconds=90,
+        )
 
 
 class HypertrophyModel:
@@ -3084,22 +3123,21 @@ class HypertrophyModel:
             # No history — first set; use estimated starting weight
             coaching_message = "Hypertrophy block — volume focus for muscle growth. Work in the 10-12 rep range, and only increase weight when you can hit 12 reps with good form. Metabolic stress and time under tension are the priorities. Smaller increments (3 lbs) help smooth progression."
             starting_weight = _estimate_starting_weight(exercise)
-            return {
-                "suggested_weight": starting_weight,
-                "rep_floor": rep_floor,
-                "rep_cap": rep_cap,
-                "increment": inc,
-                "coaching_message": coaching_message,
-                "block_name": _get_block_name(block_mode),
-                "should_increase": False,
-                "next_weight": starting_weight,
-                "next_reps": reps_target or 10,
-                "next_sets": 3,
-                "rest_seconds": 90,
-                "workload_status": "moderate",
-                "prescription_type": "hypertrophy",
-                "is_deload": False,
-            }
+            return _model_prescription(
+                weight=starting_weight,
+                rep_floor=rep_floor,
+                rep_cap=rep_cap,
+                increment=inc,
+                coaching_message=coaching_message,
+                block_mode=block_mode,
+                should_increase=False,
+                next_reps=reps_target or 10,
+                status='moderate',
+                prescription_type='hypertrophy',
+                is_deload=False,
+                next_sets=3,
+                rest_seconds=90,
+            )
         
         weight = top_set.get("actual_weight", 0) or 0.0
         reps = top_set.get("actual_reps", 0) or 0
@@ -3148,22 +3186,21 @@ class HypertrophyModel:
         # Set 2+ coaching message: personalized based on actual performance
         coaching_message = "Hypertrophy block — volume focus for muscle growth. Work in the 10-12 rep range, and only increase weight when you can hit 12 reps with good form. Metabolic stress and time under tension are the priorities. Smaller increments (3 lbs) help smooth progression."
 
-        return {
-            "suggested_weight": round(next_weight, 1),
-            "rep_floor": rep_floor,
-            "rep_cap": rep_cap,
-            "increment": inc,
-            "coaching_message": coaching_message,
-            "block_name": _get_block_name(block_mode),
-            "should_increase": should_increase,
-            "next_weight": round(next_weight, 1),
-            "next_reps": next_reps,
-            "next_sets": 3,
-            "rest_seconds": 90,
-            "workload_status": status,
-            "prescription_type": "hypertrophy",
-            "is_deload": False,
-        }
+        return _model_prescription(
+            weight=next_weight,
+            rep_floor=rep_floor,
+            rep_cap=rep_cap,
+            increment=inc,
+            coaching_message=coaching_message,
+            block_mode=block_mode,
+            should_increase=should_increase,
+            next_reps=next_reps,
+            status=status,
+            prescription_type='hypertrophy',
+            is_deload=False,
+            next_sets=3,
+            rest_seconds=90,
+        )
 
 
 class StrengthAModel:
@@ -3202,22 +3239,21 @@ class StrengthAModel:
             # No history — first set; use estimated starting weight
             coaching_message = "Strength Phase A — building toward heavier loads. Work in the 8-10 rep range with a focus on mechanical tension. Increase weight when you hit the top of the range with solid form. Heavier starting point than hypertrophy — your body is adapting to more demanding work."
             starting_weight = _estimate_starting_weight(exercise)
-            return {
-                "suggested_weight": starting_weight,
-                "rep_floor": rep_floor,
-                "rep_cap": rep_cap,
-                "increment": inc,
-                "coaching_message": coaching_message,
-                "block_name": _get_block_name(block_mode),
-                "should_increase": False,
-                "next_weight": starting_weight,
-                "next_reps": reps_target or 8,
-                "next_sets": 3,
-                "rest_seconds": 90,
-                "workload_status": "moderate",
-                "prescription_type": "strength_a",
-                "is_deload": False,
-            }
+            return _model_prescription(
+                weight=starting_weight,
+                rep_floor=rep_floor,
+                rep_cap=rep_cap,
+                increment=inc,
+                coaching_message=coaching_message,
+                block_mode=block_mode,
+                should_increase=False,
+                next_reps=reps_target or 8,
+                status='moderate',
+                prescription_type='strength_a',
+                is_deload=False,
+                next_sets=3,
+                rest_seconds=90,
+            )
         
         weight = top_set.get("actual_weight", 0) or 0.0
         reps = top_set.get("actual_reps", 0) or 0
@@ -3261,22 +3297,21 @@ class StrengthAModel:
         # Set 2+ coaching message: personalized based on actual performance
         coaching_message = "Strength Phase A — building toward heavier loads. Work in the 8-10 rep range with a focus on mechanical tension. Increase weight when you hit the top of the range with solid form. Heavier starting point than hypertrophy — your body is adapting to more demanding work."
 
-        return {
-            "suggested_weight": round(next_weight, 1),
-            "rep_floor": rep_floor,
-            "rep_cap": rep_cap,
-            "increment": inc,
-            "coaching_message": coaching_message,
-            "block_name": _get_block_name(block_mode),
-            "should_increase": should_increase,
-            "next_weight": round(next_weight, 1),
-            "next_reps": next_reps,
-            "next_sets": 3,
-            "rest_seconds": 90,
-            "workload_status": status,
-            "prescription_type": "strength_a",
-            "is_deload": False,
-        }
+        return _model_prescription(
+            weight=next_weight,
+            rep_floor=rep_floor,
+            rep_cap=rep_cap,
+            increment=inc,
+            coaching_message=coaching_message,
+            block_mode=block_mode,
+            should_increase=should_increase,
+            next_reps=next_reps,
+            status=status,
+            prescription_type='strength_a',
+            is_deload=False,
+            next_sets=3,
+            rest_seconds=90,
+        )
 
 
 class StrengthBModel:
@@ -3315,22 +3350,21 @@ class StrengthBModel:
             # No history — first set; use estimated starting weight
             coaching_message = "Strength Phase B — heavier loads, CNS adaptation. Working in the 6-8 rep range now. Increase weight when you hit 8 reps with solid form. Your nervous system is adapting to heavier work — prioritize recovery between sessions."
             starting_weight = _estimate_starting_weight(exercise)
-            return {
-                "suggested_weight": starting_weight,
-                "rep_floor": rep_floor,
-                "rep_cap": rep_cap,
-                "increment": inc,
-                "coaching_message": coaching_message,
-                "block_name": _get_block_name(block_mode),
-                "should_increase": False,
-                "next_weight": starting_weight,
-                "next_reps": reps_target or 6,
-                "next_sets": 3,
-                "rest_seconds": 90,
-                "workload_status": "moderate",
-                "prescription_type": "strength_b",
-                "is_deload": False,
-            }
+            return _model_prescription(
+                weight=starting_weight,
+                rep_floor=rep_floor,
+                rep_cap=rep_cap,
+                increment=inc,
+                coaching_message=coaching_message,
+                block_mode=block_mode,
+                should_increase=False,
+                next_reps=reps_target or 6,
+                status='moderate',
+                prescription_type='strength_b',
+                is_deload=False,
+                next_sets=3,
+                rest_seconds=90,
+            )
         
         weight = top_set.get("actual_weight", 0) or 0.0
         reps = top_set.get("actual_reps", 0) or 0
@@ -3374,22 +3408,21 @@ class StrengthBModel:
         # Set 2+ coaching message: personalized based on actual performance
         coaching_message = "Strength Phase B — heavier loads, CNS adaptation. Working in the 6-8 rep range now. Increase weight when you hit 8 reps with solid form. Your nervous system is adapting to heavier work — prioritize recovery between sessions."
 
-        return {
-            "suggested_weight": round(next_weight, 1),
-            "rep_floor": rep_floor,
-            "rep_cap": rep_cap,
-            "increment": inc,
-            "coaching_message": coaching_message,
-            "block_name": _get_block_name(block_mode),
-            "should_increase": should_increase,
-            "next_weight": round(next_weight, 1),
-            "next_reps": next_reps,
-            "next_sets": 3,
-            "rest_seconds": 90,
-            "workload_status": status,
-            "prescription_type": "strength_b",
-            "is_deload": False,
-        }
+        return _model_prescription(
+            weight=next_weight,
+            rep_floor=rep_floor,
+            rep_cap=rep_cap,
+            increment=inc,
+            coaching_message=coaching_message,
+            block_mode=block_mode,
+            should_increase=should_increase,
+            next_reps=next_reps,
+            status=status,
+            prescription_type='strength_b',
+            is_deload=False,
+            next_sets=3,
+            rest_seconds=90,
+        )
 
 
 class MaintenanceModel:
@@ -3450,43 +3483,41 @@ class MaintenanceModel:
         
         if not top_set:
             coaching_message = "Deload / Maintenance phase — recovery and structural flushing. Weights are reduced by ~20% from your recent work. Keep reps in the 10-12 range, RPE capped at 5. Focus on mobility, joint health, and active recovery. This is not about progression — it's about coming back stronger next cycle."
-            return {
-                "suggested_weight": suggested_weight,
-                "rep_floor": rep_floor,
-                "rep_cap": rep_cap,
-                "increment": 0,
-                "coaching_message": coaching_message,
-                "block_name": _get_block_name(block_mode),
-                "should_increase": False,
-                "next_weight": suggested_weight,
-                "next_reps": reps_target or 10,
-                "next_sets": 3,
-                "rest_seconds": 90,
-                "workload_status": "easy",
-                "prescription_type": "maintenance",
-                "is_deload": True,
-            }
+            return _model_prescription(
+                weight=suggested_weight,
+                rep_floor=rep_floor,
+                rep_cap=rep_cap,
+                increment=0,
+                coaching_message=coaching_message,
+                block_mode=block_mode,
+                should_increase=False,
+                next_reps=reps_target or 10,
+                status='easy',
+                prescription_type='maintenance',
+                is_deload=True,
+                next_sets=3,
+                rest_seconds=90,
+            )
         
         reps_target_val = reps_target if reps_target is not None else 10
         
         coaching_message = "Deload / Maintenance phase — recovery and structural flushing. Weights are reduced by ~20% from your recent work. Keep reps in the 10-12 range, RPE capped at 5. Focus on mobility, joint health, and active recovery. This is not about progression — it's about coming back stronger next cycle."
         
-        return {
-            "suggested_weight": suggested_weight,
-            "rep_floor": rep_floor,
-            "rep_cap": rep_cap,
-            "increment": 0,
-            "coaching_message": coaching_message,
-            "block_name": _get_block_name(block_mode),
-            "should_increase": False,
-            "next_weight": suggested_weight,
-            "next_reps": reps_target_val,
-            "next_sets": 3,
-            "rest_seconds": 90,
-            "workload_status": "easy",
-            "prescription_type": "maintenance",
-            "is_deload": True,
-        }
+        return _model_prescription(
+            weight=suggested_weight,
+            rep_floor=rep_floor,
+            rep_cap=rep_cap,
+            increment=0,
+            coaching_message=coaching_message,
+            block_mode=block_mode,
+            should_increase=False,
+            next_reps=reps_target_val,
+            status='easy',
+            prescription_type='maintenance',
+            is_deload=True,
+            next_sets=3,
+            rest_seconds=90,
+        )
 
 
 def _round_to_nearest_5(weight: float) -> float:
@@ -3640,22 +3671,21 @@ class StrengthCModel:
             # No history — first set; use estimated starting weight
             coaching_message = "Strength Peak — max effort phase. Working in the 3-5 rep range. This is where you push to your limits. Increase weight when you hit 5 reps with solid form. Prioritize recovery — this is demanding work."
             starting_weight = _estimate_starting_weight(exercise)
-            return {
-                "suggested_weight": starting_weight,
-                "rep_floor": rep_floor,
-                "rep_cap": rep_cap,
-                "increment": inc,
-                "coaching_message": coaching_message,
-                "block_name": _get_block_name(block_mode),
-                "should_increase": False,
-                "next_weight": starting_weight,
-                "next_reps": reps_target or 5,
-                "next_sets": 3,
-                "rest_seconds": 120,
-                "workload_status": "hard",
-                "prescription_type": "strength_peak",
-                "is_deload": False,
-            }
+            return _model_prescription(
+                weight=starting_weight,
+                rep_floor=rep_floor,
+                rep_cap=rep_cap,
+                increment=inc,
+                coaching_message=coaching_message,
+                block_mode=block_mode,
+                should_increase=False,
+                next_reps=reps_target or 5,
+                status='hard',
+                prescription_type='strength_peak',
+                is_deload=False,
+                next_sets=3,
+                rest_seconds=120,
+            )
 
         weight = top_set.get("actual_weight", 0) or 0.0
         reps = top_set.get("actual_reps", 0) or 0
@@ -3708,22 +3738,21 @@ class StrengthCModel:
         # Set 2+ coaching message: personalized based on actual performance
         coaching_message = "Strength Peak — max effort phase. Working in the 3-5 rep range. This is where you push to your limits. Increase weight when you hit 5 reps with solid form. Prioritize recovery — this is demanding work."
 
-        return {
-            "suggested_weight": round(next_weight, 1),
-            "rep_floor": rep_floor,
-            "rep_cap": rep_cap,
-            "increment": inc,
-            "coaching_message": coaching_message,
-            "block_name": _get_block_name(block_mode),
-            "should_increase": should_increase,
-            "next_weight": round(next_weight, 1),
-            "next_reps": next_reps,
-            "next_sets": 3,
-            "rest_seconds": 120,
-            "workload_status": status,
-            "prescription_type": "strength_peak",
-            "is_deload": False,
-        }
+        return _model_prescription(
+            weight=next_weight,
+            rep_floor=rep_floor,
+            rep_cap=rep_cap,
+            increment=inc,
+            coaching_message=coaching_message,
+            block_mode=block_mode,
+            should_increase=should_increase,
+            next_reps=next_reps,
+            status=status,
+            prescription_type='strength_peak',
+            is_deload=False,
+            next_sets=3,
+            rest_seconds=120,
+        )
 
 
 def _get_model_for_block(block_mode: str) -> Any:
