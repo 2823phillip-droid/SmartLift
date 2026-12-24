@@ -333,8 +333,8 @@ could not cloud-sign; Admin is required for cloud-managed distribution
 certificates. `xcrun altool --generate-jwt` adds the build to the external
 group and submits it for beta review.
 
-**Next session:** on-device check of build 1.0 (4), then MCP integration
-(deferred by the user). Fly secrets are backfilled into LastPass
+**Next session:** MCP integration (deferred by the user). On-device check of
+build 1.0 (4) is done — user confirmed the app looks good after updating. Fly secrets are backfilled into LastPass
 (`Askeo/Fly ... Secrets`); `SECRETS-INVENTORY.md` is the names-only map of
 every store. The retired Developer key `B9HJ58PBRZ` was revoked; Admin
 `X4CVUC5G52` is the only key.

@@ -6,7 +6,7 @@ Purpose: the live task and next actions for the current session. Rewrite this fi
 Updated when work in progress changes.
 
 ## Current Task
-Code review remediation of the Askeo Fitness codebase (findings in `CODE-REVIEW.md`). Work proceeds in commit → push → deploy → verify batches. **Items 1-5 are complete; item 6 batch 1 (ADR-016/017 AI removal) is shipped as TestFlight build 1.0 (4) and awaiting on-device testing; MCP integration is deferred.** Bundle `index-Bkk8GfC4.js`, 917.31 kB, IN_BETA_TESTING for both groups. Backend at `9596db1`.
+Code review remediation of the Askeo Fitness codebase (findings in `CODE-REVIEW.md`). Work proceeds in commit → push → deploy → verify batches. **Items 1-5 are complete; item 6 batch 1 (ADR-016/017 AI removal) shipped as TestFlight build 1.0 (4) and was confirmed good on device by the user (2026-12-24); MCP integration is deferred.** Bundle `index-Bkk8GfC4.js`, 917.31 kB, IN_BETA_TESTING for both groups. Backend at `9596db1`.
 
 ## Completed (2026-12-24)
 - Four independent reviews (progression engine, FastAPI layer, frontend, engineering posture) written up in `CODE-REVIEW.md` with an ordered 6-item fix plan and per-batch verification notes.
@@ -22,7 +22,7 @@ Code review remediation of the Askeo Fitness codebase (findings in `CODE-REVIEW.
 - **Verification at HEAD:** 108 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `1bab317`, CI green, tree clean, local == origin/master. Deploy version-info commit `8688274`; synced web bundle `index-BjjZDs2a.js`.
 
 ## Next Actions
-- **On-device check:** build 1.0 (4) — confirm the Coach tab is gone and the Ready screen / deterministic coaching still work.
+- **On-device check (done):** build 1.0 (4) confirmed good by the user after updating.
 - MCP integration (deferred by the user; open questions in FEATURE-REQUESTS.md).
 - Fly secrets are backfilled into LastPass (`Askeo/Fly ... Secrets`) with a names-only inventory in `SECRETS-INVENTORY.md`. Admin ASC key `X4CVUC5G52` is the only active key. `trading-bot/.env` purged from local history; rotate the exposed Alpaca keys in the Alpaca dashboard (user action).
 - **TestFlight:** build 1.0 (3) uploaded and `IN_BETA_TESTING` for internal and external groups. Durable headless path now in place: Admin ASC API key `X4CVUC5G52` (Issuer `5f1aef38-a400-40a9-9e00-9e8991468e33`), `.p8` in `~/.appstoreconnect/private_keys/`, identifiers + attachment in LastPass note `Askeo/App Store Connect Hermes API`, automation in `scripts/upload-testflight.sh`. Retired Developer key `B9HJ58PBRZ` should be revoked in ASC.
