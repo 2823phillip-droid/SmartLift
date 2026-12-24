@@ -182,10 +182,19 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       allowlist (no wildcard origins with credentials).
 - [ ] 3. Safety net: declare pytest, add tests for the progression engine and
       auth/ownership, adopt Alembic, make deploy preflight refuse a dirty tree
-      and run tests + build. **In progress:** `backend/requirements-dev.txt`
+      and run tests + build. **Mostly done:** `backend/requirements-dev.txt`
       declares pytest; `backend/tests/test_security_fixes.py` adds 14
-      regression tests for the item 1-2 fixes. Still open: progression-engine
-      tests, Alembic, deploy preflight/CI gates.
+      regression tests for the item 1-2 fixes;
+      `backend/tests/test_progression_engine.py` adds 16 characterization
+      tests pinning the model_picker / per-model / phase-state contract before
+      the item 4 refactor. `scripts/deploy.py` now refuses a dirty tree, runs
+      pytest + `npm run build` before deploying, no longer swallows commit
+      failures, and verifies TLS on health/smoke curls. `.github/workflows/
+      ci.yml` runs backend tests + frontend build on push/PR.
+      `_run_migrations()` now fails loudly instead of booting on a partial
+      schema, and the Postgres `phase` type conversion only runs when needed.
+      **Still open:** Alembic (versioned revisions + `alembic stamp` on the
+      existing production database) — a separate, riskier batch.
 - [ ] 4. Unify progression state + prescription contract; make the picker's
       output authoritative; delete dead engines duplicate code.
 - [ ] 5. Fix units with one conversion contract; typed API responses; fix
