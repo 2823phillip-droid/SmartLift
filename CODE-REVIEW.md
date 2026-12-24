@@ -202,7 +202,7 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       retires them.
 - [ ] 4. Unify progression state + prescription contract; make the picker's
       output authoritative; delete dead engines duplicate code.
-      **In progress (four batches done, deployed):** deload now cycles back to
+      **In progress (five batches done, deployed):** deload now cycles back to
       hypertrophy; `strength_peak` selects StrengthCModel and `deload` selects
       MaintenanceModel; MaintenanceModel deloads from the most recent weight;
       `is_block_complete` guards None and mirrors phase thresholds; auto-advance
@@ -231,11 +231,16 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       `_build_prescription`, `_get_block_phase`, duplicate `pwd_context`,
       duplicate `/api/rules/transitions`, and unused imports (~184 net lines
       removed).
+      Fifth batch: retired the dead frontend progression-engine port —
+      `frontend/src/rules.ts` reduced from 982 lines to the shared types plus
+      `inferRepsTarget`; removed the unused `computePrescription` import and
+      `api.nextPrescription` helper (~988 net lines removed).
       **Remaining (larger refactors):** consolidate the seven copy-pasted
       `compute()` bodies into one shared gate skeleton; either wire or delete
-      the unreachable `is_set_target` branches; retire the second progression
-      engine in `rules.py` (live `/api/rules/next-prescription` endpoint and the
-      dead `frontend/src/rules.ts` port).
+      the unreachable `is_set_target` branches; retire the backend's second
+      progression engine (`/api/rules/next-prescription` and the
+      `compute_prescription` usage in the AI-coach context path, itself slated
+      for ADR-017 removal).
 - [ ] 5. Fix units with one conversion contract; typed API responses; fix
       `is_warmup`, `sets_target`/`rest_seconds`, effect deps, popup.
 - [ ] 6. ADR-016/ADR-017 AI removal and MCP integration.
@@ -286,3 +291,9 @@ a real test/build run.
 - Item 4 fourth batch: `5717e2a` (transition matrix + dead-code removal),
   `8fd846e` (deploy). 67 backend tests pass, frontend build exit 0, deploy
   health + smoke OK, `/api/version` shows `5717e2a`, CI green on both commits.
+- Item 4 fifth batch: `8afa2bb` (retire frontend rules.ts port),
+  `48df881` (deploy). 67 backend tests pass, frontend build exit 0 (bundle
+  shrank 932.37 -> 932.28 kB), deploy health + smoke OK, `/api/version` shows
+  `8afa2bb`, CI green on both commits. Web bundle changed so the installed
+  TestFlight build still carries the previous bundle, but the removed code was
+  dead — no behavior change to test on device.
