@@ -56,6 +56,8 @@ from models import (
     AiCoachConversation, AiCoachMessage
 )
 from rules import compute_prescription, RuleInput, SetRecord, Prescription, WorkloadStatus, ProgressionType, compute_coach_state, CoachState, evaluate_phase_effectiveness, PhaseRecommendation
+from effort import (HARD_EFFORT_THRESHOLD, EASY_EFFORT_THRESHOLD,
+                   is_easy, is_hard, is_too_easy, effort_band)
 from services.generation import build_full_draft
 COACH_MODEL = os.getenv("COACH_MODEL", "deepseek/deepseek-chat")
 # Public OAuth client ID (not a secret). Override with GOOGLE_CLIENT_ID if the
@@ -2459,8 +2461,8 @@ class RuleRequestIn(BaseModel):
     force_deload: bool = False
     deload_volume_factor: float = 0.6
     deload_intensity_factor: float = 0.7
-    hard_effort_threshold: int = 4
-    easy_effort_threshold: int = 2
+    hard_effort_threshold: int = HARD_EFFORT_THRESHOLD
+    easy_effort_threshold: int = EASY_EFFORT_THRESHOLD
     ai_progression_sensitivity: Optional[float] = None
     ai_volume_tolerance: Optional[float] = None
     ai_recovery_multiplier: Optional[float] = None
@@ -3255,10 +3257,10 @@ def calculate_progression(
         analysis = None
         if top_effort is not None:
             analysis = {}
-            if top_effort >= 8:
+            if is_hard(top_effort):
                 analysis["first_set_too_heavy"] = True
                 analysis["first_set_effort"] = top_effort
-            elif top_effort <= 3:
+            elif is_easy(top_effort):
                 analysis["first_set_too_light"] = True
                 analysis["first_set_effort"] = top_effort
         coaching_message = build_set_target_message(top_set, result.get("suggested_weight", 0), params, analysis)
@@ -5239,16 +5241,16 @@ def ai_next_suggestion(payload: AISuggestionRequest, db: Session = Depends(get_d
     }))
     if payload.last_set_effort is None:
         msg = "Let's start your first set. Focus on form."
-    elif payload.last_set_effort <= 2:
+    elif is_too_easy(payload.last_set_effort):
         msg = "That looked easy. Let's push harder — add a little weight or a couple reps."
         next_weight = None
         next_reps = None
-    elif payload.last_set_effort == 3:
-        msg = "Solid set. Match or slightly beat it next time."
+    elif is_easy(payload.last_set_effort):
+        msg = "Great effort. Let's increase weight slightly next set."
         next_weight = None
         next_reps = None
-    elif payload.last_set_effort == 4:
-        msg = "Great effort. Let's increase weight slightly next set."
+    elif effort_band(payload.last_set_effort) == "moderate":
+        msg = "Solid set. Match or slightly beat it next time."
         next_weight = None
         next_reps = None
     else:

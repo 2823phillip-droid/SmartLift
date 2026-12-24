@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from intake import UserProfile
 from models import AppSetting
+from effort import is_easy, is_hard, is_too_easy, normalize_effort
 
 
 # ---------------------------------------------------------------------------
@@ -2411,6 +2412,22 @@ def generate_meal_plan(profile: UserProfile) -> Optional[dict]:
 
 # Block mode → rep targets
 # All blocks use Double Progression: work within floor→cap, hit cap → increase weight
+# Per-block effort targets. Foundation's ~6 is a Foundation parameter only;
+# other blocks intentionally keep the same neutral value until they are tuned.
+BLOCK_EFFORT_TARGETS = {
+    "foundation": 6,
+    "hypertrophy": 6,
+    "strength_a": 6,
+    "strength_b": 6,
+    "strength_peak": 6,
+    "maintenance": 6,
+}
+
+
+def get_effort_target(block_mode: str) -> int:
+    return BLOCK_EFFORT_TARGETS.get(block_mode, 6)
+
+
 BLOCK_REP_TARGETS = {
     "foundation": {"rep_floor": 8, "rep_cap": 10, "increment": 5},
     "hypertrophy": {"rep_floor": 10, "rep_cap": 12, "increment": 3},
@@ -2765,7 +2782,7 @@ class LinearModel:
             next_weight = weight
             next_reps = reps
         # Gate 4: high effort (9-10)
-        elif effort is not None and effort >= 9:
+        elif is_hard(effort):
             if reps <= rep_floor_local + 1:
                 held = True
                 next_weight = weight
@@ -2774,7 +2791,7 @@ class LinearModel:
                 next_weight = weight + inc
                 next_reps = reps_target_val
         # Gate 5: easy effort (1-3) -> increase
-        elif effort is not None and effort <= 3:
+        elif is_easy(effort):
             status = "easy"
             next_weight = weight + inc
             next_reps = reps_target_val
@@ -2862,7 +2879,7 @@ def calculate_weighted_avg_weight(
     
     for s in successful_sets:
         weight = s.get("weight", 0) or 0.0
-        effort = s.get("effort", 0) or 0
+        effort = normalize_effort(s.get("effort"))
         factor = 1.0 / (abs(effort - target_effort) + 1.0)
         total_weighted += weight * factor
         total_factor += factor
@@ -2924,14 +2941,14 @@ def analyze_session(
     unique_weights = set(weights)
     self_progressed = len(unique_weights) > 1
     
-    efforts = [s.get("effort", 0) or 0 for s in sets_data]
+    efforts = [normalize_effort(s.get("effort")) for s in sets_data]
     avg_effort = sum(efforts) / len(efforts) if efforts else 0.0
     
     first_effort = sets_data[0].get("effort", None)
     last_effort = sets_data[-1].get("effort", None)
     
-    first_too_heavy = first_effort is not None and first_effort >= 8
-    first_too_light = first_effort is not None and first_effort <= 3
+    first_too_heavy = is_hard(first_effort)
+    first_too_light = is_too_easy(first_effort)
     
     successful_weights = [s.get("weight", 0) or 0 for s in sets_data if s.get("reps", 0) >= target_reps]
     
@@ -3199,13 +3216,13 @@ class FoundationModel:
             status = "hard"
             next_weight = weight
             next_reps = reps
-        elif effort is not None and effort >= 9:
+        elif is_hard(effort):
             # Foundation: no max effort — hold weight, but keep rep target in range
             held = True
             status = "hard"
             next_weight = weight
             next_reps = reps_target_val
-        elif effort is not None and effort <= 3:
+        elif is_easy(effort):
             # Easy effort — can increase, but conservatively in Foundation
             if reps >= rep_cap:
                 next_weight = weight + inc
@@ -3344,12 +3361,12 @@ class HypertrophyModel:
             status = "hard"
             next_weight = weight
             next_reps = reps
-        elif effort is not None and effort >= 9:
+        elif is_hard(effort):
             held = True
             status = "hard"
             next_weight = weight
             next_reps = reps_target_val
-        elif effort is not None and effort <= 3:
+        elif is_easy(effort):
             status = "easy"
             if reps >= rep_cap:
                 next_weight = weight + inc
@@ -3486,7 +3503,7 @@ class StrengthAModel:
             status = "hard"
             next_weight = weight
             next_reps = reps
-        elif effort is not None and effort >= 9:
+        elif is_hard(effort):
             if reps <= rep_floor + 1:
                 held = True
                 next_weight = weight
@@ -3494,7 +3511,7 @@ class StrengthAModel:
             else:
                 next_weight = weight + inc
                 next_reps = reps_target_val
-        elif effort is not None and effort <= 3:
+        elif is_easy(effort):
             status = "easy"
             next_weight = weight + inc
             next_reps = reps_target_val
@@ -3625,7 +3642,7 @@ class StrengthBModel:
             status = "hard"
             next_weight = weight
             next_reps = reps
-        elif effort is not None and effort >= 9:
+        elif is_hard(effort):
             if reps <= rep_floor + 1:
                 held = True
                 next_weight = weight
@@ -3633,7 +3650,7 @@ class StrengthBModel:
             else:
                 next_weight = weight + inc
                 next_reps = reps_target_val
-        elif effort is not None and effort <= 3:
+        elif is_easy(effort):
             status = "easy"
             next_weight = weight + inc
             next_reps = reps_target_val
@@ -3972,7 +3989,7 @@ class StrengthCModel:
             held = True
             next_weight = weight
             next_reps = reps
-        elif effort is not None and effort >= 9:
+        elif is_hard(effort):
             # Near max effort — hold unless reps exceeded floor
             if reps >= rep_cap:
                 next_weight = weight + inc
@@ -3981,7 +3998,7 @@ class StrengthCModel:
                 held = True
                 next_weight = weight
                 next_reps = reps_target_val
-        elif effort is not None and effort <= 3:
+        elif is_easy(effort):
             # Very light — can push harder
             if reps >= rep_cap:
                 next_weight = weight + inc

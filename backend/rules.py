@@ -22,6 +22,11 @@ from datetime import date, datetime, timedelta, timezone
 from enum import Enum
 from typing import List, Optional
 
+from effort import (
+    EASY_MAX, EFFORT_MAX, HARD_EFFORT_THRESHOLD, EASY_EFFORT_THRESHOLD,
+    effort_band, is_easy, is_hard, is_too_easy, normalize_effort,
+)
+
 
 class ProgressionType(str, Enum):
     linear = "linear"
@@ -77,17 +82,17 @@ def compute_load(history: List[SetRecord], window_days: int = 21) -> int:
     high_effort_sessions = 0
 
     for day_sets in sessions.values():
-        effort = sum(s.effort or 2 for s in day_sets) / len(day_sets)
+        effort = sum(normalize_effort(s.effort) for s in day_sets) / len(day_sets)
         sets = len(day_sets)
 
-        # Effort score (0-50)
-        effort_score = (effort / 4) * 50
+        # Effort score (0-50) on the full 1-10 scale
+        effort_score = (effort / EFFORT_MAX) * 50
 
         # Volume proxy: set count (0-50)
         volume_score = min(sets / 8, 1.0) * 50
 
-        # Progression bonus: high effort (>=7) signals active progression
-        if effort >= 7:
+        # Progression bonus: a hard session signals active progression
+        if is_hard(effort):
             high_effort_sessions += 1
 
         total_effort_volume_score += effort_score + volume_score
@@ -151,8 +156,8 @@ class RuleInput:
     deload_intensity_factor: float = 0.7
 
     # Effort thresholds
-    hard_effort_threshold: int = 4
-    easy_effort_threshold: int = 2
+    hard_effort_threshold: int = HARD_EFFORT_THRESHOLD
+    easy_effort_threshold: int = EASY_EFFORT_THRESHOLD
 
     # Phase 4 AI profile fields (optional, additive only)
     ai_progression_sensitivity: Optional[float] = None
@@ -419,8 +424,8 @@ def _linear_rule(rule: RuleInput, top_set) -> Prescription:
         next_weight = weight
         next_reps = reps
 
-    # Gate 4: high effort (9-10)
-    elif effort is not None and effort >= 9:
+    # Gate 4: hard effort (9-10)
+    elif is_hard(effort):
         if reps <= rep_floor + 1:
             # At or near rep floor -> hold (moderate)
             held = True
@@ -431,8 +436,8 @@ def _linear_rule(rule: RuleInput, top_set) -> Prescription:
             next_weight = weight + increment
             next_reps = reps_target
 
-    # Gate 5: easy effort (1-3) -> increase
-    elif effort is not None and effort <= 3:
+    # Gate 5: easy effort (1-4) -> increase
+    elif is_easy(effort):
         next_weight = weight + increment
         next_reps = reps_target
 
@@ -605,15 +610,15 @@ def _autoregulated_rule(rule: RuleInput, top_set) -> Prescription:
     effort = top_set.effort
     rir = int(top_set.rir) if top_set.rir is not None else (rule.reps_target - last_reps)
 
-    if effort is not None and effort <= 2 and rir >= 2:
+    if is_too_easy(effort) and rir >= 2:
         next_weight = last_weight + _effective_increment(rule.linear_increment, rule)
         msg = f"Easy set (effort {effort}, RIR ~{rir}). Bumping to {next_weight:.1f} lbs."
         status = WorkloadStatus.easy
-    elif effort is not None and effort <= 3 and rir >= 1:
+    elif is_easy(effort) and rir >= 1:
         next_weight = last_weight + _effective_increment(rule.linear_increment * 0.5, rule)
         msg = f"Moderate effort (effort {effort}, RIR ~{rir}). Micro-load to {next_weight:.1f} lbs."
         status = WorkloadStatus.moderate
-    elif effort is not None and (effort >= rule.hard_effort_threshold or rir <= 0):
+    elif is_hard(effort) or rir <= 0:
         next_weight = last_weight - _effective_increment(rule.linear_increment * 0.5, rule)
         msg = f"Tough set (effort {effort}, RIR ~{rir}). Dropping to {next_weight:.1f} lbs for recovery."
         status = WorkloadStatus.hard
@@ -808,7 +813,7 @@ def _detect_stalls(history: List[SetRecord], hard_effort_threshold: int) -> bool
     real = _recent_real_sets(history, limit=12)
     if not real:
         return False
-    hard_sets = [s for s in real if (s.effort or 0) >= hard_effort_threshold and (s.rir is None or s.rir <= 0)]
+    hard_sets = [s for s in real if is_hard(s.effort) and (s.rir is None or s.rir <= 0)]
     return len(hard_sets) >= 3
 
 
@@ -816,7 +821,7 @@ def _progression_from_history(history: List[SetRecord], default_type: str) -> st
     real = _recent_real_sets(history, limit=20)
     if not real:
         return default_type or "linear"
-    successes = [s for s in real if s.rir is not None and s.rir >= 1 and (s.effort is None or s.effort <= 3)]
+    successes = [s for s in real if s.rir is not None and s.rir >= 1 and (s.effort is None or is_easy(s.effort))]
     if len(successes) >= 5:
         return "double"
     grinds = [s for s in real if s.rir is not None and s.rir <= 0]
@@ -931,10 +936,10 @@ def evaluate_phase_effectiveness(history: List[SetRecord], current_phase: str) -
         )
 
     # Count patterns
-    hard_sets = [s for s in real if (s.effort or 0) >= 4 and (s.rir is None or s.rir <= 0)]
+    hard_sets = [s for s in real if is_hard(s.effort) and (s.rir is None or s.rir <= 0)]
     grinds = [s for s in real if s.rir is not None and s.rir <= 0]
-    successes = [s for s in real if s.rir is not None and s.rir >= 1 and (s.effort is None or s.effort <= 3)]
-    missed_reps = [s for s in real if s.actual_reps is not None and s.rir is not None and s.rir <= 0 and (s.effort or 0) >= 4]
+    successes = [s for s in real if s.rir is not None and s.rir >= 1 and (s.effort is None or is_easy(s.effort))]
+    missed_reps = [s for s in real if s.actual_reps is not None and s.rir is not None and s.rir <= 0 and is_hard(s.effort)]
 
     # Phase-specific evaluation
     if current_phase == "linear":

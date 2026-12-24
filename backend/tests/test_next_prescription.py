@@ -290,7 +290,8 @@ def test_logs_progression_transition_on_phase_change(client, test_session, user,
     assert db_state.progression_type == "linear"
 
     # Second call – history with 3 hard missed sets triggers phase monitor
-    # recommendation to switch from linear to double.
+    # recommendation to switch from linear to double. Effort is on the 1-10
+    # scale (hard = 9-10); this fixture used 4 when effort was 1-5.
     payload2 = {
         "exercise_entry_id": exercise_entry,
         "week": 4,
@@ -300,7 +301,7 @@ def test_logs_progression_transition_on_phase_change(client, test_session, user,
             {
                 "actual_weight": 100.0,
                 "actual_reps": 5,
-                "effort": 4,
+                "effort": 9,
                 "rir": 0,
                 "is_seeded": False,
                 "completed_at": datetime.utcnow().isoformat(),
@@ -308,7 +309,7 @@ def test_logs_progression_transition_on_phase_change(client, test_session, user,
             {
                 "actual_weight": 100.0,
                 "actual_reps": 5,
-                "effort": 4,
+                "effort": 9,
                 "rir": 0,
                 "is_seeded": False,
                 "completed_at": datetime.utcnow().isoformat(),
@@ -316,7 +317,7 @@ def test_logs_progression_transition_on_phase_change(client, test_session, user,
             {
                 "actual_weight": 100.0,
                 "actual_reps": 5,
-                "effort": 4,
+                "effort": 9,
                 "rir": 0,
                 "is_seeded": False,
                 "completed_at": datetime.utcnow().isoformat(),
@@ -439,7 +440,7 @@ def test_deterministic_different_rpe_rir(client, test_session, user, exercise_en
             {
                 "actual_weight": 100.0,
                 "actual_reps": 10,
-                "effort": 4,
+                "effort": 9,
                 "rir": 0,
                 "is_seeded": False,
                 "completed_at": now,
