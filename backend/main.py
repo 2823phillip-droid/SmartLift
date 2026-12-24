@@ -493,11 +493,21 @@ def _run_migrations():
             else:
                 logging.info("Migration: user_id column already exists, skipping")
 
-            # BlockState phase column: ensure it's a string type (migration from old INTEGER)
-            bscols = cols("block_state")
-            if "phase" in bscols and dialect != "sqlite":
-                conn.execute(_text("ALTER TABLE block_state ALTER COLUMN phase TYPE VARCHAR(20)"))
-                conn.commit()
+            # BlockState phase column: ensure it's a string type (migration from
+            # old INTEGER). Only run when the column is really numeric — running
+            # it on every boot without USING used to fail and silently abort the
+            # remaining migrations.
+            if dialect != "sqlite":
+                phase_type = conn.execute(_text(
+                    "SELECT data_type FROM information_schema.columns "
+                    "WHERE table_name = 'block_state' AND column_name = 'phase'"
+                )).scalar()
+                if phase_type and phase_type not in ("character varying", "text", "character"):
+                    conn.execute(_text(
+                        "ALTER TABLE block_state ALTER COLUMN phase TYPE VARCHAR(20) "
+                        "USING phase::VARCHAR(20)"
+                    ))
+                    conn.commit()
 
             if "coach_usage_logs" not in cols("coach_usage_logs"):
                 from models import Base
@@ -506,8 +516,11 @@ def _run_migrations():
                 logging.info("Created coach_usage_logs table")
 
     except Exception as e:
+        # Never boot with a partial schema: a swallowed migration error used to
+        # skip every remaining ALTER and leave production inconsistent.
         logging.error(f"Migration failed: {e}")
         logging.error(traceback.format_exc())
+        raise
 
 # --- Schemas ---
 

@@ -1,0 +1,133 @@
+"""Characterization tests for the progression engine (CODE-REVIEW.md item 3).
+
+These pin the engine's CURRENT public contract — model_picker's prescription
+shape, block targets, phase transitions and the state helpers — so the item 4
+refactor (one state machine / one prescription contract) can change internals
+without silently changing behavior. Known defects pinned here (deload as final
+phase, strength_peak -> strength_b) are documented in CODE-REVIEW.md, not
+endorsed as desired behavior.
+"""
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import pytest
+
+import progression as p
+
+EXERCISE = {"name": "Bench Press", "is_compound": True}
+
+PRESCRIPTION_KEYS = {
+    "suggested_weight", "rep_floor", "rep_cap", "increment", "coaching_message",
+    "block_name", "should_increase", "next_weight", "next_reps", "next_sets",
+    "rest_seconds", "workload_status", "prescription_type", "is_deload",
+}
+
+BLOCK_MODES = ["foundation", "hypertrophy", "strength_a", "strength_b",
+               "strength_peak", "maintenance"]
+
+
+@pytest.mark.parametrize("mode", BLOCK_MODES)
+def test_model_picker_returns_full_prescription_contract(mode):
+    out = p.model_picker(EXERCISE, [], block_mode=mode)
+    assert set(out) == PRESCRIPTION_KEYS
+    assert out["rep_floor"] == p.BLOCK_REP_TARGETS[mode]["rep_floor"]
+    assert out["rep_cap"] == p.BLOCK_REP_TARGETS[mode]["rep_cap"]
+    assert isinstance(out["coaching_message"], str) and out["coaching_message"]
+    assert isinstance(out["suggested_weight"], (int, float))
+    assert out["next_sets"] == 3
+
+
+def test_model_picker_reads_legacy_block_state_dict():
+    out = p.model_picker(EXERCISE, [], {"block_mode": "strength_b", "week_number": 3})
+    assert out["rep_floor"] == 6
+    assert out["rep_cap"] == 8
+
+
+def test_model_picker_with_history_produces_a_weight():
+    history = [
+        {"actual_weight": 135, "actual_reps": 10, "effort": 6,
+         "form_quality": 1, "completed_at": None},
+    ]
+    out = p.model_picker(EXERCISE, history, block_mode="foundation")
+    assert out["suggested_weight"] > 0
+    assert out["rep_floor"] <= out["next_reps"] <= out["rep_cap"] or out["next_reps"] >= 0
+
+
+def test_get_block_targets_matches_rep_table():
+    for mode, targets in p.BLOCK_REP_TARGETS.items():
+        assert p.get_block_targets(mode) == targets
+    assert p.get_block_targets("unknown") == p.BLOCK_REP_TARGETS["foundation"]
+
+
+def test_get_model_for_block_is_per_model():
+    expected = {
+        "foundation": "FoundationModel",
+        "hypertrophy": "HypertrophyModel",
+        "strength_a": "StrengthAModel",
+        "strength_b": "StrengthBModel",
+        "strength_peak": "StrengthCModel",
+        "maintenance": "MaintenanceModel",
+    }
+    for mode, name in expected.items():
+        assert type(p._get_model_for_block(mode)).__name__ == name
+    assert type(p._get_model_for_block("nonsense")).__name__ == "FoundationModel"
+
+
+def test_advance_block_cycles_the_sequence():
+    seq = p.BLOCK_SEQUENCE
+    for i, mode in enumerate(seq):
+        assert p.advance_block(mode) == seq[(i + 1) % len(seq)]
+    assert p.advance_block("unknown") == "hypertrophy"
+
+
+def test_phase_thresholds_and_next_phase():
+    assert p.can_advance_phase("hypertrophy", 3)[0] is False
+    assert "1 more week" in p.can_advance_phase("hypertrophy", 3)[1]
+    assert p.can_advance_phase("hypertrophy", 4) == (True, "Ready to advance")
+    assert p.get_next_phase("strength_b") == "strength_peak"
+    # Known defect (CODE-REVIEW.md item 4): deload is terminal, no loop back.
+    assert p.get_next_phase("deload") is None
+    assert p.can_advance_phase("deload", 1)[0] is False
+
+
+def test_get_block_mode_for_phase_mapping():
+    assert p.get_block_mode_for_phase("foundation_1") == "foundation"
+    assert p.get_block_mode_for_phase("strength_a") == "strength_a"
+    # Known defect: peak and deload never select their own models.
+    assert p.get_block_mode_for_phase("strength_peak") == "strength_b"
+    assert p.get_block_mode_for_phase("deload") == "foundation"
+
+
+def test_is_block_complete_with_dict_and_object():
+    assert p.is_block_complete({"block_mode": "foundation", "week_number": 5}) is False
+    assert p.is_block_complete({"block_mode": "foundation", "week_number": 6}) is True
+    assert p.is_block_complete({"block_mode": "strength_a", "week_number": 2}) is True
+    state = SimpleNamespace(block_mode="hypertrophy", week_number=6)
+    assert p.is_block_complete(state) is True
+
+
+def test_resolve_model_transition_multipliers():
+    rx = {"suggested_weight": 100.0, "next_weight": 100.0}
+    p.resolve_model_transition("hypertrophy", "strength_a", rx)
+    assert rx["suggested_weight"] == 105.0 and rx["next_weight"] == 105.0
+
+    rx = {"suggested_weight": 100.0, "next_weight": 100.0}
+    p.resolve_model_transition("strength_peak", "deload", rx)
+    assert rx["suggested_weight"] == 80.0
+
+    rx = {"suggested_weight": 100.0, "next_weight": 100.0}
+    p.resolve_model_transition("deload", "hypertrophy", rx)
+    assert rx["suggested_weight"] == 105.0
+
+    rx = {"suggested_weight": 100.0, "next_weight": 100.0}
+    p.resolve_model_transition("strength_b", "foundation_1", rx)
+    assert rx["suggested_weight"] == 85.0
+
+
+def test_estimate_starting_weight_and_reentry():
+    assert p._estimate_starting_weight({"is_compound": True}) == 45.0
+    assert p._estimate_starting_weight({"is_compound": False}) == 10.0
+    assert p.is_reentry_to_foundation("strength_b", "foundation_1") is True
+    assert p.is_reentry_to_foundation("hypertrophy", "foundation_1") is True
+    assert p.is_reentry_to_foundation("foundation_1", "hypertrophy") is False

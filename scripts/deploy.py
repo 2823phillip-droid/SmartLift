@@ -4,7 +4,7 @@ Deploy script for the Studio (Mac Studio M5 Max).
 Runs the full deploy pipeline locally — no SSH to other machines.
 
 Steps:
-1. Pre-flight: git status + ORM validation
+1. Pre-flight: clean tree + ORM validation + backend tests + frontend build
 2. Backup: Fly managed Postgres has automatic snapshots (retention: 5, scheduled: true).
    No manual pg_dump needed.
 3. Push: commit build-info.json + push to origin
@@ -43,8 +43,20 @@ def run(cmd, check=True, cwd=None, label=None):
 
 def main():
     # ── 1. Pre-flight ──────────────────────────────────────────────────────
-    print("==> Pre-flight: git status")
-    run(f"git -C {REPO} status --porcelain", label="")
+    print("==> Pre-flight: git status must be clean")
+    dirty = subprocess.run(
+        ["git", "-C", str(REPO), "status", "--porcelain"],
+        capture_output=True, text=True,
+    ).stdout.strip()
+    if dirty:
+        print("Commit changes before deploying:\n" + dirty, file=sys.stderr)
+        sys.exit(1)
+
+    print("==> Pre-flight: backend tests")
+    run([PYTHON, "-m", "pytest", "tests", "-q"], cwd=BACKEND_DIR)
+
+    print("==> Pre-flight: frontend build")
+    run(f"{NVM_NODE}/npm run build", cwd=FRONTEND_DIR)
 
     print("==> Pre-flight: validate ORM models load + queryable")
     orm = subprocess.run(
@@ -87,7 +99,7 @@ def main():
 
     print("==> Committing + pushing")
     run(f"git -C {REPO} add backend/build-info.json && "
-        f"git -C {REPO} commit -m 'deploy: version info' || true")
+        f"git -C {REPO} commit -m 'deploy: version info'")
     run(f"git -C {REPO} push origin master")
 
     # ── 4. Deploy backend ───────────────────────────────────────────────────
@@ -108,7 +120,7 @@ def main():
     healthy = False
     for i in range(30):
         h = subprocess.run(
-            ["curl", "-sk", f"https://{APP}.fly.dev/healthz"],
+            ["curl", "-s", f"https://{APP}.fly.dev/healthz"],
             capture_output=True, text=True,
         )
         if '"status":"ok"' in h.stdout:
@@ -128,7 +140,7 @@ def main():
         ("GET", "/healthz", None),
     ]
     for method, path, body in endpoints:
-        cmd = ["curl", "-sk", "-o", "/dev/null", "-w", "%{http_code}"]
+        cmd = ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}"]
         if body:
             cmd += ["-X", "POST", "-H", "Content-Type: application/json", "-d", body]
         cmd += [f"https://{APP}.fly.dev{path}"]
