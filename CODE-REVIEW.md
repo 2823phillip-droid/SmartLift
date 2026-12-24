@@ -259,6 +259,17 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       AI-coach context path, which is removed by ADR-017 (item 6).
 - [ ] 5. Fix units with one conversion contract; typed API responses; fix
       `is_warmup`, `sets_target`/`rest_seconds`, effect deps, popup.
+      **Batch 1 (backend contract, deployed):** `SetLog.is_warmup` is now a
+      real non-null column (Alembic `0002_is_warmup` + SQLite startup guard),
+      with `is_warmup` on `SetLogCreate`/`SetLogOut`/`SetLogUpdate` and the
+      update handler. Every progression/load/history query excludes warmups
+      (`is_warmup.is_not(True)`): session-targets recap, calculate history,
+      auto-advance load, coach-state load, phase recommendation and exercise
+      progress. `SessionTargetResponse` now carries real `sets_target` and
+      `rest_seconds` (template override wins, else `global_rest_seconds`, else
+      90), so the frontend no longer falls back to 3 sets / 90s.
+      **Remaining for item 5:** units conversion contract, typed API
+      responses, effect deps and the unreachable advancement popup.
 - [ ] 6. ADR-016/ADR-017 AI removal and MCP integration.
 
 Progress on these items is recorded here; no item is checked until verified by
@@ -339,3 +350,9 @@ only `CURRENT_PROJECT_VERSION`. Then item 6 (ADR-016/017 AI removal + MCP).
   removed), frontend build exit 0, deploy health + smoke OK,
   `/api/rules/next-prescription` returns 404 in production, `/api/version`
   shows `9f36142`, CI green on both commits.
+- Item 5 first batch (backend contract): `230ab7b` (code + 5 new regression
+  tests), `5491476` (deploy version info). 108 backend tests pass; Alembic
+  `upgrade head` on a fresh SQLite DB created `is_warmup` and
+  `alembic_version=0002_is_warmup`, second upgrade a no-op; frontend build
+  exit 0, deploy health + smoke OK, `/api/version` shows `230ab7b`, CI green,
+  tree clean, local == origin/master.
