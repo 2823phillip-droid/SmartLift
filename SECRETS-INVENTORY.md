@@ -42,8 +42,13 @@ this file records names, locations and recovery notes only.
   - `meal-prep-organizer/backend/.env`: `APP_ENCRYPTION_KEY`, `APP_SECRET_KEY`
     (also in the Fly note now)
   - `meal-prep-organizer/frontend/.env.production`: `VITE_API_BASE`, `VITE_GOOGLE_CLIENT_ID` (committed, public values)
-  - `trading-bot/.env`: `ALPACA_API_KEY`, `ALPACA_SECRET_KEY` — **tracked in git
-    and pushed**, despite being in `.gitignore` today. Cleanup pending.
+  - `trading-bot/.env`: `ALPACA_API_KEY`, `ALPACA_SECRET_KEY` — was tracked in
+    one commit. History was rewritten 2026-12-24 (`git filter-branch
+    --index-filter`, then reflog expire + `gc --prune=now`); no `.env` blob is
+    reachable and the local file was removed. The remote
+    `github.com/phillip28237/trading-bot` is unreachable (404 / keychain error),
+    so no force-push was possible. Keys still need rotation at Alpaca and a
+    fresh gitignored `.env` if that bot is used again.
 - **Local credential files / keychain:** meal-planner `backend/credentials.json`
   and `token.json` (Google OAuth, gitignored), `~/.fly/config.yml` (Fly token),
   `~/.ssh/id_ed25519` (GitHub SSH key), `~/.hermes/.env` (Slack tokens plus
@@ -68,5 +73,7 @@ this file records names, locations and recovery notes only.
 
 ## Open items
 
-- Scrub `trading-bot/.env` from git history.
+- Rotate the Alpaca API keys that were exposed in `trading-bot/.env` (only
+  the user can do this in the Alpaca dashboard) and recreate a gitignored
+  `.env` if that bot is used again. Local history is already clean.
 - Optional: backfill the local-only `.env` keys and Google OAuth files above.

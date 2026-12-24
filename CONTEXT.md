@@ -22,7 +22,7 @@ Code review remediation of the Askeo Fitness codebase (findings in `CODE-REVIEW.
 - **Verification at HEAD:** 108 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `1bab317`, CI green, tree clean, local == origin/master. Deploy version-info commit `8688274`; synced web bundle `index-BjjZDs2a.js`.
 
 ## Next Actions
-- Fly secrets are backfilled into LastPass (`Askeo/Fly ... Secrets`) with a names-only inventory in `SECRETS-INVENTORY.md`. Admin ASC key `X4CVUC5G52` is the only active key; the retired Developer key was revoked and its local copies removed.
+- Fly secrets are backfilled into LastPass (`Askeo/Fly ... Secrets`) with a names-only inventory in `SECRETS-INVENTORY.md`. Admin ASC key `X4CVUC5G52` is the only active key. `trading-bot/.env` purged from local history; rotate the exposed Alpaca keys in the Alpaca dashboard (user action).
 - **TestFlight:** build 1.0 (3) uploaded and `IN_BETA_TESTING` for internal and external groups. Durable headless path now in place: Admin ASC API key `X4CVUC5G52` (Issuer `5f1aef38-a400-40a9-9e00-9e8991468e33`), `.p8` in `~/.appstoreconnect/private_keys/`, identifiers + attachment in LastPass note `Askeo/App Store Connect Hermes API`, automation in `scripts/upload-testflight.sh`. Retired Developer key `B9HJ58PBRZ` should be revoked in ASC.
 - Then **item 6**: ADR-016/ADR-017 AI removal (AI Trainer tab, LLM endpoints, models/secrets) and the MCP integration.
 - Address any bugs found in device testing.
