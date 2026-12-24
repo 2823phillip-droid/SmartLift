@@ -264,6 +264,21 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
 Progress on these items is recorded here; no item is checked until verified by
 a real test/build run.
 
+## Where we are (session end, 2026-12-24)
+
+Items 1-4 are complete and deployed; item 5 is next. 103 backend tests pass,
+CI is green at HEAD, `scripts/deploy.py` is green, local == origin/master and
+the tree is clean. Production `/api/version` shows `9f36142`. No new TestFlight
+build was uploaded: everything so far was backend/tooling or dead-code removal,
+and the user confirmed login and general app behavior are fine on the installed
+build 1.0 (2).
+
+**Next session:** item 5 (frontend units conversion contract, typed API
+responses, `is_warmup`, `sets_target`/`rest_seconds`, effect deps, unreachable
+advancement popup). It changes the web bundle, so it needs a fresh TestFlight
+archive/upload before on-device testing — keep `MARKETING_VERSION` 1.0 and bump
+only `CURRENT_PROJECT_VERSION`. Then item 6 (ADR-016/017 AI removal + MCP).
+
 ## Verification (2026-12-23)
 
 - `cd backend && .venv/bin/python -m pytest tests -q` → **20 passed** (6

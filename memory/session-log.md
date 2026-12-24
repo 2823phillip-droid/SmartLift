@@ -1,6 +1,6 @@
 # Session Log — Askeo / Workout-Logger
 
-last_updated: 2026-12-23 (updated at end of each session)
+last_updated: 2026-12-24 (updated at end of each session)
 purpose: chronological record of Hermes sessions that changed project state. Read this to catch up on recent work before starting a new session.
 
 This file is the curated index. Full session transcripts are in the Hermes session DB and can be searched via `session_search(query="...")`. Individual session notes for debugging sessions are in `../.hermes/skills/software-development/smartlift-deploy-debug/references/` (97 session reference files as of 2026-09-18).
@@ -8,6 +8,27 @@ This file is the curated index. Full session transcripts are in the Hermes sessi
 ## Format
 
 Each entry: DATE — goal (one line) → outcome, HEAD at end of session, key files touched, known issues left for next session.
+
+---
+
+## 2026-12-24 — Code review and remediation (items 1-4)
+
+**Goal:** Review the Askeo Fitness codebase (the app was originally built by a different AI) and work through the findings in commit → push → deploy → verify batches.
+
+**Outcome:** Items 1-4 of `CODE-REVIEW.md` complete and deployed; 103 backend tests pass, CI green, `/api/version` `9f36142`, tree clean, local == origin/master. Session ended for the night at the user's request; item 5 is next.
+
+**What happened:**
+- Four independent reviews (progression engine, FastAPI layer, frontend, engineering posture) written up in the new `CODE-REVIEW.md` with an ordered 6-item fix plan. Key findings: committed `DEBUG_SECRET`, no Google token audience check, duplicate `/api/coach/override` stub, IDOR/leaks, ~40 hand-written startup ALTERs, one test file, and a progression engine whose picker output was overridden by `FOUNDATION_PARAMS`.
+- Security batch: revoked the secret from `fly.toml`, Fly secrets and the machine env; fixed Google login; removed the duplicate stub; added ownership checks and an explicit CORS allowlist; stopped logging password material.
+- Safety net: declared pytest, added regression/characterization tests, added deploy preflight gates and GitHub Actions CI, adopted Alembic with `alembic upgrade head` in `backend/entrypoint.sh`.
+- Progression (8 batches): unified phase normalization and 1-10 effort bands (ADR-018), completed the transition matrix, removed double-deload, made the model picker authoritative, deleted ~2,000 lines of dead code (frontend `rules.ts` port, orphaned models, unreachable `is_set_target` branches, second engine endpoint), centralized the 14-key prescription contract with a 36-case exact-output baseline.
+- Decisions: ADR-016/017 retire the in-app AI coach tab and all LLM-backed features in favor of MCP; ADR-018 fixes effort bands. Meal-planner backlog mirrors the MCP direction; recipe nutrition filter + bulk tag and MCP items are spec-only, gated on the earlier build approval which was later lifted for code work.
+
+**HEAD at end of session:** `22a87ec` (docs checkpoint), local and `origin/master` in sync.
+
+**Key files touched:** `CODE-REVIEW.md`, `CONTEXT.md`, `TODO.md`, `memory-index.md`, `memory/changelog.md`, `memory/decisions.md`, `memory/session-log.md`, `backend/main.py`, `backend/progression.py`, `backend/rules.py`, `backend/effort.py`, `backend/models.py`, `backend/alembic.ini`, `backend/migrations/`, `backend/entrypoint.sh`, `backend/Dockerfile`, `backend/requirements*.txt`, `backend/tests/`, `frontend/src/rules.ts`, `frontend/src/api.ts`, `frontend/src/pages/ActiveWorkoutScreen.tsx`, `scripts/deploy.py`, `scripts/build-version.py`, `fly.toml`, `.github/workflows/ci.yml`.
+
+**Known issues left for next session:** `CODE-REVIEW.md` item 5 (frontend units, typed API, `is_warmup`, `sets_target`/`rest_seconds`, effect deps, unreachable popup) and item 6 (ADR-016/017 AI removal + MCP). Item 5 needs a fresh TestFlight build for on-device testing. `fly ssh console` was unavailable (tunnel timeout), so production Alembic revision wasn't checked directly.
 
 ---
 

@@ -1,16 +1,23 @@
 # TODO
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 
 Purpose: roadmap and phase plan. Architecture detail belongs in memory/progression-glossary.md; decisions belong in memory/decisions.md; session history belongs in memory/session-log.md. The "What We Just Learned" and "Architecture Decision" sections are reference notes, not plan items.
 
 ## Current State (as of this update)
 
-- **Git HEAD:** see `git log -1` (last doc checkpoint 2026-12-23)
-- **Build:** Dec 23, `frontend/ios/App/App/public/assets/index-BBvjcpGP.js`
-- **Release:** TestFlight build 1.0 (2), status "Testing" (2026-12-23); backend
-  deployed at `edfe366`
-- **Deploy status:** Backend on Fly (smartlift-api); `/healthz` returns ok;
-  `scripts/deploy.py` owns the pipeline.
+- **Git HEAD:** see `git log -1` (last doc checkpoint 2026-12-24)
+- **Build:** Dec 24 local web bundle `index-BDe6kxDr.js` (synced to iOS);
+  TestFlight build 1.0 (2) still carries `index-BBvjcpGP.js` — no new upload
+  during the code-review work (backend/tooling + dead-code changes only).
+- **Release:** TestFlight build 1.0 (2), status "Testing" (2026-12-23).
+- **Deploy status:** Backend on Fly (smartlift-api), `/healthz` returns ok,
+  `/api/version` shows `9f36142`; `scripts/deploy.py` owns the pipeline and now
+  gates on a clean tree, pytest and `npm run build`. Alembic runs in
+  `backend/entrypoint.sh` before gunicorn. GitHub Actions CI green on master.
+- **Code review remediation:** `CODE-REVIEW.md` items 1-4 complete and deployed
+  (security, safety net/CI/Alembic, progression state/picker/dead code).
+  103 backend tests pass. Next: item 5 (frontend units/typed API) then item 6
+  (ADR-016/017 AI removal + MCP).
 - **Progression system:** Phase 4 COMPLETE, Phase 5 Foundation logic redesign COMPLETE. All changes deployed:
   - Foundation 2 removed — single 6-week foundation phase with 60% load threshold
   - Linear baseline removed as block mode (Strength A/B/C implement linear progression)
@@ -58,6 +65,10 @@ A progression-powered workout system:
 - [x] AMRAP timer bug fix — timer was counting from workout start, not from when Start was tapped; fixed by adding timerStartTimeRef to track when timer is actually started, tick() now uses timerStartTimeRef instead of workoutStart.getTime(); pause/resume now accounts for pause duration — timerStartTimeRef adjusted on resume so timer continues smoothly
 
 **Next (this year):**
+- [ ] `CODE-REVIEW.md` item 5: frontend units conversion contract, typed API
+      responses, `is_warmup`, `sets_target`/`rest_seconds`, effect deps,
+      unreachable advancement popup (needs a fresh TestFlight build to test).
+- [ ] `CODE-REVIEW.md` item 6: ADR-016/017 AI removal + MCP integration.
 - [ ] Web interface (workout builder, progression view, exercise library, routine management)
 - [ ] Apple Watch companion (quick logging, rest timer, current set)
 - [ ] Custom videos for missing exercises (lever leg press, standing OHP, smith machine hip thruster, warmup exercises)

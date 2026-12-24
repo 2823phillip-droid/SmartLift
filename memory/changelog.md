@@ -6,6 +6,18 @@ Format: DATE | FILE | TYPE | SUMMARY
 
 ---
 
+## 2026-12-24
+
+| Date | File | Type | Summary |
+|---|---|---|---|
+| 2026-12-24 | `CODE-REVIEW.md` | created | Four independent reviews, ordered 6-item fix plan, per-batch progress and verification notes. Items 1-4 complete. |
+| 2026-12-24 | `CONTEXT.md`, `TODO.md`, `memory-index.md` | updated | Live task/code-review remediation state; 103 tests, CI green, `/api/version` `9f36142`, next actions = item 5 then item 6. |
+| 2026-12-24 | `memory/decisions.md` | updated | ADR-016 (retire AI coach tab), ADR-017 (no bundled AI; MCP is the only AI path), ADR-018 (1-10 effort bands). |
+| 2026-12-24 | `memory/session-log.md` | updated | Added 2026-12-24 code-review remediation entry. |
+| 2026-12-24 | `backend/`, `frontend/src/`, `.github/workflows/`, `scripts/deploy.py`, `fly.toml` | changed | Security fixes, Alembic, CI/deploy gates, 1-10 effort bands, progression state/picker consolidation, dead-code retirement across 8 committed/deployed batches. |
+
+---
+
 ## 2026-12-23
 
 | Date | File | Type | Summary |

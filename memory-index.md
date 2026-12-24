@@ -1,7 +1,7 @@
 # Askeo — Index
 
-last_verified: 2026-12-23
-head: master HEAD (see git log -1); last doc checkpoint 2026-12-23
+last_verified: 2026-12-24
+head: master HEAD (see git log -1); last doc checkpoint 2026-12-24
 release: TestFlight build 1.0 (2), 2026-12-23 (deploy commit edfe366 / a932a11); previous checkpoint 8b2e015
 deploy: Fly app smartlift-api — verify with curl -s https://smartlift-api.fly.dev/healthz
 stack: FastAPI + SQLAlchemy backend, Vite + React + TypeScript frontend, Capacitor iOS
