@@ -407,6 +407,9 @@ def _run_migrations():
             if "block_mode" not in scolumns:
                 conn.execute(_text("ALTER TABLE set_logs ADD COLUMN block_mode TEXT"))
                 conn.commit()
+            if "is_warmup" not in scolumns:
+                conn.execute(_text("ALTER TABLE set_logs ADD COLUMN is_warmup BOOLEAN DEFAULT FALSE NOT NULL"))
+                conn.commit()
 
             # HIIT / AMRAP columns
             tcols = cols("workout_templates")
@@ -742,6 +745,7 @@ class SetLogCreate(BaseModel):
     form_quality: Optional[int] = None
     notes: Optional[str] = None
     block_mode: Optional[str] = None
+    is_warmup: bool = False
 
 class SetLogOut(BaseModel):
     id: int
@@ -760,6 +764,7 @@ class SetLogOut(BaseModel):
     form_quality: Optional[int]
     notes: Optional[str]
     block_mode: Optional[str]
+    is_warmup: bool = False
 
     class Config:
         from_attributes = True
@@ -788,6 +793,7 @@ class SetLogUpdate(BaseModel):
     rpe: Optional[int] = None
     form_quality: Optional[int] = None
     notes: Optional[str] = None
+    is_warmup: Optional[bool] = None
 
 class ExerciseProgressPoint(BaseModel):
     date: str
@@ -2178,6 +2184,8 @@ def update_set_log(session_id: int, log_id: int, payload: SetLogUpdate, db: Sess
         log.form_quality = payload.form_quality
     if payload.notes is not None:
         log.notes = payload.notes
+    if payload.is_warmup is not None:
+        log.is_warmup = payload.is_warmup
     db.commit()
     db.refresh(log)
     logger.info(json.dumps({"type": "set_log", "event": "updated", "log_id": log_id, "session_id": session_id}))
@@ -2213,6 +2221,7 @@ def create_set_log(payload: SetLogCreate, db: Session = Depends(get_db), current
         "actual_weight": payload.actual_weight,
         "actual_reps": payload.actual_reps,
         "effort": payload.effort,
+        "is_warmup": payload.is_warmup,
     }))
     return log
 
@@ -2230,7 +2239,8 @@ def get_exercise_progress(exercise_entry_id: int, limit: int = 50, db: Session =
         raise HTTPException(status_code=404, detail="Exercise entry not found")
     logs = (
         db.query(SetLog).filter(SetLog.user_id == current_user.id)
-        .filter(SetLog.exercise_entry_id == exercise_entry_id, SetLog.actual_weight.is_not(None))
+        .filter(SetLog.exercise_entry_id == exercise_entry_id, SetLog.actual_weight.is_not(None),
+                SetLog.is_warmup.is_not(True))
         .order_by(SetLog.completed_at.desc())
         .limit(limit)
         .all()
@@ -2755,6 +2765,7 @@ def calculate_progression(
                     recent_logs = db.query(SetLog).filter(
                         SetLog.user_id == current_user.id,
                         SetLog.completed_at >= cutoff,
+                        SetLog.is_warmup.is_not(True),
                     ).all()
                     set_records = []
                     for log in recent_logs:
@@ -2862,6 +2873,7 @@ def calculate_progression(
             logs = db.query(SetLog).filter(
                 SetLog.user_id == current_user.id,
                 SetLog.exercise_entry_id.in_(entry_id_values),
+                SetLog.is_warmup.is_not(True),
             ).order_by(SetLog.completed_at.desc()).limit(20).all()
         else:
             logs = []
@@ -3244,7 +3256,8 @@ def get_coach_state(db: Session = Depends(get_db), current_user: User = Depends(
         from rules import compute_load, SetRecord
         raw_sets = (
             db.query(SetLog.actual_weight, SetLog.actual_reps, SetLog.effort, SetLog.rir, SetLog.completed_at)
-            .filter(SetLog.user_id == current_user.id, SetLog.is_seeded == False)
+            .filter(SetLog.user_id == current_user.id, SetLog.is_seeded == False,
+                    SetLog.is_warmup.is_not(True))
             .all()
         )
         history = [
@@ -3291,7 +3304,8 @@ def get_phase_recommendation(db: Session = Depends(get_db), current_user: User =
     # Load recent set history
     raw_sets = (
         db.query(SetLog.actual_weight, SetLog.actual_reps, SetLog.effort, SetLog.rir, SetLog.completed_at, SetLog.is_seeded)
-        .filter(SetLog.user_id == current_user.id, SetLog.is_seeded == False)
+        .filter(SetLog.user_id == current_user.id, SetLog.is_seeded == False,
+                SetLog.is_warmup.is_not(True))
         .all()
     )
     history = [
@@ -3348,6 +3362,9 @@ class SessionTargetResponse(BaseModel):
     coaching_message: str
     block_mode: str
     session_target: str
+    # Per-exercise plan values, so the frontend never has to guess 3 sets / 90s.
+    sets_target: int = 3
+    rest_seconds: int = 90
 
 
 class CoachHealthResponse(BaseModel):
@@ -3736,7 +3753,8 @@ def coach_chat(payload: CoachChatRequest, db: Session = Depends(get_db), current
         from rules import compute_load, SetRecord
         raw_sets = (
             db.query(SetLog.actual_weight, SetLog.actual_reps, SetLog.effort, SetLog.rir, SetLog.completed_at)
-            .filter(SetLog.user_id == current_user.id, SetLog.is_seeded == False)
+            .filter(SetLog.user_id == current_user.id, SetLog.is_seeded == False,
+                    SetLog.is_warmup.is_not(True))
             .all()
         )
         history = [
@@ -4386,7 +4404,18 @@ def _do_session_targets(payload: SessionTargetRequest, db: Session, current_user
 
     # Get exercises from session's template
     template_exercises = session.template.exercises if session.template else []
-    
+
+    # Rest seconds use the same resolution as the frontend: a template-level
+    # override wins, otherwise the user's global setting (or 90s).
+    rest_setting = db.query(AppSetting).filter(
+        AppSetting.key == "global_rest_seconds",
+        AppSetting.user_id == current_user.id,
+    ).first()
+    try:
+        global_rest_seconds = int(rest_setting.value) if rest_setting and rest_setting.value else 90
+    except (TypeError, ValueError):
+        global_rest_seconds = 90
+
     targets = []
     for template_exercise in template_exercises:
         exercise_entry = template_exercise
@@ -4411,6 +4440,10 @@ def _do_session_targets(payload: SessionTargetRequest, db: Session, current_user
                 coaching_message="",
                 block_mode=block_mode,
                 session_target="",
+                sets_target=exercise_entry.sets_target or 3,
+                rest_seconds=(exercise_entry.rest_seconds
+                              if exercise_entry.is_overridden and exercise_entry.rest_seconds
+                              else global_rest_seconds),
             ))
             continue
         
@@ -4438,7 +4471,8 @@ def _do_session_targets(payload: SessionTargetRequest, db: Session, current_user
             all_logs = db.query(SetLog).filter(
                 SetLog.user_id == current_user.id,
                 SetLog.exercise_entry_id.in_(entry_id_values),
-                SetLog.completed_at.isnot(None)
+                SetLog.completed_at.isnot(None),
+                SetLog.is_warmup.is_not(True),
             ).order_by(SetLog.completed_at.desc()).limit(20).all()
             
             for log in all_logs:
@@ -4594,6 +4628,10 @@ def _do_session_targets(payload: SessionTargetRequest, db: Session, current_user
             coaching_message=prescription["coaching_message"],
             block_mode=block_mode,
             session_target=session_target,
+            sets_target=sets_target,
+            rest_seconds=(exercise_entry.rest_seconds
+                          if exercise_entry.is_overridden and exercise_entry.rest_seconds
+                          else global_rest_seconds),
         ))
     
     return targets

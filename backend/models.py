@@ -229,6 +229,9 @@ class SetLog(Base):
     notes = Column(Text)
     is_seeded = Column(Boolean, default=False, nullable=False)
     block_mode = Column(String, nullable=True)
+    # Warmup sets are UI-only today, but the flag must be persisted so the
+    # progression/history queries can exclude them as working sets.
+    is_warmup = Column(Boolean, default=False, nullable=False)
     completed_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     user = relationship("User", back_populates="set_logs")
