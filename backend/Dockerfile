@@ -12,8 +12,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ ./
 COPY TODO.md ./TODO.md
 
-RUN mkdir -p /app/logs
+RUN mkdir -p /app/logs && chmod +x /app/entrypoint.sh
 
 EXPOSE 8000
 
-CMD ["gunicorn", "main:app", "-k", "uvicorn.workers.UvicornWorker", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "-"]
+CMD ["/app/entrypoint.sh"]
