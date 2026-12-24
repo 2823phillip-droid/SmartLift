@@ -221,3 +221,9 @@ a real test/build run.
   and exactly one `/api/coach/override` path in production OpenAPI.
 - Commit checkpoints: `a1d4b44` (code + tests), `12b7e99` (docs/review),
   `06e149d` (deploy version info). Local and `origin/master` match.
+- Item 3 batch: `542de3b` (progression-engine tests + deploy gates),
+  `eef7de7` (docs), `ed09a40` (deploy), `1d1ae20` (CI build-info fix).
+  `scripts/deploy.py` preflight passed (clean tree, pytest, npm build) and the
+  deploy completed with health + smoke OK. GitHub Actions CI is green at HEAD
+  (backend 23s, frontend 37s); the two earlier red runs were the
+  missing-build-info discovery and are historical.
