@@ -73,7 +73,11 @@ this file records names, locations and recovery notes only.
 
 ## Open items
 
-- Rotate the Alpaca API keys that were exposed in `trading-bot/.env` (only
-  the user can do this in the Alpaca dashboard) and recreate a gitignored
-  `.env` if that bot is used again. Local history is already clean.
+- Revoke the Alpaca **paper** key that was exposed in `trading-bot/.env` (only
+  the user can do this in the Alpaca dashboard at `app.alpaca.markets`). The bot
+  hardcodes `ALPACA_PAPER = True` / `https://paper-api.alpaca.markets`, so these
+  are paper-trading credentials — no real money can move. Rotation is hygiene,
+  not urgent; the local `.env` was removed and history is clean, so the old key
+  values no longer exist on this machine. Generate a fresh paper key and a
+  gitignored `.env` only if that bot is used again.
 - Optional: backfill the local-only `.env` keys and Google OAuth files above.
