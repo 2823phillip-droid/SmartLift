@@ -3057,14 +3057,15 @@ def calculate_progression(
                         previous_phase_for_transition = block_state.phase
                         next_phase = get_next_phase(previous_phase_for_transition)
                         if next_phase:
-                            # Update block state
+                            # Persist phase, week AND block_mode together so
+                            # stored state never diverges from the phase.
                             block_state.phase = next_phase
                             block_state.week_number = 1
+                            block_state.block_mode = get_block_mode_for_phase(next_phase)
                             db.add(block_state)
                             db.commit()
                             db.refresh(block_state)
-                            # Update block_mode to match new phase
-                            block_mode = get_block_mode_for_phase(next_phase)
+                            block_mode = block_state.block_mode
                             week_number = 1
                             print(f"[CALCULATE] Auto-advanced: {previous_phase_for_transition} -> {next_phase} (load: {load_pct}%)")
                     else:
@@ -3450,7 +3451,7 @@ def confirm_advancement(
 
     block_state.block_mode = next_block
     block_state.week_number = 1
-    block_state.started_at = datetime.now(timezone.utc)
+    block_state.start_date = datetime.now(timezone.utc)
     db.commit()
 
     return AdvancementConfirmResponse(
@@ -4844,30 +4845,24 @@ def _do_session_targets(payload: SessionTargetRequest, db: Session, current_user
                 last_session_sets.reverse()
                 
                 # Use Foundation logic to calculate next session weight and build message
-                from progression import (
-                    calculate_next_session_weight,
-                    build_session_target_message,
-                    FOUNDATION_PARAMS,
-                )
-                
-                # Calculate next session weight using Foundation logic
-                next_session_weight = calculate_next_session_weight(
-                    last_session_sets,
-                    target_reps=FOUNDATION_PARAMS["target_reps"],
-                    target_effort=FOUNDATION_PARAMS["target_effort"],
-                    increment=FOUNDATION_PARAMS["increment"],
-                )
-                
-                # Build session target message using Foundation logic
+                from progression import build_session_target_message, FOUNDATION_PARAMS
+
+                # The model picker is authoritative. Only the recap message is
+                # adjusted to the active block's rep cap / increment / name —
+                # never the prescription's weight, next_reps or increment.
+                model_params = {
+                    **FOUNDATION_PARAMS,
+                    "target_reps": prescription["rep_cap"],
+                    "increment": prescription["increment"],
+                    "rep_floor": prescription["rep_floor"],
+                    "rep_cap": prescription["rep_cap"],
+                    "phase_name": prescription["block_name"],
+                }
                 session_target = build_session_target_message(
                     last_session_sets,
-                    next_session_weight,
-                    FOUNDATION_PARAMS,
+                    int(prescription["suggested_weight"]),
+                    model_params,
                 )
-                
-                # Use the calculated weight for today's prescription
-                prescription["suggested_weight"] = float(next_session_weight)
-                prescription["next_reps"] = FOUNDATION_PARAMS["target_reps"]
         
         targets.append(SessionTargetResponse(
             exercise_id=exercise_entry.id,

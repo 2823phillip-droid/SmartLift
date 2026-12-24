@@ -2494,11 +2494,7 @@ def can_advance_phase(
     if weeks_in_phase < min_weeks:
         return False, f"Need {min_weeks - weeks_in_phase} more week(s) in {current_phase} (have {weeks_in_phase})"
 
-    # Get next phase
-    current_idx = PHASE_SEQUENCE.index(current_phase)
-    if current_idx >= len(PHASE_SEQUENCE) - 1:
-        return False, f"{current_phase} is the final phase"
-
+    # Deload loops back into hypertrophy; no phase is terminal.
     return True, "Ready to advance"
 
 
@@ -2515,8 +2511,8 @@ def get_next_phase(current_phase: str) -> str | None:
     if current_phase not in PHASE_SEQUENCE:
         return None
     current_idx = PHASE_SEQUENCE.index(current_phase)
-    if current_idx >= len(PHASE_SEQUENCE) - 1:
-        return None
+    if current_phase == "deload":
+        return "hypertrophy"  # cycle back after the deload week
     return PHASE_SEQUENCE[current_idx + 1]
 
 
@@ -2551,8 +2547,8 @@ def get_block_mode_for_phase(phase: str) -> str:
         "hypertrophy": "hypertrophy",
         "strength_a": "strength_a",
         "strength_b": "strength_b",
-        "strength_peak": "strength_b",  # Uses StrengthBModel
-        "deload": "foundation",  # Deload uses foundation model with deload flag
+        "strength_peak": "strength_peak",  # Uses StrengthCModel (3-5 reps)
+        "deload": "maintenance",  # Deload uses MaintenanceModel (-20% load)
     }
     return phase_to_block.get(phase, "foundation")
 
@@ -3712,7 +3708,9 @@ class MaintenanceModel:
         # Determine base weight from history (most recent weight)
         base_weight = 0.0
         if history:
-            for h in reversed(history):
+            # History is most-recent-first (see _get_top_set). The deload must
+            # be taken from recent work, not the oldest logged weight.
+            for h in history:
                 if isinstance(h, dict):
                     w = h.get("actual_weight", 0)
                 elif hasattr(h, "actual_weight"):
@@ -4089,20 +4087,23 @@ def is_block_complete(block_state) -> bool:
     Strength A/B: 2 weeks each
     Maintenance: 1-2 weeks
     """
-    # Handle both dict and BlockState object
+    # Handle both dict and BlockState object; None means "no block state yet".
+    if block_state is None:
+        return False
     if isinstance(block_state, dict):
         block_mode = block_state.get("block_mode", "foundation")
         week_number = block_state.get("week_number", 1)
     else:
-        # BlockState object
         block_mode = block_state.block_mode or "foundation"
         week_number = block_state.week_number or 1
-    
+
+    # Keep in sync with PHASE_ADVANCEMENT_THRESHOLDS (mapped to block modes).
     max_weeks = {
         "foundation": 6,
-        "hypertrophy": 6,
-        "strength_a": 2,
+        "hypertrophy": 4,
+        "strength_a": 3,
         "strength_b": 2,
+        "strength_peak": 1,
         "maintenance": 2,
     }
     return week_number >= max_weeks.get(block_mode, 6)

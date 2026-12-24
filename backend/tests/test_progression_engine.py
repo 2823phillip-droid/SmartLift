@@ -86,23 +86,25 @@ def test_phase_thresholds_and_next_phase():
     assert "1 more week" in p.can_advance_phase("hypertrophy", 3)[1]
     assert p.can_advance_phase("hypertrophy", 4) == (True, "Ready to advance")
     assert p.get_next_phase("strength_b") == "strength_peak"
-    # Known defect (CODE-REVIEW.md item 4): deload is terminal, no loop back.
-    assert p.get_next_phase("deload") is None
-    assert p.can_advance_phase("deload", 1)[0] is False
+    assert p.get_next_phase("deload") == "hypertrophy"
+    assert p.can_advance_phase("deload", 1) == (True, "Ready to advance")
 
 
 def test_get_block_mode_for_phase_mapping():
     assert p.get_block_mode_for_phase("foundation_1") == "foundation"
     assert p.get_block_mode_for_phase("strength_a") == "strength_a"
-    # Known defect: peak and deload never select their own models.
-    assert p.get_block_mode_for_phase("strength_peak") == "strength_b"
-    assert p.get_block_mode_for_phase("deload") == "foundation"
+    assert p.get_block_mode_for_phase("strength_peak") == "strength_peak"
+    assert p.get_block_mode_for_phase("deload") == "maintenance"
 
 
 def test_is_block_complete_with_dict_and_object():
+    assert p.is_block_complete(None) is False
     assert p.is_block_complete({"block_mode": "foundation", "week_number": 5}) is False
     assert p.is_block_complete({"block_mode": "foundation", "week_number": 6}) is True
-    assert p.is_block_complete({"block_mode": "strength_a", "week_number": 2}) is True
+    # Thresholds now mirror PHASE_ADVANCEMENT_THRESHOLDS mapped to block modes.
+    assert p.is_block_complete({"block_mode": "strength_a", "week_number": 2}) is False
+    assert p.is_block_complete({"block_mode": "strength_a", "week_number": 3}) is True
+    assert p.is_block_complete({"block_mode": "hypertrophy", "week_number": 4}) is True
     state = SimpleNamespace(block_mode="hypertrophy", week_number=6)
     assert p.is_block_complete(state) is True
 
@@ -123,6 +125,18 @@ def test_resolve_model_transition_multipliers():
     rx = {"suggested_weight": 100.0, "next_weight": 100.0}
     p.resolve_model_transition("strength_b", "foundation_1", rx)
     assert rx["suggested_weight"] == 85.0
+
+
+def test_maintenance_deload_uses_recent_weight():
+    history = [
+        {"actual_weight": 100, "actual_reps": 10, "effort": 5,
+         "form_quality": 1, "completed_at": None},   # most recent
+        {"actual_weight": 200, "actual_reps": 10, "effort": 5,
+         "form_quality": 1, "completed_at": None},   # oldest
+    ]
+    out = p.model_picker(EXERCISE, history, block_mode="maintenance")
+    assert out["suggested_weight"] == 80.0  # 20% off the RECENT 100, not 200
+    assert out["is_deload"] is True
 
 
 def test_estimate_starting_weight_and_reentry():
