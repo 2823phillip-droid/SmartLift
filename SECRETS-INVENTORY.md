@@ -25,7 +25,7 @@ this file records names, locations and recovery notes only.
 
 | Item | Holds |
 |---|---|
-| `Askeo/App Store Connect Hermes API` | Active **Admin** ASC API key `X4CVUC5G52`, Issuer ID, Team ID, and attachment `att-4443843193097268278-69922` (`AuthKey_X4CVUC5G52.txt`, byte-identical to the working `.p8`). Drives `scripts/upload-testflight.sh`. Retired Developer key `B9HJ58PBRZ` is noted here. |
+| `Askeo/App Store Connect Hermes API` | Active **Admin** ASC API key `X4CVUC5G52` (the only active key), Issuer ID, Team ID, and attachment `att-4443843193097268278-69922` (`AuthKey_X4CVUC5G52.txt`, byte-identical to the working `.p8`). Drives `scripts/upload-testflight.sh`. |
 | `Askeo/Fly smartlift-api Secrets` | `DATABASE_URL`, `CORS_ORIGINS`, `OPENROUTER_API_KEY`, `NOUS_API_KEY`, `ADMIN_BOOTSTRAP_SECRET` (captured from the running machine's env). |
 | `Askeo/Fly askeo-meal-planner-api Secrets` | `DATABASE_URL`, `APP_ENCRYPTION_KEY`, `APP_SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CREDENTIALS_JSON`, `CALENDAR_OAUTH_SUCCESS_URL`, `FRONTEND_URL`. |
 | `Askeo/SmartLift Production DATABASE_URL` | Legacy single-item copy of the production Postgres URL (pre-dates the Fly backfill). |
@@ -59,13 +59,14 @@ this file records names, locations and recovery notes only.
 - The ASC `.p8` is a PEM private key and is downloadable **once** from ASC. If
   lost, revoke the key and mint a new one; the vault attachment is the backup.
 - Cloud-managed distribution signing requires an **Admin** ASC API key; a
-  Developer-role key authenticates to the ASC API but cannot cloud-sign.
+  Developer-role key authenticates to the ASC API but cannot cloud-sign. The
+  Developer key `B9HJ58PBRZ` was revoked 2026-12-24 (ASC API returns 401); its
+  local copies were removed.
 - `scripts/upload-testflight.sh` reads Key ID / Issuer ID from the vault note,
   uses the local `.p8`, and can restore it from the attachment via
   `ASC_ATTACHMENT_ID`. No credentials in the script.
 
 ## Open items
 
-- Revoke retired ASC Developer key `B9HJ58PBRZ` in App Store Connect.
 - Scrub `trading-bot/.env` from git history.
 - Optional: backfill the local-only `.env` keys and Google OAuth files above.

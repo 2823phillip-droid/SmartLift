@@ -23,6 +23,7 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-24 | `memory/session-log.md` | updated | Added TestFlight/ASC-key setup entry. |
 | 2026-12-24 | `scripts/upload-testflight.sh`, LastPass `Askeo/App Store Connect Hermes API` | updated | Active Admin `.p8` attached (`att-4443843193097268278-69922`), note text records it, script default restore path tested byte-identical. |
 | 2026-12-24 | `SECRETS-INVENTORY.md`, `memory-index.md`, `CONTEXT.md`, `TODO.md` | created/updated | Names-only secret inventory; `Askeo/Fly ... Secrets` LastPass items backfilled from `fly ssh console -C env` (5 + 7 keys, readback verified), temp captures deleted. |
+| 2026-12-24 | `SECRETS-INVENTORY.md`, `CONTEXT.md`, `TODO.md`, `CODE-REVIEW.md`, `memory/session-log.md`, LastPass ASC note | updated | Retired Developer ASC key `B9HJ58PBRZ` revoked (ASC 401), local copies deleted; Admin `X4CVUC5G52` is the only active key. |
 
 ---
 

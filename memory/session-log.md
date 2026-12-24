@@ -27,7 +27,7 @@ Each entry: DATE — goal (one line) → outcome, HEAD at end of session, key fi
 
 **HEAD at end of session:** see `git log -1`.
 
-**Known issues left:** revoke retired key `B9HJ58PBRZ`; then item 6 (AI removal + MCP). Fly secrets were backfilled into `Askeo/Fly ... Secrets` via `fly ssh console -C env` (works now, unlike the earlier tunnel timeout), verified by readback, and `SECRETS-INVENTORY.md` records the names-only map. The active Admin key's `.txt` is now attached as `att-4443843193097268278-69922`, byte-identical to the working `.p8`, and the note records it; `scripts/upload-testflight.sh` defaults `ASC_ATTACHMENT_ID` to it and the restore path was tested.
+**Known issues left:** then item 6 (AI removal + MCP). Retired key `B9HJ58PBRZ` was revoked by the user (ASC 401 confirmed) and its local copies removed; Admin `X4CVUC5G52` is the only active key. Fly secrets were backfilled into `Askeo/Fly ... Secrets` via `fly ssh console -C env` (works now, unlike the earlier tunnel timeout), verified by readback, and `SECRETS-INVENTORY.md` records the names-only map. The active Admin key's `.txt` is now attached as `att-4443843193097268278-69922`, byte-identical to the working `.p8`, and the note records it; `scripts/upload-testflight.sh` defaults `ASC_ATTACHMENT_ID` to it and the restore path was tested.
 
 ---
 
