@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse, FileResponse, HTMLResponse, PlainTex
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, ConfigDict, field_validator, model_serializer
 from datetime import datetime, timedelta, timezone
@@ -58,11 +58,28 @@ from models import (
 from rules import compute_prescription, RuleInput, SetRecord, Prescription, WorkloadStatus, ProgressionType, compute_coach_state, CoachState, evaluate_phase_effectiveness, PhaseRecommendation
 from services.generation import build_full_draft
 COACH_MODEL = os.getenv("COACH_MODEL", "deepseek/deepseek-chat")
+# Public OAuth client ID (not a secret). Override with GOOGLE_CLIENT_ID if the
+# Google Cloud project changes; token audience is checked against this value.
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID") or "257512152576-tsl8n16eq5hej5fledr6djjfpms1m8ns.apps.googleusercontent.com"
 
 from exercise_whitelist import _canonical_name, canonical_name_by_id
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 AUTH_TOKEN_PREFIX = "Bearer "
+
+# Explicit origin allowlist — no wildcard origins with credentials.
+ALLOWED_ORIGINS = [
+    "http://localhost:8100",
+    "http://localhost:5173",
+    "http://localhost:4173",
+    "capacitor://localhost",
+    "ionic://localhost",
+    "http://192.168.1.111:5173",
+    "http://192.168.1.111:4173",
+    "https://askeo.fit",
+    "https://www.askeo.fit",
+    "https://smartlift-api.fly.dev",
+]
 
 
 def _normalize_gif_url(raw: Optional[str]) -> Optional[str]:
@@ -162,7 +179,8 @@ def _estimate_coach_cost(prompt_tokens: Optional[int], completion_tokens: Option
 # Middleware
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["*"],
+    allowed_hosts=["askeo.fit", "*.askeo.fit", "*.fly.dev", "localhost",
+                   "127.0.0.1", "192.168.1.111", "testserver"],
 )
 
 @app.middleware("http")
@@ -194,19 +212,10 @@ async def log_requests(request, call_next):
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8100",
-        "http://localhost:5173",
-        "http://localhost:4173",
-        "capacitor://localhost",
-        "ionic://localhost",
-        "http://192.168.1.111:5173",
-        "http://192.168.1.111:4173",
-    ],
-    allow_origin_regex=r"^https?://.*$",
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["Authorization", "Content-Type", "*"],
+    allow_headers=["Authorization", "Content-Type"],
     expose_headers=["*"],
     max_age=600,
 )
@@ -222,7 +231,7 @@ async def global_exception_handler(request: Request, exc: Exception):
     }))
     origin = request.headers.get("Origin", "")
     response = JSONResponse(status_code=500, content={"detail": "internal_server_error"})
-    if origin:
+    if origin in ALLOWED_ORIGINS:
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Credentials"] = "true"
     return response
@@ -924,7 +933,14 @@ def _issue_token_for_user(user: User) -> TokenOut:
     )
 
 def _verify_password(password: str, hashed: str) -> bool:
-    return pwd_context.verify(password, hashed)
+    # OAuth-created accounts have no password hash; passlib raises on an empty
+    # hash, which used to surface as a 500 instead of a clean 401.
+    if not hashed:
+        return False
+    try:
+        return pwd_context.verify(password, hashed)
+    except Exception:
+        return False
 
 def _make_token() -> str:
     raw = secrets.token_urlsafe(32)
@@ -965,7 +981,7 @@ def signup(payload: UserCreate, request: Request, db: Session = Depends(get_db))
 def login(payload: LoginIn, request: Request, db: Session = Depends(get_db)):
     ip = _get_client_ip(request)
     _auth_rate_limiter.check(f"login:{ip}", 10, 60)
-    logger.info(json.dumps({"type": "login", "email": payload.email, "password_length": len(payload.password), "password_prefix": payload.password[:2]}))
+    logger.info(json.dumps({"type": "login", "email": payload.email}))
     user = db.query(User).filter(User.email == payload.email).first()
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     if user and user.locked_until and user.locked_until > now:
@@ -994,13 +1010,23 @@ def login(payload: LoginIn, request: Request, db: Session = Depends(get_db)):
 
 @app.post("/api/auth/google", response_model=TokenOut)
 async def google_login(payload: GoogleLoginIn, db: Session = Depends(get_db)):
-    async with httpx.AsyncClient(timeout=10) as client:
-        resp = await client.get("https://oauth2.googleapis.com/tokeninfo", params={"id_token": payload.id_token})
-    if resp.status_code != 200:
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.get(
+                "https://oauth2.googleapis.com/tokeninfo",
+                params={"id_token": payload.id_token},
+            )
+        data = resp.json() if resp.status_code == 200 else {}
+    except (httpx.HTTPError, ValueError):
         raise HTTPException(status_code=401, detail="Invalid Google token")
-    data = resp.json()
+    # tokeninfo validates the signature; still bind the token to OUR client ID,
+    # its issuer, and a genuinely verified email address.
+    if resp.status_code != 200 or data.get("aud") != GOOGLE_CLIENT_ID:
+        raise HTTPException(status_code=401, detail="Invalid Google token")
+    if data.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        raise HTTPException(status_code=401, detail="Invalid Google token issuer")
     email = data.get("email")
-    if not email or not data.get("email_verified"):
+    if not email or str(data.get("email_verified")).lower() != "true":
         raise HTTPException(status_code=400, detail="Google account missing verified email")
     given_name = data.get("given_name")
     family_name = data.get("family_name")
@@ -1738,7 +1764,9 @@ def _get_measurement_type(name: str) -> Optional[str]:
 
 @app.post("/api/exercise-library/sync")
 def sync_exercise_library(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    """Re-seed exercise_library from local ExerciseDB JSON."""
+    """Re-seed exercise_library from local ExerciseDB JSON (admin only)."""
+    if current_user.role != UserRole.admin:
+        raise HTTPException(status_code=403, detail="Admin access required")
     path = os.path.join(os.path.dirname(__file__), "exercisedb_data.json")
     if not os.path.exists(path):
         raise HTTPException(status_code=400, detail="Local exercise dataset not found")
@@ -2149,6 +2177,12 @@ def update_set_log(session_id: int, log_id: int, payload: SetLogUpdate, db: Sess
 
 @app.post("/api/set-logs", response_model=SetLogOut)
 def create_set_log(payload: SetLogCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
+    session = db.query(WorkoutSession).filter(
+        WorkoutSession.id == payload.session_id,
+        WorkoutSession.user_id == current_user.id,
+    ).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
     data = payload.model_dump()
     data["user_id"] = current_user.id
     # Set block_mode from current BlockState if not provided
@@ -2179,7 +2213,10 @@ def list_session_set_logs(session_id: int, db: Session = Depends(get_db), curren
 
 @app.get("/api/exercises/{exercise_entry_id}/progress", response_model=ExerciseProgressResponse)
 def get_exercise_progress(exercise_entry_id: int, limit: int = 50, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    entry = db.query(ExerciseEntry).get(exercise_entry_id)
+    entry = db.query(ExerciseEntry).filter(
+        ExerciseEntry.id == exercise_entry_id,
+        ExerciseEntry.user_id == current_user.id,
+    ).first()
     if not entry:
         raise HTTPException(status_code=404, detail="Exercise entry not found")
     logs = (
@@ -2206,7 +2243,7 @@ def list_distinct_exercise_names(db: Session = Depends(get_db), current_user: Us
         row[0]
         for row in db.query(ExerciseEntry.name)
         .join(SetLog, SetLog.exercise_entry_id == ExerciseEntry.id)
-        .filter(SetLog.actual_weight.is_not(None))
+        .filter(SetLog.user_id == current_user.id, SetLog.actual_weight.is_not(None))
         .distinct()
         .order_by(ExerciseEntry.name)
         .all()
@@ -2215,7 +2252,9 @@ def list_distinct_exercise_names(db: Session = Depends(get_db), current_user: Us
 
 @app.get("/api/exercise-names/progress", response_model=ExerciseNameProgressResponse)
 def get_exercise_name_progress(name: str, limit: int = 5000, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    entries = db.query(ExerciseEntry).filter(ExerciseEntry.name == name).all()
+    entries = db.query(ExerciseEntry).filter(
+        ExerciseEntry.name == name, ExerciseEntry.user_id == current_user.id
+    ).all()
     entry_ids = [e.id for e in entries]
     if not entry_ids:
         raise HTTPException(status_code=404, detail="Exercise not found")
@@ -2259,7 +2298,7 @@ def _normalize_exercise_name(name: str) -> str:
 @app.get("/api/exercise-names/last-session")
 def get_exercise_name_last_session(name: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
     normalized = _normalize_exercise_name(name)
-    entries = db.query(ExerciseEntry).all()
+    entries = db.query(ExerciseEntry).filter(ExerciseEntry.user_id == current_user.id).all()
     user_entries = [e for e in entries if _normalize_exercise_name(e.name) == normalized]
     entry_ids = [e.id for e in user_entries]
     if not entry_ids:
@@ -2335,6 +2374,12 @@ def get_streak(db: Session = Depends(get_db), current_user: User = Depends(get_c
 
 @app.post("/api/coach-messages", response_model=CoachMessageOut)
 def create_coach_message(payload: CoachMessageCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
+    session = db.query(WorkoutSession).filter(
+        WorkoutSession.id == payload.session_id,
+        WorkoutSession.user_id == current_user.id,
+    ).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
     data = payload.model_dump()
     data["user_id"] = current_user.id
     msg = CoachMessage(**data)
@@ -2910,20 +2955,6 @@ class CoachOverrideRequest(BaseModel):
     force_deload: bool = False
     custom_phase_order: Optional[List[str]] = None
     deload_mode: str = "ai_driven"
-
-
-@app.post("/api/coach/override")
-def coach_override(payload: CoachOverrideRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    keys = {
-        "coach_phase": payload.phase,
-        "coach_force_deload": str(payload.force_deload).lower(),
-        "coach_deload_mode": payload.deload_mode,
-    }
-    if payload.custom_phase_order is not None:
-        keys["coach_custom_phase_order"] = json.dumps(payload.custom_phase_order)
-    results = []
-    for key, value in keys.items():
-        s = db.query(AppSetting).filter(AppSetting.key == key, AppSetting.user_id == current_user.id).first()
 
 
 class ProgressionCalculateRequest(BaseModel):
@@ -5065,11 +5096,12 @@ class DebugRecentResponse(BaseModel):
     sessions: List[DebugSessionItem]
 
 
-def _debug_auth(request: Request):
+def _debug_auth(request: Request, admin: User = Depends(get_admin_user)):
+    """Debug routes require BOTH a signed-in admin and the injected secret."""
     if not DEBUG_SECRET:
         raise HTTPException(status_code=404, detail="Not found")
-    secret = request.headers.get("X-Debug-Secret")
-    if secret != DEBUG_SECRET:
+    secret = request.headers.get("X-Debug-Secret") or ""
+    if not secrets.compare_digest(secret, DEBUG_SECRET):
         raise HTTPException(status_code=403, detail="Forbidden")
     return True
 
@@ -5458,12 +5490,16 @@ class AITrainerAdjustmentBatch(BaseModel):
 
 @app.post("/api/ai-trainer/adjustments/batch", response_model=List[AITrainerAdjustmentOut])
 def save_ai_trainer_adjustments(payload: AITrainerAdjustmentBatch, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    session = db.query(WorkoutSession).filter(WorkoutSession.id == payload.session_id).first()
+    session = db.query(WorkoutSession).filter(
+        WorkoutSession.id == payload.session_id,
+        WorkoutSession.user_id == current_user.id,
+    ).first()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
     saved = []
     for item in payload.adjustments:
         row = AITrainerAdjustment(
+            user_id=current_user.id,
             session_id=payload.session_id,
             template_id=payload.template_id or session.template_id,
             exercise_entry_id=item.exercise_entry_id,
@@ -5537,22 +5573,31 @@ class WorkoutLibraryImportOut(BaseModel):
 
 @app.get("/api/workout-library", response_model=List[WorkoutLibraryOut])
 def list_workout_library(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    return db.query(WorkoutLibrary).filter(WorkoutLibrary.user_id == current_user.id).all()
+    return db.query(WorkoutLibrary).filter(
+        or_(WorkoutLibrary.user_id == current_user.id, WorkoutLibrary.user_id.is_(None))
+    ).all()
 
 @app.get("/api/workout-library/{library_id}", response_model=WorkoutLibraryOut)
 def get_workout_library(library_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    w = db.query(WorkoutLibrary).filter(WorkoutLibrary.id == library_id, WorkoutLibrary.user_id == current_user.id).first()
+    w = db.query(WorkoutLibrary).filter(
+        WorkoutLibrary.id == library_id,
+        or_(WorkoutLibrary.user_id == current_user.id, WorkoutLibrary.user_id.is_(None)),
+    ).first()
     if not w:
         raise HTTPException(status_code=404, detail="Workout not found")
     return w
 
 @app.post("/api/workout-library/import", response_model=WorkoutLibraryImportOut)
 def import_workout_library(payload: WorkoutLibraryImportIn, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    w = db.query(WorkoutLibrary).filter(WorkoutLibrary.id == payload.library_id, WorkoutLibrary.user_id == current_user.id).first()
+    w = db.query(WorkoutLibrary).filter(
+        WorkoutLibrary.id == payload.library_id,
+        or_(WorkoutLibrary.user_id == current_user.id, WorkoutLibrary.user_id.is_(None)),
+    ).first()
     if not w:
         raise HTTPException(status_code=404, detail="Workout not found")
 
     ctx = Context(
+        user_id=current_user.id,
         name=payload.context_name,
         description=f"Imported from library: {w.name}",
         equipment_tags="[]",
@@ -5563,6 +5608,7 @@ def import_workout_library(payload: WorkoutLibraryImportIn, db: Session = Depend
     db.refresh(ctx)
 
     tpl = WorkoutTemplate(
+        user_id=current_user.id,
         context_id=ctx.id,
         name=w.name,
         type=RoutineType.strength,
@@ -5577,6 +5623,7 @@ def import_workout_library(payload: WorkoutLibraryImportIn, db: Session = Depend
     for idx, ex in enumerate(lib_exercises):
         created.append(
             ExerciseEntry(
+                user_id=current_user.id,
                 template_id=tpl.id,
                 name=ex.name,
                 sets_target=ex.sets_target,
