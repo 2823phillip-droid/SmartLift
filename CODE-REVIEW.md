@@ -202,7 +202,7 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       retires them.
 - [ ] 4. Unify progression state + prescription contract; make the picker's
       output authoritative; delete dead engines duplicate code.
-      **In progress (five batches done, deployed):** deload now cycles back to
+      **In progress (six batches done, deployed):** deload now cycles back to
       hypertrophy; `strength_peak` selects StrengthCModel and `deload` selects
       MaintenanceModel; MaintenanceModel deloads from the most recent weight;
       `is_block_complete` guards None and mirrors phase thresholds; auto-advance
@@ -235,10 +235,14 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       `frontend/src/rules.ts` reduced from 982 lines to the shared types plus
       `inferRepsTarget`; removed the unused `computePrescription` import and
       `api.nextPrescription` helper (~988 net lines removed).
+      Sixth batch: removed the unreachable `is_set_target` branches and
+      `context` plumbing from all six models and `model_picker` (the calculate
+      endpoint already owns Set 2+ behavior). Each model's phase coaching
+      message is now an unconditional assignment in the history path; added
+      history-path contract tests for every block mode (6 new tests).
       **Remaining (larger refactors):** consolidate the seven copy-pasted
-      `compute()` bodies into one shared gate skeleton; either wire or delete
-      the unreachable `is_set_target` branches; retire the backend's second
-      progression engine (`/api/rules/next-prescription` and the
+      `compute()` bodies into one shared gate skeleton; retire the backend's
+      second progression engine (`/api/rules/next-prescription` and the
       `compute_prescription` usage in the AI-coach context path, itself slated
       for ADR-017 removal).
 - [ ] 5. Fix units with one conversion contract; typed API responses; fix
@@ -297,3 +301,6 @@ a real test/build run.
   `8afa2bb`, CI green on both commits. Web bundle changed so the installed
   TestFlight build still carries the previous bundle, but the removed code was
   dead — no behavior change to test on device.
+- Item 4 sixth batch: `337f7fe` (delete unreachable is_set_target branches),
+  `f66796b` (deploy). 73 backend tests pass, frontend build exit 0, deploy
+  health + smoke OK, `/api/version` shows `337f7fe`, CI green on both commits.
