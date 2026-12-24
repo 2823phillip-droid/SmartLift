@@ -169,7 +169,7 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       `"true"` for `email_verified`, and handles network/JSON failures.
 - [x] 2. Delete the duplicate `/api/coach/override` stub; add ownership checks
       on writes and per-user filters on reads; stop logging password material;
-      tighten CORS to known origins. **Code done, verified — pending deploy.**
+      tighten CORS to known origins. **Done, deployed and verified.**
       **Done locally:** duplicate stub removed; `create_set_log`,
       `create_coach_message`, `save_ai_trainer_adjustments` verify session
       ownership; AI-trainer adjustment rows carry `user_id`;
@@ -205,5 +205,10 @@ a real test/build run.
 - Production: `DEBUG_SECRET` unset via `fly secrets unset`, machine env blanked,
   `/api/debug/recent-workouts` returns 404 with the leaked secret,
   `https://smartlift-api.fly.dev/healthz` returns `{"status":"ok"}`.
-- Production still runs the pre-fix image; deploying the local fixes (commit,
-  push, `scripts/deploy.py`) is the next step and has NOT been done.
+- Deployed 2026-12-24 via `scripts/deploy.py` (deploy commit `06e149d`):
+  health OK, deploy smoke OK, debug route with the leaked secret → 401,
+  Google login with a garbage token → 401, `/api/coach/override` unauthenticated
+  → 401, evil-origin preflight not reflected, `capacitor://localhost` allowed,
+  and exactly one `/api/coach/override` path in production OpenAPI.
+- Commit checkpoints: `a1d4b44` (code + tests), `12b7e99` (docs/review),
+  `06e149d` (deploy version info). Local and `origin/master` match.
