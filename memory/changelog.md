@@ -15,6 +15,9 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-24 | `memory/decisions.md` | updated | ADR-016 (retire AI coach tab), ADR-017 (no bundled AI; MCP is the only AI path), ADR-018 (1-10 effort bands). |
 | 2026-12-24 | `memory/session-log.md` | updated | Added 2026-12-24 code-review remediation entry. |
 | 2026-12-24 | `backend/`, `frontend/src/`, `.github/workflows/`, `scripts/deploy.py`, `fly.toml` | changed | Security fixes, Alembic, CI/deploy gates, 1-10 effort bands, progression state/picker consolidation, dead-code retirement across 8 committed/deployed batches. |
+| 2026-12-24 | `CODE-REVIEW.md`, `CONTEXT.md`, `TODO.md`, `memory-index.md`, `CODE-REVIEW.md` | updated | Item 5 marked complete with three verified batches; live task/docs now point at the TestFlight build then item 6. 108 backend + 4 frontend units tests pass, `/api/version` `1bab317`, synced bundle `index-BjjZDs2a.js`. |
+| 2026-12-24 | `frontend/src/utils/units.ts`, `frontend/src/types.ts`, `frontend/src/api.ts`, `frontend/tests/` | changed | Single units conversion contract (canonical lbs/meters), typed API responses, 4-test `npm run test:units` gate wired into CI and deploy preflight. |
+| 2026-12-24 | `backend/migrations/versions/0002_is_warmup.py`, `backend/tests/test_item5_backend_contract.py` | created | Persist `is_warmup`; regression tests for warmup exclusion and real `sets_target`/`rest_seconds`. |
 
 ---
 

@@ -257,8 +257,9 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       on phase change, so the screen keeps receiving data.
       The only second-engine code left is the `compute_prescription` use in the
       AI-coach context path, which is removed by ADR-017 (item 6).
-- [ ] 5. Fix units with one conversion contract; typed API responses; fix
+- [x] 5. Fix units with one conversion contract; typed API responses; fix
       `is_warmup`, `sets_target`/`rest_seconds`, effect deps, popup.
+      **Complete (three batches, all deployed and verified).**
       **Batch 1 (backend contract, deployed):** `SetLog.is_warmup` is now a
       real non-null column (Alembic `0002_is_warmup` + SQLite startup guard),
       with `is_warmup` on `SetLogCreate`/`SetLogOut`/`SetLogUpdate` and the
@@ -268,8 +269,27 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       progress. `SessionTargetResponse` now carries real `sets_target` and
       `rest_seconds` (template override wins, else `global_rest_seconds`, else
       90), so the frontend no longer falls back to 3 sets / 90s.
-      **Remaining for item 5:** units conversion contract, typed API
-      responses, effect deps and the unreachable advancement popup.
+      **Batch 2 (frontend contract):** `utils/units.ts` is the single
+      conversion contract — canonical lbs + meters at rest, display lbs/kg
+      and miles/meters only at the input/render boundary via
+      `toDisplay*`/`fromDisplay*`. `formatDistance` now converts from meters;
+      `distanceInputPlaceholder`/`distanceUnitLabel` match the UI. Fixed the
+      TemplateEditor load/save metric shrink, all `ActiveWorkoutScreen`
+      `next_weight` double/`kgToLbs` conversions, `SortableExerciseCard` and
+      `HistoryScreen` inline set editing, AMRAP round distance in
+      `PostWorkoutScreen`, and dropped the two type universes: `api.ts`
+      `request<T>` is generic and re-exports the canonical `types.ts` shapes
+      (`getSessionTargets` returns `SessionTarget[]`). Added
+      `frontend/tests/units-contract.test.mjs` (4 tests) to `npm run
+      test:units`, CI and deploy preflight.
+      **Batch 3 (effects + popup):** prescription effect deps now list only
+      values it reads (`prescriptions`, `sessionId`), the elapsed-timer effect
+      adds `isAmrap`, the AMRAP auto-end effect adds `timerStarted` and uses a
+      ref for the fresh callback; `loadDraft`/`saveDraft` are `useCallback`s
+      listed in their effects. `endWorkout` awaits `checkAdvancement()` BEFORE
+      `onEnd()` and defers navigation via `pendingEndRef` until the popup is
+      confirmed or skipped, so the popup is reachable. The advancement-check
+      endpoint also excludes warmup sets.
 - [ ] 6. ADR-016/ADR-017 AI removal and MCP integration.
 
 Progress on these items is recorded here; no item is checked until verified by
@@ -277,18 +297,17 @@ a real test/build run.
 
 ## Where we are (session end, 2026-12-24)
 
-Items 1-4 are complete and deployed; item 5 is next. 103 backend tests pass,
-CI is green at HEAD, `scripts/deploy.py` is green, local == origin/master and
-the tree is clean. Production `/api/version` shows `9f36142`. No new TestFlight
-build was uploaded: everything so far was backend/tooling or dead-code removal,
-and the user confirmed login and general app behavior are fine on the installed
-build 1.0 (2).
+Items 1-5 are complete and deployed; item 6 is next. 108 backend tests and
+4 frontend units-contract tests pass, CI is green at HEAD,
+`scripts/deploy.py` is green, local == origin/master and the tree is clean.
+Production `/api/version` shows `1bab317` (deploy version-info commit
+`8688274`). Synced web bundle is `index-BjjZDs2a.js`. No new TestFlight build
+was uploaded yet: item 5 changed the web bundle, so on-device testing needs a
+fresh archive/upload — keep `MARKETING_VERSION` 1.0 and bump only
+`CURRENT_PROJECT_VERSION`.
 
-**Next session:** item 5 (frontend units conversion contract, typed API
-responses, `is_warmup`, `sets_target`/`rest_seconds`, effect deps, unreachable
-advancement popup). It changes the web bundle, so it needs a fresh TestFlight
-archive/upload before on-device testing — keep `MARKETING_VERSION` 1.0 and bump
-only `CURRENT_PROJECT_VERSION`. Then item 6 (ADR-016/017 AI removal + MCP).
+**Next session:** upload the fresh TestFlight build for the item 5 bundle, then
+item 6 (ADR-016/017 AI removal + MCP integration).
 
 ## Verification (2026-12-23)
 
@@ -356,3 +375,13 @@ only `CURRENT_PROJECT_VERSION`. Then item 6 (ADR-016/017 AI removal + MCP).
   `alembic_version=0002_is_warmup`, second upgrade a no-op; frontend build
   exit 0, deploy health + smoke OK, `/api/version` shows `230ab7b`, CI green,
   tree clean, local == origin/master.
+- Item 5 second batch (units contract + typed API): `3012bff` (code + 4 new
+  frontend tests + CI/deploy gate wiring), `81492da` (deploy version info).
+  108 backend tests pass, `npm run test:units` → 4 passed, `npm run build`
+  exit 0, deploy health + smoke OK, `/api/version` shows `3012bff`, CI green
+  on both commits, clean tree.
+- Item 5 third batch (effects + popup): `1bab317`, `8688274` (deploy version
+  info). 108 backend tests pass, 4 units tests pass, frontend build exit 0,
+  deploy health + smoke OK, `/api/version` shows `1bab317`, CI green on both
+  commits, clean tree, local == origin/master. Synced bundle
+  `index-BjjZDs2a.js`.

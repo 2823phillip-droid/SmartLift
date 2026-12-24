@@ -11,6 +11,25 @@ Each entry: DATE — goal (one line) → outcome, HEAD at end of session, key fi
 
 ---
 
+## 2026-12-24 — Code review item 5 (frontend units, typed API, effects, popup)
+
+**Goal:** Start item 5 of `CODE-REVIEW.md` and work through it in commit → push → deploy → verify batches.
+
+**Outcome:** Item 5 complete and deployed in three batches; 108 backend tests and 4 new frontend units-contract tests pass, CI green, `/api/version` `1bab317`, tree clean, local == origin/master. A fresh TestFlight build is still needed before on-device testing because the web bundle changed.
+
+**What happened:**
+- Batch 1 (backend contract): `SetLog.is_warmup` persisted via Alembic `0002_is_warmup` + SQLite guard, echoed by all set-log schemas; warmups excluded from every progression/load/history query; `SessionTargetResponse` returns real `sets_target`/`rest_seconds`. 5 new backend regression tests.
+- Batch 2: `utils/units.ts` became the single conversion contract (canonical lbs/meters, `toDisplay*`/`fromDisplay*`); fixed the TemplateEditor metric load/save shrink, `ActiveWorkoutScreen` double conversions, inline set editing, AMRAP round distance, `formatDistance` and labels. Removed the second type universe (`api.ts` generic `request<T>` + canonical `types.ts` re-exports). Added `npm run test:units` (4 tests) to CI and deploy preflight.
+- Batch 3: effect deps corrected (including `useCallback` for draft helpers), AMRAP timer/auto-end effects, and the advancement popup made reachable by awaiting `checkAdvancement()` before `onEnd()` with a deferred-navigation ref.
+
+**HEAD at end of session:** `8688274` (deploy version info); code commit `1bab317`.
+
+**Key files touched:** `CODE-REVIEW.md`, `CONTEXT.md`, `TODO.md`, `memory-index.md`, `memory/changelog.md`, `memory/session-log.md`, `backend/main.py`, `backend/models.py`, `backend/migrations/versions/0002_is_warmup.py`, `backend/tests/test_item5_backend_contract.py`, `frontend/src/utils/units.ts`, `frontend/src/types.ts`, `frontend/src/api.ts`, `frontend/src/pages/*.tsx`, `frontend/tests/units-contract.test.mjs`, `frontend/package.json`, `frontend/.gitignore`, `.github/workflows/ci.yml`, `scripts/deploy.py`.
+
+**Known issues left for next session:** fresh TestFlight archive/upload (`MARKETING_VERSION` 1.0, bump only `CURRENT_PROJECT_VERSION`), then item 6 (AI removal + MCP).
+
+---
+
 ## 2026-12-24 — Code review and remediation (items 1-4)
 
 **Goal:** Review the Askeo Fitness codebase (the app was originally built by a different AI) and work through the findings in commit → push → deploy → verify batches.
