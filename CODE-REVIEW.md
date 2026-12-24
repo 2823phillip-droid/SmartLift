@@ -318,9 +318,10 @@ could not cloud-sign; Admin is required for cloud-managed distribution
 certificates. `xcrun altool --generate-jwt` adds the build to the external
 group and submits it for beta review.
 
-**Next session:** backfill the remaining Fly-only secrets into LastPass (they
-are write-only in Fly), revoke the retired Developer key `B9HJ58PBRZ`, then
-item 6 (ADR-016/017 AI removal + MCP integration).
+**Next session:** revoke the retired Developer key `B9HJ58PBRZ` and start
+item 6 (ADR-016/017 AI removal + MCP integration). Fly secrets are now
+backfilled into LastPass (`Askeo/Fly ... Secrets`); `SECRETS-INVENTORY.md` is
+the names-only map of every store.
 
 ## Verification (2026-12-23)
 

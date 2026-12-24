@@ -73,8 +73,9 @@ A progression-powered workout system:
       TestFlight build to test on device).
 - [x] Finish the TestFlight export/upload of build 1.0 (3) — Admin ASC API
       key + `scripts/upload-testflight.sh`; no interactive Xcode session.
-- [ ] Backfill Fly-only secrets into LastPass and revoke retired ASC key
-      `B9HJ58PBRZ` (Developer role).
+- [x] Backfill Fly-only secrets into LastPass (`Askeo/Fly ... Secrets`) and
+      add the names-only `SECRETS-INVENTORY.md`.
+- [ ] Revoke retired ASC key `B9HJ58PBRZ` (Developer role).
 - [ ] `CODE-REVIEW.md` item 6: ADR-016/017 AI removal + MCP integration.
 - [ ] Web interface (workout builder, progression view, exercise library, routine management)
 - [ ] Apple Watch companion (quick logging, rest timer, current set)

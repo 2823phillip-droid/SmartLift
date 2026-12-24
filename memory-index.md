@@ -31,6 +31,7 @@ AI trainer / workout logging app: mobile-first web wrapped in Capacitor, with an
 | README.md | Project overview, stack, quick start | Human/agent orientation | New to the repo |
 | memory-index.md | This map: current state, roles, bootstrap order, sources of truth | Entry point | Every session |
 | CONTEXT.md | Live task, completed, next actions | Volatile; last write wins | Start of work |
+| SECRETS-INVENTORY.md | Names-only map of secret locations (LastPass vault, `.env` files, keychain) | Names only, no values | Secrets, recovery, rotation |
 | PROJECT.md | Paths, network, domain, deploy, auth, rules | Stable | Paths, deploy, network, auth |
 | PERSONA.md | Roles and task ownership | Stable | Deciding who does what |
 | Askeo.md | Architecture, stack, endpoints, gotchas, backups | Reference | Working on code or integrations |
