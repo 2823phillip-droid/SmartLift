@@ -7,8 +7,9 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 
 - **Git HEAD:** see `git log -1` (last doc checkpoint 2026-12-24)
 - **Build:** Dec 24 local web bundle `index-BjjZDs2a.js` (synced to iOS);
-  TestFlight build 1.0 (2) still carries `index-BBvjcpGP.js` — item 5 changed
-  the web bundle, so a fresh archive/upload is needed before on-device testing.
+  build 1.0 (3) archived locally (`Askeo-1.0-3.xcarchive`, same bundle) but
+  NOT uploaded — `exportArchive` is blocked on Xcode App Store Connect account
+  access. TestFlight build 1.0 (2) still carries `index-BBvjcpGP.js`.
 - **Release:** TestFlight build 1.0 (2), status "Testing" (2026-12-23).
 - **Deploy status:** Backend on Fly (smartlift-api), `/healthz` returns ok,
   `/api/version` shows `1bab317`; `scripts/deploy.py` owns the pipeline and
@@ -70,8 +71,8 @@ A progression-powered workout system:
       responses, `is_warmup`, `sets_target`/`rest_seconds`, effect deps,
       unreachable advancement popup — complete and deployed (needs a fresh
       TestFlight build to test on device).
-- [ ] Fresh TestFlight archive/upload for the item 5 web bundle (keep
-      `MARKETING_VERSION` 1.0, bump only `CURRENT_PROJECT_VERSION`).
+- [ ] Finish the TestFlight export/upload of build 1.0 (3) — archive is done,
+      `exportArchive` needs Xcode App Store Connect account access restored.
 - [ ] `CODE-REVIEW.md` item 6: ADR-016/017 AI removal + MCP integration.
 - [ ] Web interface (workout builder, progression view, exercise library, routine management)
 - [ ] Apple Watch companion (quick logging, rest timer, current set)

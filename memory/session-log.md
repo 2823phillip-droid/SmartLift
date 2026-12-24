@@ -26,7 +26,7 @@ Each entry: DATE — goal (one line) → outcome, HEAD at end of session, key fi
 
 **Key files touched:** `CODE-REVIEW.md`, `CONTEXT.md`, `TODO.md`, `memory-index.md`, `memory/changelog.md`, `memory/session-log.md`, `backend/main.py`, `backend/models.py`, `backend/migrations/versions/0002_is_warmup.py`, `backend/tests/test_item5_backend_contract.py`, `frontend/src/utils/units.ts`, `frontend/src/types.ts`, `frontend/src/api.ts`, `frontend/src/pages/*.tsx`, `frontend/tests/units-contract.test.mjs`, `frontend/package.json`, `frontend/.gitignore`, `.github/workflows/ci.yml`, `scripts/deploy.py`.
 
-**Known issues left for next session:** fresh TestFlight archive/upload (`MARKETING_VERSION` 1.0, bump only `CURRENT_PROJECT_VERSION`), then item 6 (AI removal + MCP).
+**Known issues left for next session:** build 1.0 (3) archived locally with the correct bundle, but `xcodebuild -exportArchive` failed with "Failed to Use Accounts — App Store Connect access for Z754V7H9QR is required". Needs the user to re-sign into Xcode's Apple account (or an ASC API key); nothing was uploaded. Then item 6 (AI removal + MCP).
 
 ---
 

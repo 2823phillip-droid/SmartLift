@@ -306,8 +306,16 @@ was uploaded yet: item 5 changed the web bundle, so on-device testing needs a
 fresh archive/upload — keep `MARKETING_VERSION` 1.0 and bump only
 `CURRENT_PROJECT_VERSION`.
 
-**Next session:** upload the fresh TestFlight build for the item 5 bundle, then
-item 6 (ADR-016/017 AI removal + MCP integration).
+**TestFlight status:** build 1.0 (3) was archived locally
+(`Askeo-1.0-3.xcarchive`, `CFBundleVersion=3`, `MARKETING_VERSION` kept at
+1.0) and verified to carry `index-BjjZDs2a.js`. `xcodebuild -exportArchive`
+failed with "Failed to Use Accounts — App Store Connect access for Z754V7H9QR
+is required", so nothing was uploaded. This needs the user to re-sign into the
+Apple account in Xcode (or supply an ASC API key); it cannot be fixed from the
+terminal without credentials.
+
+**Next session:** finish the TestFlight upload once Xcode account access is
+restored, then item 6 (ADR-016/017 AI removal + MCP integration).
 
 ## Verification (2026-12-23)
 
