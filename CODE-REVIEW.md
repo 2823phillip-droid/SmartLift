@@ -312,29 +312,31 @@ a real test/build run.
 
 ## Where we are (session end, 2026-12-24)
 
-Items 1-5 are complete and deployed; item 6 is next. 108 backend tests and
-4 frontend units-contract tests pass, CI is green at HEAD,
+Items 1-5 are complete and deployed. Item 6 is partly done: batch 1
+(ADR-016/017 bundled-AI removal) is shipped and confirmed good on device;
+the MCP integration half remains unchecked and is deferred by the user. So
+all the **cleanup / defect-remediation** work from this review is finished;
+item 6's remaining half is a new integration, not cleanup. 113 backend tests
+and 4 frontend units-contract tests pass, CI is green at HEAD,
 `scripts/deploy.py` is green, local == origin/master and the tree is clean.
-Production `/api/version` shows `1bab317` (deploy version-info commit
-`8688274`). Synced web bundle is `index-BjjZDs2a.js`. No new TestFlight build
-was uploaded yet: item 5 changed the web bundle, so on-device testing needs a
-fresh archive/upload — keep `MARKETING_VERSION` 1.0 and bump only
-`CURRENT_PROJECT_VERSION`.
+Production `/api/version` shows `9596db1` (deploy version-info commit
+`47f65c3`). Synced web bundle is `index-Bkk8GfC4.js` (917.31 kB).
 
-**TestFlight status:** build 1.0 (3) (`CFBundleVersion=3`,
-`MARKETING_VERSION` 1.0, bundle `index-BjjZDs2a.js`) is uploaded and
-`IN_BETA_TESTING` for both Askeo Internal and Askeo External groups. The
-original `exportArchive` failure was an expired Xcode Apple ID session; it is
-now replaced by a durable headless path: an Admin App Store Connect API key
-(Key ID `X4CVUC5G52`) stored in LastPass (`Askeo/App Store Connect Hermes API`)
-with the `.p8` in `~/.appstoreconnect/private_keys/`, driven by
+**TestFlight status:** build 1.0 (4) (`CFBundleVersion=4`,
+`MARKETING_VERSION` 1.0, bundle `index-Bkk8GfC4.js`) is uploaded and
+`IN_BETA_TESTING` for both Askeo Internal and Askeo External groups; the user
+confirmed the app looks good after updating. The original `exportArchive`
+failure was an expired Xcode Apple ID session; it is now replaced by a durable
+headless path: an Admin App Store Connect API key (Key ID `X4CVUC5G52`) stored
+in LastPass (`Askeo/App Store Connect Hermes API`) with the `.p8` in
+`~/.appstoreconnect/private_keys/`, driven by
 `scripts/upload-testflight.sh`. A Developer-role key authenticated fine but
 could not cloud-sign; Admin is required for cloud-managed distribution
 certificates. `xcrun altool --generate-jwt` adds the build to the external
 group and submits it for beta review.
 
-**Next session:** MCP integration (deferred by the user). On-device check of
-build 1.0 (4) is done — user confirmed the app looks good after updating. Fly secrets are backfilled into LastPass
+**Next session:** MCP integration (deferred by the user; open questions in
+`FEATURE-REQUESTS.md`). Fly secrets are backfilled into LastPass
 (`Askeo/Fly ... Secrets`); `SECRETS-INVENTORY.md` is the names-only map of
 every store. The retired Developer key `B9HJ58PBRZ` was revoked; Admin
 `X4CVUC5G52` is the only key.
