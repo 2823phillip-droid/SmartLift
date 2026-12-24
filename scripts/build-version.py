@@ -13,7 +13,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO = Path("/Users/phillipwalters/Projects/askeo/repo")
+REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "frontend" / "src" / "build-info.ts"
 
 

@@ -32,6 +32,8 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+      - name: Generate build-info.ts (gitignored on a fresh checkout)
+        run: python scripts/build-version.py
       - name: Type check + build
         working-directory: frontend
         run: npm run build
