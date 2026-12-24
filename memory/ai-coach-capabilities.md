@@ -1,3 +1,8 @@
+> **RETIRED (2026-12-24):** ADR-016/ADR-017 removed the entire bundled-AI
+> surface. This file describes functionality that no longer exists in the app;
+> it is kept only as historical reference. MCP is the only AI path going
+> forward. See ADR-017 in `memory/decisions.md` for the removal inventory.
+
 ---
 last_updated: 2026-10-07
 created: 2026-08-31

@@ -492,12 +492,6 @@ def _run_migrations():
                     ))
                     conn.commit()
 
-            if "coach_usage_logs" not in cols("coach_usage_logs"):
-                from models import Base
-                Base.metadata.create_all(bind=engine, tables=[Base.metadata.tables["coach_usage_logs"]])
-                conn.commit()
-                logging.info("Created coach_usage_logs table")
-
     except Exception as e:
         # Never boot with a partial schema: a swallowed migration error used to
         # skip every remaining ALTER and leave production inconsistent.
