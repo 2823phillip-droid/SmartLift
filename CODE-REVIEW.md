@@ -202,7 +202,7 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       retires them.
 - [ ] 4. Unify progression state + prescription contract; make the picker's
       output authoritative; delete dead engines duplicate code.
-      **In progress (six batches done, deployed):** deload now cycles back to
+      **In progress (seven batches done, deployed):** deload now cycles back to
       hypertrophy; `strength_peak` selects StrengthCModel and `deload` selects
       MaintenanceModel; MaintenanceModel deloads from the most recent weight;
       `is_block_complete` guards None and mirrors phase thresholds; auto-advance
@@ -240,11 +240,20 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       endpoint already owns Set 2+ behavior). Each model's phase coaching
       message is now an unconditional assignment in the history path; added
       history-path contract tests for every block mode (6 new tests).
-      **Remaining (larger refactors):** consolidate the seven copy-pasted
-      `compute()` bodies into one shared gate skeleton; retire the backend's
-      second progression engine (`/api/rules/next-prescription` and the
-      `compute_prescription` usage in the AI-coach context path, itself slated
-      for ADR-017 removal).
+      Seventh batch: `_model_prescription()` is now the single 14-key
+      prescription builder (weight rounding, block_name, defaults); all 12
+      duplicated return dicts across the six models replaced with calls.
+      `tests/test_prescription_baseline.py` pins 36 exact pre-refactor outputs,
+      so this consolidation is provably behavior-preserving. The gate chains
+      themselves are genuinely different across three model families
+      (double / linear / peak), so they remain per-model by design.
+      **Remaining:** retire the backend's second progression engine
+      (`/api/rules/next-prescription`). Blocker to resolve first: that endpoint
+      is the only writer of the `coach_load_pct` AppSetting read by HomeScreen
+      via `/api/coach/state`, so removing it needs a replacement feed (e.g.
+      compute `rules.compute_load` inside `get_coach_state` from recent logs).
+      The `compute_prescription` use in the AI-coach context path goes away
+      with ADR-017.
 - [ ] 5. Fix units with one conversion contract; typed API responses; fix
       `is_warmup`, `sets_target`/`rest_seconds`, effect deps, popup.
 - [ ] 6. ADR-016/ADR-017 AI removal and MCP integration.
@@ -304,3 +313,6 @@ a real test/build run.
 - Item 4 sixth batch: `337f7fe` (delete unreachable is_set_target branches),
   `f66796b` (deploy). 73 backend tests pass, frontend build exit 0, deploy
   health + smoke OK, `/api/version` shows `337f7fe`, CI green on both commits.
+- Item 4 seventh batch: `1d28911` (prescription contract + 36-case baseline),
+  `400ddfb` (deploy). 109 backend tests pass, frontend build exit 0, deploy
+  health + smoke OK, `/api/version` shows `1d28911`, CI green on both commits.
