@@ -7,6 +7,39 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (4) — 2026-12-24 (TestFlight)
+Removes the bundled AI coach (`CODE-REVIEW.md` item 6, ADR-016/ADR-017).
+Frontend bundle `index-Bkk8GfC4.js`; backend deployed at `9596db1`.
+
+### Removed
+- **AI Trainer / "Coach" tab** (`AiTrainerScreen`) and its `ai_trainer` view/tab
+  mappings; suggested questions and offline-coach fallback.
+- **"Ask the Coach"** chat box on the Ready screen.
+- Backend LLM endpoints `/api/coach/chat`, `/api/coach/health`,
+  `/api/ai-coach/*`, `/api/admin/coach-costs*`; the AI conversation/usage-log
+  models and `NOUS_API_KEY` / `COACH_MODEL`.
+- Dead root-level `frontend/App.tsx` / `frontend/api.ts` duplicates.
+
+### Kept (deterministic, not AI)
+- Session targets, FOUNDATION pill, `get_coach_state`, `coaching_message`,
+  `/api/coach/session-targets`, `/api/coach/state`, `/api/coach/override`,
+  `/api/coach/phase-recommendation`, `/api/trainer/generate`,
+  `/api/coach-messages`, and the legacy `ai_*` tuning knobs. Guarded by
+  `backend/tests/test_ai_removal.py`.
+
+### Build
+- `CURRENT_PROJECT_VERSION` 3 -> 4; `MARKETING_VERSION` stays 1.0, so no full
+  Beta App Review.
+- Uploaded headlessly with `scripts/upload-testflight.sh` (Admin ASC API key in
+  LastPass); 113 backend + 4 frontend units tests pass, CI green.
+- **Verified:** `Upload succeeded` / `** EXPORT SUCCEEDED **`; build 4 VALID and
+  `IN_BETA_TESTING` for both Askeo Internal and Askeo External groups.
+- **Note:** the first deploy of this batch crash-looped production via an
+  orphaned `coach_usage_logs` migration guard; fixed in `9596db1` before the
+  archive. No data loss.
+
+---
+
 ## Build 1.0 (3) — 2026-12-24 (TestFlight)
 First build to carry the `CODE-REVIEW.md` item 5 work. Frontend bundle
 `index-BjjZDs2a.js`; backend deployed at `1bab317` (`/api/version`). Uploaded

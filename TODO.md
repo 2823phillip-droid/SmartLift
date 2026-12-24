@@ -6,7 +6,9 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 ## Current State (as of this update)
 
 - **Git HEAD:** see `git log -1` (last doc checkpoint 2026-12-24)
-- **Build:** Dec 24 web bundle `index-BjjZDs2a.js`; TestFlight build 1.0 (3)
+- **Build:** Dec 24 web bundle `index-Bkk8GfC4.js` (AI removal); TestFlight
+  build 1.0 (4) IN_BETA_TESTING for internal + external groups. Previous
+  1.0 (3) carried `index-BjjZDs2a.js`.; TestFlight build 1.0 (3)
   uploaded and `IN_BETA_TESTING` for internal + external groups. Headless
   upload path: Admin ASC API key `X4CVUC5G52` in LastPass +
   `scripts/upload-testflight.sh` (no Xcode Apple ID session needed).

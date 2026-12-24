@@ -2,7 +2,7 @@
 
 last_verified: 2026-12-24
 head: master HEAD (see git log -1); last doc checkpoint 2026-12-24 (item 5 complete)
-release: TestFlight build 1.0 (2), 2026-12-23 (deploy commit edfe366 / a932a11); previous checkpoint 8b2e015
+release: TestFlight build 1.0 (4), 2026-12-24 (`index-Bkk8GfC4.js`, AI removal); previous 1.0 (3) `index-BjjZDs2a.js`; first build 1.0 (2) `index-BBvjcpGP.js`
 deploy: Fly app smartlift-api — verify with curl -s https://smartlift-api.fly.dev/healthz
 stack: FastAPI + SQLAlchemy backend, Vite + React + TypeScript frontend, Capacitor iOS
 

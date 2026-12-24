@@ -99,3 +99,13 @@ Each entry records what a build did, so we know what each one contains without d
   deploy health + smoke OK, CI green; archive carries `index-BjjZDs2a.js`;
   headless `xcodebuild -exportArchive` with Admin ASC API key -> `Upload
   succeeded`, build 3 VALID and IN_BETA_TESTING for both TestFlight groups
+
+### Build `Bkk8GfC4` — 2026-12-24
+- **Commit:** `9596db1` (AI removal + startup-guard fix); docs `2b3a217`
+- **Minified:** YES (917.31 kB, down from 932.58 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 3 -> 4; TestFlight build 1.0 (4)
+- **What changed:** ADR-016/017 bundled-AI removal (AI Trainer tab, Ask the
+  Coach box, LLM endpoints, models, secrets); deterministic coaching kept
+- **Verified:** 113 backend + 4 frontend units tests pass, frontend build exit 0,
+  deploy health + smoke OK, CI green; `scripts/upload-testflight.sh` -> `Upload
+  succeeded`, build 4 VALID and IN_BETA_TESTING for both TestFlight groups
