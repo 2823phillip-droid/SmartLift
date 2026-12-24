@@ -414,3 +414,14 @@ Developer key `B9HJ58PBRZ` was revoked; Admin `X4CVUC5G52` is the only key.
   deploy health + smoke OK, `/api/version` shows `1bab317`, CI green on both
   commits, clean tree, local == origin/master. Synced bundle
   `index-BjjZDs2a.js`.
+- Item 6 batch 1 (bundled-AI removal): `c6c5369` (code + 5 keep-list tests),
+  `6089b65` (docs), `9596db1` (startup-guard fix + stale root duplicates),
+  `47f65c3` (deploy version info). 113 backend tests pass, 4 units tests pass,
+  frontend build exit 0 (bundle 932.58 -> 917.31 kB), deploy health + smoke OK,
+  `/api/version` shows `9596db1`, CI green, clean tree. Production checks:
+  `/api/coach/chat`, `/api/coach/health`, `/api/ai-coach/conversations`,
+  `/api/admin/coach-costs` all 404; keep-list routes present (401/405);
+  `NOUS_API_KEY` removed from Fly secrets. **Incident:** the first deploy
+  crash-looped because `_run_migrations()` still created `coach_usage_logs`
+  after its model was deleted (`KeyError`); fixed by removing the guard and
+  redeploying. No data loss, machine healthy after `9596db1`.
