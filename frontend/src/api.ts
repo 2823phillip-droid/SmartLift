@@ -26,7 +26,7 @@ export function setAuthToken(next: string | null) {
   authToken = next;
 }
 
-async function request(path: string, options: RequestInit = {}) {
+async function request<T = any>(path: string, options: RequestInit = {}): Promise<T> {
   const FLY_DEFAULT = "https://askeo.fit/api";
   let base = apiBase || import.meta.env.VITE_API_BASE || FLY_DEFAULT;
   const pathPart = path.startsWith("/") ? path.slice(1) : path;
@@ -66,8 +66,8 @@ async function request(path: string, options: RequestInit = {}) {
         });
         throw error;
       }
-      if (res.status === 204) return null;
-      return res.json();
+      if (res.status === 204) return null as T;
+      return (await res.json()) as T;
     } catch (err: any) {
       clearTimeout(timer);
       if (!(err as any)?.url) (err as any).url = `${attemptBase}/${apiPath}`;
@@ -244,12 +244,20 @@ export async function ensureApiBase(): Promise<void> {
   await initApiBaseFromSettings();
 }
 
-export interface Context {
-  id: number;
-  name: string;
-  order: number;
-}
+// One type universe: the canonical API/DB shapes live in ./types.ts. Keeping
+// re-exports here preserves existing imports without letting api.ts drift into
+// a second, divergent copy of the backend contract.
+import type {
+  ExerciseEntry, ProgressionTransition, SessionHistory, SessionTarget,
+  SetLog, SetLogUpdate, WorkoutTemplate,
+} from "./types";
+export type {
+  Context, ExerciseEntry, ExerciseNameProgressResponse, ExerciseLibraryItem,
+  ProgressionTransition, Session, SessionHistory, SessionTarget, SetLog,
+  SetLogUpdate, WorkoutTemplate,
+} from "./types";
 
+/** Frontend view of a template as returned by the template endpoints. */
 export interface Template {
   id: number;
   name: string;
@@ -269,65 +277,6 @@ export interface Exercise {
   name: string;
 }
 
-export interface ExerciseNameProgressResponse {
-  name: string;
-  points: Array<{ date: string; weight: number; reps: number }>;
-  seeded?: boolean;
-}
-
-export interface Session {
-  id: number;
-  started_at: string;
-  ended_at?: string | null;
-}
-
-export interface ProgressionTransition {
-  id: number;
-  exercise_entry_id: number;
-  from_phase: string;
-  to_phase: string;
-  reason?: string;
-  created_at?: string;
-}
-
-export interface SessionHistory extends Session {
-  template_id?: number;
-  pre_workout_mood?: string;
-  pre_workout_tags: string[];
-  status: string;
-  template_name?: string;
-  context_name?: string;
-  amrap_result?: string;
-}
-
-export interface SetLog {
-  id: number;
-  session_id: number;
-  exercise_entry_id: number;
-  set_number: number;
-  set_index: number;
-  suggested_weight?: number | null;
-  suggested_reps?: number | null;
-  actual_weight?: number | null;
-  actual_weight_left?: number | null;
-  actual_weight_right?: number | null;
-  actual_reps?: number | null;
-  effort?: number | null;
-  completed?: boolean;
-  logged_at?: string | null;
-  notes?: string | null;
-  is_warmup?: boolean | null;
-}
-
-export interface SetLogUpdate {
-  actual_weight?: number | null;
-  actual_weight_left?: number | null;
-  actual_weight_right?: number | null;
-  actual_reps?: number | null;
-  effort?: number | null;
-  notes?: string | null;
-}
-
 export const api = {
   getContext: (id: number) => request(`/contexts/${id}`),
   updateContext: (id: number, data: { name?: string; description?: string | null; equipment_tags?: string[]; default_rest_seconds?: number; order?: number }) =>
@@ -342,7 +291,7 @@ export const api = {
 
   getTemplates: (contextId: number) => request(`/contexts/${contextId}/templates`),
   getTemplatesAcrossAll: () => request("/templates"),
-  getTemplate: (id: number) => request(`/templates/${id}`),
+  getTemplate: (id: number) => request<WorkoutTemplate>(`/templates/${id}`),
   updateTemplate: (id: number, data: Partial<Template>) =>
     request(`/templates/${id}`, {
       method: "PUT",
@@ -352,7 +301,8 @@ export const api = {
   createTemplate: (data: Partial<Template>) =>
     request("/templates", { method: "POST", body: JSON.stringify(data) }),
 
-  getExercises: (templateId: number) => request(`/templates/${templateId}/exercises`),
+  getExercises: (templateId: number) =>
+    request<ExerciseEntry[]>(`/templates/${templateId}/exercises`),
   getAllExercises: () => request("/exercises"),
   createExercise: (data: { template_id: number; name: string; exercise_library_id?: number; order: number; sets_target?: number; reps_target?: number; start_weight?: number; rest_seconds?: number; notes?: string | null; group_id?: string | null }) =>
     request("/exercises", { method: "POST", body: JSON.stringify(data) }),
@@ -386,7 +336,7 @@ export const api = {
   createSession: (data: { template_id?: number | null; pre_workout_mood?: string | null; pre_workout_tags?: string[] }) =>
     request("/sessions", { method: "POST", body: JSON.stringify(data) }),
   getSessions: (limit = 200, offset = 0) =>
-    request(`/sessions?limit=${limit}&offset=${offset}`),
+    request<SessionHistory[]>(`/sessions?limit=${limit}&offset=${offset}`),
   getSession: (id: number) => request(`/sessions/${id}`),
   endSession: (id: number) =>
     request(`/sessions/${id}/end`, { method: "POST" }),
@@ -402,7 +352,7 @@ export const api = {
       body: JSON.stringify(data),
     }),
   updateSetLog: (sessionId: number, logId: number, data: SetLogUpdate) =>
-    request(`/sessions/${sessionId}/set-logs/${logId}`, {
+    request<SetLog>(`/sessions/${sessionId}/set-logs/${logId}`, {
       method: "PUT",
       body: JSON.stringify(data),
     }),
@@ -423,9 +373,9 @@ export const api = {
     notes?: string | null;
     is_warmup?: boolean | null;
   }) =>
-    request("/set-logs", { method: "POST", body: JSON.stringify(data) }),
+    request<SetLog>("/set-logs", { method: "POST", body: JSON.stringify(data) }),
   getSessionSetLogs: (sessionId: number) =>
-    request(`/sessions/${sessionId}/set-logs`),
+    request<SetLog[]>(`/sessions/${sessionId}/set-logs`),
 
   createCoachMessage: (data: { session_id: number; role: string; content: string }) =>
     request("/coach-messages", {
@@ -488,13 +438,14 @@ export const api = {
       method: "DELETE",
     }),
 
-  getSessionTargets: (sessionId: number) =>
-    request("/coach/session-targets", {
+  getSessionTargets: (sessionId: number): Promise<SessionTarget[]> =>
+    request<SessionTarget[]>("/coach/session-targets", {
       method: "POST",
       body: JSON.stringify({ session_id: sessionId }),
     }),
 
-  listProgressionTransitions: () => request("/progression/transitions"),
+  listProgressionTransitions: () =>
+    request<ProgressionTransition[]>("/progression/transitions"),
 
   seed: () => request("/seed", { method: "POST" }),
 

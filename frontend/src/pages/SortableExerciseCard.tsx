@@ -2,7 +2,11 @@ import { useSortable } from "@dnd-kit/sortable";
 import { useState } from "react";
 import { GripVertical } from "lucide-react";
 import type { ExerciseEntry, SetLog } from "../types";
-import { formatWeight, formatDistance, getUnitsPreference, weightInputPlaceholder, distanceInputPlaceholder } from "../utils/units";
+import {
+  formatWeight, formatDistance, getUnitsPreference, weightInputPlaceholder,
+  distanceInputPlaceholder, toDisplayWeight, toDisplayDistance, toPaceDistance,
+  distanceUnitLabel,
+} from "../utils/units";
 import { resolveMediaUrl } from "../api";
 import type { Prescription } from "../rules";
 
@@ -104,7 +108,13 @@ export function SortableExerciseCard({
 
   const startEditSet = (log: SetLog) => {
     setEditingSetId(log.id);
-    setEditWeight(String(log.actual_weight ?? 0));
+    // The log is canonical (lbs / meters); the edit input is display units.
+    const raw = log.actual_weight ?? 0;
+    setEditWeight(String(
+      exercise.measurement_type === "distance"
+        ? toDisplayDistance(raw)
+        : toDisplayWeight(raw)
+    ));
     setEditReps(String(log.actual_reps ?? 0));
     setEditEffort(log.effort ?? null);
   };
@@ -123,14 +133,15 @@ export function SortableExerciseCard({
     const totalTimeSeconds = lastSessionLogs.reduce((sum, log) => sum + (log.actual_reps || 0), 0);
     if (totalDistance <= 0 || totalTimeSeconds <= 0) return "";
     const units = getUnitsPreference();
+    // lastSessionLogs hold canonical meters (see utils/units.ts contract).
     const distanceDisplay = units === "metric"
       ? `${(totalDistance / 1000).toFixed(1)} km`
-      : `${totalDistance.toFixed(1)} mi`;
+      : `${toDisplayDistance(totalDistance, units).toFixed(1)} mi`;
     const minutes = Math.floor(totalTimeSeconds / 60);
     const seconds = totalTimeSeconds % 60;
     const timeDisplay = `${minutes}:${seconds.toString().padStart(2, "0")}`;
     // Pace: min per mile (imperial) or min per km (metric)
-    const paceMinutes = totalTimeSeconds / 60 / (units === "metric" ? totalDistance / 1000 : totalDistance);
+    const paceMinutes = totalTimeSeconds / 60 / toPaceDistance(totalDistance, units);
     const paceDisplay = `${paceMinutes.toFixed(1)} min/${units === "metric" ? "km" : "mi"}`;
     return `Last time: ${distanceDisplay} in ${timeDisplay} · ${paceDisplay} avg pace`;
   };
@@ -153,7 +164,10 @@ export function SortableExerciseCard({
       alert("Effort must be between 1 and 10");
       return;
     }
-    if (w != null && w !== (log.actual_weight ?? 0)) await onEditSet(log, "actual_weight", w);
+    const currentDisplay = exercise.measurement_type === "distance"
+      ? toDisplayDistance(log.actual_weight ?? 0)
+      : toDisplayWeight(log.actual_weight ?? 0);
+    if (w != null && w !== currentDisplay) await onEditSet(log, "actual_weight", w);
     if (r != null && r !== (log.actual_reps ?? 0)) await onEditSet(log, "actual_reps", r);
     if (editEffort !== null && editEffort !== (log.effort ?? null)) await onEditSet(log, "effort", editEffort);
     cancelEditSet();
@@ -327,7 +341,7 @@ export function SortableExerciseCard({
                           <div className="grid grid-cols-3 gap-2">
                             {exercise.measurement_type === 'distance' ? (
                               <div>
-                                <div className="text-[10px] text-slate-500">Distance</div>
+                                <div className="text-[10px] text-slate-500">Distance ({distanceUnitLabel(getUnitsPreference())})</div>
                                 <input
                                   type="number"
                                   step="0.01"
@@ -339,7 +353,7 @@ export function SortableExerciseCard({
                               </div>
                             ) : (
                               <div>
-                                <div className="text-[10px] text-slate-500">Weight</div>
+                                <div className="text-[10px] text-slate-500">Weight ({weightInputPlaceholder(getUnitsPreference())})</div>
                                 <input
                                   type="number"
                                   step="0.1"

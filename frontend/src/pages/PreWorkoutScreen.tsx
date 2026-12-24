@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import type { SetLog, WorkoutSession } from "../types";
+import type { SessionHistory, SetLog } from "../types";
 import { lbsToKg, getUnitsPreference } from "../utils/units";
 import WarmupScreen from "./WarmupScreen";
 
@@ -77,11 +77,11 @@ export default function PreWorkoutScreen({
         const sessions = await api.getSessions();
         if (cancelled) return;
 
-        const last = sessions.find((s: WorkoutSession) => s.template_id === templateId && s.ended_at != null && s.status === "completed");
+        const last = sessions.find((s: SessionHistory) => s.template_id === templateId && s.ended_at != null && s.status === "completed");
 
         if (!last) {
-          const incomplete = sessions.find((s: WorkoutSession) => s.template_id === templateId && s.ended_at == null && s.status !== "cancelled");
-          const hasAny = sessions.some((s: WorkoutSession) => s.template_id === templateId);
+          const incomplete = sessions.find((s: SessionHistory) => s.template_id === templateId && s.ended_at == null && s.status !== "cancelled");
+          const hasAny = sessions.some((s: SessionHistory) => s.template_id === templateId);
           let vibe = hasAny
             ? "You haven't finished this workout yet. Let's change that today."
             : "First time doing this workout. Let's build your baseline. Focus on form and show up.";

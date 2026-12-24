@@ -14,10 +14,13 @@ import {
 } from "@dnd-kit/sortable";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { api, withRetry } from "../api";
-import type { ExerciseEntry, SetLog, WorkoutTemplate, SetSuggestion } from "../types";
+import type { ExerciseEntry, SetLog, WorkoutTemplate, SetSuggestion, SessionTarget } from "../types";
 import { SortableExerciseCard } from "./SortableExerciseCard";
 import { type Prescription, type SetRecord, type WorkloadStatus } from "../rules";
-import { getUnitsPreference, lbsToKg, kgToLbs, formatWeight } from "../utils/units";
+import {
+  getUnitsPreference, toDisplayWeight, fromDisplayWeight, toDisplayDistance,
+  fromDisplayDistance, formatWeight, formatDistance,
+} from "../utils/units";
 import { resolveMediaUrl } from "../api";
 
 export default function ActiveWorkoutScreen({
@@ -126,7 +129,6 @@ export default function ActiveWorkoutScreen({
   const isBuildingWorkoutRef = useRef(false);
   const expandTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const toLbs = (lbs: number): number => lbs;
   console.warn("[ActiveWorkoutScreen] Component rendering");
 
   // Block state
@@ -166,7 +168,7 @@ export default function ActiveWorkoutScreen({
       : new Date(Date.now() - 86400000).toISOString();
     for (const s of lastSession) {
       history.push({
-        actual_weight: toLbs(s.actual_weight),
+        actual_weight: s.actual_weight,
         actual_reps: s.actual_reps,
         effort: s.effort,
         form_quality: s.form_quality ?? undefined,
@@ -333,9 +335,7 @@ export default function ActiveWorkoutScreen({
           if ((exercise.id === expandedExerciseId || !expandedExerciseId) && !autoExpandCompleteRef.current) {
             // For distance exercises, don't set a default weight - leave it blank
             if (exercise.measurement_type !== 'distance') {
-              const displayWeight = getUnitsPreference() === "imperial"
-                ? Math.round(data.suggested_weight)
-                : Math.round(lbsToKg(data.suggested_weight));
+              const displayWeight = Math.round(toDisplayWeight(data.suggested_weight));
               setDraftWeight(String(displayWeight));
             }
             setDraftReps(String(data.rep_floor));
@@ -424,9 +424,7 @@ export default function ActiveWorkoutScreen({
       setExpandedExerciseId(first.id);
       const p = prescriptions[first.id];
       if (p) {
-        const displayWeight = getUnitsPreference() === "imperial"
-          ? Math.round(p.next_weight)
-          : Math.round(lbsToKg(p.next_weight));
+        const displayWeight = Math.round(toDisplayWeight(p.next_weight));
         setDraftWeight(String(displayWeight));
         setDraftReps(String(p.next_reps));
         const exerciseLogs = logs.filter((l: SetLog) => l.exercise_entry_id === first.id);
@@ -454,7 +452,7 @@ export default function ActiveWorkoutScreen({
     // If prescriptions are already populated (restored from localStorage after nav back),
     // skip the session targets fetch — re-fetching would overwrite updated prescriptions
     // with the original session targets.
-    let sessionTargetsData: any[] = [];
+    let sessionTargetsData: SessionTarget[] = [];
     if (Object.keys(prescriptions).length > 0) {
       console.log("[ActiveWorkoutScreen] Prescriptions already loaded, skipping session targets fetch");
       // Prescriptions restored from localStorage — mark building as complete
@@ -493,14 +491,11 @@ export default function ActiveWorkoutScreen({
       for (const target of sessionTargetsData) {
         const targetData = targetsMap[target.exercise_id];
         if (targetData) {
-          const units = getUnitsPreference();
-          const weightInUnits = units === "imperial"
-            ? targetData.suggested_weight
-            : lbsToKg(targetData.suggested_weight);
+          // next_weight is canonical lbs — convert only when showing it.
           newPrescriptions[target.exercise_id] = {
-            next_weight: Math.round(weightInUnits * 10) / 10,
+            next_weight: Math.round(targetData.suggested_weight * 10) / 10,
             next_reps: targetData.next_reps ?? targetData.rep_floor,
-            next_sets: target.sets_target || 3,
+            next_sets: target.sets_target ?? 3,
             rest_seconds: target.rest_seconds ?? 90,
             coaching_message: targetData.coaching_message,
             session_target: targetData.session_target ?? "",
@@ -513,9 +508,7 @@ export default function ActiveWorkoutScreen({
 
         if (!expanded && newPrescriptions[target.exercise_id]) {
           const p = newPrescriptions[target.exercise_id];
-          const displayWeight = getUnitsPreference() === "imperial"
-            ? Math.round(p.next_weight)
-            : Math.round(lbsToKg(p.next_weight));
+          const displayWeight = Math.round(toDisplayWeight(p.next_weight));
           setDraftWeight(String(displayWeight));
           setDraftReps(String(p.next_reps));
           setDraftEffort(null);
@@ -599,9 +592,7 @@ export default function ActiveWorkoutScreen({
     // rest timer, the session target box, and the weight input all agree.
     const p = prescriptions[entry.id];
     if (p) {
-      const displayWeight = getUnitsPreference() === "imperial"
-        ? Math.round(p.next_weight)
-        : Math.round(kgToLbs(p.next_weight));
+      const displayWeight = Math.round(toDisplayWeight(p.next_weight));
       return { weight: Math.round(displayWeight * 10) / 10, reps: p.next_reps };
     }
     // No local fallback — if backend prescription is empty and no last log,
@@ -785,9 +776,7 @@ export default function ActiveWorkoutScreen({
 
     const prescription = prescriptions[exercise.id];
     if (prescription) {
-      const displayWeight = getUnitsPreference() === "imperial"
-        ? Math.round(prescription.next_weight)
-        : Math.round(lbsToKg(prescription.next_weight));
+      const displayWeight = Math.round(toDisplayWeight(prescription.next_weight));
       setDraftWeight(String(displayWeight));
       setDraftReps(String(prescription.next_reps));
       // Restore effort from the most recent log for this exercise in the
@@ -838,7 +827,10 @@ export default function ActiveWorkoutScreen({
     let numValue = typeof value === "string" ? parseFloat(value) : value;
     if (field === "actual_weight") {
       if (Number.isNaN(numValue) || numValue < 0) return;
-      if (getUnitsPreference() === "metric") numValue = kgToLbs(numValue);
+      const entry = exercises.find((e) => e.id === log.exercise_entry_id);
+      numValue = entry?.measurement_type === "distance"
+        ? fromDisplayDistance(numValue)
+        : fromDisplayWeight(numValue);
     } else if (field === "actual_reps") {
       if (Number.isNaN(numValue) || numValue < 1) return;
     } else if (field === "effort") {
@@ -859,7 +851,11 @@ export default function ActiveWorkoutScreen({
   };
 
   const handleDeleteSet = async (log: SetLog) => {
-    const displayWeight = formatWeight(log.actual_weight ?? 0, getUnitsPreference());
+    const units = getUnitsPreference();
+    const isDistance = exercises.find((e) => e.id === log.exercise_entry_id)?.measurement_type === "distance";
+    const displayWeight = isDistance
+      ? formatDistance(log.actual_weight ?? 0, units)
+      : formatWeight(log.actual_weight ?? 0, units);
     if (!confirm(`Delete Set ${log.set_index} (${displayWeight} × ${log.actual_reps} reps)?`)) return;
     try {
       await api.deleteSetLog(sessionId, log.id);
@@ -893,9 +889,7 @@ export default function ActiveWorkoutScreen({
         ?? exerciseProgression[currentExercise.id]?.suggested_weight
         ?? currentExercise.start_weight
         ?? 0;
-      const displayWeight = getUnitsPreference() === "imperial"
-        ? targetWeight
-        : Math.round(lbsToKg(targetWeight));
+      const displayWeight = Math.round(toDisplayWeight(targetWeight));
       setDraftWeight(String(displayWeight));
       setDraftEffort(null);
       setWarmupSetTypes((prev) => {
@@ -932,11 +926,10 @@ export default function ActiveWorkoutScreen({
     let actualWeight: number;
     let actualReps: number | undefined;
     if (isDistance) {
-      actualWeight = w; // distance in miles/km (no conversion)
+      actualWeight = fromDisplayDistance(w); // canonical meters
       actualReps = Math.round(draftTimeSeconds); // time in seconds
     } else {
-      const units = getUnitsPreference();
-      actualWeight = units === "imperial" ? w : kgToLbs(w);
+      actualWeight = fromDisplayWeight(w); // canonical lbs
       actualReps = parseInt(draftReps, 10);
     }
     const suggestions = parseSetSuggestions(currentExercise);
@@ -958,7 +951,7 @@ export default function ActiveWorkoutScreen({
     const existingCoachingMessage = prescriptions[currentExercise.id]?.coaching_message ?? "";
     if (progressionData?.suggested_weight != null) {
       // Use model_picker data from calculate endpoint
-      const suggestedWeightLbs = toLbs(progressionData.suggested_weight);
+      const suggestedWeightLbs = progressionData.suggested_weight;
       const nextReps = progressionData.next_reps ?? progressionData.rep_floor;
       const existingSessionTarget = prescriptions[currentExercise.id]?.session_target ?? "";
       prescription = {
@@ -978,7 +971,7 @@ export default function ActiveWorkoutScreen({
     // don't update the prescription until backend returns.
     let updatedPrescription: Prescription | undefined;
     try {
-      const suggestedWeightLbs = getUnitsPreference() === "imperial" ? nextTarget.weight : kgToLbs(nextTarget.weight);
+      const suggestedWeightLbs = fromDisplayWeight(nextTarget.weight);
       const log = await api.createSetLog({
         session_id: sessionId,
         exercise_entry_id: currentExercise.id,
@@ -1008,9 +1001,7 @@ export default function ActiveWorkoutScreen({
           ?? prescriptions[currentExercise.id]?.next_weight
           ?? currentExercise.start_weight
           ?? 0;
-        const displayWeight = getUnitsPreference() === "imperial"
-          ? targetWeight
-          : Math.round(lbsToKg(targetWeight));
+        const displayWeight = Math.round(toDisplayWeight(targetWeight));
         setDraftWeight(String(displayWeight));
         console.log("[ActiveWorkoutScreen] Warmup set logged — skipping progression update, restored draft to target weight:", displayWeight);
         return false;
@@ -1033,7 +1024,7 @@ export default function ActiveWorkoutScreen({
           is_set_target: true, // True for Set 2+ (current session) - don't increase weight mid-session
         });
         if (calcData.suggested_weight != null) {
-          const nextWeightLbs = toLbs(calcData.suggested_weight);
+          const nextWeightLbs = calcData.suggested_weight;
           const nextReps = calcData.next_reps ?? calcData.rep_floor;
           setExerciseProgression(prev => ({
             ...prev,
@@ -1134,9 +1125,7 @@ export default function ActiveWorkoutScreen({
       // Return to session target for the regular set
       const p = prescriptions[currentExercise.id];
       if (p) {
-        const displayWeight = getUnitsPreference() === "imperial"
-          ? Math.round(p.next_weight)
-          : Math.round(lbsToKg(p.next_weight));
+        const displayWeight = Math.round(toDisplayWeight(p.next_weight));
         setDraftWeight(String(displayWeight));
         setDraftReps(String(p.next_reps));
       }
@@ -1175,7 +1164,7 @@ export default function ActiveWorkoutScreen({
       if (updatedPrescription) {
         // For distance exercises, don't set a default weight - leave it blank
         if (currentExercise.measurement_type !== 'distance') {
-          setDraftWeight(String(Math.round(updatedPrescription.next_weight * 10) / 10));
+          setDraftWeight(String(Math.round(toDisplayWeight(updatedPrescription.next_weight) * 10) / 10));
         }
         setDraftReps(String(updatedPrescription.next_reps));
         // Update the per-exercise prescription so the card shows the latest
@@ -1636,7 +1625,7 @@ export default function ActiveWorkoutScreen({
                     {isDistance ? (
                       <div className="flex items-center gap-1.5">
                         <span className="text-slate-500">Distance/round:</span>
-                        <span className="font-semibold text-slate-100">{setData.distance}{getUnitsPreference() === "metric" ? "m" : "mi"}</span>
+                        <span className="font-semibold text-slate-100">{formatDistance(setData.distance, getUnitsPreference())}</span>
                       </div>
                     ) : isBodyweight ? (
                       <div className="flex items-center gap-1.5">
@@ -1648,7 +1637,7 @@ export default function ActiveWorkoutScreen({
                         <div className="flex items-center gap-1.5">
                           <span className="text-slate-500">Weight:</span>
                           <span className="font-semibold text-slate-100">
-                            {ex.start_weight ? formatWeight(toLbs(ex.start_weight), getUnitsPreference()) : 'BW'}
+                            {ex.start_weight ? formatWeight(ex.start_weight, getUnitsPreference()) : 'BW'}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -1763,9 +1752,7 @@ export default function ActiveWorkoutScreen({
                         ?? exercise.start_weight 
                         ?? 0;
                       const warmupWeight = Math.round(targetWeight * 0.5 / 5) * 5;
-                      const displayWeight = getUnitsPreference() === "imperial"
-                        ? warmupWeight
-                        : Math.round(kgToLbs(warmupWeight));
+                      const displayWeight = Math.round(toDisplayWeight(warmupWeight));
                       setDraftWeight(String(displayWeight));
                       // Clear effort for warmup sets (not required)
                       setDraftEffort(null);
@@ -1856,7 +1843,7 @@ export default function ActiveWorkoutScreen({
                     <div>
                       <div className="text-sm font-semibold text-slate-200">{ex.name}</div>
                       <div className="text-xs text-slate-500">
-                        {ex.sets_target} sets · {ex.reps_target} reps · {formatWeight(toLbs(ex.start_weight), getUnitsPreference())}
+                        {ex.sets_target} sets · {ex.reps_target} reps · {formatWeight(ex.start_weight, getUnitsPreference())}
                       </div>
                     </div>
                   </div>

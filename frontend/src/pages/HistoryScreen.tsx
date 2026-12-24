@@ -1,6 +1,9 @@
 import { useEffect, useState, useMemo } from "react";
 import { api, type SessionHistory, type SetLogUpdate, type SetLog } from "../api";
-import { formatWeight, formatDistance, getUnitsPreference, lbsToKg } from "../utils/units";
+import {
+  formatWeight, formatDistance, getUnitsPreference, toDisplayWeight,
+  fromDisplayWeight, fromDisplayDistance, toDisplayDistance,
+} from "../utils/units";
 
 type SessionDetail = {
   session: SessionHistory;
@@ -495,7 +498,9 @@ export default function HistoryScreen({
                                       <div className="text-[10px] text-slate-500">{measurementType === 'distance' ? 'Distance' : 'Weight'}</div>
                                       <input
                                         type="number"
-                                        defaultValue={measurementType === 'distance' ? log.actual_weight ?? "" : (getUnitsPreference() === "imperial" ? Math.round(log.actual_weight ?? 0) : Math.round(lbsToKg(log.actual_weight ?? 0)))}
+                                        defaultValue={measurementType === 'distance'
+                                          ? toDisplayDistance(log.actual_weight ?? 0)
+                                          : Math.round(toDisplayWeight(log.actual_weight ?? 0))}
                                         onChange={(e) => ((editingLog as any).log = { ...editingLog.log, actual_weight: e.target.value === "" ? null : Number(e.target.value) })}
                                         className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-2 text-sm text-slate-200"
                                       />
@@ -534,7 +539,20 @@ export default function HistoryScreen({
                                   </div>
                                   <div className="flex gap-2 pt-1">
                                     <button
-                                      onClick={() => handleSaveSetLog(editingLog.sessionId, editingLog.log, { actual_weight: (editingLog.log as any).actual_weight, actual_reps: (editingLog.log as any).actual_reps, effort: (editingLog.log as any).effort, notes: (editingLog.log as any).notes } as SetLogUpdate)}
+                                      onClick={() => {
+                                        const edited = editingLog.log as any;
+                                        const raw = edited.actual_weight;
+                                        const actualWeight = raw == null ? raw
+                                          : measurementType === 'distance'
+                                            ? fromDisplayDistance(Number(raw))
+                                            : fromDisplayWeight(Number(raw));
+                                        handleSaveSetLog(editingLog.sessionId, editingLog.log, {
+                                          actual_weight: actualWeight,
+                                          actual_reps: edited.actual_reps,
+                                          effort: edited.effort,
+                                          notes: edited.notes,
+                                        } as SetLogUpdate);
+                                      }}
                                       className="px-3 py-1.5 rounded-lg text-[11px] bg-indigo-600 text-white hover:bg-indigo-500"
                                     >
                                       Save
@@ -599,7 +617,7 @@ export default function HistoryScreen({
                                 <div className="text-xs font-semibold text-slate-400">{exerciseName} — {rounds} rounds</div>
                                 {roundsData.map((r: any, i: number) => (
                                   <div key={i} className="text-xs text-slate-500">
-                                    Round {i + 1}: {r.actual_weight ? `${formatWeight(r.actual_weight, getUnitsPreference())} × ` : ""}{r.actual_reps} reps{r.actual_distance ? `, ${r.actual_distance} ${getUnitsPreference() === "metric" ? "m" : "mi"}` : ""}
+                                    Round {i + 1}: {r.actual_weight ? `${formatWeight(r.actual_weight, getUnitsPreference())} × ` : ""}{r.actual_reps} reps{r.actual_distance ? `, ${formatDistance(r.actual_distance, getUnitsPreference())}` : ""}
                                   </div>
                                 ))}
                               </div>

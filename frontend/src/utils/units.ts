@@ -2,6 +2,26 @@ export type UnitsPreference = "imperial" | "metric";
 
 export const UNITS_STORAGE_KEY = "askeo_units_preference";
 
+/**
+ * THE UNITS CONTRACT (CODE-REVIEW.md item 5)
+ * -----------------------------------------
+ * Data at rest — backend DB, API payloads, prescriptions, per_set_data — is
+ * ALWAYS in canonical units:
+ *   - weight   -> pounds (lbs)
+ *   - distance -> meters
+ *
+ * Editable inputs and rendered values are in display units:
+ *   - weight   -> lbs (imperial) / kg (metric)
+ *   - distance -> miles (imperial) / meters (metric)
+ *
+ * Convert ONLY at that boundary, with the toDisplay/fromDisplay helpers below.
+ * convert a value that is already canonical, never store a display value, and
+ * never convert twice. formatWeight / formatDistance take canonical values.
+ */
+const KG_PER_LB = 0.45359237;
+export const METERS_PER_MILE = 1609.344;
+export const METERS_PER_KM = 1000;
+
 export function getUnitsPreference(): UnitsPreference {
   if (typeof window === "undefined") return "imperial";
   const stored = localStorage.getItem(UNITS_STORAGE_KEY);
@@ -14,25 +34,44 @@ export function setUnitsPreference(pref: UnitsPreference) {
   localStorage.setItem(UNITS_STORAGE_KEY, pref);
 }
 
-export function lbsToKg(lbs: number): number { /* UNITS_PATCH_MARKER */ return lbs * 0.45359237; }
+/* Low-level conversions — prefer the boundary helpers below in UI code. */
+export function lbsToKg(lbs: number): number { /* UNITS_PATCH_MARKER */ return lbs * KG_PER_LB; }
+export function kgToLbs(kg: number): number { return kg / KG_PER_LB; }
+export function milesToMeters(miles: number): number { return miles * METERS_PER_MILE; }
+export function metersToMiles(meters: number): number { return meters / METERS_PER_MILE; }
+export function inchesToCm(inches: number): number { return inches * 2.54; }
+export function cmToInches(cm: number): number { return cm / 2.54; }
 
-export function kgToLbs(kg: number): number {
-  return kg / 0.45359237;
+/** Canonical lbs -> value shown in an input / label. */
+export function toDisplayWeight(lbs: number, units: UnitsPreference = getUnitsPreference()): number {
+  return units === "imperial" ? lbs : lbsToKg(lbs);
 }
 
-export function inchesToCm(inches: number): number {
-  return inches * 2.54;
+/** Value typed in a weight input -> canonical lbs for the API/DB. */
+export function fromDisplayWeight(value: number, units: UnitsPreference = getUnitsPreference()): number {
+  return units === "imperial" ? value : kgToLbs(value);
 }
 
-export function cmToInches(cm: number): number {
-  return cm / 2.54;
+/** Canonical meters -> value shown in a distance input / label. */
+export function toDisplayDistance(meters: number, units: UnitsPreference = getUnitsPreference()): number {
+  return units === "imperial" ? metersToMiles(meters) : meters;
 }
 
-export function formatWeight(value: number, units: UnitsPreference): string {
+/** Value typed in a distance input -> canonical meters for the API/DB. */
+export function fromDisplayDistance(value: number, units: UnitsPreference = getUnitsPreference()): number {
+  return units === "imperial" ? milesToMeters(value) : value;
+}
+
+/** Canonical meters -> km (metric) / miles (imperial) for pace calculations. */
+export function toPaceDistance(meters: number, units: UnitsPreference = getUnitsPreference()): number {
+  return meters / (units === "imperial" ? METERS_PER_MILE : METERS_PER_KM);
+}
+
+export function formatWeight(valueLbs: number, units: UnitsPreference): string {
   if (units === "imperial") {
-    return `${Math.round(value)} lbs`;
+    return `${Math.round(valueLbs)} lbs`;
   }
-  return `${Math.round(lbsToKg(value))} kg`;
+  return `${Math.round(lbsToKg(valueLbs))} kg`;
 }
 
 export function formatHeight(value: number, units: UnitsPreference): string {
@@ -52,15 +91,18 @@ export function weightInputPlaceholder(units: UnitsPreference): string {
   return units === "imperial" ? "lbs" : "kg";
 }
 
+/** Distance inputs are in meters for metric, miles for imperial. */
 export function distanceInputPlaceholder(units: UnitsPreference): string {
-  return units === "imperial" ? "miles" : "km";
+  return units === "imperial" ? "Miles" : "Meters";
 }
 
-export function formatDistance(value: number, units: UnitsPreference): string {
-  if (units === "imperial") {
-    return `${value.toFixed(2)} mi`;
-  }
-  return `${value.toFixed(2)} km`;
+export function distanceUnitLabel(units: UnitsPreference): string {
+  return units === "imperial" ? "mi" : "m";
+}
+
+/** formatDistance takes canonical METERS and converts before appending a unit. */
+export function formatDistance(valueMeters: number, units: UnitsPreference): string {
+  return `${toDisplayDistance(valueMeters, units).toFixed(2)} ${distanceUnitLabel(units)}`;
 }
 
 export function heightInputPlaceholder(units: UnitsPreference): string {

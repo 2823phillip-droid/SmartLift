@@ -55,6 +55,9 @@ def main():
     print("==> Pre-flight: backend tests")
     run([PYTHON, "-m", "pytest", "tests", "-q"], cwd=BACKEND_DIR)
 
+    print("==> Pre-flight: units conversion contract tests")
+    run(f"{NVM_NODE}/npm run test:units", cwd=FRONTEND_DIR)
+
     print("==> Pre-flight: frontend build")
     run(f"{NVM_NODE}/npm run build", cwd=FRONTEND_DIR)
 

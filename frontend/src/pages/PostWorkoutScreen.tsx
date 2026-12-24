@@ -1,7 +1,10 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import { api, withRetry } from "../api";
 import type { SetLog, WorkoutSession, ExerciseEntry, WorkoutTemplate } from "../types";
-import { formatWeight, getUnitsPreference, weightInputPlaceholder } from "../utils/units";
+import {
+  formatWeight, formatDistance, getUnitsPreference, weightInputPlaceholder,
+  toDisplayDistance, fromDisplayDistance, distanceUnitLabel, distanceInputPlaceholder,
+} from "../utils/units";
 
 export default function PostWorkoutScreen({
   sessionId,
@@ -108,7 +111,7 @@ export default function PostWorkoutScreen({
           next[ex.id] = Array.from({ length: rounds }, (_, i) => ({
             actual_weight: ex.start_weight || 0,
             actual_reps: ex.reps_target,
-            actual_distance: plannedDistance,
+            actual_distance: toDisplayDistance(plannedDistance),
           }));
         }
       }
@@ -127,7 +130,7 @@ export default function PostWorkoutScreen({
         rounds_data: roundData.slice(0, rounds).map(r => ({
           actual_weight: r.actual_weight,
           actual_reps: r.actual_reps,
-          actual_distance: r.actual_distance,
+          actual_distance: fromDisplayDistance(r.actual_distance),
         })),
       };
     }
@@ -386,7 +389,7 @@ export default function PostWorkoutScreen({
                     <div className="text-sm font-semibold text-slate-100">{ex.name}</div>
                     <div className="text-xs text-slate-500">
                       {isDistance
-                        ? `Planned: ${setData.distance}${getUnitsPreference() === "metric" ? "m" : "mi"} per round`
+                        ? `Planned: ${formatDistance(setData.distance, getUnitsPreference())} per round`
                         : isBodyweight
                           ? `Planned: ${ex.reps_target} reps/round`
                           : `Planned: ${ex.start_weight ? formatWeight(ex.start_weight, getUnitsPreference()) : "BW"} x ${ex.reps_target} reps/round`}
@@ -423,7 +426,7 @@ export default function PostWorkoutScreen({
                               <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Round {roundNum}</div>
                               <div className="text-[10px] text-slate-500">
                                 {isDistance
-                                  ? `Default: ${setData.distance}${getUnitsPreference() === "metric" ? "m" : "mi"}`
+                                  ? `Default: ${formatDistance(setData.distance, getUnitsPreference())}`
                                   : isBodyweight
                                     ? `Default: ${ex.reps_target} reps`
                                     : `Default: ${ex.start_weight ? formatWeight(ex.start_weight, getUnitsPreference()) : "BW"} x ${ex.reps_target} reps`}
@@ -443,10 +446,10 @@ export default function PostWorkoutScreen({
                                         [ex.id]: prev[ex.id]?.map((r, idx) => idx === i ? { ...r, actual_distance: val === "" ? 0 : Number(val) } : r) ?? [],
                                       }));
                                     }}
-                                    placeholder={getUnitsPreference() === "metric" ? "0 Meters" : "0 Miles"}
+                                    placeholder={`0 ${distanceInputPlaceholder(getUnitsPreference())}`}
                                     className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-sm text-center focus:outline-none focus:border-amber-500"
                                   />
-                                  <span className="text-[10px] text-slate-500 self-center">{getUnitsPreference() === "metric" ? "m" : "mi"}</span>
+                                  <span className="text-[10px] text-slate-500 self-center">{distanceUnitLabel(getUnitsPreference())}</span>
                                 </div>
                               ) : isBodyweight ? (
                                 <div className="space-y-1">

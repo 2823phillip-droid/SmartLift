@@ -34,6 +34,9 @@ jobs:
         run: npm ci
       - name: Generate build-info.ts (gitignored on a fresh checkout)
         run: python scripts/build-version.py
+      - name: Units conversion contract tests
+        working-directory: frontend
+        run: npm run test:units
       - name: Type check + build
         working-directory: frontend
         run: npm run build

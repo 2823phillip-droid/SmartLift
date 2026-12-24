@@ -3,7 +3,10 @@ import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
 import { api, resolveMediaUrl } from "../api";
 import { log } from "../utils/logger";
-import { getUnitsPreference, lbsToKg } from "../utils/units";
+import {
+  getUnitsPreference, toDisplayWeight, fromDisplayWeight, toDisplayDistance,
+  fromDisplayDistance, distanceUnitLabel, weightInputPlaceholder, distanceInputPlaceholder,
+} from "../utils/units";
 import { toTitle } from "../utils/format";
 import type { ExerciseLibraryItem, WorkoutTemplate } from "../types";
 import {
@@ -162,12 +165,17 @@ export default function TemplateEditorScreen({
                 gif_url: ex.gif_url ?? null,
                 rest_seconds: ex.is_overridden ? ex.rest_seconds : globalRestVal,
                 is_overridden: ex.is_overridden ?? false,
+                // API/per_set_data holds canonical lbs + meters; the editor's
+                // SetRow state holds display values. One conversion on load,
+                // the inverse on save — never both, never twice.
                 sets: ex.per_set_data
                 ? JSON.parse(ex.per_set_data).map((s: SetRow) => ({
-                    weight: getUnitsPreference() === "imperial" ? s.weight ?? 0 : lbsToKg(s.weight ?? 0),
+                    weight: toDisplayWeight(s.weight ?? 0),
                     reps: s.reps ?? 10,
+                    distance: toDisplayDistance(s.distance ?? 0),
+                    time_seconds: s.time_seconds ?? 0,
                   }))
-                : [{ weight: getUnitsPreference() === "imperial" ? ex.start_weight || 0 : lbsToKg(ex.start_weight || 0), reps: ex.reps_target || 10 }],
+                : [{ weight: toDisplayWeight(ex.start_weight || 0), reps: ex.reps_target || 10 }],
               };
             })
           );
@@ -306,7 +314,12 @@ export default function TemplateEditorScreen({
         const ex = exercises[idx];
         if (!ex.name.trim()) continue;
         const perSetData = JSON.stringify(
-          ex.sets.map((s) => ({ weight: s.weight, reps: s.reps, distance: s.distance ?? 0 }))
+          ex.sets.map((s) => ({
+            weight: fromDisplayWeight(s.weight ?? 0),
+            reps: s.reps ?? 0,
+            distance: fromDisplayDistance(s.distance ?? 0),
+            time_seconds: s.time_seconds ?? 0,
+          }))
         );
         console.log("[editor] saving exercise", { id: ex.id, localId: ex.localId, is_overridden: exerciseRestEditing[ex.localId], rest_seconds: exerciseRestOverrides[ex.localId] ?? globalRest });
         const base = {
@@ -315,7 +328,7 @@ export default function TemplateEditorScreen({
           exercise_library_id: ex.libraryExerciseId,
           sets_target: ex.sets.length,
           reps_target: ex.sets[0]?.reps || 10,
-          start_weight: ex.sets[0]?.weight ?? 0,
+          start_weight: fromDisplayWeight(ex.sets[0]?.weight ?? 0),
           rest_seconds: exerciseRestOverrides[ex.localId] ?? globalRest,
           is_overridden: exerciseRestEditing[ex.localId] ?? false,
           order: idx,
@@ -910,10 +923,10 @@ export default function TemplateEditorScreen({
                               type="number"
                               value={ex.sets[0]?.distance ?? ex.sets[0]?.weight ?? ""}
                               onChange={(e) => updateSet(idx, 0, { distance: Number(e.target.value) || 0, weight: 0 })}
-                              placeholder={getUnitsPreference() === "metric" ? "Meters" : "Miles"}
+                              placeholder={distanceInputPlaceholder(getUnitsPreference())}
                               className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
                             />
-                            <span className="text-xs text-slate-500 self-center">{getUnitsPreference() === "metric" ? "m" : "mi"}</span>
+                            <span className="text-xs text-slate-500 self-center">{distanceUnitLabel(getUnitsPreference())}</span>
                           </div>
                         </div>
                       ) : ex.primary_equipment === "bodyweight" ? (
@@ -935,7 +948,7 @@ export default function TemplateEditorScreen({
                               type="number"
                               value={ex.sets[0]?.weight || ""}
                               onChange={(e) => updateSet(idx, 0, { weight: Number(e.target.value) || 0 })}
-                              placeholder="Lbs"
+                              placeholder={weightInputPlaceholder(getUnitsPreference())}
                               className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
                             />
                           </div>
@@ -968,10 +981,10 @@ export default function TemplateEditorScreen({
                                   type="number"
                                   value={s.distance || ""}
                                   onChange={(e) => updateSet(idx, setIdx, { distance: Number(e.target.value) || 0 })}
-                                  placeholder={getUnitsPreference() === "metric" ? "Meters" : "Miles"}
+                                  placeholder={distanceInputPlaceholder(getUnitsPreference())}
                                   className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
                                 />
-                                <span className="text-xs text-slate-500 self-center">{getUnitsPreference() === "metric" ? "m" : "mi"}</span>
+                                <span className="text-xs text-slate-500 self-center">{distanceUnitLabel(getUnitsPreference())}</span>
                               </div>
                             </div>
                             <div>
@@ -1042,10 +1055,10 @@ export default function TemplateEditorScreen({
                                   type="number"
                                   value={s.distance || ""}
                                   onChange={(e) => updateSet(idx, setIdx, { distance: Number(e.target.value) || 0 })}
-                                  placeholder={getUnitsPreference() === "metric" ? "Meters" : "Miles"}
+                                  placeholder={distanceInputPlaceholder(getUnitsPreference())}
                                   className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
                                 />
-                                <span className="text-xs text-slate-500 self-center">{getUnitsPreference() === "metric" ? "m" : "mi"}</span>
+                                <span className="text-xs text-slate-500 self-center">{distanceUnitLabel(getUnitsPreference())}</span>
                               </div>
                             </div>
                             <div>
@@ -1140,7 +1153,7 @@ export default function TemplateEditorScreen({
                             type="number"
                             value={s.weight || ""}
                             onChange={(e) => updateSet(idx, setIdx, { weight: Number(e.target.value) || 0 })}
-                            placeholder="Lbs"
+                            placeholder={weightInputPlaceholder(getUnitsPreference())}
                             className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm font-semibold text-center"
                           />
                           <input

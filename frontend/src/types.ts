@@ -92,7 +92,7 @@ export interface WorkoutSession {
   id: number;
   template_id?: number;
   started_at: string;
-  ended_at?: string;
+  ended_at?: string | null;
   pre_workout_mood?: string;
   pre_workout_tags: string[];
   status: string;
@@ -106,17 +106,74 @@ export interface SetLog {
   session_id: number;
   exercise_entry_id: number;
   set_index: number;
-  suggested_weight?: number;
-  suggested_reps?: number;
-  actual_weight?: number;
-  actual_weight_left?: number;
-  actual_weight_right?: number;
-  actual_reps?: number;
-  effort?: number;
-  form_quality?: number;
-  notes?: string;
-  is_warmup?: boolean;
+  suggested_weight?: number | null;
+  suggested_reps?: number | null;
+  actual_weight?: number | null;
+  actual_weight_left?: number | null;
+  actual_weight_right?: number | null;
+  actual_reps?: number | null;
+  effort?: number | null;
+  rir?: number | null;
+  rpe?: number | null;
+  form_quality?: number | null;
+  notes?: string | null;
+  is_seeded?: boolean;
+  block_mode?: string | null;
+  is_warmup?: boolean | null;
+  completed_at?: string | null;
 }
+
+/** PATCH/PUT body for a set log (all fields optional). */
+export interface SetLogUpdate {
+  actual_weight?: number | null;
+  actual_weight_left?: number | null;
+  actual_weight_right?: number | null;
+  actual_reps?: number | null;
+  effort?: number | null;
+  notes?: string | null;
+  is_warmup?: boolean | null;
+}
+
+export interface Session {
+  id: number;
+  started_at: string;
+  ended_at?: string | null;
+}
+
+export interface SessionHistory extends Session {
+  template_id?: number;
+  pre_workout_mood?: string;
+  pre_workout_tags: string[];
+  status: string;
+  template_name?: string;
+  context_name?: string;
+  amrap_result?: string;
+}
+
+export interface ProgressionTransition {
+  id: number;
+  exercise_entry_id: number;
+  from_phase: string;
+  to_phase: string;
+  reason?: string;
+  created_at?: string;
+}
+
+/** Shape of one row from POST /api/coach/session-targets. */
+export interface SessionTarget {
+  exercise_id: number;
+  exercise_name: string;
+  suggested_weight: number;
+  rep_floor: number;
+  rep_cap: number;
+  next_reps: number;
+  coaching_message: string;
+  block_mode: string;
+  session_target: string;
+  sets_target: number;
+  rest_seconds: number;
+}
+
 
 export interface CoachMessage {
   id: number;
