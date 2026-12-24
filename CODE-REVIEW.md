@@ -202,17 +202,22 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       retires them.
 - [ ] 4. Unify progression state + prescription contract; make the picker's
       output authoritative; delete dead engines duplicate code.
-      **In progress (first batch done, deployed):** deload now cycles back to
+      **In progress (two batches done, deployed):** deload now cycles back to
       hypertrophy; `strength_peak` selects StrengthCModel and `deload` selects
       MaintenanceModel; MaintenanceModel deloads from the most recent weight;
       `is_block_complete` guards None and mirrors phase thresholds; auto-advance
       persists `block_mode` with phase/week; `confirm_advancement` writes
       `start_date`; `/api/coach/session-targets` no longer overwrites the
       picker's weight/reps with `FOUNDATION_PARAMS` (2 endpoint regression
-      tests added). **Remaining:** effort-scale mismatch (1-5 vs 1-10), the two
-      divergent numeric-phase normalizations, the incomplete transition matrix,
-      and dead code (seven copy-pasted compute() bodies, unreachable
-      `is_set_target` branches, orphaned models, the second engine in rules.py).
+      tests added). Second batch: `progression.normalize_phase` /
+      `NUMERIC_PHASE_MAP` is the single source of truth for legacy numeric
+      phases; both local mappings and the local 7-phase advance sequence
+      (which could reach the removed `foundation_2`) are gone; stale 1-5 effort
+      comment corrected to 1-10.
+      **Remaining:** effort-scale thresholds in `rules.py` (defaults still
+      tuned for a 5-point scale), the incomplete transition matrix, and dead
+      code (seven copy-pasted compute() bodies, unreachable `is_set_target`
+      branches, orphaned models, the second engine in rules.py).
 - [ ] 5. Fix units with one conversion contract; typed API responses; fix
       `is_warmup`, `sets_target`/`rest_seconds`, effect deps, popup.
 - [ ] 6. ADR-016/ADR-017 AI removal and MCP integration.
@@ -254,3 +259,6 @@ a real test/build run.
 - Item 4 first batch: `58e3360` (state machine + authoritative picker),
   `93ed839` (deploy). 39 backend tests pass, frontend build exit 0, deploy
   health + smoke OK, CI green on both commits.
+- Item 4 second batch: `3239533` (phase normalization), `73d5d06` (deploy).
+  40 backend tests pass, frontend build exit 0, deploy health + smoke OK,
+  `/api/version` shows `3239533`, CI green.
