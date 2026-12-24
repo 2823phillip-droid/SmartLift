@@ -27,7 +27,7 @@ Each entry: DATE — goal (one line) → outcome, HEAD at end of session, key fi
 
 **HEAD at end of session:** see `git log -1`.
 
-**Known issues left:** attach `AuthKey_X4CVUC5G52.txt` to the LastPass note (only the retired Developer key's `.txt` is attached so far); backfill Fly-only secrets into LastPass; revoke retired key `B9HJ58PBRZ`; then item 6 (AI removal + MCP).
+**Known issues left:** backfill Fly-only secrets into LastPass; revoke retired key `B9HJ58PBRZ`; then item 6 (AI removal + MCP). The active Admin key's `.txt` is now attached as `att-4443843193097268278-69922`, byte-identical to the working `.p8`, and the note records it; `scripts/upload-testflight.sh` defaults `ASC_ATTACHMENT_ID` to it and the restore path was tested.
 
 ---
 

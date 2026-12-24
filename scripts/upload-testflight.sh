@@ -8,7 +8,7 @@
 #
 # Usage: scripts/upload-testflight.sh [path/to/Askeo-1.0-N.xcarchive]
 # Env overrides: LASTPASS_ASC_NOTE_ID, ASC_APP_ID, ASC_EXTERNAL_GROUP_ID,
-#                ASC_EXPORT_PLIST, ASC_EXPORT_DIR, ASC_ATTACHMENT_ID,
+#                ASC_EXPORT_PLIST, ASC_EXPORT_DIR, ASC_ATTACHMENT_ID (defaults to the note's attachment),
 #                ASC_SKIP_DISTRIBUTE=1
 set -eu
 
@@ -32,7 +32,8 @@ issuer=$(printf '%s\n' "$notes" | sed -n 's/^Issuer ID: //p' | head -1)
 }
 
 key="$KEY_DIR/AuthKey_${key_id}.p8"
-if [ ! -f "$key" ] && [ -n "${ASC_ATTACHMENT_ID:-}" ]; then
+if [ ! -f "$key" ]; then
+  ASC_ATTACHMENT_ID="${ASC_ATTACHMENT_ID:-att-4443843193097268278-69922}"
   echo "==> Restoring private key from LastPass attachment $ASC_ATTACHMENT_ID"
   lpass show "$NOTE_ID" --attach="$ASC_ATTACHMENT_ID" --quiet > "$key"
   chmod 600 "$key"
