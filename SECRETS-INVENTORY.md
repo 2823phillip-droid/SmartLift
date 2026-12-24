@@ -30,6 +30,7 @@ this file records names, locations and recovery notes only.
 | `Askeo/Fly askeo-meal-planner-api Secrets` | `DATABASE_URL`, `APP_ENCRYPTION_KEY`, `APP_SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CREDENTIALS_JSON`, `CALENDAR_OAUTH_SUCCESS_URL`, `FRONTEND_URL`. |
 | `Askeo/SmartLift Production DATABASE_URL` | Legacy single-item copy of the production Postgres URL (pre-dates the Fly backfill). |
 | `Askeo/Askeo`, `Askeo/SmartLift` | Pre-existing account items. |
+| `Alpaca/Alpaca API key` (separate `Alpaca/` group) | Regenerated paper-trading API key pair + endpoint; verified HTTP 200. |
 
 ## Other stores (names only)
 
@@ -73,11 +74,8 @@ this file records names, locations and recovery notes only.
 
 ## Open items
 
-- Revoke the Alpaca **paper** key that was exposed in `trading-bot/.env` (only
-  the user can do this in the Alpaca dashboard at `app.alpaca.markets`). The bot
-  hardcodes `ALPACA_PAPER = True` / `https://paper-api.alpaca.markets`, so these
-  are paper-trading credentials — no real money can move. Rotation is hygiene,
-  not urgent; the local `.env` was removed and history is clean, so the old key
-  values no longer exist on this machine. Generate a fresh paper key and a
-  gitignored `.env` only if that bot is used again.
+- [x] Alpaca **paper** key rotated: regenerated in the Alpaca dashboard and
+  stored in LastPass `Alpaca/Alpaca API key` (Endpoint, Key, Secret). Verified
+  against `https://paper-api.alpaca.markets/v2/account` -> HTTP 200,
+  account ACTIVE. The old exposed key was invalidated by regeneration.
 - Optional: backfill the local-only `.env` keys and Google OAuth files above.
