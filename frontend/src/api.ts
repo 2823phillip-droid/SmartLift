@@ -455,9 +455,6 @@ export const api = {
   getAiCoachMessages: (conversationId: number) =>
     request(`/ai-coach/conversations/${conversationId}/messages`),
 
-  getAlgorithmState: (exerciseEntryId: number) =>
-    request(`/rules/algorithm-state/${exerciseEntryId}`),
-
   getPhaseRecommendation: () => request("/coach/phase-recommendation"),
 
   createExerciseLibraryEntry: (data: any) =>

@@ -30,7 +30,6 @@ import secrets
 import hashlib
 import httpx
 import asyncio
-import dataclasses
 from logging.handlers import RotatingFileHandler
 from passlib.context import CryptContext
 
@@ -49,13 +48,12 @@ if os.path.exists(_ENV_PATH):
 from db import SessionLocal, init_db
 from models import (
     User, UserRole, Context, WorkoutTemplate, ExerciseLibrary, ExerciseEntry,
-    WorkoutSession, SetLog, CoachMessage, AlgorithmState, ProgressionTransition, RoutineType, SessionStatus, CoachRole, AppSetting,
+    WorkoutSession, SetLog, CoachMessage, ProgressionTransition, RoutineType, SessionStatus, CoachRole, AppSetting,
     WorkoutLibrary, WorkoutLibraryExercise, BodyWeightLog, AITrainerAdjustment, CoachUsageLog,
     AiCoachConversation, AiCoachMessage
 )
-from rules import compute_prescription, RuleInput, SetRecord, ProgressionType, compute_coach_state, evaluate_phase_effectiveness
-from effort import (HARD_EFFORT_THRESHOLD, EASY_EFFORT_THRESHOLD,
-                   is_easy, is_hard, is_too_easy, effort_band)
+from rules import SetRecord, evaluate_phase_effectiveness
+from effort import is_easy, is_hard, is_too_easy, effort_band
 from services.generation import build_full_draft
 COACH_MODEL = os.getenv("COACH_MODEL", "deepseek/deepseek-chat")
 # Public OAuth client ID (not a secret). Override with GOOGLE_CLIENT_ID if the
@@ -2428,88 +2426,6 @@ def list_coach_messages(session_id: int, db: Session = Depends(get_db), current_
 
 # --- AI Coach (stub for local/cloud later) ---
 
-class RuleRequestSetIn(BaseModel):
-    actual_weight: float
-    actual_reps: int
-    set_index: Optional[int] = None
-    effort: Optional[int] = None
-    rpe: Optional[float] = None
-    rir: Optional[int] = None
-    form_quality: Optional[int] = None
-    is_seeded: bool = False
-    completed_at: Optional[datetime] = None
-
-
-class RuleRequestIn(BaseModel):
-    start_weight: float = 0.0
-    reps_target: int = 10
-    sets_target: int = 3
-    rest_seconds: int = 90
-    progression_type: ProgressionType = ProgressionType.linear
-    history: List[RuleRequestSetIn] = []
-    linear_increment: float = 5.0
-    double_increment: float = 5.0
-    double_success_threshold: int = 2
-    estimated_1rm: Optional[float] = None
-    percentage_of_1rm: float = 0.8
-    pct_increment_success: float = 2.5
-    pct_decrement_fail: float = 5.0
-    force_deload: bool = False
-    deload_volume_factor: float = 0.6
-    deload_intensity_factor: float = 0.7
-    hard_effort_threshold: int = HARD_EFFORT_THRESHOLD
-    easy_effort_threshold: int = EASY_EFFORT_THRESHOLD
-    ai_progression_sensitivity: Optional[float] = None
-    ai_volume_tolerance: Optional[float] = None
-    ai_recovery_multiplier: Optional[float] = None
-    ai_preferred_rir: Optional[int] = None
-    ai_stress_fatigue_adjustment: Optional[float] = None
-    ai_calibrated_1rm: Optional[float] = None
-
-    # Coach tracking ---
-    current_phase: Optional[str] = None
-    custom_phase_order: Optional[List[str]] = None
-    deload_mode: str = "ai_driven"
-    exercise_entry_id: Optional[int] = None
-    exercise_name: Optional[str] = None
-    routine_name: Optional[str] = None
-    is_compound: bool = True
-    # Seed for set 2+ within a session: the just-logged set that the next
-    # prescription should build from, instead of last session's first set.
-    seed_set: Optional[RuleRequestSetIn] = None
-
-
-class CoachStateResponse(BaseModel):
-    phase: str
-    progression_type: str
-    is_deload: bool
-    explanation: str
-    next_deload_date: Optional[str] = None
-    load_pct: int = 0
-    deload_mode: str = "ai_driven"
-
-
-class RuleResponseOut(BaseModel):
-    next_weight: float
-    next_reps: int
-    next_sets: int
-    rest_seconds: int
-    coaching_message: str
-    workload_status: str
-    prescription_type: str
-    is_deload: bool = False
-    coach: CoachStateResponse
-    linear_increment: float = 5.0
-    is_compound: bool = True
-    # UI display fields — passed through from RuleInput so the frontend can
-    # render the message in context (routine name, exercise name, etc.).
-    exercise_name: Optional[str] = None
-    routine_name: Optional[str] = None
-    # True when this prescription was seeded from a just-logged set (set 2+),
-    # False when seeded from last session's first set (set 1).
-    is_set_target: bool = False
-
-
 class ReminderCreate(BaseModel):
     text: str
     scheduled_for: datetime
@@ -2582,173 +2498,6 @@ def mark_triggered(reminder_id: int, db: Session = Depends(get_db), current_user
     r.triggered_at = datetime.now(timezone.utc)
     db.commit()
     return {"ok": True}
-
-
-@app.post("/api/rules/next-prescription", response_model=RuleResponseOut)
-def next_prescription(payload: RuleRequestIn, current_user: User = Depends(get_current_user_dep), db: Session = Depends(get_db)):
-    # Look up is_compound from exercise_library if we have a name or entry id
-    is_compound = True  # safe default — most exercises are compounds
-    if payload.exercise_name:
-        lib = db.query(ExerciseLibrary).filter(
-            ExerciseLibrary.name == payload.exercise_name
-        ).first()
-        if lib is not None:
-            is_compound = lib.is_compound
-    elif payload.exercise_entry_id is not None:
-        entry = db.query(ExerciseEntry).filter(
-            ExerciseEntry.id == payload.exercise_entry_id
-        ).first()
-        if entry is not None and entry.exercise_library_id is not None:
-            lib = db.query(ExerciseLibrary).filter(
-                ExerciseLibrary.id == entry.exercise_library_id
-            ).first()
-            if lib is not None:
-                is_compound = lib.is_compound
-
-    history = [SetRecord(**s.model_dump()) for s in payload.history]
-    # Normalize completed_at to UTC timezone-aware datetimes so the rules
-    # engine never compares naive vs aware datetimes (faf5b37 switched all
-    # internal datetimes to timezone-aware; frontend may send naive ISO strings).
-    for rec in history:
-        if rec.completed_at is not None and rec.completed_at.tzinfo is None:
-            rec.completed_at = rec.completed_at.replace(tzinfo=timezone.utc)
-    rule = RuleInput(
-        start_weight=payload.start_weight,
-        reps_target=payload.reps_target,
-        sets_target=payload.sets_target,
-        rest_seconds=payload.rest_seconds,
-        progression_type=payload.progression_type,
-        history=history,
-        linear_increment=payload.linear_increment,
-        double_increment=payload.double_increment,
-        double_success_threshold=payload.double_success_threshold,
-        estimated_1rm=payload.estimated_1rm,
-        percentage_of_1rm=payload.percentage_of_1rm,
-        pct_increment_success=payload.pct_increment_success,
-        pct_decrement_fail=payload.pct_decrement_fail,
-        force_deload=payload.force_deload,
-        deload_volume_factor=payload.deload_volume_factor,
-        deload_intensity_factor=payload.deload_intensity_factor,
-        hard_effort_threshold=payload.hard_effort_threshold,
-        easy_effort_threshold=payload.easy_effort_threshold,
-        ai_progression_sensitivity=payload.ai_progression_sensitivity,
-        ai_volume_tolerance=payload.ai_volume_tolerance,
-        ai_recovery_multiplier=payload.ai_recovery_multiplier,
-        ai_preferred_rir=payload.ai_preferred_rir,
-        ai_stress_fatigue_adjustment=payload.ai_stress_fatigue_adjustment,
-        ai_calibrated_1rm=payload.ai_calibrated_1rm,
-        exercise_name=payload.exercise_name,
-        routine_name=payload.routine_name,
-        seed_set=(
-            SetRecord(**payload.seed_set.model_dump())
-            if payload.seed_set is not None
-            else None
-        ),
-    )
-    # Read previous phase before computing new state so we can reset load on deload exit
-    prev_phase_setting = (
-        db.query(AppSetting)
-        .filter(AppSetting.key == "coach_phase", AppSetting.user_id == current_user.id)
-        .first()
-    )
-    previous_phase = None
-    if prev_phase_setting is not None and prev_phase_setting.value is not None:
-        previous_phase = str(prev_phase_setting.value)
-
-    coach_state = compute_coach_state(
-        history=history,
-        current_phase=payload.current_phase,
-        force_deload=payload.force_deload,
-        default_progression=payload.progression_type.value,
-        custom_phase_order=payload.custom_phase_order,
-        previous_phase=previous_phase,
-        deload_mode=payload.deload_mode,
-    )
-    result = compute_prescription(rule)
-
-    # Persist load_pct so the home screen can read it
-    load_val = str(coach_state.load_pct)
-    load_setting = db.query(AppSetting).filter(
-        AppSetting.key == "coach_load_pct", AppSetting.user_id == current_user.id
-    ).first()
-    if load_setting:
-        load_setting.value = load_val  # type: ignore[assignment]
-    else:
-        db.add(AppSetting(key="coach_load_pct", value=load_val, user_id=current_user.id))
-
-    # NOTE: do NOT persist coach_phase here. The user may have manually overridden
-    # it via Settings, and the phase monitor's recommendation is only advisory.
-    # get_phase_recommendation surfaces that advice; next_prescription uses the
-    # frontend-supplied current_phase for the actual rule computation.
-    if payload.exercise_entry_id is not None:
-        state = db.query(AlgorithmState).filter(
-            AlgorithmState.user_id == current_user.id,
-            AlgorithmState.exercise_entry_id == payload.exercise_entry_id,
-        ).first()
-        previous_phase = state.progression_type if state else None
-        if not state:
-            state = AlgorithmState(user_id=current_user.id, exercise_entry_id=payload.exercise_entry_id)
-            db.add(state)
-        state.last_suggested_weight = result.next_weight
-        state.last_suggested_reps = result.next_reps
-        if history:
-            efforts = [s.effort for s in history[-10:] if s.effort is not None]
-            state.last_effort_avg = round(sum(efforts) / len(efforts), 2) if efforts else None
-        # NOTE: do NOT overwrite progression_type here; it should follow the
-        # user's current coach_phase, not the transient computed recommendation.
-        db.commit()
-
-        if previous_phase and previous_phase != coach_state.phase:
-            transition = ProgressionTransition(
-                user_id=current_user.id,
-                exercise_entry_id=payload.exercise_entry_id,
-                from_phase=previous_phase,
-                to_phase=coach_state.phase,
-                reason="best_fit",
-            )
-            db.add(transition)
-            db.commit()
-
-    logger.info(json.dumps({
-        "type": "rule",
-        "event": "next_prescription",
-        "user_id": current_user.id,
-        "exercise_entry_id": payload.exercise_entry_id,
-        "prescription_type": result.prescription_type,
-        "next_weight": result.next_weight,
-        "next_reps": result.next_reps,
-        "is_deload": result.is_deload,
-        "coach_phase": coach_state.phase,
-    }))
-    return RuleResponseOut(
-        next_weight=result.next_weight,
-        next_reps=result.next_reps,
-        next_sets=result.next_sets,
-        rest_seconds=result.rest_seconds,
-        coaching_message=result.coaching_message,
-        workload_status=result.workload_status.value,
-        prescription_type=result.prescription_type,
-        is_deload=result.is_deload,
-        linear_increment=rule.linear_increment,
-        coach=CoachStateResponse(**dataclasses.asdict(coach_state)),
-        is_compound=is_compound,
-        exercise_name=rule.exercise_name,
-        routine_name=rule.routine_name,
-        is_set_target=(rule.seed_set is not None),
-    )
-
-
-class AlgorithmStateOut(ApiBaseModel):
-    exercise_entry_id: int
-    current_week: int
-    last_suggested_weight: Optional[float]
-    last_suggested_reps: Optional[int]
-    last_effort_avg: Optional[float]
-    progression_type: str
-    updated_at: Optional[datetime]
-
-    class Config:
-        from_attributes = True
 
 
 class ProgressionTransitionOut(ApiBaseModel):
@@ -2921,17 +2670,6 @@ def advance_block_state(data: BlockStateAdvance, db: Session = Depends(get_db), 
     return block_state
 
 
-@app.get("/api/rules/algorithm-state/{exercise_entry_id}", response_model=AlgorithmStateOut)
-def get_algorithm_state(exercise_entry_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    state = db.query(AlgorithmState).filter(
-        AlgorithmState.user_id == current_user.id,
-        AlgorithmState.exercise_entry_id == exercise_entry_id,
-    ).first()
-    if not state:
-        raise HTTPException(status_code=404, detail="algorithm_state_not_found")
-    return state
-
-
 @app.get("/api/progression/transitions", response_model=List[ProgressionTransitionOut])
 def progression_transitions(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
     transitions = db.query(ProgressionTransition).filter(
@@ -3044,6 +2782,20 @@ def calculate_progression(
                             db.refresh(block_state)
                             block_mode = block_state.block_mode
                             week_number = 1
+                            # Feed the transition-history screen. The old
+                            # /api/rules/next-prescription endpoint was the
+                            # only writer; the authoritative phase change is
+                            # here in auto-advance.
+                            if payload.exercise_id:
+                                db.add(ProgressionTransition(
+                                    user_id=current_user.id,
+                                    exercise_entry_id=payload.exercise_id,
+                                    from_phase=str(previous_phase_for_transition),
+                                    to_phase=next_phase,
+                                    week_in_block=1,
+                                    reason="auto_advance",
+                                ))
+                                db.commit()
                             print(f"[CALCULATE] Auto-advanced: {previous_phase_for_transition} -> {next_phase} (load: {load_pct}%)")
                     else:
                         print(f"[CALCULATE] Auto-advance blocked: weeks met but load {load_pct}% < {threshold['load_threshold']}%")
