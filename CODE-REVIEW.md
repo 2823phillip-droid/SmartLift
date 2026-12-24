@@ -202,7 +202,7 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       retires them.
 - [ ] 4. Unify progression state + prescription contract; make the picker's
       output authoritative; delete dead engines duplicate code.
-      **In progress (three batches done, deployed):** deload now cycles back to
+      **In progress (four batches done, deployed):** deload now cycles back to
       hypertrophy; `strength_peak` selects StrengthCModel and `deload` selects
       MaintenanceModel; MaintenanceModel deloads from the most recent weight;
       `is_block_complete` guards None and mirrors phase thresholds; auto-advance
@@ -223,9 +223,19 @@ LLM-backed endpoints are scheduled for removal by ADR-016/ADR-017.
       `hard=8` / `easy=4`; `BLOCK_EFFORT_TARGETS` added with Foundation 6 and
       other blocks unchanged pending tuning; 21 boundary tests added and
       1-5-era test fixtures updated to 9.
-      **Remaining:** the incomplete transition matrix, and dead code (seven
-      copy-pasted compute() bodies, unreachable `is_set_target` branches,
-      orphaned models, the second engine in rules.py).
+      Fourth batch: `PHASE_TRANSITION_MULTIPLIERS` moved to module level with
+      documented foundation→hypertrophy and strength→hypertrophy pairs; the
+      redundant `strength_peak→deload` 0.80 multiplier removed so
+      MaintenanceModel's -20% isn't applied twice; transition now keeps
+      `should_increase` consistent. Deleted orphaned `LinearModel`,
+      `_build_prescription`, `_get_block_phase`, duplicate `pwd_context`,
+      duplicate `/api/rules/transitions`, and unused imports (~184 net lines
+      removed).
+      **Remaining (larger refactors):** consolidate the seven copy-pasted
+      `compute()` bodies into one shared gate skeleton; either wire or delete
+      the unreachable `is_set_target` branches; retire the second progression
+      engine in `rules.py` (live `/api/rules/next-prescription` endpoint and the
+      dead `frontend/src/rules.ts` port).
 - [ ] 5. Fix units with one conversion contract; typed API responses; fix
       `is_warmup`, `sets_target`/`rest_seconds`, effect deps, popup.
 - [ ] 6. ADR-016/ADR-017 AI removal and MCP integration.
@@ -273,3 +283,6 @@ a real test/build run.
 - Item 4 third batch: `7118da8` (1-10 effort bands, ADR-018),
   `13d438d` (deploy). 61 backend tests pass, frontend build exit 0, deploy
   health + smoke OK, `/api/version` shows `7118da8`, CI green on both commits.
+- Item 4 fourth batch: `5717e2a` (transition matrix + dead-code removal),
+  `8fd846e` (deploy). 67 backend tests pass, frontend build exit 0, deploy
+  health + smoke OK, `/api/version` shows `5717e2a`, CI green on both commits.
