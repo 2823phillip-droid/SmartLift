@@ -317,6 +317,13 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 **Optional (for future reference):**
 - [ ] **GitHub personal access token** — If SSH key ever stops working, a PAT can be used for HTTPS git operations. Not needed now (SSH working).
+- [ ] **Google Cloud console access for Hermes** — read-only diagnose of the
+  OAuth consent screen publish state / test users / verification status for
+  this project and `meal-prep-organizer`. Google has no API or `gcloud` command
+  for the consent screen, so this needs authenticated Console automation, not
+  a service-account key. Backlog, no setup started. See
+  `FEATURE-REQUESTS.md` "Google Cloud console access for Hermes" and the
+  canonical item in `meal-prep-organizer/FEATURE-REQUESTS.md`.
 - [ ] **Other Fly.io secrets** — OpenRouter API key, Nous API key, ADMIN_BOOTSTRAP_SECRET, DEBUG_SECRET. These are already injected into the running app. Only needed if debugging from outside the app environment.
 
 **Reference files (don't modify):**

@@ -77,10 +77,19 @@ cd /Users/phillipwalters/Projects/askeo/repo/backend && fly deploy --app smartli
 
 **WireGuard & DNS:**
 - WireGuard tunnel up on Mac Studio (utun interfaces, flyctl agent running)
-- flewctl agent started with `fly auth login` (Google OAuth)
+- flyctl agent started with `fly auth login` (Google OAuth)
 - DNS not resolving Fly.io hostname (system DNS pointing to local router, not Fly.io DNS)
 - SSH to Fly.io works via tunnel, can access production Postgres via SSH session
 - Direct Postgres connections from Mac Studio failing (DNS issue)
+- **Recurring fix (2026-12-25):** `fly ssh console` kept failing with
+  `tunnel unavailable ... probing "personal": timed out` while HTTPS-API
+  flyctl commands worked. Root cause: `probe personal` over UDP 51820 to
+  `gateway.machines.dev` (flyctl agent log `~/.fly/agent-logs/*.log`), with a
+  hard-coded 5s probe deadline; token-mode peers make it intermittent.
+  Durable fix: `fly wireguard websockets enable` then `fly agent restart`
+  (WebSocket/TCP 443 instead of UDP). `fly wireguard reset personal` +
+  `fly agent restart` is only a temporary workaround. `fly mpg connect` uses
+  the same tunnel and additionally needs local `psql`.
 
 **Production Database:**
 - 15 exercises with NULL auto-tag fields identified (stretching exercises + squat variations)

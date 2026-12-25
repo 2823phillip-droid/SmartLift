@@ -58,6 +58,29 @@ a shared gateway, how far write tools go. Scope caution: session targets, the
 FOUNDATION pill, `get_coach_state`, and `coaching_message` are deterministic
 progression features and stay.
 
+### Google Cloud console access for Hermes (agent tooling, 2026-12-25)
+
+**Problem:** the agent cannot inspect Google Cloud project state without a GUI
+handoff. On 2026-12-25 a `403: access_denied` on the meal planner's calendar
+connect had to be diagnosed from docs because the consent screen's publishing
+status and Test users list weren't queryable from the repo or any installed CLI.
+
+**Goal:** read-only access to OAuth consent screen publish state, test users,
+branding / home page / privacy-policy URLs, client IDs and redirect URIs,
+enabled APIs and verification state — for both this project (client
+`257512152576-…`) and `meal-prep-organizer` (client `816795621114-…`).
+
+**Constraint (verified 2026-12-25):** Google exposes **no API and no `gcloud`
+command** for the OAuth consent screen; it is Console-web-UI only. `gcloud`
+covers projects/IAM/enabling APIs. So the realistic setup is authenticated
+Console automation (Playwright / browser tool with the user's signed-in Google
+session, or a CLI such as `google-oauth-cli`), not a service-account key.
+Testing mode is also capped at 100 test users for the project's lifetime.
+
+**Status:** backlog, under discussion, no setup started. Canonical item is in
+`meal-prep-organizer/FEATURE-REQUESTS.md` ("Google Cloud console access for
+Hermes") with its `TODO.md` pointer; this entry mirrors it for Askeo Fitness.
+
 ## Progression
 
 ### Phase Recommendation Banner (User-Controlled Mode)
