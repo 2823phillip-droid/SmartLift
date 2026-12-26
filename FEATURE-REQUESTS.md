@@ -326,6 +326,24 @@ who aren't traditional lifters.
   `start_foundation`; there is no "mostly kettlebells" option and no way to
   opt out of strength-phase vocabulary.
 
+**Refinement (user, 2026-12-26):** add a **Free Style HIIT** template format
+alongside AMRAP and For Rounds, so someone can build a "strength-style"
+template that lives under HIIT and therefore doesn't trigger the traditional
+progression model. This would make `WorkoutTemplate.type` / `hiit_format` the
+switch instead of (or in addition to) a user-level training-style setting.
+
+**Grounding for that path (verified 2026-12-26):** `hiit_format` is a plain
+String column with no backend validation, so a new value needs no schema
+change. `TemplateEditorScreen` offers only `amrap` and `for_rounds` (the time
+limit / round count selector is `amrap ? ... : ...`). `ActiveWorkoutScreen`
+uses `isAmrap` / `isForRounds`; the traditional set grid renders for
+`!isAmrap && !isForRounds`, so a new format would **fall through to strength
+set logging** unless explicitly handled. `PostWorkoutScreen` likewise branches
+on those two flags, and `HistoryScreen` renders `amrap_result` rounds.
+`calculate_progression` and `_do_session_targets` never check `hiit_format`;
+only `measurement_type == "distance"` is excluded. `end_session` still anchors
+the phase clock and can run the advancement prompt for any template type.
+
 **Open questions:** what "traditional" means for this app (barbell/dumbbell
 only, or all loaded weight exercises); whether kettlebell work gets no
 prescriptions, different prescriptions (density/reps/bell-weight jumps), or a
@@ -335,6 +353,9 @@ per user (Quick Setup question / setting), per exercise (auto tag), or per
 template; how to avoid a "half-on" state where the phase advances but no
 prescriptions are shown; and how this interacts with the planned global HIIT
 library / HIIT of the Day and the `amrap_result` (set-log-free) path.
+New: does Free Style log anything (set logs, `amrap_result`, or nothing), does
+it still show a timer, and does ending one still count toward the phase clock
+and Load Meter.
 
 **Status:** under discussion, 2026-12-26. No code until scoped. Build 1.0 (11)
 device test is the active gate.

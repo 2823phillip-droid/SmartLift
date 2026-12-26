@@ -553,7 +553,9 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       block-periodization vocabulary and +5 lb prescriptions to users whose
       training is ballistic/kettlebell-based (under discussion; see
       FEATURE-REQUESTS.md → "Modality-aware progression / kettlebell users").
-      No code until scoped; build 1.0 (11) device test is the active gate.
+      Refinement: consider a "Free Style" HIIT format so strength-style
+      templates can opt out of progression. No code until scoped; build 1.0 (11)
+      device test is the active gate.
 - [x] Configurable workout-week start day + week-boundary phase switching with
       first-workout anchor and in-app last-week popup (ADR-023/024) — shipped in
       TestFlight build 1.0 (10); on-device test pending. iOS notifications
