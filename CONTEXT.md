@@ -1,5 +1,5 @@
 # Active Context
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 
 Purpose: the live task and next actions for the current session. Rewrite this file when the task changes; if the Current Task below does not match what you are doing right now, the latest user message wins.
 
@@ -17,9 +17,12 @@ all-time tile removed, plain lbs/kg labels). **1.0 (9)** optional post-workout
 notes; **1.0 (10)** configurable workout week + first-workout anchor +
 week-boundary phase changes (ADR-023/024); **1.0 (11)** Home phase-status tile
 (ADR-025). On-device test pending (user plans a
-full account reset to test end-to-end). **Two-track progression design settled
-2026-12-26, not implemented**; plan in `docs/two-track-progression-plan.md`;
-implementation hold is still in effect.
+full account reset to test end-to-end). **Two-track progression design settled 2026-12-26, not implemented**; plan in
+`docs/two-track-progression-plan.md`. **Implementation hold lifted 2026-12-26**
+by the user: step 1 is authorized and takes priority over the ordered plan
+(steps 2-5) and the pending device test. The step-1 storage decision (reuse
+`WorkoutTemplate.type` + `hiit_format` vs a new `progression_track` column) is
+open and must be settled before code.
 
 ## Completed (2026-12-25, step 1 of the ordered plan)
 - **ADR-019 Quick Setup:** 22-question questionnaire replaced by 4 questions
@@ -54,6 +57,21 @@ implementation hold is still in effect.
 - **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
+- **Priority (user, 2026-12-26):** two-track plan step 1 over the original
+  ordered plan (step 2 UI bug sweep, step 3 create & clone, step 4 exercise
+  image upload, step 5 HIIT of the Day) and over the pending on-device test;
+  those remain open but do not block step 1.
+- **Build discrepancy reconciled and resolved 2026-12-26 (ASC API):** build
+  1.0 (12), ASC `56287c98-afb3-426f-8ab6-5f6d6f170311`, `VALID`, uploaded
+  11:51 local, had been internal-only (`externalBuildState=
+  READY_FOR_BETA_SUBMISSION`, no `betaAppReviewSubmission` row) — an Xcode
+  Organizer upload with no group-add or review submission, no local archive.
+  Docs listing 1.0 (11) as current were correct for external distribution, not
+  stale. Per the user's go-ahead the two distribution calls were run: group-add
+  (204), `POST /betaAppReviewSubmissions` (201), and
+  `externalBuildState=IN_BETA_TESTING` with `betaReviewState=APPROVED`.
+  `autoNotifyEnabled=true`, so external testers were notified. 1.0 (12) is now
+  the current external build. No re-upload and no new archive.
 - **Popup test setup (done 2026-12-26):** on the main account (user 2),
   `block_state.start_date` was set to 2026-11-07 so the derived week is 8;
   `coach_progression=true`, `units_preference=imperial`, load 51% (<60%) so the
@@ -61,7 +79,7 @@ implementation hold is still in effect.
   in gitignored `backups/block_state_user2_before_phase_prompt_test_20261226.json`.
   On build 1.0 (8), end a workout (the check runs in `endWorkout`) to see the
   popup. Restore the snapshot afterwards if the account is to be reused.
-- **On-device test (pending):** update to TestFlight build 1.0 (11), or Xcode
+- **On-device test (pending):** update to TestFlight build 1.0 (12), or Xcode
   Product → Clean Build Folder (Shift+Cmd+K) then Run. Verify the Quick Setup
   appears exactly once, skip/cancel sticks, "Take Survey" is hidden after
   completion, equipment boxes are ticked, units toggle works, and Foundation
@@ -71,11 +89,13 @@ implementation hold is still in effect.
 - Step 2: UI bug sweep (remaining `BUGS.md` items).
 - Step 3: create & clone workout; step 4: exercise image upload (incl. the
   5MB/HEIC issue and volume-vs-Tigris decision); step 5: HIIT of the Day.
-- **TestFlight (current):** build 1.0 (11), ASC
-  `386d8e67-9b56-4b6d-8560-2ad744ed41d3`, external group `IN_BETA_TESTING`,
-  beta review submission `APPROVED`; archive `Askeo-1.0-11.xcarchive`,
-  bundle `index-DKfCsjDZ.js`. Previous: 1.0 (10)
-  `f71b1e17-1262-4432-a39c-1e9ddf538791`.
+- **TestFlight (current, external):** build 1.0 (12), ASC
+  `56287c98-afb3-426f-8ab6-5f6d6f170311`, external `IN_BETA_TESTING`, beta
+  review submission `APPROVED`, `autoNotifyEnabled=true`. Uploaded via Xcode
+  Organizer; no local `Askeo-1.0-12.xcarchive`, so the bundle hash and source
+  delta are unverified. Previous: 1.0 (11)
+  `386d8e67-9b56-4b6d-8560-2ad744ed41d3` (`Askeo-1.0-11.xcarchive`,
+  `index-DKfCsjDZ.js`) and 1.0 (10) `f71b1e17-1262-4432-a39c-1e9ddf538791`.
 - Fly secrets are backfilled into LastPass (`Askeo/Fly ... Secrets`) with a names-only inventory in `SECRETS-INVENTORY.md`. Admin ASC key `X4CVUC5G52` is the only active key; retired Developer key `B9HJ58PBRZ` revoked. `trading-bot/.env` purged from local history and the Alpaca paper key regenerated, stored in LastPass `Alpaca/Alpaca API key`, and verified HTTP 200.
 - **TestFlight:** build 1.0 (4) uploaded and `IN_BETA_TESTING` for internal and external groups; user confirmed good on device. Durable headless path now in place: Admin ASC API key `X4CVUC5G52` (Issuer `5f1aef38-a400-40a9-9e00-9e8991468e33`), `.p8` in `~/.appstoreconnect/private_keys/`, identifiers + attachment in LastPass note `Askeo/App Store Connect Hermes API`, automation in `scripts/upload-testflight.sh`.
 - Address any bugs found in device testing.

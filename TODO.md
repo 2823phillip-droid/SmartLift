@@ -531,8 +531,9 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
-- **Two-track progression (design settled 2026-12-26, implementation hold in
-  effect):** ordered steps, grounded inventory, and open questions in
+- **Two-track progression (design settled 2026-12-26, hold lifted 2026-12-26;
+  step 1 authorized and prioritized over the ordered plan):** ordered steps,
+  grounded inventory, and open questions in
   `docs/two-track-progression-plan.md`. Steps 1-9 cover track foundation,
   surface gating, HIIT benchmark retesting, HIIT strength day, structured
   routines, HIIT history/graph, the onboarding explainer, user-determined
@@ -558,7 +559,8 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       on-device test pending.
 - [x] Onboarding explainer for the two tracks — design settled 2026-12-26
       (option A: Quick Setup intro section + reworded prefaces + Settings
-      entry), not implemented; implementation hold still in effect.
+      entry), not implemented; hold lifted 2026-12-26 (step 7 of the two-track
+      plan).
 - [ ] Modality-aware progression / kettlebell users: avoid showing strength
       block-periodization vocabulary and +5 lb prescriptions to users whose
       training is ballistic/kettlebell-based (under discussion; see
@@ -566,7 +568,7 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       Refinement: consider a "Free Style" HIIT format so strength-style
       templates can opt out of progression (superseded 2026-12-26 by structured
       HIIT routines + a HIIT strength-day format; see the same entry).
-      No code until scoped; build 1.0 (11) device test is the active gate.
+      No code until scoped; on-device test in progress on build 1.0 (12).
 - [x] Configurable workout-week start day + week-boundary phase switching with
       first-workout anchor and in-app last-week popup (ADR-023/024) — shipped in
       TestFlight build 1.0 (10); on-device test pending. iOS notifications

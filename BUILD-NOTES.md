@@ -222,3 +222,19 @@ Each entry records what a build did, so we know what each one contains without d
 - **Verified:** 113 backend + 4 frontend units tests pass, frontend build exit 0,
   deploy health + smoke OK, CI green; `scripts/upload-testflight.sh` -> `Upload
   succeeded`, build 4 VALID and IN_BETA_TESTING for both TestFlight groups
+
+### TestFlight build 1.0 (12) — 2026-12-26 (distributed to external testers)
+- **ASC id:** `56287c98-afb3-426f-8ab6-5f6d6f170311`; `processingState=VALID`,
+  `uploadedDate=2026-12-26T11:51:06-08:00`, minOs 17.0.
+- **Delivery (2026-12-26, after user go-ahead):** `POST
+  /betaGroups/3b336bf1-.../relationships/builds` (204), `POST
+  /betaAppReviewSubmissions` (201, `WAITING_FOR_REVIEW` -> `APPROVED`), then
+  `externalBuildState=IN_BETA_TESTING`; `autoNotifyEnabled=true`. 1.0 (12) is
+  the current external build. Beta review for version 1.0 was already approved
+  on 1.0 (11), so no new review cycle.
+- **Reconciliation:** repo docs listing 1.0 (11) as current were correct for
+  external distribution, not stale: 12 was an Xcode Organizer upload that never
+  ran the two distribution calls, so it sat `READY_FOR_BETA_SUBMISSION`. No
+  local `Askeo-1.0-12.xcarchive` and no `/tmp/askeo_export_out`; no re-upload
+  was needed. Bundle hash and source delta for 12 remain unverified because
+  there is no local archive to inspect.

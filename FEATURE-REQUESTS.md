@@ -235,8 +235,8 @@ structured HIIT routines, benchmark retests vs Strength phases), reworded
 in Settings so it stays revisitable. No code until the implementation hold is
 lifted.
 
-**Status:** design settled 2026-12-26, not implemented; build 1.0 (11) device
-test is the active gate.
+**Status:** design settled 2026-12-26, not implemented; implementation hold
+lifted 2026-12-26 (plan step 7). On-device test in progress on build 1.0 (12).
 
 ## Progression
 
@@ -421,8 +421,9 @@ shared `BlockState` — the two tracks stay cleanly separated. Note `equipment`
 ballistic, but goblet squats / presses are legitimately loaded strength
 movements, and `_HIIT_PATTERNS` already classifies "kettlebell swing" by name.
 
-**Status:** under discussion, 2026-12-26. No code until scoped. Build 1.0 (11)
-device test is the active gate. **User direction 2026-12-26:** anything built
+**Status:** under discussion, 2026-12-26. No code until scoped; implementation
+hold lifted 2026-12-26 (two-track plan step 1). On-device test in progress on
+build 1.0 (12). **User direction 2026-12-26:** anything built
 under HIIT templates is separate from the phases altogether; history is still
 tracked and the Home graph can still show an exercise's own progress. Note the
 graph (`/api/exercise-names/progress`) and last-session recap

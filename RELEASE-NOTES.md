@@ -7,6 +7,13 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (12) — 2026-12-26 (TestFlight)
+Follow-up build uploaded from Xcode Organizer and distributed to external
+testers 2026-12-26. External `IN_BETA_TESTING`, beta review `APPROVED`,
+`autoNotifyEnabled=true`. No local `Askeo-1.0-12.xcarchive`, so the bundled
+`index-*.js` hash and the source delta are **unverified** — no change list is
+asserted here. Confirm what changed in 12 on device before writing test steps.
+
 ## Build 1.0 (11) — 2026-12-26 (TestFlight)
 Home phase-status tile (ADR-025). `Askeo-1.0-11.xcarchive`,
 `index-DKfCsjDZ.js`; external group `IN_BETA_TESTING`, beta review approved.

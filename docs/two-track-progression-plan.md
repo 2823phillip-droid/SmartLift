@@ -5,10 +5,18 @@ fresh session. See also `FEATURE-REQUESTS.md` → "Modality-aware progression /
 kettlebell users", "Onboarding explainer for the two tracks", "Global HIIT
 workout library + HIIT of the Day", and `memory/decisions.md` ADR-019..025.
 
-**Active gate:** the user's on-device test of TestFlight build 1.0 (11) is
-still pending. The original ordered plan (step 2 UI bug sweep, step 3 create &
-clone, step 4 exercise image upload, step 5 HIIT of the Day) still applies;
-this plan is a new roadmap track that overlaps step 5.
+**Gate status 2026-12-26:** the user lifted the implementation hold and
+authorized step 1, explicitly prioritizing this plan over the original ordered
+plan (step 2 UI bug sweep, step 3 create & clone, step 4 exercise image upload,
+step 5 HIIT of the Day) and over the pending on-device test. Those remain open
+but do not block step 1; this plan overlaps step 5.
+
+**Build reconciliation (resolved 2026-12-26):** ASC build 1.0 (12) (`VALID`,
+uploaded 11:51 local) was an Xcode Organizer upload left internal-only at
+`READY_FOR_BETA_SUBMISSION`; docs listing 11 as current were correct for
+external distribution. Per the user's go-ahead, group-add + beta-review
+submission were run and 12 now has `externalBuildState=IN_BETA_TESTING` with
+`betaReviewState=APPROVED`. No two-track code was shipped with it.
 
 ## The decision in one paragraph
 
@@ -120,7 +128,8 @@ smoke) → next step. Ship a TestFlight build at the end of each deployable step
 ## Open questions / deferred
 
 - Exact storage for the track (step 1) and whether `training_style` replaces or
-  accompanies `coach_progression`.
+  accompanies `coach_progression`. **BLOCKING: settle this before step 1 code;
+  do not guess.**
 - How to classify ballistic vs grind kettlebell exercises (name pattern vs
   persisted tag) for an optional per-exercise applicability tag.
 - What HIIT sessions contribute to Load Meter / volume / week eligibility.
