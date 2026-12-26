@@ -202,6 +202,35 @@ ADR-020); shipped in TestFlight build 1.0 (5). "Take Survey" is now hidden once
 a targeted `survey_state` reset. Awaiting the user's on-device test; open only
 for adjustments after testing.
 
+### Onboarding explainer for the two tracks (under discussion, 2026-12-26)
+
+**Idea:** explain in-app (maybe during Quick Setup) that the app is a
+progression tool, not just a workout logger, and teach which template to use
+and how — so a kettlebell/CrossFit-style user knows to build a structured HIIT
+routine with benchmark retesting, while a traditional lifter uses a Strength
+template with block periodization. This follows the settled two-track
+direction (see Progression → "Modality-aware progression / kettlebell users").
+
+**What ships today (verified 2026-12-26):** `questionnaireSections` has 5
+sections (units, coach, equipment, week, foundation); `QuestionnaireScreen`
+renders `section.preface`, `question.preface` and option `description` text, so
+explanatory prose already has a delivery mechanism with no new screen. ADR-019
+keeps Quick Setup forced-once with a server-side `survey_state` gate; "Take
+Survey" is hidden once done (build 1.0 (6)), so anything shown only there is
+one-shot and not revisitable. `HomeScreen`'s hero says "Track progress at a
+glance. Add widgets below." — an existing surface for a one-line explanation.
+
+**Open questions:** explainer as a new Quick Setup section vs rewording the
+existing `coach` / `foundation` prefaces vs a separate help/About screen
+reachable from Settings; whether the user's chosen track is stored (new setting
+or derived from templates); whether this replaces or accompanies the proposed
+`training_style` question; how to keep it short (ADR-019 cut the survey to
+behavior-changing questions); what to say about HIIT strength days and the
+benchmark-retest model; and how to make it revisitable after Quick Setup.
+
+**Status:** under discussion, 2026-12-26. No code until scoped; build 1.0 (11)
+device test is the active gate.
+
 ## Progression
 
 ### Derive phase week from elapsed calendar weeks (implemented, ADR-021/022)
@@ -375,11 +404,12 @@ New: does Free Style log anything (set logs, `amrap_result`, or nothing), does
 it still show a timer, and does ending one still count toward the phase clock
 and Load Meter.
 
-**Settled (user, 2026-12-26):** the HIIT strength day uses HIIT-specific
-strength progression (linear weight/reps or a max-load benchmark) with **no**
-Foundation/Hypertrophy phases and no shared `BlockState` — the two tracks stay
-cleanly separated. New open question: does separating the tracks mean
-kettlebell exercises can only be used inside HIIT templates? Note `equipment`
+**Settled (user, 2026-12-26, option A):** no equipment restriction — kettlebell
+exercises stay available in any template; the template track decides which
+progression system applies, with an optional per-exercise applicability tag.
+HIIT strength day uses HIIT-specific strength progression (linear weight/reps
+or a max-load benchmark) with **no** Foundation/Hypertrophy phases and no
+shared `BlockState` — the two tracks stay cleanly separated. Note `equipment`
 (kettlebell) is not the same as modality (ballistic/skill vs grind): swings are
 ballistic, but goblet squats / presses are legitimately loaded strength
 movements, and `_HIIT_PATTERNS` already classifies "kettlebell swing" by name.

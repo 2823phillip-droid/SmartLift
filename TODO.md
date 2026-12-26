@@ -549,6 +549,10 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [x] Surface current phase status on the Home tile (phase, week, earliest /
       confirmed transition date; ADR-025) — shipped in TestFlight build 1.0 (11);
       on-device test pending.
+- [ ] Onboarding explainer for the two tracks (progression tool, which
+      template to use and how, HIIT vs Strength) — under discussion; see
+      FEATURE-REQUESTS.md → "Onboarding explainer for the two tracks". No code
+      until scoped; build 1.0 (11) device test is the active gate.
 - [ ] Modality-aware progression / kettlebell users: avoid showing strength
       block-periodization vocabulary and +5 lb prescriptions to users whose
       training is ballistic/kettlebell-based (under discussion; see
