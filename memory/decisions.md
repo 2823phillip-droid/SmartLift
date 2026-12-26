@@ -741,6 +741,55 @@ validation — a warning or template validation remains a separate decision.
 
 ---
 
+## ADR-027 — Canonical benchmark workouts are a global table, not templates
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, two-track, hiit, data-model, benchmark-taxonomy]
+
+**Context:** The "Benchmark workout taxonomy / workout-definition foundation"
+backlog item is a user-flagged come-back-to prerequisite for two-track plan
+steps 3 (fixed-test representation / benchmark retesting) and 9 (global HIIT
+library + HIIT of the Day). CrossFit benchmarks are named, fixed tests whose
+reps, loads and movement standards stay identical; results are logged with
+date, score, Rx/scaling and standards, then compared like-for-like on retest.
+Today `WorkoutTemplate` is per-user (`user_id`, `context_id`) with only
+`type`, `hiit_format`, `time_limit_seconds`, `round_count`; `ExerciseEntry`
+holds per-exercise sets/reps/weight; `amrap_result` is free-form JSON. There
+is no family/category field, no global/curated workout table, no Rx/scaling
+field and no movement standards, so two "identical" workouts cannot be bound
+together for a comparable retest. The user chose option A.
+
+**Options:** A) new global `BenchmarkWorkout` table with owner-curated
+canonical definitions, templates referencing it and results bound to
+`benchmark_workout_id`; B) extend `WorkoutTemplate` with family/category,
+`is_global`/owner, standards and Rx fields so templates are the definitions;
+C) curated JSON/code seed with results bound to a stable string key.
+
+**Decision:**
+1. Canonical workout definitions live in a new global `BenchmarkWorkout`
+   table, owner-curated. A definition carries name, family/benchmark group,
+   movements, loads, reps, rounds, time cap, standards and Rx/scaling options.
+2. Per-user `WorkoutTemplate` rows are **not** the definitions. A template may
+   reference a `benchmark_workout_id`; existing templates are untouched — no
+   silent migration, backfill or deletion of production rows.
+3. Results bind to `benchmark_workout_id` so retests are comparable. This is
+   the foundation step 3's fixed-test representation and step 9's global
+   library are built on.
+4. ADR-026 still holds: `WorkoutTemplate.type` + `hiit_format` remains the
+   progression-track switch. This taxonomy is a layer above the template, not
+   a replacement for it, and does not change the equipment picker.
+
+**Consequence:** Implementation needs a numbered Alembic revision plus the
+SQLite `cols()` guard, Pydantic schemas and read/admin endpoints for
+definitions, and a binding from results to `benchmark_workout_id`. Owner
+curation is a data/admin path rather than a deploy-time seed. Still open: the
+exact family/grouping shape (including whether "The Open" is a season/event
+grouping), whether scaling is user-entered, and how definitions interact with
+the structured-routine requirement. No code until those are settled.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -754,3 +803,4 @@ validation — a warning or template validation remains a separate decision.
 - 2026-12-26 — Added ADR-023 (configurable workout-week start day in Settings + Quick Setup) and ADR-024 (anchor at first completed workout; in-app last-week prompt, notifications deferred)
 - 2026-12-26 — Added ADR-025 (Home phase-status tile, read-only endpoint and date semantics)
 - 2026-12-26 — Added ADR-026 (progression track = `WorkoutTemplate.type` + `hiit_format`, user-level `training_style` AppSetting; option A)
+- 2026-12-26 — Added ADR-027 (canonical benchmark workouts as a global `BenchmarkWorkout` table; option A)

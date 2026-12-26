@@ -506,18 +506,23 @@ field, no global/curated workout table, no Rx/scaling field, and no movement
 standards. `docs/two-track-progression-plan.md` steps 3 (fixed-test
 representation) and 9 (global HIIT library) both depend on this foundation.
 
-**Open questions:** what the canonical workout definition contains (name,
-family/benchmark group, movements, loads, reps, rounds, time cap, standards,
-Rx/scaling options); owner-curated vs user-contributed; whether a workout is a
-template or a separate global entity; how a result binds to a specific
-workout definition so retests are comparable; whether "The Open" is a season/
-event grouping rather than a workout family; and how this interacts with the
-settled two-track split and the structured-routine requirement.
+**Settled 2026-12-26 (ADR-027, option A):** canonical definitions are a new
+global owner-curated `BenchmarkWorkout` table (name, family/benchmark group,
+movements, loads, reps, rounds, time cap, standards, Rx/scaling options).
+Templates reference it via `benchmark_workout_id` and results bind to that id
+so retests are comparable; per-user templates stay untouched. ADR-026's
+`type`/`hiit_format` track switch is unchanged.
 
-**Status:** under discussion, 2026-12-26. No code — flagged by the user as a
-come-back-to item. Gates cleared: implementation hold lifted 2026-12-26,
-build 1.0 (14) device-tested 2026-12-26, two-track plan steps 1/2/7 shipped.
-This taxonomy is the next decision before plan step 3; step 9 depends on it.
+**Open questions:** the exact family/grouping shape — in particular whether
+"The Open" is a season/event grouping rather than a workout family; whether
+scaling is user-entered; and how definitions interact with the
+structured-routine requirement.
+
+**Status:** data-model decision settled 2026-12-26 (ADR-027, option A);
+remaining grouping/scaling questions under discussion. No code yet. Gates
+cleared: implementation hold lifted 2026-12-26, build 1.0 (14) device-tested
+2026-12-26, two-track plan steps 1/2/7 shipped. Prerequisite for plan step 3;
+step 9 depends on it.
 
 ### Global HIIT workout library + HIIT of the Day (under discussion, 2026-12-25)
 

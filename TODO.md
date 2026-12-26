@@ -575,11 +575,13 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       TestFlight build 1.0 (10); on-device test pending. iOS notifications
       deferred. See FEATURE-REQUESTS.md → "Phase changes wait for the start of
       the training week".
-- [ ] Benchmark workout taxonomy / workout-definition foundation (Girls /
-      Heroes / Open-style named families, canonical workout definitions) —
-      user-flagged come-back-to item; under discussion, see FEATURE-REQUESTS.md
-      → HIIT / Conditioning → "Benchmark workout taxonomy". Prerequisite for
-      two-track plan steps 3 and 9.
+- [ ] Benchmark workout taxonomy / workout-definition foundation — **data
+      model settled 2026-12-26 (ADR-027, option A): new global owner-curated
+      `BenchmarkWorkout` table; templates reference `benchmark_workout_id` and
+      results bind to it.** Remaining: Alembic revision + SQLite guard, schemas
+      and read/admin endpoints, family/grouping shape, scaling entry. See
+      FEATURE-REQUESTS.md → HIIT / Conditioning → "Benchmark workout
+      taxonomy". Prerequisite for two-track plan steps 3 and 9.
 - [ ] Global HIIT workout library + "HIIT of the Day" rotation (under
       discussion; see FEATURE-REQUESTS.md → "HIIT / Conditioning"). Sequenced
       after the questionnaire / UI-bug / clone / image-upload cleanup.
