@@ -222,11 +222,13 @@ glance. Add widgets below." — an existing surface for a one-line explanation.
 
 **Open questions:** explainer as a new Quick Setup section vs rewording the
 existing `coach` / `foundation` prefaces vs a separate help/About screen
-reachable from Settings; whether the user's chosen track is stored (new setting
-or derived from templates); whether this replaces or accompanies the proposed
-`training_style` question; how to keep it short (ADR-019 cut the survey to
+reachable from Settings; how to keep it short (ADR-019 cut the survey to
 behavior-changing questions); what to say about HIIT strength days and the
 benchmark-retest model; and how to make it revisitable after Quick Setup.
+**Closed 2026-12-26 (ADR-026):** the track is stored at template level in
+`WorkoutTemplate.type` + `hiit_format`, with a user-level `training_style`
+`AppSetting` accompanying `coach_progression`. No new question in Quick Setup
+(settled option A).
 
 **Settled (user, 2026-12-26, option A):** no new question — a short "How Askeo
 progresses your training" intro section in Quick Setup (two-track explanation,
@@ -404,7 +406,9 @@ prescriptions, different prescriptions (density/reps/bell-weight jumps), or a
 separate progression track; whether the phase clock/tile/prompt should be
 hidden for such users or shown with different wording; whether this is decided
 per user (Quick Setup question / setting), per exercise (auto tag), or per
-template; how to avoid a "half-on" state where the phase advances but no
+template — **closed 2026-12-26 (ADR-026): decided per template via
+`WorkoutTemplate.type`, with a user-level `training_style` setting for surfaces
+that have no template**; how to avoid a "half-on" state where the phase advances but no
 prescriptions are shown; and how this interacts with the planned global HIIT
 library / HIIT of the Day and the `amrap_result` (set-log-free) path.
 New: does Free Style log anything (set logs, `amrap_result`, or nothing), does

@@ -131,9 +131,12 @@ smoke) → next step. Ship a TestFlight build at the end of each deployable step
 
 ## Open questions / deferred
 
-- Exact storage for the track (step 1) and whether `training_style` replaces or
-  accompanies `coach_progression`. **BLOCKING: settle this before step 1 code;
-  do not guess.**
+- **Settled 2026-12-26 (ADR-026, option A, user "go with A"):** exact storage
+  for the track is `WorkoutTemplate.type` + `hiit_format` at template level and
+  a user-level `training_style` `AppSetting` (`strength` | `hiit` | `mixed`,
+  default `strength`) that **accompanies** `coach_progression`. No new column,
+  Alembic revision, SQLite guard, or backfill. `active_rest` resolves to no
+  progression track.
 - How to classify ballistic vs grind kettlebell exercises (name pattern vs
   persisted tag) for an optional per-exercise applicability tag.
 - What HIIT sessions contribute to Load Meter / volume / week eligibility.

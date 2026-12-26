@@ -687,6 +687,60 @@ OFF still shows the status (phases are manual but visible).
 
 ---
 
+## ADR-026 — Progression track is the template's `type` plus a user-level `training_style` setting
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, two-track, data-model, onboarding]
+
+**Context:** The two-track design splits training into `type="strength"`
+templates (block periodization: Foundation -> Hypertrophy -> Strength A/B/Peak
+-> Deload, weight/reps prescriptions, phases) and `type="hiit"` templates (HIIT
+progression: benchmark retest / score over time, no phase vocabulary). The user
+restated the product intent: the app is a progression tool; progression and
+tracking differ by workout style; the app tells the user how this works;
+traditional bodybuilding work uses Strength templates and the five-phase model,
+HIIT work uses HIIT templates so it can be progressed properly, and both are
+allowed; building HIIT-style work inside a Strength template produces a
+progression path over time that makes no sense. Step 1 of
+`docs/two-track-progression-plan.md` needs an explicit track concept, and its
+open question was whether to reuse `WorkoutTemplate.type` + `hiit_format` or add
+a `progression_track` column (Alembic + SQLite guard). The user chose option A.
+
+**Options:** A) reuse `type`/`hiit_format` for the template track plus a
+`training_style` AppSetting; B) add a `progression_track` column on
+`WorkoutTemplate` plus `training_style`; C) add the column and make it
+authoritative over `type`, backfilled from `type`.
+
+**Decision:**
+1. The template-level track is `WorkoutTemplate.type` (`strength` | `hiit` |
+   `active_rest`), with `hiit_format` naming the HIIT sub-format. No new column,
+   no Alembic revision, no SQLite guard, no backfill; existing rows already
+   carry the correct value.
+2. A user-level `training_style` AppSetting (`strength` | `hiit` | `mixed`,
+   default `strength`) is the server-authoritative summary for surfaces with no
+   template in view (Home, Settings, Quick Setup). It **accompanies**
+   `coach_progression` rather than replacing it: `coach_progression` still gates
+   whether the phase prompt is offered; `training_style` gates whether phase
+   vocabulary appears at all.
+3. `active_rest` resolves to no progression track (no prescriptions, no phase
+   clock contribution) until a dedicated behavior is designed.
+4. The split is by template, not by equipment or exercise. Kettlebell and
+   HIIT-style exercises remain available in any template; the guardrail is the
+   onboarding explainer (plan step 7) and the user's template choice, not a
+   restricted picker.
+
+**Consequence:** Step 2 derives one flag from these two layers and gates
+`phase_status`, `check_advancement`, `volume_stats`, `compute_load`,
+session-targets, calculate, `end_session` anchoring and the frontend surfaces.
+HIIT sessions no longer anchor the phase clock or trigger the prompt; mixed
+users see strength-phase information only in strength contexts. No second
+writer can drift from `type`, and no production data migration is needed. The
+"HIIT work inside a strength template" case is addressed by explanation, not
+validation — a warning or template validation remains a separate decision.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -699,3 +753,4 @@ OFF still shows the status (phases are manual but visible).
 - 2026-12-26 — Added ADR-021 (phase weeks derived from elapsed calendar weeks since phase start) and ADR-022 (user-controlled phase transition prompt at the week threshold)
 - 2026-12-26 — Added ADR-023 (configurable workout-week start day in Settings + Quick Setup) and ADR-024 (anchor at first completed workout; in-app last-week prompt, notifications deferred)
 - 2026-12-26 — Added ADR-025 (Home phase-status tile, read-only endpoint and date semantics)
+- 2026-12-26 — Added ADR-026 (progression track = `WorkoutTemplate.type` + `hiit_format`, user-level `training_style` AppSetting; option A)
