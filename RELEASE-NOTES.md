@@ -9,6 +9,8 @@ Testers: check this before testing a new build to see what changed.
 
 ## Build 1.0 (6) — 2026-12-26 (TestFlight)
 Elapsed calendar weeks + user-controlled phase transition (ADR-021, ADR-022).
+`Askeo-1.0-6.xcarchive`, `index-DIa9NlPQ.js`; external group
+`IN_BETA_TESTING`, beta review approved.
 
 ### Progression (ADR-021)
 - `weeks_in_phase(start_date)` derives the phase week from elapsed calendar

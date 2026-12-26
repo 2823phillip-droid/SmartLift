@@ -67,6 +67,13 @@ Each entry records what a build did, so we know what each one contains without d
   done/skipped.
 - **Verified:** 130 backend tests pass, 11 frontend unit tests pass,
   `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+- **Minified:** YES (911.98 kB, `index-DIa9NlPQ.js`, synced to iOS public path).
+- **Deploy:** `9f7b084` + `6e72da4` (deploy version-info), `/api/version` =
+  `9f7b084`, CI green on both, `/healthz` 200.
+- **Release:** `Askeo-1.0-6.xcarchive`, `CFBundleVersion=6`,
+  `-exportArchive` -> `Upload succeeded`. ASC build
+  `f97d3660-c9fd-43c9-b251-6d929091da96`, added to Askeo External, beta review
+  submission `APPROVED`, `externalBuildState=IN_BETA_TESTING`.
 
 ### Build `D-NQtIJH` — 2026-12-25 (Quick Setup + Foundation effort gate)
 - **Minified:** YES (910.64 kB, `index-D-NQtIJH.js`, synced to iOS public path)
