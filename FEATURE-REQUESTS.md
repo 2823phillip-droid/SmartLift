@@ -525,10 +525,11 @@ the benchmark-retest model in plan step 3, while Seasons carry a cadence that a
 plain grouping label does not express. Exact representation in
 `BenchmarkWorkout` is open: Places and Names behave like workout families,
 Seasons is time-bound, so a single `family` enum is probably insufficient.
-Whether "the bible" is a readable source (file/URL/reference) that canonical
-definitions and groupings can be derived from is not yet established, and it
-has not been settled whether a Season is a tag on workouts or a container of
-quarterly benchmark workouts.
+**Closed 2026-12-26 (user):** "the bible" is simply the source of the **naming
+standard** for all workouts in the user's HIIT structure. It is the user's
+curation reference, not a machine-readable dataset for the agent to ingest,
+parse or seed from; no import path is implied. Season representation was later
+settled by ADR-028 (cadence label, not a container).
 
 **Settled 2026-12-26 (ADR-028, option A):** `group_type` (`place` | `name` |
 `season`) plus nullable `season_label` / `event_label` and `quarter` on
@@ -544,16 +545,17 @@ logging a result, which stores `scaling` alongside score/date/
 option, so scaled and Rx results never silently compete. Scaling is
 user-selected from curated options, not free text.
 
-**Open questions:** what "the bible" refers to as a data source; and how
-definitions interact with the structured-routine requirement. Neither blocks
-the schema.
+**Open questions:** how definitions interact with the structured-routine
+requirement (plan step 5). Does not block the schema. "The bible" is closed
+above: the user's naming-standard source, not an importable dataset.
 
-**Status:** data model settled 2026-12-26 (ADR-027 option A, ADR-028 option
-A, ADR-029 option A). Only the "bible" as a curation source and the
-structured-routine interaction remain under discussion; neither blocks the
-schema. No code yet. Gates cleared: implementation hold lifted 2026-12-26,
-build 1.0 (14) device-tested 2026-12-26, two-track plan steps 1/2/7 shipped.
-Prerequisite for plan step 3; step 9 depends on it.
+**Status:** data model and naming source settled 2026-12-26 (ADR-027 option A,
+ADR-028 option A, ADR-029 option A; "the bible" is the user's naming-standard
+source). Only the structured-routine interaction (plan step 5) remains under
+discussion and does not block the schema. No code yet. Gates cleared:
+implementation hold lifted 2026-12-26, build 1.0 (14) device-tested
+2026-12-26, two-track plan steps 1/2/7 shipped. Prerequisite for plan step 3;
+step 9 depends on it.
 
 ### Season social board / cross-user competition (under discussion, 2026-12-26)
 

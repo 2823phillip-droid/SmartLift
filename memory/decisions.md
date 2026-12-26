@@ -858,9 +858,11 @@ for now. The user chose A.
 
 **Consequence:** one table with grouping, standards and scaling columns; one
 Alembic revision plus the SQLite guard; Pydantic schemas and read/admin
-endpoints; and a result-side `scaling` field. The "bible" as a curation source
-and how definitions interact with the structured-routine requirement (step 5)
-remain open but do not block this schema.
+endpoints; and a result-side `scaling` field. The user later clarified that
+"the bible" is only their naming-standard source for HIIT workouts — a
+curation reference, not a dataset to ingest — so no import path is implied.
+Only the structured-routine interaction (step 5) remains open and does not
+block this schema.
 
 ---
 
