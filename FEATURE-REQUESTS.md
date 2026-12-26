@@ -517,11 +517,18 @@ so retests are comparable; per-user templates stay untouched. ADR-026's
 owner-curated library will be built off "the bible", organized as
 **Places / Names / Seasons**. This supersedes the earlier flat Girls/Heroes/Open
 framing and answers the grouping question with a custom three-way taxonomy
-rather than the options offered. Exact representation in `BenchmarkWorkout` is
-open: Places and Names behave like workout families, Seasons is a time-bound
-grouping (like The Open), so a single `family` enum is probably insufficient.
+rather than the options offered. **Intent refinement:** this copies CrossFit's
+intent — Places and Names are *repeatable HIIT workouts* whose fixed form makes
+progress measurable (retest), and Seasons are *quarterly benchmarks* (a
+time-bound testing block), not just another named family. So Places/Names feed
+the benchmark-retest model in plan step 3, while Seasons carry a cadence that a
+plain grouping label does not express. Exact representation in
+`BenchmarkWorkout` is open: Places and Names behave like workout families,
+Seasons is time-bound, so a single `family` enum is probably insufficient.
 Whether "the bible" is a readable source (file/URL/reference) that canonical
-definitions and groupings can be derived from is not yet established.
+definitions and groupings can be derived from is not yet established, and it
+has not been settled whether a Season is a tag on workouts or a container of
+quarterly benchmark workouts.
 
 **Open questions:** the exact grouping shape (Places / Names / Seasons and how
 Seasons differs from a family); what "the bible" refers to as a data source;
