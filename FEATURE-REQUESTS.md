@@ -81,6 +81,42 @@ Testing mode is also capped at 100 test users for the project's lifetime.
 `meal-prep-organizer/FEATURE-REQUESTS.md` ("Google Cloud console access for
 Hermes") with its `TODO.md` pointer; this entry mirrors it for Askeo Fitness.
 
+## Onboarding / First impression
+
+### Survey entry point and first-login gate (under discussion, 2026-12-25)
+
+**Problem (user):** the questionnaire appears "random and annoying" on first
+setup (observed on Natalie's app). First impression matters. Either force it
+once on first login, or add a "Take Survey" button in Profile plus a login
+pop-up telling the user to complete it there.
+
+**Live behavior (verified 2026-12-25):**
+- `App.tsx:176` shows the questionnaire when `GET /api/profile/fitness` returns
+  `{}` AND `localStorage["askeo_questionnaire_done"]` is unset.
+- The flag is set only in `App.tsx` `onComplete` after successful completion.
+  `QuestionnaireScreen` `onBack` goes to home without setting it, so backing
+  out re-triggers on the next open (BUGS.md Natalie #2).
+- `CustomWorkoutBuilderScreen.tsx:366` **removes** the flag on a successful
+  workout save — an unrelated action re-arms the questionnaire. This is the
+  "random" part beyond the re-trigger bug.
+- `GET /api/profile/fitness` returns `user.fitness_profile or {}`; the
+  questionnaire writes that same server-side profile, so the server already
+  has a durable completion signal. The gate currently ignores it in favor of
+  localStorage.
+- `viewToTab.questionnaire = null` and `profile = null` (full-screen views, no
+  tab bar). `ProfileScreen` is reachable from Settings and has an editable
+  goals section; it is the natural home for a "Take Survey" control.
+- Related active bugs: BUGS.md Natalie #1 ("switch from linear to linear"
+  banner on empty account) and #3 (kilograms not clickable in Units).
+
+**Open questions:** force-once vs profile-button + login nudge; whether the
+login pop-up appears once or on every login until completed; whether the survey
+is skippable; whether retakes are allowed; whether the nudge is a themed
+in-app banner rather than a native `window.alert`.
+
+**Status:** under discussion, 2026-12-25. Step 1 of the ordered plan; no code
+until the entry model is chosen.
+
 ## Progression
 
 ### Phase Recommendation Banner (User-Controlled Mode)

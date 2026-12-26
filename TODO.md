@@ -543,6 +543,9 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [ ] Global HIIT workout library + "HIIT of the Day" rotation (under
       discussion; see FEATURE-REQUESTS.md → "HIIT / Conditioning"). Sequenced
       after the questionnaire / UI-bug / clone / image-upload cleanup.
+- [ ] Onboarding survey entry point: "Take Survey" in Profile and/or a
+      first-login gate (under discussion; see FEATURE-REQUESTS.md →
+      "Onboarding / First impression"). Step 1 of the ordered plan.
 - [ ] Web interface (workout builder, progression view, exercise library, routine management)
 - [ ] Apple Watch companion (quick logging, rest timer, current set)
 - [ ] Custom videos for missing exercises (see GIF/Video Creation section)
