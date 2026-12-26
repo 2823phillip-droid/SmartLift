@@ -57,8 +57,11 @@ Each entry records what a build did, so we know what each one contains without d
 
 ## Build Log
 
-### Build `CfUVpli9` — 2026-12-25 (Quick Setup + Foundation effort gate)
-- **Minified:** YES (910.64 kB, `index-CfUVpli9.js`)
+### Build `D-NQtIJH` — 2026-12-25 (Quick Setup + Foundation effort gate)
+- **Minified:** YES (910.64 kB, `index-D-NQtIJH.js`, synced to iOS public path)
+- **Backend:** deployed `78009d1`; `/api/version` reports that commit
+- **ASC build:** `e76ee626-97d1-4691-bac0-cee01df718d5` (external group,
+  `IN_BETA_TESTING`, `betaReviewState=APPROVED`)
 - **What changed:**
   - ADR-019: 4-question Quick Setup (units, coach progression, gym/equipment
     preset, informative Foundation choice), forced once via server-side

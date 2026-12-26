@@ -9,7 +9,10 @@ Testers: check this before testing a new build to see what changed.
 
 ## Build 1.0 (5) — 2026-12-25 (TestFlight)
 First-run Quick Setup and the Foundation effort gate (ADR-019, ADR-020).
-Frontend bundle `index-CfUVpli9.js`.
+Frontend bundle `index-D-NQtIJH.js`; backend deployed at `78009d1`
+(version-info commit `46ff6cd`); ASC build
+`e76ee626-97d1-4691-bac0-cee01df718d5`, added to the external TestFlight group
+and submitted to beta review (`IN_BETA_TESTING`, `betaReviewState=APPROVED`).
 
 ### Onboarding (ADR-019)
 - Replaced the 22-question questionnaire with a 4-question Quick Setup:

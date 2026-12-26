@@ -12,7 +12,7 @@ Cleaning up the UI and onboarding first impression, then building new features
 2026-12-25: 4-question Quick Setup + server-side gate (ADR-019), Foundation
 effort ≤7 gate (ADR-020), and the three Natalie first-impression bugs. Awaiting
 the user's on-device test; adjust afterwards if needed. Bundle
-`index-CfUVpli9.js`, TestFlight build 1.0 (5).
+`index-D-NQtIJH.js`, TestFlight build 1.0 (5) `IN_BETA_TESTING`.
 
 ## Completed (2026-12-25, step 1 of the ordered plan)
 - **ADR-019 Quick Setup:** 22-question questionnaire replaced by 4 questions
@@ -29,7 +29,9 @@ the user's on-device test; adjust afterwards if needed. Bundle
 - **Tests:** `backend/tests/test_foundation_effort_gate.py` (8 tests) and
   `frontend/tests/quick-setup-contract.test.mjs` wired into `test:units`.
 - **Verification:** 121 backend tests pass, 7 frontend unit tests pass,
-  `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+  `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green
+  (`/healthz` 200, smoke 401), `/api/version` = `78009d1`, archive upload and
+  ASC beta review green, tree clean, local == origin/master.
 
 ## Completed (2026-12-24)
 - Four independent reviews (progression engine, FastAPI layer, frontend, engineering posture) written up in `CODE-REVIEW.md` with an ordered 6-item fix plan and per-batch verification notes.
@@ -53,6 +55,9 @@ the user's on-device test; adjust afterwards if needed. Bundle
 - Step 2: UI bug sweep (remaining `BUGS.md` items).
 - Step 3: create & clone workout; step 4: exercise image upload (incl. the
   5MB/HEIC issue and volume-vs-Tigris decision); step 5: HIIT of the Day.
+- **TestFlight (current):** build 1.0 (5), ASC
+  `e76ee626-97d1-4691-bac0-cee01df718d5`, external group `IN_BETA_TESTING`,
+  `betaReviewState=APPROVED`; archive `Askeo-1.0-5.xcarchive`.
 - Fly secrets are backfilled into LastPass (`Askeo/Fly ... Secrets`) with a names-only inventory in `SECRETS-INVENTORY.md`. Admin ASC key `X4CVUC5G52` is the only active key; retired Developer key `B9HJ58PBRZ` revoked. `trading-bot/.env` purged from local history and the Alpaca paper key regenerated, stored in LastPass `Alpaca/Alpaca API key`, and verified HTTP 200.
 - **TestFlight:** build 1.0 (4) uploaded and `IN_BETA_TESTING` for internal and external groups; user confirmed good on device. Durable headless path now in place: Admin ASC API key `X4CVUC5G52` (Issuer `5f1aef38-a400-40a9-9e00-9e8991468e33`), `.p8` in `~/.appstoreconnect/private_keys/`, identifiers + attachment in LastPass note `Askeo/App Store Connect Hermes API`, automation in `scripts/upload-testflight.sh`.
 - Address any bugs found in device testing.
