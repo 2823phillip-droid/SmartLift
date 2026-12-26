@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test:units": "tsc --ignoreConfig --target es2022 --module esnext --moduleResolution bundler --outDir .units-test-build src/utils/units.ts && node --test tests/units-contract.test.mjs tests/quick-setup-contract.test.mjs tests/phase-prompt-contract.test.mjs tests/volume-tile-contract.test.mjs tests/post-workout-notes-contract.test.mjs tests/week-boundary-contract.test.mjs tests/phase-status-contract.test.mjs",
+    "test:units": "tsc --ignoreConfig --target es2022 --module esnext --moduleResolution bundler --outDir .units-test-build src/utils/units.ts && node --test tests/units-contract.test.mjs tests/quick-setup-contract.test.mjs tests/phase-prompt-contract.test.mjs tests/volume-tile-contract.test.mjs tests/post-workout-notes-contract.test.mjs tests/week-boundary-contract.test.mjs tests/phase-status-contract.test.mjs tests/two-track-contract.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

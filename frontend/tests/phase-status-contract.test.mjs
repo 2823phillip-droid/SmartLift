@@ -23,7 +23,10 @@ test("phase status has a typed read-only API helper", () => {
 
 test("Home phase tile calls the helper and shows phase, week and a date", () => {
   assert.match(home, /withRetry\(\(\) => api\.getPhaseStatus\(\)/);
-  assert.match(home, /setPhaseStatus\(phase \?\? null\)/);
+  assert.match(home, /withRetry\(\(\) => api\.getProgressionTrack\(\)/);
+  // ADR-026: the server decides whether phase vocabulary belongs on Home.
+  assert.match(home, /setPhaseStatus\(track && track\.progression_enabled === false \? null : \(phase \?\? null\)\)/);
+  assert.match(home, /phaseStatus\.progression_enabled !== false/);
   assert.match(home, /Current Phase/);
   assert.match(home, /Week \{phaseStatus\.week_number\} of \{phaseStatus\.min_weeks\}/);
   assert.match(home, /phaseStatus\.earliest_transition/);

@@ -48,6 +48,15 @@ export const EQUIPMENT_PRESETS: Record<string, string[]> = {
 
 export const questionnaireSections: Section[] = [
   {
+    // ADR-026 / plan step 7 (settled option A): explain the two tracks without
+    // adding a behavior-changing question. QuestionnaireScreen renders a
+    // zero-question section as its own intro page.
+    id: "how_progression_works",
+    title: "How Askeo Progresses Your Training",
+    preface: "Askeo is a progression tool, not just a workout logger — so the way we progress and track you depends on the kind of workout you build. Traditional bodybuilding-style workouts belong in Strength templates: they use the five-phase model (Foundation, Hypertrophy, Strength A/B/Peak, Deload) with weight and rep targets that move over time. HIIT or CrossFit-style workouts belong in HIIT templates: those are structured routines with fixed exercises, loads, reps and rounds, so we can compare a retest against your last attempt and show real progress. You can do both — the split is by template, not by exercise. Building HIIT-style work inside a Strength template gives it phase prescriptions that won't make sense over time, so pick the template that matches the workout. Revisit this any time under Settings → How progression works.",
+    questions: [],
+  },
+  {
     id: "units",
     title: "Your Units",
     preface: "How should we show weight and distance? You can change this any time in Settings.",
@@ -67,7 +76,7 @@ export const questionnaireSections: Section[] = [
   {
     id: "coach",
     title: "Your Coach",
-    preface: "The coach can move you through training phases automatically as your training history builds.",
+    preface: "On Strength templates the coach can move you through the five training phases automatically as your history builds. HIIT templates use benchmark retests instead — no phases.",
     questions: [
       {
         key: "coach_progression",
@@ -133,7 +142,7 @@ export const questionnaireSections: Section[] = [
   {
     id: "foundation",
     title: "Where to Start",
-    preface: "One last choice about how you begin.",
+    preface: "One last choice about where your Strength-template training begins. This doesn't affect HIIT templates.",
     questions: [
       {
         key: "start_foundation",

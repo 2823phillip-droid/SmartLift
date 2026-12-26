@@ -29,17 +29,24 @@ function getAllQuestions(): { section: Section; question: Question }[] {
 type QuestionPage = { section: Section; pageKey: string | number; questions: { section: Section; question: Question }[] };
 
 function getPages(): QuestionPage[] {
-  const all = getAllQuestions();
   const pages: QuestionPage[] = [];
-  let currentPage: QuestionPage | null = null;
 
-  for (const item of all) {
-    const pageKey = item.question.page ?? item.question.key;
-    if (!currentPage || currentPage.section.id !== item.section.id || currentPage.pageKey !== pageKey) {
-      currentPage = { section: item.section, questions: [], pageKey };
-      pages.push(currentPage);
+  // ADR-026 / plan step 7: a section with no questions is an explanatory
+  // intro page (e.g. "How Askeo Progresses Your Training"), in section order.
+  for (const section of questionnaireSections) {
+    if (section.questions.length === 0) {
+      pages.push({ section, questions: [], pageKey: section.id });
+      continue;
     }
-    currentPage.questions.push(item);
+    let currentPage: QuestionPage | null = null;
+    for (const question of section.questions) {
+      const pageKey = question.page ?? question.key;
+      if (!currentPage || currentPage.pageKey !== pageKey) {
+        currentPage = { section, questions: [], pageKey };
+        pages.push(currentPage);
+      }
+      currentPage.questions.push({ section, question });
+    }
   }
 
   return pages;

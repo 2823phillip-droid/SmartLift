@@ -237,8 +237,9 @@ structured HIIT routines, benchmark retests vs Strength phases), reworded
 in Settings so it stays revisitable. No code until the implementation hold is
 lifted.
 
-**Status:** design settled 2026-12-26, not implemented; implementation hold
-lifted 2026-12-26 (plan step 7). On-device test in progress on build 1.0 (13).
+**Status:** implemented 2026-12-26 (plan step 7, ADR-026 option A) — Quick
+Setup intro section with no new question, reworded prefaces, Settings "How
+progression works" entry. On-device test in progress on build 1.0 (13).
 
 ## Progression
 

@@ -210,10 +210,12 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
       withRetry(() => api.getStreak(), { retries: 3, baseDelayMs: 500 }),
       withRetry(() => api.getCoachState(), { retries: 3, baseDelayMs: 500 }),
       withRetry(() => api.getPhaseRecommendation(), { retries: 3, baseDelayMs: 500 }),
-    ]).then(([volume, phase, s, coach, rec]) => {
+      withRetry(() => api.getProgressionTrack(), { retries: 3, baseDelayMs: 500 }),
+    ]).then(([volume, phase, s, coach, rec, track]) => {
       if (cancelled) return;
       setVolumeStats(volume ?? null);
-      setPhaseStatus(phase ?? null);
+      // ADR-026: the server decides whether phase vocabulary belongs here.
+      setPhaseStatus(track && track.progression_enabled === false ? null : (phase ?? null));
       setStreak((s as any)?.streak ?? null);
       setLoadPct((coach as any)?.coach_load_pct ?? null);
       setDeloadMode((coach as any)?.coach_deload_mode ?? null);
@@ -308,7 +310,7 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
       </div>
 
       {/* Current phase status — read-only, from /progression/phase-status */}
-      {phaseStatus && (
+      {phaseStatus && phaseStatus.progression_enabled !== false && (
         <div className="rounded-2xl border border-indigo-800/60 bg-indigo-950/30 p-4">
           <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400 mb-2">Current Phase</div>
           <div className="flex items-center justify-between gap-2">

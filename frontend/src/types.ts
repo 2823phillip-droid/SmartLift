@@ -277,6 +277,16 @@ export interface PhaseStatus {
   pending_phase_change: boolean;
   phase_change_effective: string | null;
   earliest_transition: string | null;
+  /** ADR-026: server-authoritative flag; hiit-only users see no phase tile. */
+  training_style: string;
+  progression_enabled: boolean;
+}
+
+/** GET /api/progression/track — ADR-026 two-track flag (read-only). */
+export interface ProgressionTrack {
+  training_style: string;
+  progression_enabled: boolean;
+  template_track: string | null;
 }
 
 /** GET /api/stats/volume — Monday-start calendar weeks, canonical lbs·reps. */

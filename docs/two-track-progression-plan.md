@@ -1,6 +1,7 @@
 # Two-track progression implementation plan
 
-Status: design settled 2026-12-26; **not implemented**. Doc checkpoint for a
+Status: design settled 2026-12-26; **steps 1, 2 and 7 implemented
+2026-12-26 (ADR-026 option A), steps 3-6/8/9 unbuilt**. Doc checkpoint for a
 fresh session. See also `FEATURE-REQUESTS.md` → "Modality-aware progression /
 kettlebell users", "Onboarding explainer for the two tracks", "Global HIIT
 workout library + HIIT of the Day", and `memory/decisions.md` ADR-019..025.
@@ -69,6 +70,23 @@ workouts are explicitly out of scope. Onboarding must explain this.
   `question.preface` and option `description`. ADR-019: forced-once,
   server-side `survey_state`, skippable, only behavior-changing questions;
   "Take Survey" hidden once done (build 1.0 (6)).
+
+## Implemented (2026-12-26)
+
+- **Step 1 (ADR-026 option A):** `backend/track.py` derives the template track
+  from `WorkoutTemplate.type` and the user style from the `training_style`
+  `AppSetting`; `GET /api/progression/track` returns the server-authoritative
+  `progression_enabled` flag; `ExerciseEntryOut` now forwards
+  `equipment`/`category`; no new column, Alembic revision, SQLite guard or
+  backfill.
+- **Step 2:** `phase-status`, `check_advancement`, `end_session` anchoring,
+  `_do_session_targets` and `calculate_progression` gate on one derived flag;
+  HIIT sessions no longer anchor the phase clock or trigger the prompt; the
+  Home phase tile is gated. `volume_stats`/`compute_load` stay global pending
+  the open question on what HIIT contributes to Load/volume.
+- **Step 7 (settled option A):** Quick Setup "How Askeo Progresses Your
+  Training" intro section with zero questions, reworded `coach`/`foundation`
+  prefaces, and a revisitable "How progression works" entry in Settings.
 
 ## Implementation steps
 

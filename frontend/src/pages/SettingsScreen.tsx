@@ -483,6 +483,20 @@ export default function SettingsScreen({ onBack, onOpenDebug }: { onBack: () => 
         )}
       </div>
 
+      {/* How progression works — ADR-026 / plan step 7, revisitable explainer */}
+      <details className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 group">
+        <summary className="cursor-pointer font-semibold text-sm text-slate-200 list-none flex items-center justify-between">
+          How progression works
+          <span className="text-xs text-indigo-400 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div className="mt-3 space-y-2 text-xs text-slate-400 leading-relaxed">
+          <p>Askeo is a progression tool, not just a workout logger. How we progress and track you depends on the template you build.</p>
+          <p><span className="text-indigo-300 font-medium">Strength templates</span> are for traditional bodybuilding-style workouts. They use the five-phase model — Foundation, Hypertrophy, Strength A/B/Peak, Deload — with weight and rep targets that move over time.</p>
+          <p><span className="text-indigo-300 font-medium">HIIT templates</span> are structured routines with fixed exercises, loads, reps and rounds. We compare a retest against your last attempt so progress is measurable. No phases, no +5 lb advice.</p>
+          <p>You can do both. The split is by template, not by exercise: kettlebell and HIIT-style exercises are available anywhere, but building HIIT-style work inside a Strength template gives it phase prescriptions that won't make sense over time. Pick the template that matches the workout.</p>
+        </div>
+      </details>
+
       {/* Version Check */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
         <div className="flex items-center justify-between">

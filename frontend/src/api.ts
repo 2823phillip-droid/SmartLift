@@ -249,12 +249,12 @@ export async function ensureApiBase(): Promise<void> {
 // a second, divergent copy of the backend contract.
 import type {
   ExerciseEntry, ProgressionTransition, SessionHistory, SessionTarget,
-  SetLog, SetLogUpdate, WorkoutTemplate, VolumeStats, PhaseStatus,
+  SetLog, SetLogUpdate, WorkoutTemplate, VolumeStats, PhaseStatus, ProgressionTrack,
 } from "./types";
 export type {
   Context, ExerciseEntry, ExerciseNameProgressResponse, ExerciseLibraryItem,
   ProgressionTransition, Session, SessionHistory, SessionTarget, SetLog,
-  SetLogUpdate, WorkoutTemplate, VolumeStats, PhaseStatus,
+  SetLogUpdate, WorkoutTemplate, VolumeStats, PhaseStatus, ProgressionTrack,
 } from "./types";
 
 /** Frontend view of a template as returned by the template endpoints. */
@@ -508,6 +508,8 @@ export const api = {
   logout: () => request("/auth/logout", { method: "POST" }),
   getBlockState: () => request("/api/progression/block-state"),
   getPhaseStatus: () => request<PhaseStatus>("/progression/phase-status"),
+  getProgressionTrack: (templateId?: number) =>
+    request<ProgressionTrack>(`/progression/track${templateId ? `?template_id=${templateId}` : ""}`),
   patchBlockState: (data: any) =>
     request("/api/progression/block-state/advance", {
       method: "PATCH",

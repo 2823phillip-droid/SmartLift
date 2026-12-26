@@ -20,9 +20,13 @@ week-boundary phase changes (ADR-023/024); **1.0 (11)** Home phase-status tile
 full account reset to test end-to-end). **Two-track progression design settled 2026-12-26, not implemented**; plan in
 `docs/two-track-progression-plan.md`. **Implementation hold lifted 2026-12-26**
 by the user: step 1 is authorized and takes priority over the ordered plan
-(steps 2-5) and the pending device test. The step-1 storage decision (reuse
-`WorkoutTemplate.type` + `hiit_format` vs a new `progression_track` column) is
-open and must be settled before code.
+(steps 2-5) and the pending device test. The step-1 storage decision was settled 2026-12-26 as **option A**
+(ADR-026): `WorkoutTemplate.type` + `hiit_format` is the template track and
+`training_style` is a user-level `AppSetting` accompanying
+`coach_progression`. **Steps 1, 2 and 7 of the two-track plan are implemented
+2026-12-26** (track resolution + read endpoint, strength-surface gating, and
+the onboarding explainer), pending deploy verification. Steps 3-6, 8, 9 remain
+unbuilt.
 
 ## Completed (2026-12-25, step 1 of the ordered plan)
 - **ADR-019 Quick Setup:** 22-question questionnaire replaced by 4 questions
@@ -57,6 +61,17 @@ open and must be settled before code.
 - **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
+- **Two-track steps 1/2/7 implemented (2026-12-26, ADR-026 option A):**
+  `backend/track.py` + 16 backend tests; `GET /api/progression/track`,
+  `training_style`/`progression_enabled` on phase-status, and
+  `equipment`/`category` on `ExerciseEntryOut`; `check_advancement`,
+  `end_session` anchoring, session-targets and calculate gated on the derived
+  flag; Home phase tile gated, Quick Setup "How Askeo Progresses Your
+  Training" intro section (no new question) and Settings "How progression
+  works" entry. 157 backend tests, 28 frontend tests, `tsc --noEmit` clean.
+  Steps 3-6, 8, 9 (HIIT benchmark model, strength-day format, structured
+  builder, HIIT history/graph, progression preferences, global HIIT library)
+  are unbuilt — do not test those workflows yet.
 - **Priority (user, 2026-12-26):** two-track plan step 1 over the original
   ordered plan (step 2 UI bug sweep, step 3 create & clone, step 4 exercise
   image upload, step 5 HIIT of the Day) and over the pending on-device test;

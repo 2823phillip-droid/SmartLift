@@ -532,8 +532,9 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 ## Future work (unbuilt)
 
 - **Two-track progression (design settled 2026-12-26, hold lifted 2026-12-26;
-  step 1 authorized and prioritized over the ordered plan):** ordered steps,
-  grounded inventory, and open questions in
+  step 1 authorized and prioritized over the ordered plan):** **steps 1, 2, 7
+  implemented 2026-12-26 (ADR-026 option A); steps 3-6/8/9 unbuilt.** Ordered
+  steps, grounded inventory, and deferred questions in
   `docs/two-track-progression-plan.md`. Steps 1-9 cover track foundation,
   surface gating, HIIT benchmark retesting, HIIT strength day, structured
   routines, HIIT history/graph, the onboarding explainer, user-determined

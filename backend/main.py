@@ -53,6 +53,10 @@ from models import (
 )
 from rules import SetRecord, evaluate_phase_effectiveness
 from effort import is_easy, is_hard, is_too_easy, effort_band
+from track import (
+    normalize_training_style, strength_progression_enabled, template_track,
+    track_for_session,
+)
 from services.generation import build_full_draft
 # Public OAuth client ID (not a secret). Override with GOOGLE_CLIENT_ID if the
 # Google Cloud project changes; token audience is checked against this value.
@@ -591,6 +595,8 @@ class ExerciseEntryOut(BaseModel):
     group_id: Optional[str] = None
     is_compound: Optional[bool] = None
     measurement_type: Optional[str] = None
+    equipment: Optional[str] = None
+    category: Optional[str] = None
 
     @field_validator("name", mode="before")
     @classmethod
@@ -1449,6 +1455,8 @@ def _template_out(tpl: WorkoutTemplate) -> WorkoutTemplateOut:
                 deload_override=getattr(e, "deload_override", None),
                 gif_url=_normalize_gif_url(getattr(getattr(e, "exercise_library", None), "gif_url", None)),
                 image_url=_normalize_gif_url(getattr(getattr(e, "exercise_library", None), "image_url", None)),
+                equipment=getattr(getattr(e, "exercise_library", None), "equipment", None),
+                category=getattr(getattr(e, "exercise_library", None), "category", None),
             )
             for e in exercises
         ],
@@ -1613,6 +1621,8 @@ def list_exercises(db: Session = Depends(get_db), current_user: User = Depends(g
             gif_url=_normalize_gif_url(getattr(getattr(e, "exercise_library", None), "gif_url", None)),
             image_url=_normalize_gif_url(getattr(getattr(e, "exercise_library", None), "image_url", None)),
             measurement_type=getattr(e.exercise_library, "measurement_type", None) if e.exercise_library else None,
+            equipment=getattr(e.exercise_library, "equipment", None) if e.exercise_library else None,
+            category=getattr(e.exercise_library, "category", None) if e.exercise_library else None,
         )
         for e in entries
     ]
@@ -1654,6 +1664,8 @@ def list_template_exercises(template_id: int, db: Session = Depends(get_db), cur
             gif_url=_normalize_gif_url(getattr(getattr(e, "exercise_library", None), "gif_url", None)),
             image_url=_normalize_gif_url(getattr(getattr(e, "exercise_library", None), "image_url", None)),
             measurement_type=measurement_map.get(e.exercise_library_id),
+            equipment=getattr(e.exercise_library, "equipment", None) if e.exercise_library else None,
+            category=getattr(e.exercise_library, "category", None) if e.exercise_library else None,
         )
         for e in entries
     ]
@@ -2086,8 +2098,10 @@ def end_session(session_id: int, db: Session = Depends(get_db), current_user: Us
     s.status = SessionStatus.completed
     # ADR-024: the phase clock starts with the first completed workout, not
     # with app open or Quick Setup. No-op once anchored (setting = "false").
-    anchor_phase_at_first_workout(db, current_user.id, s.ended_at)
-    apply_pending_phase_change(db, current_user.id)
+    # ADR-026 / plan step 2: only strength-track sessions touch the phase clock.
+    if _session_progression_enabled(db, current_user.id, s):
+        anchor_phase_at_first_workout(db, current_user.id, s.ended_at)
+        apply_pending_phase_change(db, current_user.id)
     db.commit()
     db.refresh(s)
     logger.info(json.dumps({
@@ -2597,12 +2611,49 @@ class PhaseStatusOut(ApiBaseModel):
     pending_phase_change: bool
     phase_change_effective: Optional[str] = None
     earliest_transition: Optional[str] = None
+    training_style: str = "strength"
+    progression_enabled: bool = True
+
+
+class ProgressionTrackOut(BaseModel):
+    """Server-authoritative track flag for surfaces without a template (ADR-026)."""
+    training_style: str
+    progression_enabled: bool
+    template_track: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+@app.get("/api/progression/track", response_model=ProgressionTrackOut)
+def progression_track(
+    template_id: Optional[int] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_dep),
+):
+    """Read-only. With template_id, the template's `type` decides the track."""
+    uid = current_user.id
+    style = _training_style(db, uid)
+    template = None
+    if template_id is not None:
+        template = db.query(WorkoutTemplate).filter(
+            WorkoutTemplate.id == template_id,
+            WorkoutTemplate.user_id == uid,
+        ).first()
+    track = template_track(template.type) if template is not None else None
+    return ProgressionTrackOut(
+        training_style=style,
+        progression_enabled=strength_progression_enabled(style, track),
+        template_track=track,
+    )
 
 
 @app.get("/api/progression/phase-status", response_model=PhaseStatusOut)
 def phase_status(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
     """Read-only phase status. Writes stay in get_block_state / advancement paths."""
     uid = current_user.id
+    style = _training_style(db, uid)
+    enabled = strength_progression_enabled(style)
     block_state = db.query(BlockState).filter(BlockState.user_id == uid).first()
     start_day = week_start_day(db, uid)
     anchored = _get_setting_value(db, uid, "phase_anchor_pending") != "true"
@@ -2617,7 +2668,7 @@ def phase_status(db: Session = Depends(get_db), current_user: User = Depends(get
         next_block = ADVANCEMENT_SEQUENCE[(idx + 1) % len(ADVANCEMENT_SEQUENCE)]
     except ValueError:
         next_block = "hypertrophy"
-    is_last_week = anchored and week_number >= min_weeks and pending_raw is None
+    is_last_week = enabled and anchored and week_number >= min_weeks and pending_raw is None
     earliest = None
     if block_state and anchored:
         start = week_start_for(block_state.start_date, start_day)
@@ -2640,6 +2691,8 @@ def phase_status(db: Session = Depends(get_db), current_user: User = Depends(get
         pending_phase_change=pending_raw is not None,
         phase_change_effective=effective,
         earliest_transition=earliest,
+        training_style=style,
+        progression_enabled=enabled,
     )
 
 
@@ -2807,6 +2860,14 @@ def calculate_progression(
     If block_mode is not provided, fetches from user's block_state.
     If history is not provided, uses exercise entry logs from DB.
     """
+    # ADR-026: a hiit-only style gets no weight/reps prescriptions.
+    if not _progression_enabled(db, current_user.id):
+        return ProgressionCalculateResponse(
+            rep_floor=0, rep_cap=0, increment=0, suggested_weight=0,
+            should_increase=False, block_mode="", block_phase="",
+            is_block_complete=False, next_reps=0, coaching_message="",
+        )
+
     # Get block state
     block_state = None
     block_mode = payload.block_mode
@@ -3074,6 +3135,27 @@ def _get_setting_value(db: Session, user_id: int, key: str) -> Optional[str]:
     return row[0] if row else None
 
 
+def _training_style(db: Session, user_id: int) -> str:
+    """User-level style (ADR-026); accompanies, does not replace, coach_progression."""
+    return normalize_training_style(_get_setting_value(db, user_id, "training_style"))
+
+
+def _progression_enabled(db: Session, user_id: int, template=None) -> bool:
+    """One server-authoritative flag for every strength surface (plan step 2)."""
+    track = template_track(template.type) if template is not None else None
+    return strength_progression_enabled(_training_style(db, user_id), track)
+
+
+def _session_progression_enabled(db: Session, user_id: int, session) -> bool:
+    """Resolve the track from the session's template, then derive the flag."""
+    template = None
+    if session is not None and getattr(session, "template_id", None) is not None:
+        template = db.query(WorkoutTemplate).filter(
+            WorkoutTemplate.id == session.template_id
+        ).first()
+    return _progression_enabled(db, user_id, template)
+
+
 def _set_setting_value(db: Session, user_id: int, key: str, value: str) -> None:
     row = db.query(AppSetting).filter(
         AppSetting.key == key, AppSetting.user_id == user_id
@@ -3266,6 +3348,20 @@ def check_advancement(
     notifications are involved (ADR-024).
     """
     from rules import compute_load
+
+    # ADR-026 / plan step 2: HIIT-only users get no phase prompt, and this
+    # read must not anchor the phase clock on their behalf.
+    if not _progression_enabled(db, current_user.id):
+        return AdvancementCheckResponse(
+            ready_to_advance=False,
+            current_block="foundation",
+            current_week=0,
+            weeks_in_block=0,
+            min_weeks=6,
+            load_pct=0,
+            load_threshold=60,
+            message="Strength-track progression is off for this training style.",
+        )
 
     ensure_phase_anchor(db, current_user.id)
     apply_pending_phase_change(db, current_user.id)
@@ -3692,7 +3788,11 @@ def _do_session_targets(payload: SessionTargetRequest, db: Session, current_user
     ).first()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
-    
+
+    # ADR-026 / plan step 2: no strength coaching on non-strength templates.
+    if not _session_progression_enabled(db, current_user.id, session):
+        return []
+
     # Get block state
     block_state = db.query(BlockState).filter(
         BlockState.user_id == current_user.id
