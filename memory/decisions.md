@@ -417,6 +417,81 @@ missing effort no longer down-weights a set by 7x.
 
 ---
 
+## ADR-019 — First-run Quick Setup replaces the 22-question questionnaire
+
+Status: accepted
+Date: 2026-12-25
+Tags: [onboarding, questionnaire, settings, progression]
+
+**Context:** The onboarding questionnaire appeared "random and annoying" on a
+new account (`App.tsx:176` gated on an empty `fitness_profile` plus a
+localStorage flag; the flag was never set on back-out and was removed by
+`CustomWorkoutBuilderScreen.tsx:366` on a workout save). A value audit showed
+only `units_preference` and `equipment_enabled` change behavior; the
+`normalize_questionnaire` → `generate_workout` → `/api/trainer/generate`
+pipeline has no frontend caller, and three answers are dropped by
+`FitnessProfileIn(extra="ignore")`. A 22-question first impression was buying
+two settings.
+
+**Options considered:**
+1. Force the survey once on first login (option A in the discussion)
+2. "Take Survey" in Profile + one-time login nudge
+3. "Take Survey" in Profile + nudge on every login until completed
+
+**Decision:** Option 1, refined: a short 4-question "Quick Setup" forced once
+on first login, gated by a durable server-side flag (`AppSetting`), skippable,
+with a "Take Survey" button in Profile for retakes. Questions: (1) units of
+measurement, (2) whether the coach progression system should auto-advance
+phases, (3) gym access + equipment types, (4) an **informative** Foundation
+phase choice explaining double progression with lower intensity to prepare the
+body. The `beginner` → Foundation / else → Hypertrophy inference becomes the
+user's explicit choice. Equipment answers map to the 18 singular
+`EQUIPMENT_CATEGORIES` keys via preset sets (full gym / home gym / bodyweight
+only); the current plural keys never selected most checkboxes. The broken
+`${getApiBase()}/api/progression/block-state` POST is fixed to
+`${getApiBase()}/progression/block-state`. Empty-account coach banner
+(BUGS.md #1) and kilograms-not-clickable (#3) are fixed in the same step.
+
+**Consequence:** The survey is a first-run shortcut into existing Settings,
+not data acquisition. No generation pipeline is wired up; dropped questions
+are removed rather than preserved. A server-side flag removes device-local
+randomness and survives reinstalls. See FEATURE-REQUESTS.md → "Onboarding /
+First impression" for the full inventory.
+
+---
+
+## ADR-020 — Foundation adds an effort ≤7 gate before a weight increase
+
+Status: accepted
+Date: 2026-12-25
+Tags: [progression, effort, foundation, algorithm]
+
+**Context:** Foundation was otherwise identical to ordinary double
+progression. `FoundationModel.compute()` currently holds weight only on
+`is_hard(effort)` (9-10 per `backend/effort.py`), form quality, or reps below
+cap. The user wants Foundation to be meaningfully gentler: an additional gate
+at effort ≤7 before moving weight up next week — if effort 8-10 is logged,
+the load was too heavy to progress.
+
+**Options considered:**
+1. Lower the global hard-band threshold from 9 to 8 in `backend/effort.py`
+2. Add a Foundation-specific effort ceiling for increases
+3. Add a new effort band for all blocks
+
+**Decision:** Option 2. Foundation-specific constant
+`FOUNDATION_MAX_EFFORT_FOR_INCREASE = 7`; `FoundationModel.compute()` refuses
+a weight increase when the logged effort is 8-10, even if the rep cap was
+hit. ADR-018's canonical bands (easy 1-4 / moderate 5-8 / hard 9-10) and the
+other models stay unchanged; this does not reinterpret the scale app-wide.
+Missing effort stays neutral (5) via `normalize_effort`. This is the sole
+behavioral difference from ordinary double progression in Foundation.
+
+**Consequence:** Foundation progresses more conservatively than other blocks,
+matching the "lower intensity to prepare the body" promise made in the Quick
+Setup question. Tracked as algorithm tuning in `TODO.md` → "Any tuning".
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -425,3 +500,4 @@ missing effort no longer down-weights a set by 7x.
 - 2026-12-23 — Added ADR-016 (retire in-app AI coach tab in favor of MCP)
 - 2026-12-23 — Added ADR-017 (no bundled AI; full removal inventory, MCP is the only AI path)
 - 2026-12-24 — Added ADR-018 (1-10 effort bands: easy 1-4 / moderate 5-8 / hard 9-10)
+- 2026-12-25 — Added ADR-019 (4-question first-run Quick Setup, forced once, server-side gate) and ADR-020 (Foundation effort ≤7 gate before weight increase)

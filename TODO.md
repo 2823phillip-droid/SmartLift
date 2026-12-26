@@ -346,7 +346,7 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [ ] Custom videos for missing exercises (see GIF/Video Creation section)
 - [ ] End-to-end testing from Xcode (user testing)
 - [ ] Any tuning the user wants after testing
-  - Foundation phase: only increase weight if all sets logged effort ≤7. If any set is 8+, hold weight (too heavy to progress)
+  - Foundation phase: only increase weight if all sets logged effort ≤7. If any set is 8+, hold weight (too heavy to progress). **ADR-020 (2026-12-25):** user restated this as the one thing that makes Foundation different from ordinary double progression; canonical tuning item, `FOUNDATION_MAX_EFFORT_FOR_INCREASE = 7` in `backend/progression.py`, gate `FoundationModel.compute()`, keep ADR-018 bands and other models unchanged.
   - First set of a new session should use the last set's weight from the previous session (not re-derive from history)
 
 ## Exercise Library Enhancements
@@ -543,9 +543,12 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [ ] Global HIIT workout library + "HIIT of the Day" rotation (under
       discussion; see FEATURE-REQUESTS.md → "HIIT / Conditioning"). Sequenced
       after the questionnaire / UI-bug / clone / image-upload cleanup.
-- [ ] Onboarding survey entry point: "Take Survey" in Profile and/or a
-      first-login gate (under discussion; see FEATURE-REQUESTS.md →
-      "Onboarding / First impression"). Step 1 of the ordered plan.
+- [ ] Onboarding Quick Setup (design settled 2026-12-25 in ADR-019;
+      FEATURE-REQUESTS.md → "Onboarding / First impression"): 4-question
+      forced-once first-login setup, server-side `AppSetting` gate, skippable,
+      "Take Survey" in Profile for retakes; fix equipment key mapping,
+      block-state URL, empty-account banner and units toggle. Step 1 of the
+      ordered plan, awaiting go-ahead to implement.
 - [ ] Web interface (workout builder, progression view, exercise library, routine management)
 - [ ] Apple Watch companion (quick logging, rest timer, current set)
 - [ ] Custom videos for missing exercises (see GIF/Video Creation section)

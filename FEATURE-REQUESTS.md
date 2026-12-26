@@ -185,20 +185,19 @@ pre-select the equipment boxes in Settings. Grounding for each:
 
 Framing: all three proposed answers already have Settings equivalents, so a
 short survey is a first-run shortcut into Settings, not data acquisition.
-That makes a forced 3-question first-login screen (entry model B) reasonable.
+That makes a forced 4-question first-login screen reasonable (ADR-019).
 
-**Open questions:** force-once vs profile-button + login nudge; whether the
-login pop-up appears once or on every login until completed; whether the survey
-is skippable; whether retakes are allowed; whether the nudge is a themed
-in-app banner rather than a native `window.alert`; whether to keep all 22
-questions, trim to the ones that change behavior, or wire the generation
-pipeline to a real UI so the answers earn their cost; exact wording of the
-Foundation option and whether it is a "start in Foundation?" choice; what
-equipment preset each "gym access" answer maps to; whether the short survey is
-skippable or forced on first login (`experience` is settled as question 4).
+**Settled (2026-12-25, ADR-019):** entry model is a forced-once 4-question
+Quick Setup with a server-side `AppSetting` gate, skippable, with "Take Survey"
+in Profile for retakes; `experience` is question 4 framed as an informative
+Foundation-phase choice; equipment answers map to preset sets of the 18
+singular `EQUIPMENT_CATEGORIES` keys (full gym / home gym / bodyweight only).
+Foundation effort gate is ADR-020. Remaining open: exact wording of the
+Foundation option and whether it is a "start in Foundation?" choice; exact
+category list for each equipment preset.
 
-**Status:** under discussion, 2026-12-25. Step 1 of the ordered plan; no code
-until the entry model is chosen.
+**Status:** design settled 2026-12-25 (ADR-019, ADR-020); step 1 of the ordered
+plan, awaiting the user's go-ahead to implement. No code yet.
 
 ## Progression
 
