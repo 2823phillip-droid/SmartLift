@@ -540,6 +540,12 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       scoped personal access token, read-only tools first; see
       FEATURE-REQUESTS.md → AI / Integrations. Under discussion, no code
       until the build is approved.
+- [ ] Derive phase weeks from elapsed calendar weeks (ADR-021, design settled
+      2026-12-26; FEATURE-REQUESTS.md → "Derive phase week from elapsed calendar
+      weeks"). Blocked on the load-gate escape-valve decision.
+- [ ] Home volume tile: this week / previous week / average / total volume
+      (under discussion; FEATURE-REQUESTS.md → "Home / Stats"). One new stats
+      endpoint + typed API helper + HomeScreen tile.
 - [ ] Global HIIT workout library + "HIIT of the Day" rotation (under
       discussion; see FEATURE-REQUESTS.md → "HIIT / Conditioning"). Sequenced
       after the questionnaire / UI-bug / clone / image-upload cleanup.

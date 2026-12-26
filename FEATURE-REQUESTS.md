@@ -202,6 +202,28 @@ test. Open only for adjustments after testing.
 
 ## Progression
 
+### Derive phase week from elapsed calendar weeks (decided ADR-021, unbuilt)
+
+**Problem:** `block_state.week_number` has no producer, so the 6-week
+Foundation → Hypertrophy auto-advance gate never fires. Verified in production:
+337 set logs over 12 distinct training weeks, zero `auto_advance` transitions,
+`week_number = 1` throughout.
+
+**Decided (ADR-021):** derive `weeks_in_phase` from `block_state.start_date`
+(elapsed calendar weeks; rest counts), feed `can_advance_phase()`, return the
+derived week from `GET /api/progression/block-state`, reset `start_date` on
+auto-advance. Keep `compute_load(window_days=21)` and
+`BLOCK_ADVANCEMENT_THRESHOLDS` (foundation 60%, … peak 80%) unchanged.
+
+**Open questions:** the load gate must not be so strict that a user never
+leaves a phase (user's live load is 51% vs Foundation's 60%). Candidate escape
+valves: max-weeks cap, load threshold decaying with extra weeks, or a lower
+threshold. Also whether the threshold becomes user-tunable via the currently
+dead `coach_load_pct` setting.
+
+**Status:** design settled 2026-12-26 (ADR-021), not implemented. Depends on
+the escape-valve decision.
+
 ### Phase Recommendation Banner (User-Controlled Mode)
 
 **Problem:** The coach recommendation banner on the home screen currently shows nonsensical suggestions (e.g., "switch from linear to linear" for new accounts with no history). It's currently disabled.
@@ -278,6 +300,50 @@ scope; how "competitor to CrossFit" bounds the product scope.
 **Status:** under discussion, 2026-12-25. No code until these are settled and
 the ordered plan is approved. The user wants the questionnaire / UI-bug /
 clone / image-upload cleanup first.
+
+## Home / Stats
+
+### Volume tile with weekly / previous / average / total (under discussion, 2026-12-26)
+
+**Idea:** the Home stats row's "Total volume" tile is a lifetime cumulative
+number formatted as a weight and shows little. Replace or supplement with a
+volume tile showing four values: **this week's volume, previous week's volume,
+average weekly volume, total volume**. The user's reasoning: if the Load meter
+and the auto-advance gate are about weekly consistency, the volume readout
+should be weekly and comparative too.
+
+**Inventory (verified 2026-12-26):**
+- `HomeScreen.tsx` stats row is `grid-cols-3`: Streak, Total volume, Load
+  (bar + deload mode). Data loaded in one `Promise.all` from
+  `api.getTotalVolume()`, `api.getStreak()`, `api.getCoachState()`,
+  `api.getPhaseRecommendation()`.
+- Backend has only two stats endpoints: `GET /api/stats/total-volume`
+  (`sum(actual_weight * actual_reps)` over ALL user logs, no time window) and
+  `GET /api/stats/streak`. `api.ts` helpers `getTotalVolume`/`getStreak` exist
+  with the HomeScreen as sole call site.
+- No weekly volume endpoint, no weekly aggregation, no comparison data.
+  `compute_load` uses *set count* as its volume proxy, not weight×reps — so a
+  weekly volume tile complements the Load meter rather than duplicating it.
+- `formatWeight(totalVolume, getUnitsPreference())` currently renders the
+  lifetime volume through the weight formatter (lbs/kg), which is why it reads
+  as a meaningless big weight. Units contract is `utils/units.ts`; canonical
+  weight at rest is lbs.
+
+**What's needed:** one backend stats endpoint returning the four values
+(weekly windows defined by the week convention in use, warmup/seeded sets
+excluded), a typed `api.ts` helper, and the HomeScreen tile. This is new code
+plus a wiring change, not just a UI tweak.
+
+**Open questions:** week boundary (calendar week vs rolling 7 days; the app's
+weekday convention is 0=Sun … 6=Sat); whether "average" is over all logged
+weeks or a recent window; whether to replace the Total volume tile or add a
+fourth tile / expand the row; how to label volume so it isn't mistaken for
+weight (lbs·reps vs formatted weight); whether to show a delta/trend vs
+previous week.
+
+**Status:** under discussion, 2026-12-26. No code until the week-derivation
+escape valve and the tile's definitions are settled; step 1 of the ordered
+plan is shipped and awaiting on-device test.
 
 ## History / UI
 

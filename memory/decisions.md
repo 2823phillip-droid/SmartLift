@@ -492,6 +492,45 @@ Setup question. Tracked as algorithm tuning in `TODO.md` → "Any tuning".
 
 ---
 
+## ADR-021 — Phase weeks are elapsed calendar weeks, not a stored counter
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, block-state, phase, auto-advance]
+
+**Context:** Production `block_state.week_number` was 1 for user 2 despite
+337 set logs over 12 distinct training weeks (Aug–Dec 2026). The only
+increment is `PATCH /api/progression/block-state/advance` with
+`advance_week=true`, which has no caller; auto-advance in
+`/api/progression/calculate` reads the counter via `can_advance_phase()` but
+never advances it. `start_date` is written in three places and never read.
+Foundation therefore never rotated to Hypertrophy — the "6 weeks consistent
+effort" design never ran. The Quick Setup block-state POST re-anchors
+`start_date` but that had no functional effect.
+
+**Options considered:**
+1. Derive weeks from elapsed calendar time since `start_date`
+2. Derive weeks from distinct calendar weeks containing logged sets
+3. Add a producer that increments `week_number` when a session completes
+
+**Decision:** Option 1. `weeks_in_phase = max(1, (now − start_date).days // 7
++ 1)`, fed into `can_advance_phase()`; `GET /api/progression/block-state`
+returns the derived week so the Ready screen's "Week N" is truthful;
+`week_number` becomes a cached display value. Auto-advance must also reset
+`start_date = now()` when the phase changes (it currently does not). Rest is
+part of the process, so a week with no logged sets still counts as a week.
+`PHASE_ADVANCEMENT_THRESHOLDS`, `compute_load(window_days=21)` and
+`BLOCK_ADVANCEMENT_THRESHOLDS` load thresholds stay unchanged.
+
+**Consequence:** The 6-week Foundation → Hypertrophy rotation becomes
+reachable without any new writer or user action. The load meter gate remains
+the "did the user actually show up" check: both weeks AND load ≥ threshold
+(60% for foundation) are required. **Open:** the user wants to make sure the
+gate is not so strict that a user never leaves a phase — an escape valve
+(max-weeks cap, decaying threshold, or softer threshold) is not yet designed.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -501,3 +540,4 @@ Setup question. Tracked as algorithm tuning in `TODO.md` → "Any tuning".
 - 2026-12-23 — Added ADR-017 (no bundled AI; full removal inventory, MCP is the only AI path)
 - 2026-12-24 — Added ADR-018 (1-10 effort bands: easy 1-4 / moderate 5-8 / hard 9-10)
 - 2026-12-25 — Added ADR-019 (4-question first-run Quick Setup, forced once, server-side gate) and ADR-020 (Foundation effort ≤7 gate before weight increase)
+- 2026-12-26 — Added ADR-021 (phase weeks derived from elapsed calendar weeks since phase start)
