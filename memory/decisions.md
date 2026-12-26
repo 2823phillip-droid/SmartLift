@@ -531,6 +531,48 @@ gate is not so strict that a user never leaves a phase — an escape valve
 
 ---
 
+## ADR-022 — User-controlled phase transition prompt at the week threshold
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, phase, auto-advance, ui, popup]
+
+**Context:** ADR-021 derives weeks from elapsed calendar time, but the load
+meter gate (foundation 60%) could still trap a user in a phase forever — the
+user's live load is 51%. Automatic escape valves (max-weeks cap, decaying
+threshold) were considered and rejected: the phase change should be an explicit
+user decision, with coaching context, not a silent backend event.
+
+**Options considered:**
+1. Max-weeks cap — advance automatically after N weeks regardless of load
+2. Load threshold decaying with extra weeks
+3. Prompt the user at the week threshold and let them choose (advance, extend,
+   restart); keep prompting until they advance
+
+**Decision:** Option 3. At `weeks_in_phase >= min_weeks` (6 for foundation_1),
+show the existing advancement popup with two message variants:
+- **Load met:** "Congrats — you completed the Foundation phase with a Load
+  Meter of X% and a volume of Y. Are you ready to move to <next phase>?"
+- **Load not met:** state that the 6-week threshold was reached but the Load
+  Meter (X%) suggests low activity; remind why Foundation's lower-intensity
+  prep matters (avoid getting hurt); then offer the same choices.
+Choices: **Yes (advance)**, **No / Not now**, **+1 week**, **+2 weeks**, and
+(when the phase is Foundation) **Start Foundation over again**. The popup
+reappears at subsequent workout ends until the user picks Yes; an extension
+postpones it for that duration. Yes calls `/api/progression/advancement/confirm`;
+extend/restart need a new action parameter or endpoint that resets `start_date`
+and `week_number` accordingly. ADR-021's `start_date` reset on phase change
+applies here too.
+
+**Consequence:** The load meter becomes advisory rather than a hard gate, so
+no one is stuck. The user sees their own consistency data (load % and volume)
+at the decision point, which requires the volume stat from the Home volume
+tile backlog item. `coach_progression` (auto-advance ON/OFF) still governs
+whether the automatic `/api/progression/calculate` phase change happens; this
+prompt is the user-facing path.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -540,4 +582,4 @@ gate is not so strict that a user never leaves a phase — an escape valve
 - 2026-12-23 — Added ADR-017 (no bundled AI; full removal inventory, MCP is the only AI path)
 - 2026-12-24 — Added ADR-018 (1-10 effort bands: easy 1-4 / moderate 5-8 / hard 9-10)
 - 2026-12-25 — Added ADR-019 (4-question first-run Quick Setup, forced once, server-side gate) and ADR-020 (Foundation effort ≤7 gate before weight increase)
-- 2026-12-26 — Added ADR-021 (phase weeks derived from elapsed calendar weeks since phase start)
+- 2026-12-26 — Added ADR-021 (phase weeks derived from elapsed calendar weeks since phase start) and ADR-022 (user-controlled phase transition prompt at the week threshold)

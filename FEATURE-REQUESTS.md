@@ -215,14 +215,24 @@ derived week from `GET /api/progression/block-state`, reset `start_date` on
 auto-advance. Keep `compute_load(window_days=21)` and
 `BLOCK_ADVANCEMENT_THRESHOLDS` (foundation 60%, … peak 80%) unchanged.
 
-**Open questions:** the load gate must not be so strict that a user never
-leaves a phase (user's live load is 51% vs Foundation's 60%). Candidate escape
-valves: max-weeks cap, load threshold decaying with extra weeks, or a lower
-threshold. Also whether the threshold becomes user-tunable via the currently
-dead `coach_load_pct` setting.
+**Settled (ADR-022, 2026-12-26): escape valve is a user-controlled phase
+transition prompt, not an automatic cap. At the derived week threshold, show
+the advancement popup with a "load met" vs "load not met" message, and choices
+Yes / No (Not now) / +1 week / +2 weeks / Start Foundation over again. Popup
+recurs until Yes; extensions postpone it. Requires a new extend/restart action
+on the backend and the volume stat from the Home volume tile item.**
 
-**Status:** design settled 2026-12-26 (ADR-021), not implemented. Depends on
-the escape-valve decision.
+**Also unbuilt but grounded (2026-12-26):** the popup infrastructure already
+exists — `GET /api/progression/advancement/check` computes
+`ready = (current_week >= min_weeks) AND (load_pct >= load_threshold)`;
+`POST /api/progression/advancement/confirm` advances and resets `start_date`;
+`ActiveWorkoutScreen.checkAdvancement()` shows the "Block Advancement" popup at
+workout end with Load Meter %, weeks completed, "Not Now" and "Continue to X".
+It only fires when both gates pass and uses the stale `week_number`, so today
+it never appears. This is mostly a wiring change plus the new branches/options,
+not a new popup component.
+
+**Status:** design settled 2026-12-26 (ADR-021 + ADR-022), not implemented.
 
 ### Phase Recommendation Banner (User-Controlled Mode)
 
@@ -341,9 +351,11 @@ fourth tile / expand the row; how to label volume so it isn't mistaken for
 weight (lbs·reps vs formatted weight); whether to show a delta/trend vs
 previous week.
 
-**Status:** under discussion, 2026-12-26. No code until the week-derivation
-escape valve and the tile's definitions are settled; step 1 of the ordered
-plan is shipped and awaiting on-device test.
+**Status:** under discussion, 2026-12-26. No code until the tile's definitions
+are settled; step 1 of the ordered plan is shipped and awaiting on-device test.
+**Dependency:** ADR-022's phase-transition popup needs the same volume value
+("…a Load Meter of X% and a volume of Y"), so this stats endpoint should feed
+both the Home tile and that popup.
 
 ## History / UI
 

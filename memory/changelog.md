@@ -17,6 +17,14 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-25 | backend/progression.py, backend/rules.py | code | Foundation effort gate and no-history coach recommendation guard |
 | 2026-12-25 | frontend/src | code | Quick Setup config/screen, server-side gate in App.tsx, "Take Survey" in ProfileScreen, units toggle fix, equipment presets, block-state URL fix |
 
+## 2026-12-26
+
+| Date | File | Type | Summary |
+|---|---|---|---|
+| 2026-12-26 | memory/decisions.md | decision | ADR-021 (elapsed calendar weeks since phase start) and ADR-022 (user-controlled phase transition prompt at the week threshold, replacing automatic escape valves) |
+| 2026-12-26 | FEATURE-REQUESTS.md / TODO.md | status | Closed the load-gate escape-valve question; logged the existing advancement check/confirm + popup as the wiring points; linked the volume tile to ADR-022 |
+
+
 ## 2026-12-24
 
 | Date | File | Type | Summary |
