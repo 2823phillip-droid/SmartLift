@@ -8,7 +8,8 @@ Testers: check this before testing a new build to see what changed.
 ---
 
 ## Build 1.0 (9) — 2026-12-26 (TestFlight)
-Post-workout notes are optional.
+Post-workout notes are optional. `Askeo-1.0-9.xcarchive`,
+`index-CkTn12qG.js`; external group `IN_BETA_TESTING`, beta review approved.
 
 - "Great Session" no longer blocks you behind "Send to Coach": with no notes
   the button reads **Skip & view summary** and advances immediately.

@@ -56,7 +56,7 @@ a full account reset to test end-to-end).
   in gitignored `backups/block_state_user2_before_phase_prompt_test_20261226.json`.
   On build 1.0 (8), end a workout (the check runs in `endWorkout`) to see the
   popup. Restore the snapshot afterwards if the account is to be reused.
-- **On-device test (pending):** update to TestFlight build 1.0 (8), or Xcode
+- **On-device test (pending):** update to TestFlight build 1.0 (9), or Xcode
   Product → Clean Build Folder (Shift+Cmd+K) then Run. Verify the Quick Setup
   appears exactly once, skip/cancel sticks, "Take Survey" is hidden after
   completion, equipment boxes are ticked, units toggle works, and Foundation
@@ -66,11 +66,11 @@ a full account reset to test end-to-end).
 - Step 2: UI bug sweep (remaining `BUGS.md` items).
 - Step 3: create & clone workout; step 4: exercise image upload (incl. the
   5MB/HEIC issue and volume-vs-Tigris decision); step 5: HIIT of the Day.
-- **TestFlight (current):** build 1.0 (8), ASC
-  `600b4c71-142b-4605-8f56-cf4479c93c64`, external group `IN_BETA_TESTING`,
-  beta review submission `APPROVED`; archive `Askeo-1.0-8.xcarchive`,
-  bundle `index-DAqmw3Y4.js`. Previous: 1.0 (7)
-  `46fb9c19-9cbc-4757-a885-586be3ec4beb`.
+- **TestFlight (current):** build 1.0 (9), ASC
+  `4d1b5c51-ef5a-4255-8506-6fdb85605fc3`, external group `IN_BETA_TESTING`,
+  beta review submission `APPROVED`; archive `Askeo-1.0-9.xcarchive`,
+  bundle `index-CkTn12qG.js`. Previous: 1.0 (8)
+  `600b4c71-142b-4605-8f56-cf4479c93c64`.
 - Fly secrets are backfilled into LastPass (`Askeo/Fly ... Secrets`) with a names-only inventory in `SECRETS-INVENTORY.md`. Admin ASC key `X4CVUC5G52` is the only active key; retired Developer key `B9HJ58PBRZ` revoked. `trading-bot/.env` purged from local history and the Alpaca paper key regenerated, stored in LastPass `Alpaca/Alpaca API key`, and verified HTTP 200.
 - **TestFlight:** build 1.0 (4) uploaded and `IN_BETA_TESTING` for internal and external groups; user confirmed good on device. Durable headless path now in place: Admin ASC API key `X4CVUC5G52` (Issuer `5f1aef38-a400-40a9-9e00-9e8991468e33`), `.p8` in `~/.appstoreconnect/private_keys/`, identifiers + attachment in LastPass note `Askeo/App Store Connect Hermes API`, automation in `scripts/upload-testflight.sh`.
 - Address any bugs found in device testing.

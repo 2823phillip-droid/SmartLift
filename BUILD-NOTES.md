@@ -63,6 +63,13 @@ Each entry records what a build did, so we know what each one contains without d
   and tags, and no coach messages are written when it is empty.
 - **Verified:** 131 backend tests pass, 18 frontend unit tests pass,
   `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+- **Minified:** YES (`index-CkTn12qG.js`, synced to iOS public path).
+- **Deploy:** `56e1660` + `d0d0148` (deploy version-info), `/api/version` =
+  `56e1660`, CI green on both, `/healthz` 200.
+- **Release:** `Askeo-1.0-9.xcarchive`, `CFBundleVersion=9`,
+  `-exportArchive` -> `Upload succeeded`. ASC build
+  `4d1b5c51-ef5a-4255-8506-6fdb85605fc3`, added to Askeo External, beta review
+  submission `APPROVED`, `externalBuildState=IN_BETA_TESTING`.
 
 ### Build 1.0 (8) — 2026-12-26 (Volume tile polish)
 - **What changed:** removed the standalone all-time volume tile (row now
