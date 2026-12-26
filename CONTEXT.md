@@ -49,6 +49,13 @@ a full account reset to test end-to-end).
 - **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
+- **Popup test setup (done 2026-12-26):** on the main account (user 2),
+  `block_state.start_date` was set to 2026-11-07 so the derived week is 8;
+  `coach_progression=true`, `units_preference=imperial`, load 51% (<60%) so the
+  low-activity message variant will show. One row only; snapshot + restore SQL
+  in gitignored `backups/block_state_user2_before_phase_prompt_test_20261226.json`.
+  On build 1.0 (8), end a workout (the check runs in `endWorkout`) to see the
+  popup. Restore the snapshot afterwards if the account is to be reused.
 - **On-device test (pending):** update to TestFlight build 1.0 (8), or Xcode
   Product → Clean Build Folder (Shift+Cmd+K) then Run. Verify the Quick Setup
   appears exactly once, skip/cancel sticks, "Take Survey" is hidden after

@@ -33,6 +33,7 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-26 | RELEASE-NOTES.md / BUILD-NOTES.md / CONTEXT.md / TODO.md / FEATURE-REQUESTS.md / memory-index.md | status | Build 1.0 (7) ship details; volume tile backlog closed |
 | 2026-12-26 | frontend/src, backend/main.py, backend/tests, frontend/tests | code | Build 1.0 (8) polish: standalone all-time tile removed, plain lbs/kg labels on all surfaces, backend metric-aware congrats message, 1 new backend test |
 | 2026-12-26 | RELEASE-NOTES.md / BUILD-NOTES.md / CONTEXT.md / FEATURE-REQUESTS.md / memory-index.md | status | Build 1.0 (8) ship details |
+| 2026-12-26 | production `block_state` (user 2) | data | Targeted test edit: `start_date` set to 2026-11-07 (49 days back), `week_number` 8, so derived week is 8 and the ADR-022 prompt fires on the next workout end. One row, narrow predicate (`user_id=2 AND block_mode='foundation'`). Pre-edit snapshot + restore SQL in gitignored `backups/block_state_user2_before_phase_prompt_test_20261226.json`. No other rows changed. |
 
 
 ## 2026-12-24
