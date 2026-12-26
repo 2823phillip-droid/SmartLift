@@ -17,7 +17,9 @@ all-time tile removed, plain lbs/kg labels). **1.0 (9)** optional post-workout
 notes; **1.0 (10)** configurable workout week + first-workout anchor +
 week-boundary phase changes (ADR-023/024); **1.0 (11)** Home phase-status tile
 (ADR-025). On-device test pending (user plans a
-full account reset to test end-to-end).
+full account reset to test end-to-end). **Two-track progression design settled
+2026-12-26, not implemented**; plan in `docs/two-track-progression-plan.md`;
+implementation hold is still in effect.
 
 ## Completed (2026-12-25, step 1 of the ordered plan)
 - **ADR-019 Quick Setup:** 22-question questionnaire replaced by 4 questions

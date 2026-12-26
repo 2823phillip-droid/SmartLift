@@ -1,0 +1,127 @@
+# Two-track progression implementation plan
+
+Status: design settled 2026-12-26; **not implemented**. Doc checkpoint for a
+fresh session. See also `FEATURE-REQUESTS.md` → "Modality-aware progression /
+kettlebell users", "Onboarding explainer for the two tracks", "Global HIIT
+workout library + HIIT of the Day", and `memory/decisions.md` ADR-019..025.
+
+**Active gate:** the user's on-device test of TestFlight build 1.0 (11) is
+still pending. The original ordered plan (step 2 UI bug sweep, step 3 create &
+clone, step 4 exercise image upload, step 5 HIIT of the Day) still applies;
+this plan is a new roadmap track that overlaps step 5.
+
+## The decision in one paragraph
+
+The app is a **progression tool, not a workout logger**. Split training into
+two tracks: `type="strength"` templates for traditional gym-goers use block
+periodization (Foundation → Hypertrophy → Strength A/B/Peak → Deload,
+weight/reps prescriptions, phases); `type="hiit"` templates use HIIT-style
+progression (benchmark retest / score-over-time) and are **separate from the
+phases altogether** — no phase clock, no phase vocabulary, no +5 lb
+prescriptions. CrossFit has strength days too, so a HIIT strength-day format
+lives under `type="hiit"` with HIIT-specific strength progression (linear
+weight/reps or max-load benchmark), no Foundation/Hypertrophy phases, no shared
+`BlockState`. Kettlebell exercises are **not** restricted to HIIT templates:
+the track decides the progression behavior, not the exercise picker. HIIT
+templates must be **structured routines** (fixed exercises, loads, reps,
+rounds, standards) so retests are comparable — random/free-form kettlebell
+workouts are explicitly out of scope. Onboarding must explain this.
+
+## Grounded inventory (verified 2026-12-26)
+
+- `WorkoutTemplate.type` is `Enum(RoutineType)` = `strength | hiit |
+  active_rest`; a new top-level value needs an enum change + Alembic + SQLite
+  guard. `hiit_format` is a free String (`amrap | for_rounds | intervals`
+  reserved; `intervals` unbuilt) — a `strength_day` format needs no migration.
+- `TemplateEditorScreen` offers only AMRAP and For Rounds; `ActiveWorkoutScreen`
+  uses `isAmrap`/`isForRounds` and renders the traditional set grid for
+  `!isAmrap && !isForRounds`; `PostWorkoutScreen` branches on the same flags;
+  `HistoryScreen` renders `amrap_result` rounds.
+- `BLOCK_REP_TARGETS` / `BLOCK_EFFORT_TARGETS` are keyed only by phase (5/3/5/
+  5/5/0 lb increments). `model_picker`, `calculate_progression`,
+  `_do_session_targets` never check `hiit_format`, `equipment` or `category`;
+  the only exclusion is `measurement_type == "distance"`.
+- `BlockState` is one row per user; `phase_status`, `check_advancement`,
+  `volume_stats`, `compute_load`, `end_session` are global per user. Any ended
+  session anchors the phase clock (ADR-024) and can run the advancement prompt.
+- `GET /api/exercise-names/progress` and `/api/exercise-names/last-session` read
+  `SetLog` only; AMRAP/For Rounds write `amrap_result` JSON with no set logs.
+  `amrap_result` has no Rx/scaling or movement-standards fields.
+- `equipment_enabled` (17 keys incl. `kettlebell`) filters the picker in
+  `TemplateEditorScreen`/`CustomWorkoutBuilderScreen`; `ExerciseEntryOut` does
+  not forward `equipment`/`category`. `ExerciseEntry.progression_type` and
+  `coach_rules` (`{"muscle_group": "progression_type"}`) are existing
+  per-exercise/per-muscle-group knobs. `_HIIT_PATTERNS` classifies "kettlebell
+  swing" by name.
+- Quick Setup has 5 sections; `QuestionnaireScreen` renders `section.preface`,
+  `question.preface` and option `description`. ADR-019: forced-once,
+  server-side `survey_state`, skippable, only behavior-changing questions;
+  "Take Survey" hidden once done (build 1.0 (6)).
+
+## Implementation steps
+
+Each step: code + tests → docs/progress notes → commit → push →
+`python3 scripts/deploy.py` → verify (`/api/version`, `gh run list`, health +
+smoke) → next step. Ship a TestFlight build at the end of each deployable step.
+
+1. **Track foundation (backend).** Introduce an explicit progression-track
+   concept and a user-level `training_style`/track setting; decide storage
+   (reuse `WorkoutTemplate.type` as the track + `hiit_format` for sub-formats,
+   or add a `progression_track` column with Alembic + SQLite guard). Extend
+   `ExerciseEntryOut` with `equipment`/`category` so the frontend can see
+   modality. Add a server-authoritative `progression_enabled`/track flag to the
+   read endpoints.
+2. **Gate the strength surfaces on the track.** `phase_status`,
+   `check_advancement`, `volume_stats`, `compute_load`, `session-targets`,
+   `calculate`, `end_session` anchoring, Ready-screen pill, active-workout
+   header, Home phase tile and last-week popup all read one flag so changing
+   training style immediately updates every surface. HIIT sessions no longer
+   anchor the phase clock or trigger the phase prompt. Mixed users see only the
+   strength-track phase information.
+3. **HIIT benchmark-retest model.** Define a fixed-test representation
+   (exercises, loads, reps, rounds, standards, Rx/scaling), store results
+   (extend `amrap_result` or a new result table), compute the delta against the
+   previous identical workout, and expose an endpoint + UI (PostWorkout,
+   History, Home tile). Deterministic score-over-time, no auto-prescription.
+4. **HIIT strength-day format.** Add `hiit_format="strength_day"` under
+   `type="hiit"` (no schema change): structured form/weight work with
+   HIIT-specific linear or max-load progression, its own result shape, no
+   Foundation/Hypertrophy phases, no shared `BlockState`.
+5. **Structured HIIT routine builder.** Make HIIT templates comparable by
+   construction — fixed exercises/loads/reps/rounds/standards, scaling capture
+   and template validation in `TemplateEditorScreen` + backend. Do not build
+   the dropped "Free Style" format.
+6. **HIIT history and graph.** Make `/api/exercise-names/progress`,
+   `/api/exercise-names/last-session`, `volume_stats` and `compute_load` handle
+   HIIT results (non-progression set logs or endpoint extensions), so "last time
+   you did this workout, this much weight for this many reps" and the Home graph
+   work for HIIT users. Decide what HIIT contributes to Load/volume.
+7. **Onboarding explainer (settled option A).** No new question: add a short
+   "How Askeo progresses your training" intro section to Quick Setup
+   (progression tool, two tracks, structured HIIT routines, benchmark retests
+   vs Strength phases), reword the `coach`/`foundation` prefaces to match, and
+   add a "How progression works" entry in Settings so it stays revisitable.
+   Tie in the `training_style` question from step 1.
+8. **User-determined progression logic.** Implement the existing backlog items
+   "Per-exercise progression rate" (2.5 lb vs 5 lb), "Per-exercise progression
+   toggle", and "Adjustable progression parameters" via the proposed
+   `ProgressionPreferences` model overriding `BLOCK_REP_TARGETS` before
+   `get_block_targets()` falls back to defaults.
+9. **Global HIIT library + HIIT of the Day** (existing backlog item): owner-
+   curated HIIT workouts available to all users with daily rotation, using the
+   benchmark-retest model from step 3.
+
+## Open questions / deferred
+
+- Exact storage for the track (step 1) and whether `training_style` replaces or
+  accompanies `coach_progression`.
+- How to classify ballistic vs grind kettlebell exercises (name pattern vs
+  persisted tag) for an optional per-exercise applicability tag.
+- What HIIT sessions contribute to Load Meter / volume / week eligibility.
+- Rx/scaling and movement standards representation; whether scaling is
+  user-entered.
+- What happens to existing strength templates that already contain HIIT or
+  kettlebell exercises (no silent migration or deletion of production rows).
+- `intervals` / For Time sub-format, and templates' `active_rest` behavior.
+- iOS local/remote notifications for phase changes (ADR-024: deferred).
+- `ProgressionPreferences` scope: global presets first, per-block sliders later.

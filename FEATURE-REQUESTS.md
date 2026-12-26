@@ -228,8 +228,15 @@ or derived from templates); whether this replaces or accompanies the proposed
 behavior-changing questions); what to say about HIIT strength days and the
 benchmark-retest model; and how to make it revisitable after Quick Setup.
 
-**Status:** under discussion, 2026-12-26. No code until scoped; build 1.0 (11)
-device test is the active gate.
+**Settled (user, 2026-12-26, option A):** no new question — a short "How Askeo
+progresses your training" intro section in Quick Setup (two-track explanation,
+structured HIIT routines, benchmark retests vs Strength phases), reworded
+`coach` / `foundation` prefaces to match, and a "How progression works" entry
+in Settings so it stays revisitable. No code until the implementation hold is
+lifted.
+
+**Status:** design settled 2026-12-26, not implemented; build 1.0 (11) device
+test is the active gate.
 
 ## Progression
 

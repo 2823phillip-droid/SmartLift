@@ -531,6 +531,13 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
+- **Two-track progression (design settled 2026-12-26, implementation hold in
+  effect):** ordered steps, grounded inventory, and open questions in
+  `docs/two-track-progression-plan.md`. Steps 1-9 cover track foundation,
+  surface gating, HIIT benchmark retesting, HIIT strength day, structured
+  routines, HIIT history/graph, the onboarding explainer, user-determined
+  progression logic, and the global HIIT library / HIIT of the Day.
+
 - [x] Remove all bundled AI features (ADR-016 + ADR-017) — done as one
       reviewed backend + UI + secrets change. Deterministic coaching features,
       `/api/trainer/generate`, `/api/coach-messages` and the legacy `ai_*`
@@ -549,10 +556,9 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [x] Surface current phase status on the Home tile (phase, week, earliest /
       confirmed transition date; ADR-025) — shipped in TestFlight build 1.0 (11);
       on-device test pending.
-- [ ] Onboarding explainer for the two tracks (progression tool, which
-      template to use and how, HIIT vs Strength) — under discussion; see
-      FEATURE-REQUESTS.md → "Onboarding explainer for the two tracks". No code
-      until scoped; build 1.0 (11) device test is the active gate.
+- [x] Onboarding explainer for the two tracks — design settled 2026-12-26
+      (option A: Quick Setup intro section + reworded prefaces + Settings
+      entry), not implemented; implementation hold still in effect.
 - [ ] Modality-aware progression / kettlebell users: avoid showing strength
       block-periodization vocabulary and +5 lb prescriptions to users whose
       training is ballistic/kettlebell-based (under discussion; see
