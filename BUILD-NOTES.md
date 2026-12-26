@@ -57,6 +57,16 @@ Each entry records what a build did, so we know what each one contains without d
 
 ## Build Log
 
+### Build 1.0 (10) — 2026-12-26 (ADR-023 + ADR-024)
+- **What changed:** `workout_week_start` setting + Settings selector + Quick
+  Setup question; week-boundary helpers (`week_start_day`, `week_start_for`,
+  `next_week_start`, `phase_weeks`); first-workout anchor in `end_session`;
+  `phase_anchor_pending` / `pending_phase_change` durable settings;
+  last-week prompt with effective date; `week_boundary` transition applied on
+  the boundary; `volume_stats` grouping follows the configured week.
+- **Verified:** 138 backend tests pass, 21 frontend unit tests pass,
+  `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+
 ### Build 1.0 (9) — 2026-12-26 (Optional post-workout notes)
 - **What changed:** `PostWorkoutScreen` no longer disables the send/skip button
   on empty feedback; quick tag tiles added; `feedbackText` combines typed notes

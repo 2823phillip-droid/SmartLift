@@ -288,6 +288,29 @@ export default function SettingsScreen({ onBack, onOpenDebug }: { onBack: () => 
         </div>
       </div>
 
+      {/* Workout week start (ADR-023) */}
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <div>
+            <div className="font-semibold text-sm">Workout Week Starts</div>
+            <div className="text-xs text-slate-500">Phases change on this day, never midweek</div>
+          </div>
+        </div>
+        <select
+          value={settings["workout_week_start"] ?? "monday"}
+          onChange={(e) => save("workout_week_start", e.target.value)}
+          disabled={saving === "workout_week_start"}
+          className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500/50 disabled:opacity-40"
+        >
+          {["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].map((day) => (
+            <option key={day} value={day}>{day.charAt(0).toUpperCase() + day.slice(1)}</option>
+          ))}
+        </select>
+      </div>
+
       {/* Global Rest Timer */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
         <div className="flex items-center gap-2">

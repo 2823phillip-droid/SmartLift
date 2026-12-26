@@ -7,6 +7,32 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (10) — 2026-12-26 (TestFlight)
+Configurable workout week + week-boundary phase changes (ADR-023, ADR-024).
+
+- **`workout_week_start` setting** (monday…sunday, default monday): new
+  "Workout Week Starts" selector in Settings and a 5th Quick Setup question.
+  Drives the volume tile's week grouping, phase-week derivation, and the
+  phase-change boundary.
+- **Phase anchor is the first completed workout** (ADR-024): Quick Setup and
+  `GET /progression/block-state` no longer start the 6-week clock; the first
+  ended session anchors `start_date` to that week's configured start day.
+  No prompt before the first workout; `ensure_phase_anchor()` self-heals.
+- **Last-week in-app prompt**: during the last week of a phase, the popup says
+  "This week is your last week in the Foundation phase — Hypertrophy will
+  start Monday <date>", with the two load variants from ADR-022. Choices
+  (Yes / Not Now / +1 week / +2 weeks / Start Foundation over again) remain;
+  "Yes" now *schedules* the change in a durable `pending_phase_change` setting
+  instead of changing the phase immediately.
+- **Week-boundary application**: `get_block_state`, `check_advancement` and
+  `end_session` apply the pending change on the effective date, keep
+  `block_mode`/`phase`/`week_number`/`start_date` in sync, and record a
+  `week_boundary` transition. `volume_stats` reads `workout_week_start`.
+- iOS notifications explicitly deferred; the prompt stays in-app.
+
+**Tests:** `backend/tests/test_workout_week_and_phase_boundary.py` (7 tests) and
+`frontend/tests/week-boundary-contract.test.mjs` (3 tests).
+
 ## Build 1.0 (9) — 2026-12-26 (TestFlight)
 Post-workout notes are optional. `Askeo-1.0-9.xcarchive`,
 `index-CkTn12qG.js`; external group `IN_BETA_TESTING`, beta review approved.

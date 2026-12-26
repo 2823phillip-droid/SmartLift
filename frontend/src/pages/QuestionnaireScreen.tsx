@@ -184,6 +184,7 @@ export default function QuestionnaireScreen({
       const coachProgression = String(answers["coach_progression"] ?? "true");
       const gymAccess = String(answers["gym_access"] || "full_gym");
       const startFoundation = String(answers["start_foundation"] ?? "true") === "true";
+      const workoutWeekStart = String(answers["workout_week_start"] || "monday");
       const equipment = EQUIPMENT_PRESETS[gymAccess] ?? EQUIPMENT_PRESETS.full_gym;
 
       // Quick Setup writes real settings, not a fitness_profile blob. These
@@ -191,6 +192,8 @@ export default function QuestionnaireScreen({
       await api.setSetting("units_preference", units);
       await api.setSetting("coach_progression", coachProgression);
       await api.setSetting("equipment_enabled", JSON.stringify(equipment));
+      // ADR-023: the phase-week boundary and the volume tile both read this.
+      await api.setSetting("workout_week_start", workoutWeekStart);
       if (typeof window !== "undefined") {
         localStorage.setItem("equipment_enabled", JSON.stringify(equipment));
         localStorage.setItem("coach_progression", coachProgression);

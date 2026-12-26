@@ -13,10 +13,11 @@ function keysFrom(text, marker, end) {
   return [...block.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
 }
 
-test("Quick Setup has exactly four informative questions", () => {
+test("Quick Setup has five informative questions (incl. workout week start)", () => {
   const keys = [...config.matchAll(/key: "([a-z_]+)"/g)].map((m) => m[1]);
   assert.deepEqual(keys, [
-    "units_preference", "coach_progression", "gym_access", "start_foundation",
+    "units_preference", "coach_progression", "gym_access",
+    "workout_week_start", "start_foundation",
   ]);
   assert.match(config, /double progression at a lower intensity/);
   assert.match(config, /8 or harder/);
@@ -45,6 +46,7 @@ test("Quick Setup writes real settings and a durable server-side gate", () => {
   assert.match(screen, /api\.setSetting\("units_preference", units\)/);
   assert.match(screen, /api\.setSetting\("coach_progression", coachProgression\)/);
   assert.match(screen, /api\.setSetting\("equipment_enabled"/);
+  assert.match(screen, /api\.setSetting\("workout_week_start", workoutWeekStart\)/);
   assert.match(screen, /api\.post\("\/progression\/block-state"/);
   assert.doesNotMatch(screen, /\/api\/api\//);
   assert.doesNotMatch(screen, /askeo_questionnaire_done/);

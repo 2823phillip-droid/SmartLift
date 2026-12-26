@@ -192,19 +192,36 @@ def test_coach_progression_off_suppresses_prompt(client):
     assert data["next_block"] is None
 
 
-def test_confirm_advance_and_restart(client):
+def test_confirm_schedules_advance_then_restart(client):
     uid, headers = signup(client)
     seed_state(uid, days_ago=42, week_number=1)
     resp = client.post("/api/progression/advancement/confirm",
                        json={"action": "advance"}, headers=headers)
     assert resp.status_code == 200, resp.text
     data = resp.json()
-    assert data["new_block"] == "hypertrophy"
-    assert data["new_week"] == 1
+    # ADR-024: the phase does not change midweek; it is scheduled for the
+    # configured week-start day.
+    assert data["new_block"] == "foundation"
+    assert "will start on Monday" in data["message"]
+    db = TestSession()
+    bs = db.query(BlockState).filter_by(user_id=uid).one()
+    assert bs.block_mode == "foundation"
+    pending = db.query(AppSetting).filter_by(user_id=uid, key="pending_phase_change").one()
+    assert "to_block" in pending.value and "hypertrophy" in pending.value
+    # Simulate the boundary arriving: effective date is today.
+    import json as _json
+    payload = _json.loads(pending.value)
+    payload["effective"] = datetime.now(timezone.utc).date().isoformat()
+    pending.value = _json.dumps(payload)
+    db.commit()
+    db.close()
+    client.get("/api/progression/block-state", headers=headers)
     db = TestSession()
     bs = db.query(BlockState).filter_by(user_id=uid).one()
     assert bs.block_mode == "hypertrophy"
     assert bs.phase == "hypertrophy"
+    assert bs.week_number == 1
+    assert db.query(AppSetting).filter_by(user_id=uid, key="pending_phase_change").first() is None
     db.close()
 
     resp = client.post("/api/progression/advancement/confirm",

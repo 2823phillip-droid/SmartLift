@@ -13,8 +13,10 @@ Cleaning up the UI and onboarding first impression, then building new features
 2026-12-26: elapsed calendar weeks, user-controlled phase transition prompt,
 volume stats, "Take Survey" hidden once done. **Home volume tile shipped
 2026-12-26 in TestFlight build 1.0 (7); polished in 1.0 (8)** (standalone
-all-time tile removed, plain lbs/kg labels). On-device test pending (user plans
-a full account reset to test end-to-end).
+all-time tile removed, plain lbs/kg labels). **1.0 (9)** optional post-workout
+notes; **1.0 (10)** configurable workout week + first-workout anchor +
+week-boundary phase changes (ADR-023/024). On-device test pending (user plans a
+full account reset to test end-to-end).
 
 ## Completed (2026-12-25, step 1 of the ordered plan)
 - **ADR-019 Quick Setup:** 22-question questionnaire replaced by 4 questions
@@ -56,7 +58,7 @@ a full account reset to test end-to-end).
   in gitignored `backups/block_state_user2_before_phase_prompt_test_20261226.json`.
   On build 1.0 (8), end a workout (the check runs in `endWorkout`) to see the
   popup. Restore the snapshot afterwards if the account is to be reused.
-- **On-device test (pending):** update to TestFlight build 1.0 (9), or Xcode
+- **On-device test (pending):** update to TestFlight build 1.0 (10), or Xcode
   Product → Clean Build Folder (Shift+Cmd+K) then Run. Verify the Quick Setup
   appears exactly once, skip/cancel sticks, "Take Survey" is hidden after
   completion, equipment boxes are ticked, units toggle works, and Foundation

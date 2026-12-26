@@ -109,6 +109,28 @@ export const questionnaireSections: Section[] = [
     ],
   },
   {
+    id: "week",
+    title: "Your Training Week",
+    preface: "Phases start and end on your workout week's start day, so you never switch phases midweek. You can change this in Settings.",
+    questions: [
+      {
+        key: "workout_week_start",
+        type: "single",
+        label: "Which day starts your workout week?",
+        options: [
+          { value: "monday", label: "Monday" },
+          { value: "tuesday", label: "Tuesday" },
+          { value: "wednesday", label: "Wednesday" },
+          { value: "thursday", label: "Thursday" },
+          { value: "friday", label: "Friday" },
+          { value: "saturday", label: "Saturday" },
+          { value: "sunday", label: "Sunday" },
+        ],
+        default: "monday",
+      },
+    ],
+  },
+  {
     id: "foundation",
     title: "Where to Start",
     preface: "One last choice about how you begin.",

@@ -295,8 +295,9 @@ restarts and be applied on the week-start day; the last-week trigger is
 distinct from the current threshold-reached trigger. A future `start_date`
 cannot represent the pending change because `weeks_in_phase` clamps to week 1.
 
-**Status:** design settled 2026-12-26 (ADR-023 + ADR-024), not implemented.
-Step 1 on-device test / build 1.0 (9) popup test is the active gate.
+**Status:** implemented 2026-12-26 (ADR-023 + ADR-024), shipped in TestFlight
+build 1.0 (10). On-device test pending. iOS local/remote notifications remain
+deferred; the phase-change prompt is in-app only.
 
 ### Phase Recommendation Banner (User-Controlled Mode)
 

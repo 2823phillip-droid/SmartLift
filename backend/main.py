@@ -2084,6 +2084,10 @@ def end_session(session_id: int, db: Session = Depends(get_db), current_user: Us
         raise HTTPException(status_code=404, detail="Session not found")
     s.ended_at = datetime.now(timezone.utc)
     s.status = SessionStatus.completed
+    # ADR-024: the phase clock starts with the first completed workout, not
+    # with app open or Quick Setup. No-op once anchored (setting = "false").
+    anchor_phase_at_first_workout(db, current_user.id, s.ended_at)
+    apply_pending_phase_change(db, current_user.id)
     db.commit()
     db.refresh(s)
     logger.info(json.dumps({
@@ -2585,16 +2589,21 @@ def get_block_state(db: Session = Depends(get_db), current_user: User = Depends(
     """Get the current user's block state."""
     block_state = db.query(BlockState).filter(BlockState.user_id == current_user.id).first()
     if not block_state:
-        # Create default Foundation block if none exists
+        # Create default Foundation block if none exists. ADR-024: do not
+        # start the clock here — the anchor is the first completed workout.
         block_state = BlockState(user_id=current_user.id)
         db.add(block_state)
         db.commit()
         db.refresh(block_state)
+        _set_setting_value(db, current_user.id, "phase_anchor_pending", "true")
+        db.commit()
+    ensure_phase_anchor(db, current_user.id)
+    apply_pending_phase_change(db, current_user.id)
+    db.refresh(block_state)
     # ADR-021: weeks are derived from elapsed calendar time since the phase
     # started, not from a stored counter that nothing increments. Cache the
     # derived value on the row so other readers (and the response) agree.
-    from progression import weeks_in_phase
-    derived_week = weeks_in_phase(block_state.start_date)
+    derived_week = phase_weeks(db, current_user.id, block_state.start_date)
     if block_state.week_number != derived_week:
         block_state.week_number = derived_week
         db.commit()
@@ -2617,8 +2626,17 @@ def get_block_state(db: Session = Depends(get_db), current_user: User = Depends(
 
 @app.post("/api/progression/block-state", response_model=BlockStateOut)
 def create_block_state(data: BlockStateCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    """Create or replace the user's block state (called from questionnaire)."""
+    """Create or replace the user's block state (called from questionnaire).
+
+    ADR-024: Quick Setup does not start the phase clock. For a brand-new user
+    with no completed sessions, mark the anchor pending; the first completed
+    workout sets `start_date` to that week's configured week-start day.
+    """
     existing = db.query(BlockState).filter(BlockState.user_id == current_user.id).first()
+    has_completed_session = db.query(WorkoutSession).filter(
+        WorkoutSession.user_id == current_user.id,
+        WorkoutSession.ended_at.is_not(None),
+    ).first() is not None
     if existing:
         # Update existing
         existing.block_mode = data.block_mode
@@ -2634,6 +2652,9 @@ def create_block_state(data: BlockStateCreate, db: Session = Depends(get_db), cu
             phase=data.phase,
         )
         db.add(existing)
+    if not has_completed_session:
+        _set_setting_value(db, current_user.id, "phase_anchor_pending", "true")
+        _clear_setting(db, current_user.id, "pending_phase_change")
     db.commit()
     db.refresh(existing)
     return existing
@@ -2982,6 +3003,128 @@ ADVANCEMENT_SEQUENCE = [
 ]
 
 
+WEEKDAY_NAMES = [
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+]
+
+
+def _get_setting_value(db: Session, user_id: int, key: str) -> Optional[str]:
+    row = db.query(AppSetting.value).filter(
+        AppSetting.key == key, AppSetting.user_id == user_id
+    ).first()
+    return row[0] if row else None
+
+
+def _set_setting_value(db: Session, user_id: int, key: str, value: str) -> None:
+    row = db.query(AppSetting).filter(
+        AppSetting.key == key, AppSetting.user_id == user_id
+    ).first()
+    if row:
+        row.value = value
+    else:
+        db.add(AppSetting(key=key, value=value, user_id=user_id))
+
+
+def _clear_setting(db: Session, user_id: int, key: str) -> None:
+    row = db.query(AppSetting).filter(
+        AppSetting.key == key, AppSetting.user_id == user_id
+    ).first()
+    if row:
+        db.delete(row)
+
+
+def week_start_day(db: Session, user_id: int) -> int:
+    """ADR-023: 0=Monday .. 6=Sunday, from `workout_week_start` (default Monday)."""
+    name = (_get_setting_value(db, user_id, "workout_week_start") or "monday").lower()
+    return WEEKDAY_NAMES.index(name) if name in WEEKDAY_NAMES else 0
+
+
+def week_start_for(dt, start_day: int) -> date:
+    """Start of the user's training week containing `dt`."""
+    d = dt.date() if isinstance(dt, datetime) else dt
+    return d - timedelta(days=(d.weekday() - start_day) % 7)
+
+
+def next_week_start(start_day: int, now: Optional[datetime] = None) -> date:
+    """The upcoming week-start boundary (never today's boundary)."""
+    now = now or datetime.now(timezone.utc)
+    return week_start_for(now, start_day) + timedelta(days=7)
+
+
+def anchor_phase_at_first_workout(db: Session, user_id: int, when: datetime) -> bool:
+    """ADR-024: the 6-week clock starts with the first completed workout."""
+    if _get_setting_value(db, user_id, "phase_anchor_pending") != "true":
+        return False
+    block_state = db.query(BlockState).filter(BlockState.user_id == user_id).first()
+    if not block_state:
+        return False
+    start = week_start_for(when, week_start_day(db, user_id))
+    block_state.start_date = datetime(start.year, start.month, start.day, tzinfo=timezone.utc)
+    block_state.week_number = 1
+    _set_setting_value(db, user_id, "phase_anchor_pending", "false")
+    _clear_setting(db, user_id, "pending_phase_change")
+    db.commit()
+    return True
+
+
+def ensure_phase_anchor(db: Session, user_id: int) -> bool:
+    """Self-heal the anchor from the earliest completed session if the hook missed."""
+    if _get_setting_value(db, user_id, "phase_anchor_pending") != "true":
+        return False
+    first = db.query(WorkoutSession).filter(
+        WorkoutSession.user_id == user_id,
+        WorkoutSession.ended_at.is_not(None),
+    ).order_by(WorkoutSession.ended_at.asc()).first()
+    if not first or not first.ended_at:
+        return False
+    return anchor_phase_at_first_workout(db, user_id, first.ended_at)
+
+
+def phase_weeks(db: Session, user_id: int, start_date) -> int:
+    """ADR-021 derived weeks, but no clock runs until the phase is anchored."""
+    from progression import weeks_in_phase
+    if _get_setting_value(db, user_id, "phase_anchor_pending") == "true":
+        return 1
+    return weeks_in_phase(start_date)
+
+
+def apply_pending_phase_change(db: Session, user_id: int) -> bool:
+    """ADR-024: commit the user's chosen phase on the configured week-start day."""
+    raw = _get_setting_value(db, user_id, "pending_phase_change")
+    if not raw:
+        return False
+    try:
+        pending = json.loads(raw)
+        effective = date.fromisoformat(pending["effective"])
+    except (ValueError, KeyError, TypeError):
+        _clear_setting(db, user_id, "pending_phase_change")
+        db.commit()
+        return False
+    if effective > datetime.now(timezone.utc).date():
+        return False
+    block_state = db.query(BlockState).filter(BlockState.user_id == user_id).first()
+    if not block_state:
+        return False
+    from_phase = block_state.phase or "foundation_1"
+    block_state.block_mode = pending["to_block"]
+    block_state.phase = pending["to_phase"]
+    block_state.week_number = 1
+    block_state.start_date = datetime(effective.year, effective.month, effective.day, tzinfo=timezone.utc)
+    entry_id = db.query(ExerciseEntry.id).filter(ExerciseEntry.user_id == user_id).first()
+    if entry_id:
+        db.add(ProgressionTransition(
+            user_id=user_id,
+            from_phase=str(from_phase),
+            to_phase=pending["to_phase"],
+            week_in_block=1,
+            reason="week_boundary",
+            exercise_entry_id=entry_id[0],
+        ))
+    _clear_setting(db, user_id, "pending_phase_change")
+    db.commit()
+    return True
+
+
 def _week_start(dt: datetime) -> date:
     """Monday-start calendar week for a datetime (UTC-naive safe)."""
     d = dt.date() if isinstance(dt, datetime) else dt
@@ -2989,11 +3132,12 @@ def _week_start(dt: datetime) -> date:
 
 
 def volume_stats(db: Session, user_id: int) -> dict:
-    """Volume (sum of weight x reps) by calendar week, excluding warmups/seeds.
+    """Volume (sum of weight x reps) by the user's training week (ADR-023).
 
-    Feeds the ADR-022 phase-transition popup and the future Home volume tile.
+    Feeds the phase-transition popup and the Home volume tile.
     Canonical weight at rest is lbs; the frontend converts for display.
     """
+    start_day = week_start_day(db, user_id)
     logs = db.query(SetLog.actual_weight, SetLog.actual_reps, SetLog.completed_at).filter(
         SetLog.user_id == user_id,
         SetLog.actual_weight.is_not(None),
@@ -3007,8 +3151,9 @@ def volume_stats(db: Session, user_id: int) -> dict:
             continue
         value = float(weight or 0) * float(reps or 0)
         total += value
-        by_week[_week_start(completed_at)] = by_week.get(_week_start(completed_at), 0.0) + value
-    this_week = _week_start(datetime.now(timezone.utc))
+        wk = week_start_for(completed_at, start_day)
+        by_week[wk] = by_week.get(wk, 0.0) + value
+    this_week = week_start_for(datetime.now(timezone.utc), start_day)
     previous = this_week - timedelta(days=7)
     average = sum(by_week.values()) / len(by_week) if by_week else 0.0
     return {
@@ -3030,6 +3175,9 @@ class AdvancementCheckResponse(BaseModel):
     load_met: bool = False
     weekly_volume: float = 0
     next_block: Optional[str] = None
+    is_last_week: bool = False
+    phase_change_effective: Optional[str] = None
+    pending_phase_change: bool = False
     message: Optional[str] = None
 
     class Config:
@@ -3052,16 +3200,18 @@ def check_advancement(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_dep),
 ):
-    """Check whether the phase week threshold has been reached (ADR-021/022).
+    """Check whether the last week of the phase has arrived (ADR-021..024).
 
-    Reaching the threshold only triggers the prompt; the user has the final
-    say. The load meter decides which of the two coaching messages to show,
-    not whether the prompt appears.
+    The prompt is shown during the last week; the user's choice decides whether
+    the next phase starts on the configured week-start day. No phone
+    notifications are involved (ADR-024).
     """
     from rules import compute_load
-    from progression import weeks_in_phase
 
-    block_state = db.query(BlockState).filter(BlockState.user_id == current_user.id).first()
+    ensure_phase_anchor(db, current_user.id)
+    apply_pending_phase_change(db, current_user.id)
+    anchored = _get_setting_value(db, current_user.id, "phase_anchor_pending") != "true"
+    pending_raw = _get_setting_value(db, current_user.id, "pending_phase_change")
     coach_prog = db.query(AppSetting).filter(
         AppSetting.key == "coach_progression",
         AppSetting.user_id == current_user.id,
@@ -3070,6 +3220,7 @@ def check_advancement(
     # no prompt is offered (ADR-022).
     coach_enabled = coach_prog is None or coach_prog.value != "false"
 
+    block_state = db.query(BlockState).filter(BlockState.user_id == current_user.id).first()
     if not block_state:
         return AdvancementCheckResponse(
             ready_to_advance=False,
@@ -3083,7 +3234,9 @@ def check_advancement(
         )
 
     current_block = block_state.block_mode or "foundation"
-    current_week = weeks_in_phase(block_state.start_date)
+    current_week = phase_weeks(db, current_user.id, block_state.start_date)
+    start_day = week_start_day(db, current_user.id)
+    effective = next_week_start(start_day)
 
     threshold = BLOCK_ADVANCEMENT_THRESHOLDS.get(current_block, {"min_weeks": 4, "load_threshold": 60})
     min_weeks = threshold["min_weeks"]
@@ -3113,8 +3266,10 @@ def check_advancement(
     load_pct = compute_load(set_records, window_days=21)
     load_met = load_pct >= load_threshold
     weeks_met = current_week >= min_weeks
-    # ADR-022: threshold reached -> prompt, regardless of load.
-    ready = coach_enabled and weeks_met
+    # ADR-024: prompt during the last week, only after the phase is anchored,
+    # and not while a change is already scheduled for the week boundary.
+    is_last_week = anchored and weeks_met and pending_raw is None
+    ready = coach_enabled and is_last_week
 
     try:
         current_idx = ADVANCEMENT_SEQUENCE.index(current_block)
@@ -3124,32 +3279,40 @@ def check_advancement(
 
     stats = volume_stats(db, current_user.id)
     weekly_volume = stats["this_week"]
-    units_row = db.query(AppSetting).filter(
-        AppSetting.key == "units_preference",
-        AppSetting.user_id == current_user.id,
-    ).first()
-    metric = units_row is not None and units_row.value == "metric"
+    metric = _get_setting_value(db, current_user.id, "units_preference") == "metric"
     volume_display = weekly_volume * 0.45359237 if metric else weekly_volume
     volume_unit = "kg" if metric else "lbs"
     phase_name = current_block.replace("_", " ").title()
     next_name = next_block.replace("_", " ").title()
+    week_day_name = WEEKDAY_NAMES[start_day].title()
+    effective_label = f"{week_day_name} {effective.isoformat()}"
 
-    if not weeks_met:
+    if not anchored:
+        message = "Complete your first workout to start your Foundation phase."
+    elif pending_raw is not None:
+        try:
+            pending_date = json.loads(pending_raw).get("effective", effective.isoformat())
+        except ValueError:
+            pending_date = effective.isoformat()
+        message = f"{next_name} starts {week_day_name} {pending_date}. Finish this week in {phase_name}."
+    elif not weeks_met:
         message = f"Week {current_week} of {min_weeks} minimum."
     elif load_met:
         message = (
-            f"Congrats — you completed the {phase_name} phase with a Load Meter "
-            f"of {load_pct}% and a volume of {round(volume_display):,} {volume_unit}. "
-            f"Are you ready to move to {next_name}?"
+            f"This week is your last week in the {phase_name} phase — {next_name} "
+            f"will start {effective_label}. Congrats: you completed {phase_name} with "
+            f"a Load Meter of {load_pct}% and a volume of "
+            f"{round(volume_display):,} {volume_unit}. Do you want to make that change, "
+            f"do another week, or start over?"
         )
     else:
         message = (
-            f"You've hit the {min_weeks}-week threshold of the {phase_name} phase, "
-            f"but based on your Load Meter ({load_pct}%) you haven't been very active "
-            f"during this phase. {phase_name} is lower intensity on purpose — it "
-            f"builds movement quality and prepares your body so you don't get hurt "
-            f"when the heavier phases start. Do you want to move to {next_name}, "
-            f"extend {phase_name}, or start it over?"
+            f"This week is your last week in the {phase_name} phase — {next_name} "
+            f"will start {effective_label}. Based on your Load Meter ({load_pct}%), "
+            f"you haven't been very active during this phase. {phase_name} is lower "
+            f"intensity on purpose: it builds movement quality and prepares your body "
+            f"so you don't get hurt when the heavier phases start. You can make the "
+            f"change, do another week, or start over."
         )
 
     return AdvancementCheckResponse(
@@ -3163,6 +3326,9 @@ def check_advancement(
         load_met=load_met,
         weekly_volume=weekly_volume,
         next_block=next_block if ready else None,
+        is_last_week=is_last_week,
+        phase_change_effective=effective.isoformat() if ready else None,
+        pending_phase_change=pending_raw is not None,
         message=message,
     )
 
@@ -3198,7 +3364,7 @@ def confirm_advancement(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_dep),
 ):
-    """Apply the user's phase-transition choice (ADR-022 has the final say)."""
+    """Apply the user's last-week choice (ADR-022/024, user has the final say)."""
     from progression import weeks_in_phase
     action = (payload.action if payload else None) or "advance"
     block_state = db.query(BlockState).filter(BlockState.user_id == current_user.id).first()
@@ -3222,6 +3388,7 @@ def confirm_advancement(
         # is derived from start_date, so the threshold is reached later.
         block_state.start_date = (block_state.start_date or now) + timedelta(days=7 if action == "extend_1" else 14)
         block_state.week_number = weeks_in_phase(block_state.start_date, now)
+        _clear_setting(db, current_user.id, "pending_phase_change")
         db.commit()
         return AdvancementConfirmResponse(
             success=True,
@@ -3234,38 +3401,44 @@ def confirm_advancement(
     if action == "restart":
         block_state.block_mode = "foundation"
         new_phase = "foundation_1"
-        message = "Foundation phase restarted at week 1."
-    else:
-        try:
-            current_idx = ADVANCEMENT_SEQUENCE.index(current_block)
-            next_block = ADVANCEMENT_SEQUENCE[(current_idx + 1) % len(ADVANCEMENT_SEQUENCE)]
-        except ValueError:
-            next_block = "hypertrophy"
-        block_state.block_mode = next_block
-        new_phase = BLOCK_TO_PHASE.get(next_block, next_block)
-        entry_id = _transition_entry_id(db, current_user.id, payload)
-        if entry_id:
-            db.add(ProgressionTransition(
-                user_id=current_user.id,
-                from_phase=str(current_phase),
-                to_phase=new_phase,
-                week_in_block=1,
-                reason="user_confirmed_advance",
-                exercise_entry_id=entry_id,
-            ))
-        message = f"Advanced to {next_block.replace('_', ' ').title()}, week 1."
+        _clear_setting(db, current_user.id, "pending_phase_change")
+        # ADR-024: anchor the restarted phase at this week's configured start.
+        start = week_start_for(now, week_start_day(db, current_user.id))
+        block_state.start_date = datetime(start.year, start.month, start.day, tzinfo=timezone.utc)
+        block_state.phase = new_phase
+        block_state.week_number = 1
+        db.commit()
+        return AdvancementConfirmResponse(
+            success=True,
+            previous_block=current_block,
+            new_block="foundation",
+            new_week=1,
+            message="Foundation phase restarted at week 1.",
+        )
 
-    block_state.phase = new_phase
-    block_state.week_number = 1
-    block_state.start_date = now
+    # "advance": schedule the change for the next configured week-start day
+    # (ADR-024) instead of changing the phase immediately (ADR-022).
+    try:
+        current_idx = ADVANCEMENT_SEQUENCE.index(current_block)
+        next_block = ADVANCEMENT_SEQUENCE[(current_idx + 1) % len(ADVANCEMENT_SEQUENCE)]
+    except ValueError:
+        next_block = "hypertrophy"
+    new_phase = BLOCK_TO_PHASE.get(next_block, next_block)
+    effective = next_week_start(week_start_day(db, current_user.id), now)
+    _set_setting_value(db, current_user.id, "pending_phase_change", json.dumps({
+        "to_block": next_block,
+        "to_phase": new_phase,
+        "effective": effective.isoformat(),
+        "from_block": current_block,
+        "from_phase": current_phase,
+    }))
     db.commit()
-
     return AdvancementConfirmResponse(
         success=True,
         previous_block=current_block,
-        new_block=block_state.block_mode,
-        new_week=1,
-        message=message,
+        new_block=current_block,
+        new_week=block_state.week_number or 1,
+        message=f"{next_block.replace('_', ' ').title()} will start on {WEEKDAY_NAMES[week_start_day(db, current_user.id)].title()} {effective.isoformat()}.",
     )
 
 

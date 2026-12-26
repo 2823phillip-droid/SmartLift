@@ -111,6 +111,7 @@ export default function ActiveWorkoutScreen({
     load_pct: number;
     load_met: boolean;
     weekly_volume: number;
+    phase_change_effective: string | null;
     message: string;
   } | null>(null);
 
@@ -1305,6 +1306,7 @@ export default function ActiveWorkoutScreen({
           load_pct: data.load_pct,
           load_met: Boolean(data.load_met),
           weekly_volume: Number(data.weekly_volume ?? 0),
+          phase_change_effective: data.phase_change_effective ?? null,
           message: data.message,
         });
         setShowAdvancementPopup(true);
@@ -1913,7 +1915,7 @@ export default function ActiveWorkoutScreen({
           
           <p className="text-xs text-slate-500">
             {advancementData.load_met
-              ? "The decision is yours — move on now, or take more time in this phase."
+              ? "Finish this week in your current phase — the next one starts on your week-start day."
               : "The Load Meter shows how active you've been. Extending this phase gives you more time to build the base before heavier training."}
           </p>
           
@@ -1928,7 +1930,8 @@ export default function ActiveWorkoutScreen({
               onClick={() => void confirmAdvancement("advance")}
               className="rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors"
             >
-              Yes — to {advancementData.next_block?.replace(/_/g, " ")?.replace(/\b\w/g, l => l.toUpperCase())}
+              Yes — start {advancementData.next_block?.replace(/_/g, " ")?.replace(/\b\w/g, l => l.toUpperCase())}
+              {advancementData.phase_change_effective ? ` on ${advancementData.phase_change_effective}` : ""}
             </button>
             <button
               onClick={() => void confirmAdvancement("extend_1")}
