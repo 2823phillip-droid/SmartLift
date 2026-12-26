@@ -657,6 +657,36 @@ used to represent the pending change.
 
 ---
 
+## ADR-025 — Home phase-status tile and its date semantics
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, home, ui, phase-status]
+
+**Context:** The user wanted current block status (phase, week, and a phase-end
+or transition date) somewhere persistent, and chose a Home tile over a Settings
+row. The date was ambiguous: minimum-weeks date, last day of phase, or the
+accepted transition date. This was a delegated technical decision.
+
+**Decision:** Add a read-only `GET /api/progression/phase-status` endpoint (no
+writes; `get_block_state` and the advancement paths remain the only writers)
+and a Home tile showing the block name, "Week N of M", a progress bar, and one
+date line:
+- unanchored: "Complete your first workout to start the phase clock"
+- pending change: "<next phase> starts <weekday> <effective date>"
+- last week: "Last week — <next phase> can start <weekday> <date>"
+- otherwise: "Earliest next phase: <weekday> <date>" where the date is
+  `start_date + min_weeks × 7` aligned to `workout_week_start`.
+
+No fabricated "phase end" label: the projected date is explicitly earliest,
+and the confirmed date comes only from `pending_phase_change`.
+
+**Consequence:** The tile can be fetched on app open without side effects; the
+Ready-screen pill and active-workout header stay unchanged. `coach_progression`
+OFF still shows the status (phases are manual but visible).
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -668,3 +698,4 @@ used to represent the pending change.
 - 2026-12-25 — Added ADR-019 (4-question first-run Quick Setup, forced once, server-side gate) and ADR-020 (Foundation effort ≤7 gate before weight increase)
 - 2026-12-26 — Added ADR-021 (phase weeks derived from elapsed calendar weeks since phase start) and ADR-022 (user-controlled phase transition prompt at the week threshold)
 - 2026-12-26 — Added ADR-023 (configurable workout-week start day in Settings + Quick Setup) and ADR-024 (anchor at first completed workout; in-app last-week prompt, notifications deferred)
+- 2026-12-26 — Added ADR-025 (Home phase-status tile, read-only endpoint and date semantics)

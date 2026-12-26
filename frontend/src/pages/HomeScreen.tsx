@@ -18,7 +18,7 @@ import {
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { GripVertical } from "lucide-react";
 import { api, withRetry } from "../api";
-import type { ExerciseNameProgressResponse, VolumeStats } from "../types";
+import type { ExerciseNameProgressResponse, PhaseStatus, VolumeStats } from "../types";
 import ProgressWidget from "../components/ProgressWidget";
 import BodyWeightWidget from "../components/BodyWeightWidget";
 import { getUnitsPreference, toDisplayWeight, type UnitsPreference } from "../utils/units";
@@ -158,6 +158,7 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
   const [timeframe, setTimeframe] = useState<Timeframe>("all");
   const [streak, setStreak] = useState<number | null>(null);
   const [volumeStats, setVolumeStats] = useState<VolumeStats | null>(null);
+  const [phaseStatus, setPhaseStatus] = useState<PhaseStatus | null>(null);
   const [loadPct, setLoadPct] = useState<number | null>(null);
   const [deloadMode, setDeloadMode] = useState<string | null>(null);
   const [phaseRec, setPhaseRec] = useState<{ current_phase: string; recommended_phase: string; reason: string; confidence: string; should_switch: boolean } | null>(null);
@@ -205,12 +206,14 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
     setStatsLoading(true);
     Promise.all([
       withRetry(() => api.getVolumeStats(), { retries: 3, baseDelayMs: 500 }),
+      withRetry(() => api.getPhaseStatus(), { retries: 3, baseDelayMs: 500 }),
       withRetry(() => api.getStreak(), { retries: 3, baseDelayMs: 500 }),
       withRetry(() => api.getCoachState(), { retries: 3, baseDelayMs: 500 }),
       withRetry(() => api.getPhaseRecommendation(), { retries: 3, baseDelayMs: 500 }),
-    ]).then(([volume, s, coach, rec]) => {
+    ]).then(([volume, phase, s, coach, rec]) => {
       if (cancelled) return;
       setVolumeStats(volume ?? null);
+      setPhaseStatus(phase ?? null);
       setStreak((s as any)?.streak ?? null);
       setLoadPct((coach as any)?.coach_load_pct ?? null);
       setDeloadMode((coach as any)?.coach_deload_mode ?? null);
@@ -303,6 +306,36 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
         <h2 className="text-3xl font-bold tracking-tight mb-1">{getDailyQuote()}</h2>
         <p className="text-slate-400 text-sm">Track progress at a glance. Add widgets below.</p>
       </div>
+
+      {/* Current phase status — read-only, from /progression/phase-status */}
+      {phaseStatus && (
+        <div className="rounded-2xl border border-indigo-800/60 bg-indigo-950/30 p-4">
+          <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400 mb-2">Current Phase</div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-lg font-bold text-slate-100">
+              {phaseStatus.block_mode.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
+            </div>
+            <div className="text-xs font-semibold text-indigo-300 shrink-0">
+              Week {phaseStatus.week_number} of {phaseStatus.min_weeks}
+            </div>
+          </div>
+          <div className="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-indigo-400 transition-all"
+              style={{ width: `${Math.min(100, (phaseStatus.week_number / phaseStatus.min_weeks) * 100)}%` }}
+            />
+          </div>
+          <div className="text-[11px] text-slate-400 mt-2">
+            {!phaseStatus.anchored
+              ? "Complete your first workout to start the phase clock."
+              : phaseStatus.pending_phase_change
+                ? `${phaseStatus.next_block.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())} starts ${phaseStatus.workout_week_start.charAt(0).toUpperCase() + phaseStatus.workout_week_start.slice(1)} ${phaseStatus.phase_change_effective ?? ""}`
+                : phaseStatus.is_last_week
+                  ? `Last week — ${phaseStatus.next_block.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())} can start ${phaseStatus.workout_week_start.charAt(0).toUpperCase() + phaseStatus.workout_week_start.slice(1)} ${phaseStatus.earliest_transition ?? ""}`
+                  : `Earliest next phase: ${phaseStatus.workout_week_start.charAt(0).toUpperCase() + phaseStatus.workout_week_start.slice(1)} ${phaseStatus.earliest_transition ?? ""}`}
+          </div>
+        </div>
+      )}
 
       {/* Stats row */}
       <div className="grid grid-cols-2 gap-3">

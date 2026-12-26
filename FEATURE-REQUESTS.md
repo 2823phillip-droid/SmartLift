@@ -460,8 +460,11 @@ summary endpoint; how it behaves before the first workout (unanchored, no clock
 running), for `coach_progression` OFF (manual phases), and while a change is
 pending.
 
-**Status:** under discussion, 2026-12-26. No code until these are settled.
-Build 1.0 (10) on-device test is the active gate.
+**Status:** implemented 2026-12-26 (ADR-025), shipped in TestFlight build
+1.0 (11). Date semantics settled: a read-only `/api/progression/phase-status`
+endpoint feeds a Home tile with block name, "Week N of M", progress bar, and a
+date line that is explicitly "earliest next phase" until a change is pending,
+then the confirmed effective date. On-device test pending.
 
 ## History / UI
 

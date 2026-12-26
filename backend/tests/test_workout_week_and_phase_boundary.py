@@ -207,3 +207,57 @@ def test_extend_clears_pending_change(client):
     assert db.query(AppSetting).filter_by(user_id=uid, key="pending_phase_change").first() is None
     db.close()
     assert client.get("/api/progression/advancement/check", headers=headers).json()["ready_to_advance"] is True
+
+
+def test_phase_status_is_read_only_and_reports_week_and_date(client):
+    uid, headers = signup(client)
+    db = TestSession()
+    setting(db, uid, "workout_week_start", "friday")
+    when = datetime.now(timezone.utc)
+    seed_logs(db, uid, when)
+    db.add(BlockState(user_id=uid, block_mode="foundation", phase="foundation_1",
+                      week_number=1, start_date=when - timedelta(days=14)))
+    db.commit()
+    db.close()
+    data = client.get("/api/progression/phase-status", headers=headers).json()
+    assert data["block_mode"] == "foundation"
+    assert data["week_number"] == 3
+    assert data["min_weeks"] == 6
+    assert data["next_block"] == "hypertrophy"
+    assert data["workout_week_start"] == "friday"
+    assert data["anchored"] is True
+    assert data["is_last_week"] is False
+    assert data["pending_phase_change"] is False
+    assert data["earliest_transition"] is not None
+    # Read-only: no phase_anchor_pending / pending_phase_change rows created.
+    db = TestSession()
+    assert db.query(AppSetting).filter_by(user_id=uid, key="phase_anchor_pending").first() is None
+    assert db.query(AppSetting).filter_by(user_id=uid, key="pending_phase_change").first() is None
+    db.close()
+
+
+def test_phase_status_reports_pending_effective_date(client):
+    uid, headers = signup(client)
+    db = TestSession()
+    when = datetime.now(timezone.utc)
+    seed_logs(db, uid, when)
+    db.add(BlockState(user_id=uid, block_mode="foundation", phase="foundation_1",
+                      week_number=6, start_date=when - timedelta(days=42)))
+    db.commit()
+    db.close()
+    client.post("/api/progression/advancement/confirm", json={"action": "advance"}, headers=headers)
+    data = client.get("/api/progression/phase-status", headers=headers).json()
+    assert data["pending_phase_change"] is True
+    assert data["is_last_week"] is False
+    assert data["phase_change_effective"] is not None
+
+
+def test_phase_status_before_first_workout(client):
+    uid, headers = signup(client)
+    client.post("/api/progression/block-state", json={
+        "block_mode": "foundation", "week_number": 1, "phase": "foundation_1",
+    }, headers=headers)
+    data = client.get("/api/progression/phase-status", headers=headers).json()
+    assert data["anchored"] is False
+    assert data["week_number"] == 1
+    assert data["earliest_transition"] is None

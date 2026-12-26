@@ -264,6 +264,21 @@ export interface AITrainerAdjustment {
   created_at: string;
 }
 
+/** GET /api/progression/phase-status — read-only Home phase tile data. */
+export interface PhaseStatus {
+  block_mode: string;
+  phase: string;
+  week_number: number;
+  min_weeks: number;
+  next_block: string;
+  workout_week_start: string;
+  anchored: boolean;
+  is_last_week: boolean;
+  pending_phase_change: boolean;
+  phase_change_effective: string | null;
+  earliest_transition: string | null;
+}
+
 /** GET /api/stats/volume — Monday-start calendar weeks, canonical lbs·reps. */
 export interface VolumeStats {
   this_week: number;

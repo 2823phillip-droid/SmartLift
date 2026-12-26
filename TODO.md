@@ -546,11 +546,9 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [x] Hide "Take Survey" once `survey_state` is done/skipped (build 1.0 (6)).
 - [x] Home volume tile: this week / previous week / average / total volume —
       shipped in TestFlight build 1.0 (7); on-device test pending.
-- [ ] Surface current phase status (phase, week, phase-end / transition date)
-      on Home or Settings (under discussion; FEATURE-REQUESTS.md → "Home /
-      Stats" → "Surface current phase status"). No code until the date
-      definition and placement are settled; build 1.0 (10) device test is the
-      active gate.
+- [x] Surface current phase status on the Home tile (phase, week, earliest /
+      confirmed transition date; ADR-025) — shipped in TestFlight build 1.0 (11);
+      on-device test pending.
 - [x] Configurable workout-week start day + week-boundary phase switching with
       first-workout anchor and in-app last-week popup (ADR-023/024) — shipped in
       TestFlight build 1.0 (10); on-device test pending. iOS notifications

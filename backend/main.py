@@ -2584,6 +2584,65 @@ def _check_reentry_to_foundation(db: Session, user_id: int, current_phase: str) 
     return False
 
 
+class PhaseStatusOut(ApiBaseModel):
+    """Read-only phase summary for the Home tile (no state changes)."""
+    block_mode: str
+    phase: str
+    week_number: int
+    min_weeks: int
+    next_block: str
+    workout_week_start: str
+    anchored: bool
+    is_last_week: bool
+    pending_phase_change: bool
+    phase_change_effective: Optional[str] = None
+    earliest_transition: Optional[str] = None
+
+
+@app.get("/api/progression/phase-status", response_model=PhaseStatusOut)
+def phase_status(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
+    """Read-only phase status. Writes stay in get_block_state / advancement paths."""
+    uid = current_user.id
+    block_state = db.query(BlockState).filter(BlockState.user_id == uid).first()
+    start_day = week_start_day(db, uid)
+    anchored = _get_setting_value(db, uid, "phase_anchor_pending") != "true"
+    pending_raw = _get_setting_value(db, uid, "pending_phase_change")
+    block_mode = block_state.block_mode if block_state else "foundation"
+    phase = block_state.phase if block_state else "foundation_1"
+    week_number = phase_weeks(db, uid, block_state.start_date) if block_state else 1
+    threshold = BLOCK_ADVANCEMENT_THRESHOLDS.get(block_mode, {"min_weeks": 4, "load_threshold": 60})
+    min_weeks = threshold["min_weeks"]
+    try:
+        idx = ADVANCEMENT_SEQUENCE.index(block_mode)
+        next_block = ADVANCEMENT_SEQUENCE[(idx + 1) % len(ADVANCEMENT_SEQUENCE)]
+    except ValueError:
+        next_block = "hypertrophy"
+    is_last_week = anchored and week_number >= min_weeks and pending_raw is None
+    earliest = None
+    if block_state and anchored:
+        start = week_start_for(block_state.start_date, start_day)
+        earliest = (start + timedelta(days=min_weeks * 7)).isoformat()
+    effective = None
+    if pending_raw:
+        try:
+            effective = json.loads(pending_raw).get("effective")
+        except ValueError:
+            effective = None
+    return PhaseStatusOut(
+        block_mode=block_mode,
+        phase=phase or "foundation_1",
+        week_number=week_number,
+        min_weeks=min_weeks,
+        next_block=next_block,
+        workout_week_start=WEEKDAY_NAMES[start_day],
+        anchored=anchored,
+        is_last_week=is_last_week,
+        pending_phase_change=pending_raw is not None,
+        phase_change_effective=effective,
+        earliest_transition=earliest,
+    )
+
+
 @app.get("/api/progression/block-state", response_model=BlockStateOut)
 def get_block_state(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
     """Get the current user's block state."""

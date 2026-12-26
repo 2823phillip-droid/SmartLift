@@ -57,6 +57,12 @@ Each entry records what a build did, so we know what each one contains without d
 
 ## Build Log
 
+### Build 1.0 (11) — 2026-12-26 (Home phase-status tile, ADR-025)
+- **What changed:** read-only `GET /api/progression/phase-status`, `PhaseStatus`
+  type + `api.getPhaseStatus()`, Home tile with week/progress bar/date line.
+- **Verified:** 141 backend tests pass, 23 frontend unit tests pass,
+  `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+
 ### Build 1.0 (10) — 2026-12-26 (ADR-023 + ADR-024)
 - **What changed:** `workout_week_start` setting + Settings selector + Quick
   Setup question; week-boundary helpers (`week_start_day`, `week_start_for`,

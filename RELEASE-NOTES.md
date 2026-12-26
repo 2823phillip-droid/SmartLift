@@ -7,6 +7,22 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (11) — 2026-12-26 (TestFlight)
+Home phase-status tile (ADR-025).
+
+- New read-only `GET /api/progression/phase-status` returns block, phase,
+  derived week, minimum weeks, next block, configured week-start day, anchored
+  / last-week / pending flags, `earliest_transition` and the confirmed
+  `phase_change_effective`. It writes nothing; `get_block_state` and the
+  advancement paths remain the only writers.
+- Home tile above the stats row shows the block name, "Week N of M", a progress
+  bar, and a date line: "Complete your first workout to start the phase clock"
+  before anchoring, "Earliest next phase: <weekday> <date>" normally,
+  "Last week — <next> can start <date>", and "<next> starts <date>" once a
+  change is pending.
+- Typed `PhaseStatus` interface + `api.getPhaseStatus()`.
+- Tests: 3 new backend phase-status tests and 2 frontend contract tests.
+
 ## Build 1.0 (10) — 2026-12-26 (TestFlight)
 Configurable workout week + week-boundary phase changes (ADR-023, ADR-024).
 `Askeo-1.0-10.xcarchive`, `index-CjNq_qNQ.js`; external group
