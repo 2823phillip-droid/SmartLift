@@ -562,14 +562,16 @@ reappears at subsequent workout ends until the user picks Yes; an extension
 postpones it for that duration. Yes calls `/api/progression/advancement/confirm`;
 extend/restart need a new action parameter or endpoint that resets `start_date`
 and `week_number` accordingly. ADR-021's `start_date` reset on phase change
-applies here too.
+applies here too. **The automatic auto-advance in
+`/api/progression/calculate` no longer changes the phase on its own — reaching
+the threshold only triggers the prompt. The user has the final say.**
 
 **Consequence:** The load meter becomes advisory rather than a hard gate, so
 no one is stuck. The user sees their own consistency data (load % and volume)
 at the decision point, which requires the volume stat from the Home volume
-tile backlog item. `coach_progression` (auto-advance ON/OFF) still governs
-whether the automatic `/api/progression/calculate` phase change happens; this
-prompt is the user-facing path.
+tile backlog item. `coach_progression` ON/OFF governs whether the threshold
+check runs (so whether the prompt is offered); there is no silent phase change
+left in `calculate`.
 
 ---
 

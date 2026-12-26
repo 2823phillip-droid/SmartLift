@@ -23,6 +23,7 @@ Format: DATE | FILE | TYPE | SUMMARY
 |---|---|---|---|
 | 2026-12-26 | memory/decisions.md | decision | ADR-021 (elapsed calendar weeks since phase start) and ADR-022 (user-controlled phase transition prompt at the week threshold, replacing automatic escape valves) |
 | 2026-12-26 | FEATURE-REQUESTS.md / TODO.md | status | Closed the load-gate escape-valve question; logged the existing advancement check/confirm + popup as the wiring points; linked the volume tile to ADR-022 |
+| 2026-12-26 | memory/decisions.md | decision | ADR-022 refined: auto-advance only triggers the prompt, user has final say; no silent phase change in `calculate` |
 
 
 ## 2026-12-24

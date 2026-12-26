@@ -232,7 +232,14 @@ It only fires when both gates pass and uses the stale `week_number`, so today
 it never appears. This is mostly a wiring change plus the new branches/options,
 not a new popup component.
 
-**Status:** design settled 2026-12-26 (ADR-021 + ADR-022), not implemented.
+**Conflict resolved (user, 2026-12-26):** auto-advance is not a separate
+phase-change path. Reaching the threshold only triggers the prompt; the user
+has the final say. Disable the silent auto-advance in
+`/api/progression/calculate`; `coach_progression` ON/OFF governs whether the
+threshold check (and thus the prompt) is offered. ADR-022 updated accordingly.
+
+**Status:** design fully settled 2026-12-26 (ADR-021 + ADR-022), not
+implemented; awaiting the user's go-ahead.
 
 ### Phase Recommendation Banner (User-Controlled Mode)
 
