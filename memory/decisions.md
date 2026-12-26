@@ -575,6 +575,41 @@ left in `calculate`.
 
 ---
 
+## ADR-023 — Configurable workout-week start day
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, settings, questionnaire, phase, week]
+
+**Context:** ADR-021 derives phase weeks from elapsed calendar time and
+`volume_stats` groups by Monday-start calendar weeks. ADR-022 lets the user
+choose when to change phase. The user wants no midweek phase switch and does
+not want everyone assumed to be on a Monday start; the week start should also
+drive when phases begin and when the prompt fires.
+
+**Options considered:**
+1. Fixed Monday–Sunday week (matches the existing volume grouping)
+2. User-configurable week start day, exposed in Settings and Quick Setup
+3. Infer the week from the questionnaire's `days_per_week` / equipment answers
+
+**Decision:** Option 2. Add a `workout_week_start` user setting (one of
+`monday`…`sunday`, default `monday`) in Settings and as a Quick Setup question.
+It becomes the single source of truth for: the week boundary used by
+`volume_stats`, the anchor for `weeks_in_phase`, the date a phase change takes
+effect, and when the ADR-022 prompt is offered. Until implemented, callers
+must not assume Monday.
+
+**Consequence:** `_week_start()` in `main.py` is currently hardcoded to
+`d.weekday()` (Monday) and must read the setting; `get_block_state`,
+`check_advancement` and `confirm_advancement` need the same. `volume_stats`'s
+"this week / previous week" then follows the user's week rather than the
+calendar default. **Open (not decided):** when Foundation's phase 1 actually
+starts (app open vs first workout, and whether to back-date `start_date` to the
+configured week start), and whether a scheduled local notification can trigger
+the phase-change event independent of a completed workout.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -585,3 +620,4 @@ left in `calculate`.
 - 2026-12-24 — Added ADR-018 (1-10 effort bands: easy 1-4 / moderate 5-8 / hard 9-10)
 - 2026-12-25 — Added ADR-019 (4-question first-run Quick Setup, forced once, server-side gate) and ADR-020 (Foundation effort ≤7 gate before weight increase)
 - 2026-12-26 — Added ADR-021 (phase weeks derived from elapsed calendar weeks since phase start) and ADR-022 (user-controlled phase transition prompt at the week threshold)
+- 2026-12-26 — Added ADR-023 (configurable workout-week start day in Settings + Quick Setup)

@@ -546,10 +546,12 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [x] Hide "Take Survey" once `survey_state` is done/skipped (build 1.0 (6)).
 - [x] Home volume tile: this week / previous week / average / total volume —
       shipped in TestFlight build 1.0 (7); on-device test pending.
-- [ ] Phase changes wait for the training-week start (no midweek switch; under
-      discussion; FEATURE-REQUESTS.md → "Phase changes wait for the start of the
-      training week"). No code until the week definition and pending-state
-      behavior are settled; step 1 popup test is the active gate.
+- [ ] Configurable workout-week start day (`workout_week_start` setting +
+      Settings control + Quick Setup question; ADR-023, settled) and week-boundary
+      phase switching. Under discussion for the two open questions (Foundation
+      start anchor, local notification trigger); see FEATURE-REQUESTS.md →
+      "Phase changes wait for the start of the training week". No code until
+      settled; step 1 popup test is the active gate.
 - [ ] Global HIIT workout library + "HIIT of the Day" rotation (under
       discussion; see FEATURE-REQUESTS.md → "HIIT / Conditioning"). Sequenced
       after the questionnaire / UI-bug / clone / image-upload cleanup.

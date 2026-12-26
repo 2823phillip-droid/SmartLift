@@ -267,15 +267,40 @@ future Monday, `weeks_in_phase` currently clamps to 1 (`max(1, ...)`), so the
 derived week would fall back to week 1 during the pending window — that needs
 a deliberate rule.
 
-**Open questions:** is the week always Monday–Sunday (matching `volume_stats`)
-or configurable; does "Yes, start Monday" show a dated confirmation; what
-happens to the load meter / volume week when the boundary lands mid-window;
-should the prompt still recur on every workout end until the boundary; and
-whether the user's planned Mon–Fri training days come from the questionnaire's
-`days_per_week` / equipment answers or a new setting.
+**Settled (ADR-023, 2026-12-26):** the week start is a user setting
+`workout_week_start` (monday…sunday, default monday), exposed in Settings and
+Quick Setup. It becomes the source of truth for `volume_stats` week grouping,
+`weeks_in_phase`, the phase-change boundary, and prompt timing. Option B from
+the "what defines the training week" question; fixed-Monday and inferred-day
+options rejected.
 
-**Status:** under discussion, 2026-12-26. No code until these are settled.
-Step 1 on-device test / popup test is the active gate.
+**Open questions (user, 2026-12-26):**
+1. **When does Foundation phase 1 start?** Today `GET /api/progression/block-state`
+   creates a default Foundation row on first read, and Quick Setup's
+   `POST /progression/block-state` sets `start_date=now()` — so it starts on
+   app open / setup completion, before any workout. The user asks whether to
+   back-date `start_date` to the configured week-start day of the week of the
+   first completed workout (e.g. first workout Tuesday, week starts Monday →
+   back-date to Monday). Respected by ADR-021 (rest counts), but changes where
+   the 6-week clock begins; `weeks_in_phase` clamps future dates to week 1.
+2. **Skipped-workout notification:** if the session that would have triggered
+   the prompt is skipped (e.g. Friday) and the user returns Monday, can a real
+   phone notification trigger the phase-change event independent of a completed
+   workout? `@capacitor/local-notifications@8.3.1` and
+   `frontend/src/services/reminderService.ts` (`requestPermissions`,
+   `scheduleReminder`, `cancelReminder`) already ship and
+   `ReminderAddScreen` calls `scheduleReminder`. Backend `Reminder` rows +
+   `/api/reminders/due` are polled, not a push service; there are no APNs
+   credentials, device tokens, or push capability. Options: schedule a local
+   notification for the week-start day when the threshold is reached or "Yes"
+   is chosen, and apply the pending change on next app open / workout end; or
+   add remote push; or use an in-app card only. Open: notification time of day,
+   tap behavior, permission handling, and whether the phase applies
+   automatically at the boundary or after another confirmation.
+
+**Status:** under discussion, 2026-12-26. No code until the week-start setting
+and the two questions above are settled. Step 1 on-device test / build 1.0 (9)
+popup test is the active gate.
 
 ### Phase Recommendation Banner (User-Controlled Mode)
 
