@@ -590,6 +590,18 @@ propagation gap, not a capability gap. User-built templates therefore have no
 `benchmark_workout_id` and no `BenchmarkResult` path; they still write
 `amrap_result` JSON, so history renders but no comparable retest delta exists.
 
+**Capability check (verified 2026-12-26, user question "could they see what
+they logged last time?"):** yes for the **History tab** — `PostWorkoutScreen`
+saves `amrap_result` on the session and `HistoryScreen` parses it into
+per-exercise rounds and per-round weight/reps/distance. No for the
+**Ready-screen "last time" recap**: `PreWorkoutScreen` builds it from
+`api.getSessionSetLogs(last.id)` and
+`GET /api/exercise-names/last-session` reads `SetLog` only, so a HIIT session
+(with no set logs) yields an empty recap. The Home progress graph
+(`GET /api/exercise-names/progress`) has the same `SetLog`-only limitation.
+This is two-track plan step 6 (HIIT history and graph), still unbuilt — do not
+claim the recap works for user-built HIIT workouts.
+
 **Open questions:** whether user-created HIIT workouts stay log-only (no
 progression claims) or get an explicit "not tracked / no progression" label;
 whether custom exercises remain available inside curated benchmark workouts
