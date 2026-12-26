@@ -549,6 +549,11 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [x] Surface current phase status on the Home tile (phase, week, earliest /
       confirmed transition date; ADR-025) — shipped in TestFlight build 1.0 (11);
       on-device test pending.
+- [ ] Modality-aware progression / kettlebell users: avoid showing strength
+      block-periodization vocabulary and +5 lb prescriptions to users whose
+      training is ballistic/kettlebell-based (under discussion; see
+      FEATURE-REQUESTS.md → "Modality-aware progression / kettlebell users").
+      No code until scoped; build 1.0 (11) device test is the active gate.
 - [x] Configurable workout-week start day + week-boundary phase switching with
       first-workout anchor and in-app last-week popup (ADR-023/024) — shipped in
       TestFlight build 1.0 (10); on-device test pending. iOS notifications

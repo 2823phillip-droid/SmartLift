@@ -299,6 +299,46 @@ cannot represent the pending change because `weeks_in_phase` clamps to week 1.
 build 1.0 (10). On-device test pending. iOS local/remote notifications remain
 deferred; the phase-change prompt is in-app only.
 
+### Modality-aware progression / kettlebell users (under discussion, 2026-12-26)
+
+**Concern:** a prospective user does mostly kettlebell work. Block-periodization
+(Foundation → Hypertrophy → Strength A/B/Peak → Deload) and its weight/reps
+prescriptions don't fit ballistic or skill-based modalities, and showing them
+would be confusing. The user wants the app to stay understandable for people
+who aren't traditional lifters.
+
+**Inventory (verified 2026-12-26):**
+- `ExerciseLibrary` carries `equipment`, `category`, `measurement_type`;
+  `EQUIPMENT_CATEGORIES` includes `kettlebell` (42 exercises), the `home_gym`
+  Quick Setup preset ticks it, and `_EQUIPMENT_ALLOWED` allowlists include it.
+  `_HIIT_PATTERNS` classifies "kettlebell swing" as HIIT by name.
+- `BLOCK_REP_TARGETS` / `BLOCK_EFFORT_TARGETS` are keyed only by block mode,
+  with fixed lb increments (foundation 8-10/+5, hypertrophy 10-12/+3, strength
+  peak 3-5/+5, maintenance no increment). `model_picker`,
+  `calculate_progression` and `_do_session_targets` do not inspect
+  `equipment`/`category`; the only modality exclusion is
+  `measurement_type == "distance"` (early return with `suggested_weight=0`).
+- `coach_progression` is a single per-user ON/OFF setting governing phase
+  auto-advance; `BlockState` is one row per user. `phase_status`,
+  `check_advancement`, `volume_stats`, `compute_load` are all global per user,
+  with no modality filter.
+- Quick Setup asks `gym_access` (full_gym / home_gym / bodyweight_only) and
+  `start_foundation`; there is no "mostly kettlebells" option and no way to
+  opt out of strength-phase vocabulary.
+
+**Open questions:** what "traditional" means for this app (barbell/dumbbell
+only, or all loaded weight exercises); whether kettlebell work gets no
+prescriptions, different prescriptions (density/reps/bell-weight jumps), or a
+separate progression track; whether the phase clock/tile/prompt should be
+hidden for such users or shown with different wording; whether this is decided
+per user (Quick Setup question / setting), per exercise (auto tag), or per
+template; how to avoid a "half-on" state where the phase advances but no
+prescriptions are shown; and how this interacts with the planned global HIIT
+library / HIIT of the Day and the `amrap_result` (set-log-free) path.
+
+**Status:** under discussion, 2026-12-26. No code until scoped. Build 1.0 (11)
+device test is the active gate.
+
 ### Phase Recommendation Banner (User-Controlled Mode)
 
 **Problem:** The coach recommendation banner on the home screen currently shows nonsensical suggestions (e.g., "switch from linear to linear" for new accounts with no history). It's currently disabled.

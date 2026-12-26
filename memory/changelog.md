@@ -42,6 +42,7 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-26 | FEATURE-REQUESTS.md / TODO.md | status | Logged "surface current phase status" under discussion; corrected stale volume-tile backend note |
 | 2026-12-26 | memory/decisions.md | decision | ADR-025 (Home phase-status tile, read-only endpoint, date semantics) |
 | 2026-12-26 | backend/main.py, frontend/src, backend/tests, frontend/tests | code | Build 1.0 (11): `/progression/phase-status`, `PhaseStatus` type + helper, Home tile; 3 backend + 2 frontend tests |
+| 2026-12-26 | FEATURE-REQUESTS.md / TODO.md | status | Logged modality-aware progression / kettlebell users under discussion with open questions |
 | 2026-12-26 | FEATURE-REQUESTS.md / TODO.md | status | Closed the week-definition question; logged Foundation-start anchor and skipped-workout notification as open questions |
 | 2026-12-26 | production `block_state` (user 2) | data | Targeted test edit: `start_date` set to 2026-11-07 (49 days back), `week_number` 8, so derived week is 8 and the ADR-022 prompt fires on the next workout end. One row, narrow predicate (`user_id=2 AND block_mode='foundation'`). Pre-edit snapshot + restore SQL in gitignored `backups/block_state_user2_before_phase_prompt_test_20261226.json`. No other rows changed. |
 
