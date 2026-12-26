@@ -11,8 +11,9 @@ Cleaning up the UI and onboarding first impression, then building new features
 4 exercise image upload, 5 HIIT of the Day). **Step 1 shipped** 2026-12-25
 (Quick Setup, ADR-019/020, Natalie bugs). **ADR-021 + ADR-022 shipped**
 2026-12-26: elapsed calendar weeks, user-controlled phase transition prompt,
-volume stats, "Take Survey" hidden once done. TestFlight build 1.0 (6); on-device
-test pending (user plans a full account reset to test end-to-end).
+volume stats, "Take Survey" hidden once done. **Home volume tile shipped
+2026-12-26 in TestFlight build 1.0 (7).** On-device test pending (user plans a
+full account reset to test end-to-end).
 
 ## Completed (2026-12-25, step 1 of the ordered plan)
 - **ADR-019 Quick Setup:** 22-question questionnaire replaced by 4 questions
@@ -47,7 +48,7 @@ test pending (user plans a full account reset to test end-to-end).
 - **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
-- **On-device test (pending):** update to TestFlight build 1.0 (6), or Xcode
+- **On-device test (pending):** update to TestFlight build 1.0 (7), or Xcode
   Product → Clean Build Folder (Shift+Cmd+K) then Run. Verify the Quick Setup
   appears exactly once, skip/cancel sticks, "Take Survey" is hidden after
   completion, equipment boxes are ticked, units toggle works, and Foundation

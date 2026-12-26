@@ -57,6 +57,13 @@ Each entry records what a build did, so we know what each one contains without d
 
 ## Build Log
 
+### Build 1.0 (7) — 2026-12-26 (Home volume tile)
+- **What changed:** `VolumeStats` type, `api.getVolumeStats()`, wide Home
+  "Volume" card with this week / previous week / average / total + delta,
+  all-time volume tile relabeled and converted through `formatVolume`.
+- **Verified:** 130 backend tests pass, 14 frontend unit tests pass,
+  `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+
 ### Build 1.0 (6) — 2026-12-26 (ADR-021 + ADR-022)
 - **What changed:** `weeks_in_phase` elapsed-calendar-week derivation;
   `get_block_state` caches/returns derived week; silent auto-advance removed

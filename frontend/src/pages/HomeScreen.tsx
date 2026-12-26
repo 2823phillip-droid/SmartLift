@@ -18,12 +18,20 @@ import {
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { GripVertical } from "lucide-react";
 import { api, withRetry } from "../api";
-import type { ExerciseNameProgressResponse } from "../types";
+import type { ExerciseNameProgressResponse, VolumeStats } from "../types";
 import ProgressWidget from "../components/ProgressWidget";
 import BodyWeightWidget from "../components/BodyWeightWidget";
-import { formatWeight, getUnitsPreference } from "../utils/units";
+import { getUnitsPreference, toDisplayWeight, type UnitsPreference } from "../utils/units";
 
 const WIDGETS_KEY = "askeo.widgets";
+
+/** Volume is canonical lbs·reps; convert once at the display boundary. */
+function formatVolume(valueLbsReps: number, units: UnitsPreference): string {
+  const value = toDisplayWeight(valueLbsReps, units);
+  const unit = units === "metric" ? "kg·reps" : "lbs·reps";
+  if (value >= 1000) return `${(value / 1000).toFixed(1)}k ${unit}`;
+  return `${Math.round(value).toLocaleString()} ${unit}`;
+}
 
 const DAILY_QUOTES = [
   "Your lift, upgraded.",
@@ -150,6 +158,7 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
   const [timeframe, setTimeframe] = useState<Timeframe>("all");
   const [streak, setStreak] = useState<number | null>(null);
   const [totalVolume, setTotalVolume] = useState<number | null>(null);
+  const [volumeStats, setVolumeStats] = useState<VolumeStats | null>(null);
   const [loadPct, setLoadPct] = useState<number | null>(null);
   const [deloadMode, setDeloadMode] = useState<string | null>(null);
   const [phaseRec, setPhaseRec] = useState<{ current_phase: string; recommended_phase: string; reason: string; confidence: string; should_switch: boolean } | null>(null);
@@ -197,12 +206,14 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
     setStatsLoading(true);
     Promise.all([
       withRetry(() => api.getTotalVolume(), { retries: 3, baseDelayMs: 500 }),
+      withRetry(() => api.getVolumeStats(), { retries: 3, baseDelayMs: 500 }),
       withRetry(() => api.getStreak(), { retries: 3, baseDelayMs: 500 }),
       withRetry(() => api.getCoachState(), { retries: 3, baseDelayMs: 500 }),
       withRetry(() => api.getPhaseRecommendation(), { retries: 3, baseDelayMs: 500 }),
-    ]).then(([vol, s, coach, rec]) => {
+    ]).then(([vol, volume, s, coach, rec]) => {
       if (cancelled) return;
       setTotalVolume((vol as any)?.total_volume ?? null);
+      setVolumeStats(volume ?? null);
       setStreak((s as any)?.streak ?? null);
       setLoadPct((coach as any)?.coach_load_pct ?? null);
       setDeloadMode((coach as any)?.coach_deload_mode ?? null);
@@ -303,8 +314,8 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
           <div className="text-xl font-bold">{streak !== null ? `${streak} day${streak === 1 ? '' : 's'}` : (statsLoading ? '...' : '--')}</div>
         </div>
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-          <div className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mb-1">Total volume</div>
-          <div className="text-xl font-bold">{totalVolume !== null ? formatWeight(totalVolume, getUnitsPreference()) : (statsLoading ? '...' : '--')}</div>
+          <div className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mb-1">All-time volume</div>
+          <div className="text-xl font-bold">{totalVolume !== null ? formatVolume(totalVolume, getUnitsPreference()) : (statsLoading ? '...' : '--')}</div>
         </div>
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
           <div className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mb-1">Load</div>
@@ -326,6 +337,39 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
                   Deload: {deloadMode === "ai_driven" ? "AI Driven" : "Calendar"}
                 </div>
               )}
+        </div>
+      </div>
+
+      {/* Volume tile: weekly, previous week, average week, lifetime total. */}
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+        <div className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mb-3">Volume</div>
+        <div className="grid grid-cols-2 gap-3">
+          {([
+            ["This week", volumeStats?.this_week],
+            ["Previous week", volumeStats?.previous_week],
+            ["Average week", volumeStats?.average_weekly],
+            ["Total", volumeStats?.total],
+          ] as const).map(([label, value]) => (
+            <div key={label}>
+              <div className="text-[10px] text-slate-500 mb-0.5">{label}</div>
+              <div className="text-base font-semibold text-slate-200">
+                {value !== undefined && value !== null
+                  ? formatVolume(value, getUnitsPreference())
+                  : (statsLoading ? "..." : "--")}
+              </div>
+            </div>
+          ))}
+        </div>
+        {volumeStats && volumeStats.previous_week > 0 && (
+          <div className="text-[10px] text-slate-500 mt-3">
+            {(() => {
+              const delta = ((volumeStats.this_week - volumeStats.previous_week) / volumeStats.previous_week) * 100;
+              return `${delta >= 0 ? "+" : ""}${delta.toFixed(0)}% vs last week`;
+            })()}
+          </div>
+        )}
+        <div className="text-[10px] text-slate-600 mt-2">
+          Calendar weeks (Mon–Sun), warmups excluded. Volume is weight × reps.
         </div>
       </div>
 

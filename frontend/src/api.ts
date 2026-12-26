@@ -249,12 +249,12 @@ export async function ensureApiBase(): Promise<void> {
 // a second, divergent copy of the backend contract.
 import type {
   ExerciseEntry, ProgressionTransition, SessionHistory, SessionTarget,
-  SetLog, SetLogUpdate, WorkoutTemplate,
+  SetLog, SetLogUpdate, WorkoutTemplate, VolumeStats,
 } from "./types";
 export type {
   Context, ExerciseEntry, ExerciseNameProgressResponse, ExerciseLibraryItem,
   ProgressionTransition, Session, SessionHistory, SessionTarget, SetLog,
-  SetLogUpdate, WorkoutTemplate,
+  SetLogUpdate, WorkoutTemplate, VolumeStats,
 } from "./types";
 
 /** Frontend view of a template as returned by the template endpoints. */
@@ -321,6 +321,7 @@ export const api = {
   getExerciseNameLastSession: (name: string) =>
     request(`/exercise-names/last-session?name=${encodeURIComponent(name)}`),
   getTotalVolume: () => request("/stats/total-volume"),
+  getVolumeStats: () => request<VolumeStats>("/stats/volume"),
   getStreak: () => request("/stats/streak"),
 
   searchExerciseLibrary: (query = "") =>

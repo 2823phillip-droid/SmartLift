@@ -544,10 +544,8 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       transition popup (ADR-021 + ADR-022) — shipped in TestFlight build 1.0 (6);
       on-device test pending.
 - [x] Hide "Take Survey" once `survey_state` is done/skipped (build 1.0 (6)).
-- [ ] Home volume tile: this week / previous week / average / total volume
-      (under discussion; FEATURE-REQUESTS.md → "Home / Stats"). The backend
-      `GET /api/stats/volume` endpoint exists and feeds the ADR-022 popup;
-      only the HomeScreen tile and typed `api.ts` helper remain.
+- [x] Home volume tile: this week / previous week / average / total volume —
+      shipped in TestFlight build 1.0 (7); on-device test pending.
 - [ ] Global HIIT workout library + "HIIT of the Day" rotation (under
       discussion; see FEATURE-REQUESTS.md → "HIIT / Conditioning"). Sequenced
       after the questionnaire / UI-bug / clone / image-upload cleanup.

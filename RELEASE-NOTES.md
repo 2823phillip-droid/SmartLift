@@ -7,6 +7,22 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (7) — 2026-12-26 (TestFlight)
+Home volume tile.
+
+- Wide "Volume" card below the Streak / All-time volume / Load stats row shows
+  four values: **this week, previous week, average week, total**, plus a
+  `±% vs last week` delta when there is a previous week to compare.
+- Uses the `GET /api/stats/volume` endpoint shipped in build 1.0 (6)
+  (Monday-start calendar weeks, warmups/seeds excluded, average over all logged
+  weeks). Typed `VolumeStats` interface + `api.getVolumeStats()` helper.
+- Volume is canonical lbs·reps and converted once at the display boundary via
+  `toDisplayWeight`; labels are `lbs·reps` / `kg·reps`, with `k` compaction.
+  The old lifetime "Total volume" tile is now "All-time volume" and no longer
+  renders through `formatWeight` (which made it look like a giant weight).
+- `frontend/tests/volume-tile-contract.test.mjs` wired into `test:units` (14
+  frontend unit tests now).
+
 ## Build 1.0 (6) — 2026-12-26 (TestFlight)
 Elapsed calendar weeks + user-controlled phase transition (ADR-021, ADR-022).
 `Askeo-1.0-6.xcarchive`, `index-DIa9NlPQ.js`; external group

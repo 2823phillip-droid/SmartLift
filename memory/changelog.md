@@ -28,6 +28,9 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-26 | frontend/src | code | Phase-transition popup with two messages + all choices, "Take Survey" hidden once done/skipped |
 | 2026-12-26 | backend/tests, frontend/tests | tests | 9 new backend tests, 4 new frontend contract tests |
 | 2026-12-26 | RELEASE-NOTES.md / BUILD-NOTES.md / CONTEXT.md / TODO.md / FEATURE-REQUESTS.md / memory-index.md | status | Build 1.0 (6) ship details; phase-week + popup backlog items closed; volume tile backend noted done |
+| 2026-12-26 | frontend/src/types.ts, frontend/src/api.ts, frontend/src/pages/HomeScreen.tsx | code | Home volume tile (4 values + delta), `VolumeStats` type, `getVolumeStats`, units-correct volume formatting |
+| 2026-12-26 | frontend/tests/volume-tile-contract.test.mjs | tests | 3 new frontend contract tests wired into `test:units` |
+| 2026-12-26 | RELEASE-NOTES.md / BUILD-NOTES.md / CONTEXT.md / TODO.md / FEATURE-REQUESTS.md / memory-index.md | status | Build 1.0 (7) ship details; volume tile backlog closed |
 
 
 ## 2026-12-24

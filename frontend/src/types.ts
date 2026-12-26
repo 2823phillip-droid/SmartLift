@@ -263,3 +263,11 @@ export interface AITrainerAdjustment {
   applied: boolean;
   created_at: string;
 }
+
+/** GET /api/stats/volume — Monday-start calendar weeks, canonical lbs·reps. */
+export interface VolumeStats {
+  this_week: number;
+  previous_week: number;
+  average_weekly: number;
+  total: number;
+}
