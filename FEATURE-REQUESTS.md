@@ -375,6 +375,15 @@ New: does Free Style log anything (set logs, `amrap_result`, or nothing), does
 it still show a timer, and does ending one still count toward the phase clock
 and Load Meter.
 
+**Settled (user, 2026-12-26):** the HIIT strength day uses HIIT-specific
+strength progression (linear weight/reps or a max-load benchmark) with **no**
+Foundation/Hypertrophy phases and no shared `BlockState` — the two tracks stay
+cleanly separated. New open question: does separating the tracks mean
+kettlebell exercises can only be used inside HIIT templates? Note `equipment`
+(kettlebell) is not the same as modality (ballistic/skill vs grind): swings are
+ballistic, but goblet squats / presses are legitimately loaded strength
+movements, and `_HIIT_PATTERNS` already classifies "kettlebell swing" by name.
+
 **Status:** under discussion, 2026-12-26. No code until scoped. Build 1.0 (11)
 device test is the active gate. **User direction 2026-12-26:** anything built
 under HIIT templates is separate from the phases altogether; history is still
