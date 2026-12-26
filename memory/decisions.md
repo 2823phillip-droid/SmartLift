@@ -610,6 +610,53 @@ the phase-change event independent of a completed workout.
 
 ---
 
+## ADR-024 — Phase anchor at first completed workout; in-app last-week prompt
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, phase, onboarding, week, popup, notifications]
+
+**Context:** ADR-023 made the workout-week start configurable. ADR-021 derives
+phase weeks from `block_state.start_date`; ADR-022 lets the user decide when to
+change phase. Two questions remained: when Foundation phase 1 actually starts,
+and whether a phone notification can trigger the phase change independent of a
+completed workout. The user observed that someone may download the app, set
+Monday as their week start in the questionnaire, and spend the current week
+(or up to two weeks) setting the app up before training.
+
+**Options considered (anchor):** back-date at Quick Setup; back-date at first
+completed workout; create block state only at first completed workout.
+**Options considered (notification):** scheduled local notification; remote
+push (APNs); in-app popup only.
+
+**Decision:**
+1. **Anchor at the first completed workout, not at app open or setup.**
+   `start_date` is set to the configured week-start day of the week containing
+   that first workout (so a Monday-start user who first trains Monday is
+   anchored to that Monday; a first workout on Tuesday is back-dated to Monday).
+   The 6-week clock therefore begins when they actually train. Rest still
+   counts (ADR-021). Neither `GET /progression/block-state` nor Quick Setup's
+   `POST /progression/block-state` should create/anchor the clock anymore.
+2. **In-app popup for now, not phone notifications.** During the last week of
+   the phase, show a prompt of the form "This week is your last week in the
+   Foundation phase; Hypertrophy will start on <week-start day>." Keep the
+   existing ADR-022 choices (accept the change, extend another week, start
+   over) so the user finishes the current week in the old phase and starts the
+   next phase mentally prepared on the configured week-start day. IOS local /
+   remote notifications are explicitly deferred to later.
+
+**Consequence:** Phase changes never land midweek and never fire before the
+user has trained. Implementation needs: a first-workout hook (the
+`POST /sessions/{id}/end` or `create_set_log` path, where `BlockState` is
+already read) that anchors `start_date`; a pending-phase-change state that
+survives restarts and is applied on the week-start day; a last-week prompt
+trigger distinct from the current threshold-reached trigger; and
+`volume_stats._week_start()` to read `workout_week_start` (ADR-023). The
+`weeks_in_phase` `max(1, ...)` clamp means a future `start_date` must not be
+used to represent the pending change.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -620,4 +667,4 @@ the phase-change event independent of a completed workout.
 - 2026-12-24 — Added ADR-018 (1-10 effort bands: easy 1-4 / moderate 5-8 / hard 9-10)
 - 2026-12-25 — Added ADR-019 (4-question first-run Quick Setup, forced once, server-side gate) and ADR-020 (Foundation effort ≤7 gate before weight increase)
 - 2026-12-26 — Added ADR-021 (phase weeks derived from elapsed calendar weeks since phase start) and ADR-022 (user-controlled phase transition prompt at the week threshold)
-- 2026-12-26 — Added ADR-023 (configurable workout-week start day in Settings + Quick Setup)
+- 2026-12-26 — Added ADR-023 (configurable workout-week start day in Settings + Quick Setup) and ADR-024 (anchor at first completed workout; in-app last-week prompt, notifications deferred)

@@ -274,33 +274,29 @@ Quick Setup. It becomes the source of truth for `volume_stats` week grouping,
 the "what defines the training week" question; fixed-Monday and inferred-day
 options rejected.
 
-**Open questions (user, 2026-12-26):**
-1. **When does Foundation phase 1 start?** Today `GET /api/progression/block-state`
-   creates a default Foundation row on first read, and Quick Setup's
-   `POST /progression/block-state` sets `start_date=now()` — so it starts on
-   app open / setup completion, before any workout. The user asks whether to
-   back-date `start_date` to the configured week-start day of the week of the
-   first completed workout (e.g. first workout Tuesday, week starts Monday →
-   back-date to Monday). Respected by ADR-021 (rest counts), but changes where
-   the 6-week clock begins; `weeks_in_phase` clamps future dates to week 1.
-2. **Skipped-workout notification:** if the session that would have triggered
-   the prompt is skipped (e.g. Friday) and the user returns Monday, can a real
-   phone notification trigger the phase-change event independent of a completed
-   workout? `@capacitor/local-notifications@8.3.1` and
-   `frontend/src/services/reminderService.ts` (`requestPermissions`,
-   `scheduleReminder`, `cancelReminder`) already ship and
-   `ReminderAddScreen` calls `scheduleReminder`. Backend `Reminder` rows +
-   `/api/reminders/due` are polled, not a push service; there are no APNs
-   credentials, device tokens, or push capability. Options: schedule a local
-   notification for the week-start day when the threshold is reached or "Yes"
-   is chosen, and apply the pending change on next app open / workout end; or
-   add remote push; or use an in-app card only. Open: notification time of day,
-   tap behavior, permission handling, and whether the phase applies
-   automatically at the boundary or after another confirmation.
+**Settled (ADR-024, 2026-12-26):** both open questions closed.
+1. **Anchor at first completed workout** (option C): `start_date` is set to the
+   configured week-start day of that workout's week. The 6-week clock starts
+   when the user actually trains, not on app open or Quick Setup completion —
+   someone may spend a week or two setting up the app before training. Rest
+   still counts (ADR-021). `GET /progression/block-state` and Quick Setup's
+   `POST /progression/block-state` must no longer create/anchor the clock.
+2. **In-app popup only for now**, shown during the last week of the phase:
+   "This week is your last week in the Foundation phase; Hypertrophy will start
+   on <week-start day>." Keep the ADR-022 choices (accept / another week /
+   start over) so the user finishes the week in the old phase and begins the
+   new one prepared on the configured week-start day. IOS local and remote
+   notifications are explicitly deferred.
 
-**Status:** under discussion, 2026-12-26. No code until the week-start setting
-and the two questions above are settled. Step 1 on-device test / build 1.0 (9)
-popup test is the active gate.
+**Implementation notes:** `POST /sessions/{id}/end` (main.py:2080) and
+`create_set_log` (main.py:2174, which already reads `BlockState`) are the
+first-workout hook candidates; a pending-phase-change state must survive
+restarts and be applied on the week-start day; the last-week trigger is
+distinct from the current threshold-reached trigger. A future `start_date`
+cannot represent the pending change because `weeks_in_phase` clamps to week 1.
+
+**Status:** design settled 2026-12-26 (ADR-023 + ADR-024), not implemented.
+Step 1 on-device test / build 1.0 (9) popup test is the active gate.
 
 ### Phase Recommendation Banner (User-Controlled Mode)
 

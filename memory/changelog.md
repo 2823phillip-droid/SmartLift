@@ -35,6 +35,8 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-26 | RELEASE-NOTES.md / BUILD-NOTES.md / CONTEXT.md / FEATURE-REQUESTS.md / memory-index.md | status | Build 1.0 (8) ship details |
 | 2026-12-26 | frontend/src/pages/PostWorkoutScreen.tsx, frontend/tests | code | Optional post-workout notes + quick tags (build 1.0 (9)) |
 | 2026-12-26 | memory/decisions.md | decision | ADR-023 (configurable workout-week start day in Settings + Quick Setup) |
+| 2026-12-26 | memory/decisions.md | decision | ADR-024 (phase anchor at first completed workout; in-app last-week prompt, iOS notifications deferred) |
+| 2026-12-26 | FEATURE-REQUESTS.md / TODO.md | status | Closed the Foundation-start anchor and notification questions; design settled, implementation gated on the build 1.0 (9) popup test |
 | 2026-12-26 | FEATURE-REQUESTS.md / TODO.md | status | Closed the week-definition question; logged Foundation-start anchor and skipped-workout notification as open questions |
 | 2026-12-26 | production `block_state` (user 2) | data | Targeted test edit: `start_date` set to 2026-11-07 (49 days back), `week_number` 8, so derived week is 8 and the ADR-022 prompt fires on the next workout end. One row, narrow predicate (`user_id=2 AND block_mode='foundation'`). Pre-edit snapshot + restore SQL in gitignored `backups/block_state_user2_before_phase_prompt_test_20261226.json`. No other rows changed. |
 
