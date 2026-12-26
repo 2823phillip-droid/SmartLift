@@ -159,15 +159,29 @@ pre-select the equipment boxes in Settings. Grounding for each:
   categories total. Only `barbell`, `cable`, `bodyweight` match, so most boxes
   are never selected. Needs an explicit mapping; a "gym access" answer could
   map to a preset category set (full gym / home gym / bodyweight only).
-- **Did I miss anything:** `experience` is the one other question with a real
-  behavioral effect — it feeds the (broken) block-state POST choosing
-  Foundation vs Hypertrophy as the starting phase. Dropping it means everyone
-  starts in Foundation via the `BlockState` default. `goal` is the only
-  `fitness_profile` field with a visible consumer (`ProfileScreen` goals
-  editor) and stays editable there. `days_per_week`, `minutes_per_session`,
-  `focus`, `limitations` and the cardio block are consumed only by the dormant
-  generation path. BUGS.md #1 (empty-account "switch from linear to linear"
-  banner) is a separate first-impression bug to fix regardless.
+- **`experience` becomes question 4, reframed to inform (user, 2026-12-25):**
+  explain that there is a **Foundation phase** — double progression with lower
+  intensity to prepare the body — and let the user choose whether to start
+  there, rather than asking them to self-rate. Grounding in
+  `backend/progression.py`: `FoundationModel` is 8-10 reps, +5 lb only after
+  hitting 10 with good form, RPE 4-6 / target effort 6, "no max effort", form /
+  slow eccentrics / connective tissue / motor-learning focus, and
+  `PHASE_ADVANCEMENT_THRESHOLDS["foundation_1"] = 6` weeks. **Nuance:** the
+  model-picker section states all blocks use double progression with their own
+  rep ranges and increments, so double progression is not unique to Foundation;
+  the informative part is the lower intensity and preparatory purpose. Existing
+  user-facing copy already says this (`get_phase_description_for_ready_screen`,
+  `FoundationModel.coaching_message`), so the question can reuse that voice.
+  `is_reentry_to_foundation` also returns people after a break with a 15%
+  weight reduction, so "prepare the body" fits returners too. The current
+  `beginner` → Foundation / else → Hypertrophy mapping should become an
+  explicit choice to start in Foundation.
+- **Also:** `goal` is the only `fitness_profile` field with a visible consumer
+  (`ProfileScreen` goals editor) and stays editable there. `days_per_week`,
+  `minutes_per_session`, `focus`, `limitations` and the cardio block are
+  consumed only by the dormant generation path. BUGS.md #1 (empty-account
+  "switch from linear to linear" banner) is a separate first-impression bug to
+  fix regardless.
 
 Framing: all three proposed answers already have Settings equivalents, so a
 short survey is a first-run shortcut into Settings, not data acquisition.
@@ -178,10 +192,10 @@ login pop-up appears once or on every login until completed; whether the survey
 is skippable; whether retakes are allowed; whether the nudge is a themed
 in-app banner rather than a native `window.alert`; whether to keep all 22
 questions, trim to the ones that change behavior, or wire the generation
-pipeline to a real UI so the answers earn their cost; whether `experience`
-should be a 4th question driving the starting block phase; what equipment
-preset each "gym access" answer maps to; whether the short survey is skippable
-or forced on first login.
+pipeline to a real UI so the answers earn their cost; exact wording of the
+Foundation option and whether it is a "start in Foundation?" choice; what
+equipment preset each "gym access" answer maps to; whether the short survey is
+skippable or forced on first login (`experience` is settled as question 4).
 
 **Status:** under discussion, 2026-12-25. Step 1 of the ordered plan; no code
 until the entry model is chosen.
