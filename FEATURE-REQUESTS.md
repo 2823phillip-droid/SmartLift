@@ -109,10 +109,41 @@ pop-up telling the user to complete it there.
 - Related active bugs: BUGS.md Natalie #1 ("switch from linear to linear"
   banner on empty account) and #3 (kilograms not clickable in Units).
 
+**Survey value audit (verified 2026-12-25):** 22 questions across 6 sections
+(`frontend/src/config/questionnaire.ts`). On submit, `QuestionnaireScreen`
+saves `PUT /api/profile/fitness`, plus two settings and one block-state call:
+- **Actually changes behavior:** `units_preference` → `/api/settings` (drives
+  `utils/units.ts` everywhere); `equipment` → `/api/settings/equipment_enabled`
+  + localStorage (filters exercises in `TemplateEditorScreen` and
+  `CustomWorkoutBuilderScreen`).
+- **Silently dropped:** `FitnessProfileIn` uses `extra="ignore"`, so
+  `cardio_session_minutes`, `cardio_distance_goal`, `build_mode` are discarded
+  on save; they never appear outside `QuestionnaireScreen`.
+- **Stored but unread by the app:** everything else in `fitness_profile`.
+  `App.tsx:175` only checks whether it is empty; `ProfileScreen` reads `goal`
+  for display. The `normalize_questionnaire` → `generate_workout` →
+  `/api/trainer/generate` pipeline is intact on the backend, but
+  `api.generateTrainer` has **zero call sites** after the ADR-016/017 AI
+  removal, so no tailored plan is ever generated from the answers.
+- **Broken side effect:** the experience-based block-state POST uses
+  `${getApiBase()}/api/progression/block-state`; `getApiBase()` already ends in
+  `/api`, so the URL is `/api/api/progression/block-state` (404, swallowed by a
+  non-fatal try/catch). Beginner → Foundation / else → Hypertrophy never lands.
+- **Key mismatches in the dormant generation path:** `intake.py` reads
+  `height`/`weight` while the form keys are `height_cm`/`weight_kg`;
+  `cardio_type` is a multi-select joined with ", " but the normalizer takes the
+  first comma token.
+
+Net: the survey currently buys two real settings and a stored JSON blob,
+while costing a 22-question first impression. That is the technical reason the
+"random and annoying" complaint matters.
+
 **Open questions:** force-once vs profile-button + login nudge; whether the
 login pop-up appears once or on every login until completed; whether the survey
 is skippable; whether retakes are allowed; whether the nudge is a themed
-in-app banner rather than a native `window.alert`.
+in-app banner rather than a native `window.alert`; whether to keep all 22
+questions, trim to the ones that change behavior, or wire the generation
+pipeline to a real UI so the answers earn their cost.
 
 **Status:** under discussion, 2026-12-25. Step 1 of the ordered plan; no code
 until the entry model is chosen.
