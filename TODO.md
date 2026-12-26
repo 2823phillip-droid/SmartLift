@@ -540,15 +540,14 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       scoped personal access token, read-only tools first; see
       FEATURE-REQUESTS.md → AI / Integrations. Under discussion, no code
       until the build is approved.
-- [ ] Derive phase weeks from elapsed calendar weeks + user-controlled phase
-      transition popup (ADR-021 + ADR-022, design settled 2026-12-26;
-      FEATURE-REQUESTS.md → "Derive phase week from elapsed calendar weeks").
-      Existing `/api/progression/advancement/check` + `confirm` and the
-      ActiveWorkoutScreen popup are the wiring points.
+- [x] Derive phase weeks from elapsed calendar weeks + user-controlled phase
+      transition popup (ADR-021 + ADR-022) — shipped in TestFlight build 1.0 (6);
+      on-device test pending.
+- [x] Hide "Take Survey" once `survey_state` is done/skipped (build 1.0 (6)).
 - [ ] Home volume tile: this week / previous week / average / total volume
-      (under discussion; FEATURE-REQUESTS.md → "Home / Stats"). One new stats
-      endpoint + typed API helper + HomeScreen tile; also feeds the ADR-022
-      popup's volume value.
+      (under discussion; FEATURE-REQUESTS.md → "Home / Stats"). The backend
+      `GET /api/stats/volume` endpoint exists and feeds the ADR-022 popup;
+      only the HomeScreen tile and typed `api.ts` helper remain.
 - [ ] Global HIIT workout library + "HIIT of the Day" rotation (under
       discussion; see FEATURE-REQUESTS.md → "HIIT / Conditioning"). Sequenced
       after the questionnaire / UI-bug / clone / image-upload cleanup.

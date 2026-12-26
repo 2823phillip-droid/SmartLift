@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, ConfigDict, field_validator, model_serializer
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional, List, Union, cast, Any
 import json
 import os
@@ -2340,6 +2340,12 @@ def get_total_volume(db: Session = Depends(get_db), current_user: User = Depends
     return {"total_volume": float(total or 0)}
 
 
+@app.get("/api/stats/volume")
+def get_volume_stats(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
+    """Weekly / previous / average / total volume (feeds the popup + volume tile)."""
+    return volume_stats(db, current_user.id)
+
+
 @app.get("/api/stats/streak")
 def get_streak(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
     sessions = (
@@ -2584,6 +2590,15 @@ def get_block_state(db: Session = Depends(get_db), current_user: User = Depends(
         db.add(block_state)
         db.commit()
         db.refresh(block_state)
+    # ADR-021: weeks are derived from elapsed calendar time since the phase
+    # started, not from a stored counter that nothing increments. Cache the
+    # derived value on the row so other readers (and the response) agree.
+    from progression import weeks_in_phase
+    derived_week = weeks_in_phase(block_state.start_date)
+    if block_state.week_number != derived_week:
+        block_state.week_number = derived_week
+        db.commit()
+        db.refresh(block_state)
     # Normalize phase: convert old numeric phases to new descriptive phases
     normalized_phase = normalize_phase(block_state.phase)
     setattr(block_state, "phase", normalized_phase)
@@ -2725,69 +2740,12 @@ def calculate_progression(
             block_mode = block_state.block_mode
             week_number = block_state.week_number
             
-            # Check if user has disabled auto-progression via Settings
-            coach_prog_setting = db.query(AppSetting).filter(
-                AppSetting.key == "coach_progression",
-                AppSetting.user_id == current_user.id
-            ).first()
-            coach_progression_enabled = coach_prog_setting is None or coach_prog_setting.value != "false"
-            
-            # Auto-advance phase if week threshold AND load threshold are met (only when enabled)
-            if coach_progression_enabled and block_state.phase:
-                from progression import can_advance_phase, get_next_phase, get_block_mode_for_phase, resolve_model_transition
-                from rules import compute_load
-                can_advance, reason = can_advance_phase(block_state.phase, block_state.week_number)
-                if can_advance:
-                    # Also require minimum load (consistent effort) before advancing
-                    cutoff = datetime.now(timezone.utc) - timedelta(days=21)
-                    recent_logs = db.query(SetLog).filter(
-                        SetLog.user_id == current_user.id,
-                        SetLog.completed_at >= cutoff,
-                        SetLog.is_warmup.is_not(True),
-                    ).all()
-                    set_records = []
-                    for log in recent_logs:
-                        if log.actual_weight is not None or log.actual_reps is not None:
-                            set_records.append(SetRecord(
-                                actual_weight=log.actual_weight or 0,
-                                actual_reps=log.actual_reps or 0,
-                                effort=log.effort,
-                                completed_at=log.completed_at,
-                                is_seeded=False,
-                            ))
-                    load_pct = compute_load(set_records, window_days=21)
-                    threshold = BLOCK_ADVANCEMENT_THRESHOLDS.get(block_state.block_mode, {"min_weeks": 4, "load_threshold": 60})
-                    if load_pct >= threshold["load_threshold"]:
-                        previous_phase_for_transition = block_state.phase
-                        next_phase = get_next_phase(previous_phase_for_transition)
-                        if next_phase:
-                            # Persist phase, week AND block_mode together so
-                            # stored state never diverges from the phase.
-                            block_state.phase = next_phase
-                            block_state.week_number = 1
-                            block_state.block_mode = get_block_mode_for_phase(next_phase)
-                            db.add(block_state)
-                            db.commit()
-                            db.refresh(block_state)
-                            block_mode = block_state.block_mode
-                            week_number = 1
-                            # Feed the transition-history screen. The old
-                            # /api/rules/next-prescription endpoint was the
-                            # only writer; the authoritative phase change is
-                            # here in auto-advance.
-                            if payload.exercise_id:
-                                db.add(ProgressionTransition(
-                                    user_id=current_user.id,
-                                    exercise_entry_id=payload.exercise_id,
-                                    from_phase=str(previous_phase_for_transition),
-                                    to_phase=next_phase,
-                                    week_in_block=1,
-                                    reason="auto_advance",
-                                ))
-                                db.commit()
-                            print(f"[CALCULATE] Auto-advanced: {previous_phase_for_transition} -> {next_phase} (load: {load_pct}%)")
-                    else:
-                        print(f"[CALCULATE] Auto-advance blocked: weeks met but load {load_pct}% < {threshold['load_threshold']}%")
+            # ADR-021: derive the week from elapsed calendar time.
+            from progression import weeks_in_phase
+            week_number = weeks_in_phase(block_state.start_date)
+            # ADR-022: reaching the week threshold only triggers the
+            # advancement prompt via /api/progression/advancement/check.
+            # No silent phase change happens here — the user has the final say.
         else:
             # Default to foundation
             block_mode = "foundation"
@@ -3024,6 +2982,43 @@ ADVANCEMENT_SEQUENCE = [
 ]
 
 
+def _week_start(dt: datetime) -> date:
+    """Monday-start calendar week for a datetime (UTC-naive safe)."""
+    d = dt.date() if isinstance(dt, datetime) else dt
+    return d - timedelta(days=d.weekday())
+
+
+def volume_stats(db: Session, user_id: int) -> dict:
+    """Volume (sum of weight x reps) by calendar week, excluding warmups/seeds.
+
+    Feeds the ADR-022 phase-transition popup and the future Home volume tile.
+    Canonical weight at rest is lbs; the frontend converts for display.
+    """
+    logs = db.query(SetLog.actual_weight, SetLog.actual_reps, SetLog.completed_at).filter(
+        SetLog.user_id == user_id,
+        SetLog.actual_weight.is_not(None),
+        SetLog.actual_reps.is_not(None),
+        SetLog.is_warmup.is_not(True),
+    ).all()
+    by_week: dict = {}
+    total = 0.0
+    for weight, reps, completed_at in logs:
+        if completed_at is None:
+            continue
+        value = float(weight or 0) * float(reps or 0)
+        total += value
+        by_week[_week_start(completed_at)] = by_week.get(_week_start(completed_at), 0.0) + value
+    this_week = _week_start(datetime.now(timezone.utc))
+    previous = this_week - timedelta(days=7)
+    average = sum(by_week.values()) / len(by_week) if by_week else 0.0
+    return {
+        "this_week": by_week.get(this_week, 0.0),
+        "previous_week": by_week.get(previous, 0.0),
+        "average_weekly": average,
+        "total": total,
+    }
+
+
 class AdvancementCheckResponse(BaseModel):
     ready_to_advance: bool
     current_block: str
@@ -3032,6 +3027,8 @@ class AdvancementCheckResponse(BaseModel):
     min_weeks: int
     load_pct: int
     load_threshold: int
+    load_met: bool = False
+    weekly_volume: float = 0
     next_block: Optional[str] = None
     message: Optional[str] = None
 
@@ -3055,11 +3052,23 @@ def check_advancement(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_dep),
 ):
-    """Check if user is ready to advance to the next block."""
+    """Check whether the phase week threshold has been reached (ADR-021/022).
+
+    Reaching the threshold only triggers the prompt; the user has the final
+    say. The load meter decides which of the two coaching messages to show,
+    not whether the prompt appears.
+    """
     from rules import compute_load
-    from models import SetLog
+    from progression import weeks_in_phase
 
     block_state = db.query(BlockState).filter(BlockState.user_id == current_user.id).first()
+    coach_prog = db.query(AppSetting).filter(
+        AppSetting.key == "coach_progression",
+        AppSetting.user_id == current_user.id,
+    ).first()
+    # coach_progression OFF = user controls phases manually in Settings, so
+    # no prompt is offered (ADR-022).
+    coach_enabled = coach_prog is None or coach_prog.value != "false"
 
     if not block_state:
         return AdvancementCheckResponse(
@@ -3067,15 +3076,14 @@ def check_advancement(
             current_block="foundation",
             current_week=0,
             weeks_in_block=0,
-            min_weeks=4,
+            min_weeks=6,
             load_pct=0,
             load_threshold=60,
-            next_block="foundation",
             message="No block state found.",
         )
 
     current_block = block_state.block_mode or "foundation"
-    current_week = block_state.week_number or 1
+    current_week = weeks_in_phase(block_state.start_date)
 
     threshold = BLOCK_ADVANCEMENT_THRESHOLDS.get(current_block, {"min_weeks": 4, "load_threshold": 60})
     min_weeks = threshold["min_weeks"]
@@ -3088,35 +3096,25 @@ def check_advancement(
         SetLog.is_warmup.is_not(True),
     ).all()
 
-    history = []
+    set_records = []
     for log in logs:
         if log.actual_weight is not None or log.actual_reps is not None:
-            hist = {
-                "actual_weight": log.actual_weight or 0,
-                "actual_reps": log.actual_reps or 0,
-                "effort": log.effort,
-                "is_seeded": False,
-            }
-            if log.completed_at:
-                hist["completed_at"] = log.completed_at.isoformat()
-            history.append(hist)
-
-    set_records = []
-    for h in history:
-        try:
-            completed_at = datetime.fromisoformat(h["completed_at"]) if h.get("completed_at") else None
-        except (ValueError, TypeError):
-            completed_at = None
-        set_records.append(SetRecord(
-            actual_weight=h["actual_weight"],
-            actual_reps=h["actual_reps"],
-            effort=h.get("effort"),
-            completed_at=completed_at,
-            is_seeded=h.get("is_seeded", False),
-        ))
+            completed_at = log.completed_at
+            if completed_at is not None and completed_at.tzinfo is None:
+                completed_at = completed_at.replace(tzinfo=timezone.utc)
+            set_records.append(SetRecord(
+                actual_weight=log.actual_weight or 0,
+                actual_reps=log.actual_reps or 0,
+                effort=log.effort,
+                completed_at=completed_at,
+                is_seeded=False,
+            ))
 
     load_pct = compute_load(set_records, window_days=21)
-    ready = (current_week >= min_weeks) and (load_pct >= load_threshold)
+    load_met = load_pct >= load_threshold
+    weeks_met = current_week >= min_weeks
+    # ADR-022: threshold reached -> prompt, regardless of load.
+    ready = coach_enabled and weeks_met
 
     try:
         current_idx = ADVANCEMENT_SEQUENCE.index(current_block)
@@ -3124,12 +3122,28 @@ def check_advancement(
     except ValueError:
         next_block = "hypertrophy"
 
-    if ready:
-        message = f"Ready to progress from {current_block.replace('_', ' ').title()} to {next_block.replace('_', ' ').title()}?"
-    elif current_week < min_weeks:
+    stats = volume_stats(db, current_user.id)
+    weekly_volume = stats["this_week"]
+    phase_name = current_block.replace("_", " ").title()
+    next_name = next_block.replace("_", " ").title()
+
+    if not weeks_met:
         message = f"Week {current_week} of {min_weeks} minimum."
+    elif load_met:
+        message = (
+            f"Congrats — you completed the {phase_name} phase with a Load Meter "
+            f"of {load_pct}% and a volume of {round(weekly_volume):,} lbs·reps. "
+            f"Are you ready to move to {next_name}?"
+        )
     else:
-        message = f"Load at {load_pct}%, need {load_threshold}%."
+        message = (
+            f"You've hit the {min_weeks}-week threshold of the {phase_name} phase, "
+            f"but based on your Load Meter ({load_pct}%) you haven't been very active "
+            f"during this phase. {phase_name} is lower intensity on purpose — it "
+            f"builds movement quality and prepares your body so you don't get hurt "
+            f"when the heavier phases start. Do you want to move to {next_name}, "
+            f"extend {phase_name}, or start it over?"
+        )
 
     return AdvancementCheckResponse(
         ready_to_advance=ready,
@@ -3139,17 +3153,47 @@ def check_advancement(
         min_weeks=min_weeks,
         load_pct=load_pct,
         load_threshold=load_threshold,
+        load_met=load_met,
+        weekly_volume=weekly_volume,
         next_block=next_block if ready else None,
         message=message,
     )
 
 
+class AdvancementActionIn(BaseModel):
+    """ADR-022: the user's choice from the phase-transition prompt."""
+    action: str = "advance"  # advance | extend_1 | extend_2 | restart
+    exercise_entry_id: Optional[int] = None
+
+
+BLOCK_TO_PHASE = {
+    "foundation": "foundation_1",
+    "hypertrophy": "hypertrophy",
+    "strength_a": "strength_a",
+    "strength_b": "strength_b",
+    "strength_peak": "strength_peak",
+    "maintenance": "deload",
+}
+
+
+def _transition_entry_id(db: Session, user_id: int, payload) -> Optional[int]:
+    """ProgressionTransition requires an exercise entry; use the user's latest."""
+    supplied = getattr(payload, "exercise_entry_id", None) if payload else None
+    if supplied:
+        return supplied
+    row = db.query(ExerciseEntry.id).filter(ExerciseEntry.user_id == user_id).first()
+    return row[0] if row else None
+
+
 @app.post("/api/progression/advancement/confirm", response_model=AdvancementConfirmResponse)
 def confirm_advancement(
+    payload: Optional[AdvancementActionIn] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_dep),
 ):
-    """Confirm and execute block advancement."""
+    """Apply the user's phase-transition choice (ADR-022 has the final say)."""
+    from progression import weeks_in_phase
+    action = (payload.action if payload else None) or "advance"
     block_state = db.query(BlockState).filter(BlockState.user_id == current_user.id).first()
 
     if not block_state:
@@ -3162,24 +3206,59 @@ def confirm_advancement(
         )
 
     current_block = block_state.block_mode or "foundation"
+    current_phase = block_state.phase or "foundation_1"
+    now = datetime.now(timezone.utc)
+    new_phase = current_phase
 
-    try:
-        current_idx = ADVANCEMENT_SEQUENCE.index(current_block)
-        next_block = ADVANCEMENT_SEQUENCE[(current_idx + 1) % len(ADVANCEMENT_SEQUENCE)]
-    except ValueError:
-        next_block = "hypertrophy"
+    if action in ("extend_1", "extend_2"):
+        # Postpone the prompt by moving the phase start back. weeks_in_phase
+        # is derived from start_date, so the threshold is reached later.
+        block_state.start_date = (block_state.start_date or now) + timedelta(days=7 if action == "extend_1" else 14)
+        block_state.week_number = weeks_in_phase(block_state.start_date, now)
+        db.commit()
+        return AdvancementConfirmResponse(
+            success=True,
+            previous_block=current_block,
+            new_block=current_block,
+            new_week=block_state.week_number,
+            message=f"Extended {current_block.replace('_', ' ').title()} by {'1' if action == 'extend_1' else '2'} week(s).",
+        )
 
-    block_state.block_mode = next_block
+    if action == "restart":
+        block_state.block_mode = "foundation"
+        new_phase = "foundation_1"
+        message = "Foundation phase restarted at week 1."
+    else:
+        try:
+            current_idx = ADVANCEMENT_SEQUENCE.index(current_block)
+            next_block = ADVANCEMENT_SEQUENCE[(current_idx + 1) % len(ADVANCEMENT_SEQUENCE)]
+        except ValueError:
+            next_block = "hypertrophy"
+        block_state.block_mode = next_block
+        new_phase = BLOCK_TO_PHASE.get(next_block, next_block)
+        entry_id = _transition_entry_id(db, current_user.id, payload)
+        if entry_id:
+            db.add(ProgressionTransition(
+                user_id=current_user.id,
+                from_phase=str(current_phase),
+                to_phase=new_phase,
+                week_in_block=1,
+                reason="user_confirmed_advance",
+                exercise_entry_id=entry_id,
+            ))
+        message = f"Advanced to {next_block.replace('_', ' ').title()}, week 1."
+
+    block_state.phase = new_phase
     block_state.week_number = 1
-    block_state.start_date = datetime.now(timezone.utc)
+    block_state.start_date = now
     db.commit()
 
     return AdvancementConfirmResponse(
         success=True,
         previous_block=current_block,
-        new_block=next_block,
+        new_block=block_state.block_mode,
         new_week=1,
-        message=f"Advanced to {next_block.replace('_', ' ').title()}, week 1.",
+        message=message,
     )
 
 

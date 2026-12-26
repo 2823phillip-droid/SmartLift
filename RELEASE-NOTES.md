@@ -7,6 +7,44 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (6) — 2026-12-26 (TestFlight)
+Elapsed calendar weeks + user-controlled phase transition (ADR-021, ADR-022).
+
+### Progression (ADR-021)
+- `weeks_in_phase(start_date)` derives the phase week from elapsed calendar
+  time; rest counts. `GET /api/progression/block-state` returns (and caches)
+  the derived week, so "Week N" on the Ready screen is truthful.
+- `/api/progression/calculate` no longer changes the phase silently — it uses
+  the derived week for prescriptions only. No more frozen `week_number = 1`.
+
+### Phase transition prompt (ADR-022)
+- `/api/progression/advancement/check` now prompts at the week threshold
+  regardless of load. `coach_progression` OFF suppresses the prompt (manual
+  phase selector in Settings). Response adds `load_met` and `weekly_volume`.
+- Two coaching messages: a "Congrats" variant with Load Meter % and volume,
+  and a low-activity variant that reminds why the lower-intensity phase matters.
+  Popup shows Load Meter %, weeks, and volume, with choices Yes (advance),
+  Not Now, +1 week, +2 weeks, and Start Foundation over again. Recurs at
+  workout ends until Yes.
+- `/api/progression/advancement/confirm` takes `action`: `advance`,
+  `extend_1`, `extend_2`, `restart`. Extensions move `start_date` so the
+  derived-week threshold is reached later; advance/restart keep phase,
+  block_mode, week and `start_date` in sync and record a
+  `user_confirmed_advance` transition.
+- New `GET /api/stats/volume` returns this week / previous week / average /
+  total volume (Monday-start calendar weeks, warmups/seeds excluded); feeds the
+  prompt and the future Home volume tile.
+
+### Also
+- "Take Survey" in Profile is hidden once `survey_state` is done/skipped.
+
+### Tests
+- `backend/tests/test_phase_weeks_and_prompt.py` (9 tests): week derivation,
+  derived week in block state, both message variants, pre-threshold,
+  coach-OFF suppression, advance/restart, extensions postponing the prompt,
+  volume stats endpoint.
+- `frontend/tests/phase-prompt-contract.test.mjs` wired into `test:units`.
+
 ## Build 1.0 (5) — 2026-12-25 (TestFlight)
 First-run Quick Setup and the Foundation effort gate (ADR-019, ADR-020).
 Frontend bundle `index-D-NQtIJH.js`; backend deployed at `78009d1`

@@ -109,6 +109,8 @@ export default function ActiveWorkoutScreen({
     next_block: string;
     current_week: number;
     load_pct: number;
+    load_met: boolean;
+    weekly_volume: number;
     message: string;
   } | null>(null);
 
@@ -1301,6 +1303,8 @@ export default function ActiveWorkoutScreen({
           next_block: data.next_block,
           current_week: data.current_week,
           load_pct: data.load_pct,
+          load_met: Boolean(data.load_met),
+          weekly_volume: Number(data.weekly_volume ?? 0),
           message: data.message,
         });
         setShowAdvancementPopup(true);
@@ -1318,9 +1322,9 @@ export default function ActiveWorkoutScreen({
     pending?.();
   };
 
-  const confirmAdvancement = async () => {
+  const confirmAdvancement = async (action: string = "advance") => {
     try {
-      await api.post(`/api/progression/advancement/confirm`, {});
+      await api.post(`/api/progression/advancement/confirm`, { action });
       setShowAdvancementPopup(false);
       setAdvancementData(null);
       // Refresh block state
@@ -1334,7 +1338,7 @@ export default function ActiveWorkoutScreen({
       completePendingEnd();
     } catch (err) {
       console.error("[ActiveWorkoutScreen] advancement confirm failed", err);
-      alert("Could not confirm advancement. Please try again.");
+      alert("Could not apply that choice. Please try again.");
     }
   };
 
@@ -1873,7 +1877,7 @@ export default function ActiveWorkoutScreen({
           </div>
           
           <h3 className="text-lg font-bold text-slate-100">
-            Block Advancement
+            {advancementData.load_met ? "Phase Complete" : "Phase Check-in"}
           </h3>
           
           <p className="text-sm text-slate-300">
@@ -1882,7 +1886,7 @@ export default function ActiveWorkoutScreen({
           
           <div className="bg-slate-800/50 rounded-lg p-3 space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-slate-400">Current block:</span>
+              <span className="text-slate-400">Current phase:</span>
               <span className="font-semibold text-slate-200 capitalize">
                 {advancementData.current_block?.replace(/_/g, " ")}
               </span>
@@ -1899,25 +1903,53 @@ export default function ActiveWorkoutScreen({
                 {advancementData.load_pct}%
               </span>
             </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Volume this week:</span>
+              <span className="font-semibold text-slate-200">
+                {Math.round(advancementData.weekly_volume).toLocaleString()} lbs·reps
+              </span>
+            </div>
           </div>
           
           <p className="text-xs text-slate-500">
-            You're ready to progress to the next block. Review the details and confirm when ready.
+            {advancementData.load_met
+              ? "The decision is yours — move on now, or take more time in this phase."
+              : "The Load Meter shows how active you've been. Extending this phase gives you more time to build the base before heavier training."}
           </p>
           
-          <div className="flex gap-2 pt-2">
+          <div className="grid grid-cols-2 gap-2 pt-2">
             <button
               onClick={skipAdvancement}
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors"
+              className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors"
             >
               Not Now
             </button>
             <button
-              onClick={confirmAdvancement}
-              className="flex-1 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors"
+              onClick={() => void confirmAdvancement("advance")}
+              className="rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors"
             >
-              Continue to {advancementData.next_block?.replace(/_/g, " ")?.replace(/\b\w/g, l => l.toUpperCase())}
+              Yes — to {advancementData.next_block?.replace(/_/g, " ")?.replace(/\b\w/g, l => l.toUpperCase())}
             </button>
+            <button
+              onClick={() => void confirmAdvancement("extend_1")}
+              className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors"
+            >
+              +1 week
+            </button>
+            <button
+              onClick={() => void confirmAdvancement("extend_2")}
+              className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors"
+            >
+              +2 weeks
+            </button>
+            {advancementData.current_block === "foundation" && (
+              <button
+                onClick={() => void confirmAdvancement("restart")}
+                className="col-span-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition-colors"
+              >
+                Start Foundation over again
+              </button>
+            )}
           </div>
         </div>
       </div>

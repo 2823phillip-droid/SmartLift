@@ -24,6 +24,10 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-26 | memory/decisions.md | decision | ADR-021 (elapsed calendar weeks since phase start) and ADR-022 (user-controlled phase transition prompt at the week threshold, replacing automatic escape valves) |
 | 2026-12-26 | FEATURE-REQUESTS.md / TODO.md | status | Closed the load-gate escape-valve question; logged the existing advancement check/confirm + popup as the wiring points; linked the volume tile to ADR-022 |
 | 2026-12-26 | memory/decisions.md | decision | ADR-022 refined: auto-advance only triggers the prompt, user has final say; no silent phase change in `calculate` |
+| 2026-12-26 | backend/progression.py, backend/main.py | code | ADR-021 `weeks_in_phase`, derived week in block state, no silent auto-advance, ADR-022 check/confirm actions, `/api/stats/volume` |
+| 2026-12-26 | frontend/src | code | Phase-transition popup with two messages + all choices, "Take Survey" hidden once done/skipped |
+| 2026-12-26 | backend/tests, frontend/tests | tests | 9 new backend tests, 4 new frontend contract tests |
+| 2026-12-26 | RELEASE-NOTES.md / BUILD-NOTES.md / CONTEXT.md / TODO.md / FEATURE-REQUESTS.md / memory-index.md | status | Build 1.0 (6) ship details; phase-week + popup backlog items closed; volume tile backend noted done |
 
 
 ## 2026-12-24

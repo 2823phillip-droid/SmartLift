@@ -8,11 +8,11 @@ Updated when work in progress changes.
 ## Current Task
 Cleaning up the UI and onboarding first impression, then building new features
 (ordered plan: 1 onboarding/UI bugs, 2 UI bug sweep, 3 create & clone,
-4 exercise image upload, 5 HIIT of the Day). **Step 1 is implemented**
-2026-12-25: 4-question Quick Setup + server-side gate (ADR-019), Foundation
-effort ≤7 gate (ADR-020), and the three Natalie first-impression bugs. Awaiting
-the user's on-device test; adjust afterwards if needed. Bundle
-`index-D-NQtIJH.js`, TestFlight build 1.0 (5) `IN_BETA_TESTING`.
+4 exercise image upload, 5 HIIT of the Day). **Step 1 shipped** 2026-12-25
+(Quick Setup, ADR-019/020, Natalie bugs). **ADR-021 + ADR-022 shipped**
+2026-12-26: elapsed calendar weeks, user-controlled phase transition prompt,
+volume stats, "Take Survey" hidden once done. TestFlight build 1.0 (6); on-device
+test pending (user plans a full account reset to test end-to-end).
 
 ## Completed (2026-12-25, step 1 of the ordered plan)
 - **ADR-019 Quick Setup:** 22-question questionnaire replaced by 4 questions
@@ -47,11 +47,13 @@ the user's on-device test; adjust afterwards if needed. Bundle
 - **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
-- **On-device test (pending):** update to TestFlight build 1.0 (5), or Xcode
+- **On-device test (pending):** update to TestFlight build 1.0 (6), or Xcode
   Product → Clean Build Folder (Shift+Cmd+K) then Run. Verify the Quick Setup
-  appears exactly once, skip/cancel sticks, "Take Survey" retakes, equipment
-  boxes are ticked, units toggle works, and Foundation holds weight after an
-  effort-8 set. Report any adjustments.
+  appears exactly once, skip/cancel sticks, "Take Survey" is hidden after
+  completion, equipment boxes are ticked, units toggle works, and Foundation
+  holds weight after an effort-8 set. At the 6-week mark verify the phase
+  prompt's two messages and the Yes / +1 / +2 / restart choices. The user
+  plans a full account reset to test end-to-end. Report any adjustments.
 - Step 2: UI bug sweep (remaining `BUGS.md` items).
 - Step 3: create & clone workout; step 4: exercise image upload (incl. the
   5MB/HEIC issue and volume-vs-Tigris decision); step 5: HIIT of the Day.

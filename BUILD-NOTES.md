@@ -57,6 +57,17 @@ Each entry records what a build did, so we know what each one contains without d
 
 ## Build Log
 
+### Build 1.0 (6) — 2026-12-26 (ADR-021 + ADR-022)
+- **What changed:** `weeks_in_phase` elapsed-calendar-week derivation;
+  `get_block_state` caches/returns derived week; silent auto-advance removed
+  from `calculate`; `advancement/check` prompts at the week threshold with
+  load-met/load-not-met messages; `advancement/confirm` takes
+  `advance`/`extend_1`/`extend_2`/`restart`; `GET /api/stats/volume` added;
+  popup shows Load Meter + volume with all choices; "Take Survey" hidden once
+  done/skipped.
+- **Verified:** 130 backend tests pass, 11 frontend unit tests pass,
+  `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+
 ### Build `D-NQtIJH` — 2026-12-25 (Quick Setup + Foundation effort gate)
 - **Minified:** YES (910.64 kB, `index-D-NQtIJH.js`, synced to iOS public path)
 - **Backend:** deployed `78009d1`; `/api/version` reports that commit

@@ -197,8 +197,10 @@ Foundation option and whether it is a "start in Foundation?" choice; exact
 category list for each equipment preset.
 
 **Status:** implemented 2026-12-25 as step 1 of the ordered plan (ADR-019,
-ADR-020); shipped in TestFlight build 1.0 (5), awaiting the user's on-device
-test. Open only for adjustments after testing.
+ADR-020); shipped in TestFlight build 1.0 (5). "Take Survey" is now hidden once
+`survey_state` is `done`/`skipped` (build 1.0 (6)); retesting is via Settings or
+a targeted `survey_state` reset. Awaiting the user's on-device test; open only
+for adjustments after testing.
 
 ## Progression
 
@@ -238,8 +240,8 @@ has the final say. Disable the silent auto-advance in
 `/api/progression/calculate`; `coach_progression` ON/OFF governs whether the
 threshold check (and thus the prompt) is offered. ADR-022 updated accordingly.
 
-**Status:** design fully settled 2026-12-26 (ADR-021 + ADR-022), not
-implemented; awaiting the user's go-ahead.
+**Status:** implemented 2026-12-26 (ADR-021 + ADR-022), shipped in TestFlight
+build 1.0 (6); on-device test pending.
 
 ### Phase Recommendation Banner (User-Controlled Mode)
 
@@ -362,7 +364,10 @@ previous week.
 are settled; step 1 of the ordered plan is shipped and awaiting on-device test.
 **Dependency:** ADR-022's phase-transition popup needs the same volume value
 ("…a Load Meter of X% and a volume of Y"), so this stats endpoint should feed
-both the Home tile and that popup.
+both the Home tile and that popup. **Backend done 2026-12-26:**
+`GET /api/stats/volume` returns all four values (Monday-start calendar weeks,
+warmups/seeds excluded) and already feeds the popup; only the HomeScreen tile
+and typed `api.ts` helper remain.
 
 ## History / UI
 

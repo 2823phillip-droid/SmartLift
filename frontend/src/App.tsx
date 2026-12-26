@@ -88,6 +88,8 @@ const viewToTab: Record<View, Tab | null> = {
 export default function App() {
   const [view, setView] = useState<View>("login");
   const [tab, setTab] = useState<Tab>("home");
+  // ADR-019: server-side survey state; a done/skipped value hides "Take Survey".
+  const [surveyState, setSurveyState] = useState<string | null>(null);
   const [selectedContextId, setSelectedContextId] = useState<number | null>(null);
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
   const ACTIVE_SESSION_KEY = "askeo_active_session";
@@ -176,8 +178,10 @@ export default function App() {
           // not localStorage or an empty fitness_profile. A "skipped" or
           // "done" value means the first-run screen must not appear again.
           const settings = await withRetry(() => api.listSettings(), { retries: 2, baseDelayMs: 300 }).catch(() => [] as any[]);
-          const surveyDone = Array.isArray(settings) && settings.some((s: any) => s.key === "survey_state" && s.value);
-          if (!surveyDone) {
+          const surveyRow = Array.isArray(settings) ? settings.find((s: any) => s.key === "survey_state") : null;
+          const surveyValue = surveyRow?.value ?? null;
+          setSurveyState(surveyValue);
+          if (!surveyValue) {
             setView("questionnaire");
           } else if (sessionId !== null && (selectedTemplateId !== null || selectedTemplateIdFromStorage !== null)) {
             setSelectedTemplateId(selectedTemplateIdFromStorage);
@@ -529,12 +533,19 @@ export default function App() {
                   onBack={() => {
                     // "Cancel" on the first page is a skip: record it so the
                     // first-run screen does not reappear on the next login.
-                    void api.setSetting("survey_state", "skipped").finally(() => setView("home"));
+                    void api.setSetting("survey_state", "skipped").finally(() => {
+                      setSurveyState("skipped");
+                      setView("home");
+                    });
                   }}
                   onComplete={async (_draft: any, _answers: any) => {
+                    setSurveyState("done");
                     setView("home");
                   }}
-                  onSkip={() => setView("home")}
+                  onSkip={() => {
+                    setSurveyState("skipped");
+                    setView("home");
+                  }}
                 />
               )}
               {view === "workouts" && (
@@ -564,7 +575,7 @@ export default function App() {
                     setTab("settings");
                   }}
                   onLogout={logout}
-                  onTakeSurvey={() => setView("questionnaire")}
+                  onTakeSurvey={surveyState ? undefined : () => setView("questionnaire")}
                   user={user}
                 />
               )}

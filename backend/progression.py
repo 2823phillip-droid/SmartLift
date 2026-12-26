@@ -2519,6 +2519,25 @@ def can_advance_phase(
 NUMERIC_PHASE_MAP = {str(i + 1): phase for i, phase in enumerate(PHASE_SEQUENCE)}
 
 
+def weeks_in_phase(start_date, now=None) -> int:
+    """Elapsed calendar weeks since the phase started (ADR-021).
+
+    Rest is part of the process: a week with no logged sets still counts as a
+    week. Week 1 is the week containing ``start_date``. Naive datetimes from
+    SQLite dev DBs are treated as UTC.
+    """
+    from datetime import datetime, timezone
+    if start_date is None:
+        return 1
+    if now is None:
+        now = datetime.now(timezone.utc)
+    if start_date.tzinfo is None:
+        start_date = start_date.replace(tzinfo=timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    return max(1, (now - start_date).days // 7 + 1)
+
+
 def normalize_phase(phase) -> str | None:
     """Single source of truth for legacy numeric -> descriptive phase names."""
     if phase is None:
