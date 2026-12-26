@@ -138,12 +138,50 @@ Net: the survey currently buys two real settings and a stored JSON blob,
 while costing a 22-question first impression. That is the technical reason the
 "random and annoying" complaint matters.
 
+**Proposed short survey (user, under discussion 2026-12-25):** keep only the
+questions that change behavior — (1) units of measurement, (2) whether to use
+the coach progression system, (3) gym access + equipment types so the app can
+pre-select the equipment boxes in Settings. Grounding for each:
+- (1) `units_preference` is a real setting and already has a Settings toggle
+  (BUGS.md Natalie #3: kg not clickable). The survey question is a first-run
+  shortcut to an existing control.
+- (2) `coach_progression` is a boolean setting, default ON ("Coach
+  Controlled"). Nuance: it gates **auto-advance of the block/phase**
+  (`main.py:2730` `can_advance_phase` + 21-day load check), not the model
+  picker. `model_picker` is always called by the session-targets endpoints and
+  delegates to the model class for the current `block_mode`; `advance_block`
+  rotates `BLOCK_SEQUENCE`. When OFF, Settings shows a manual phase selector.
+  `BlockState` defaults to `foundation` / `foundation_1` when none exists.
+- (3) **Currently broken.** `QuestionnaireScreen` writes its own plural keys
+  (`dumbbells`, `machines`, `resistance_bands`, `kettlebells`) straight into
+  `equipment_enabled`; `SettingsScreen.EQUIPMENT_CATEGORIES` uses singular
+  keys (`dumbbell`, `machine`, `resistance_band`, `kettlebell`) and 18
+  categories total. Only `barbell`, `cable`, `bodyweight` match, so most boxes
+  are never selected. Needs an explicit mapping; a "gym access" answer could
+  map to a preset category set (full gym / home gym / bodyweight only).
+- **Did I miss anything:** `experience` is the one other question with a real
+  behavioral effect — it feeds the (broken) block-state POST choosing
+  Foundation vs Hypertrophy as the starting phase. Dropping it means everyone
+  starts in Foundation via the `BlockState` default. `goal` is the only
+  `fitness_profile` field with a visible consumer (`ProfileScreen` goals
+  editor) and stays editable there. `days_per_week`, `minutes_per_session`,
+  `focus`, `limitations` and the cardio block are consumed only by the dormant
+  generation path. BUGS.md #1 (empty-account "switch from linear to linear"
+  banner) is a separate first-impression bug to fix regardless.
+
+Framing: all three proposed answers already have Settings equivalents, so a
+short survey is a first-run shortcut into Settings, not data acquisition.
+That makes a forced 3-question first-login screen (entry model B) reasonable.
+
 **Open questions:** force-once vs profile-button + login nudge; whether the
 login pop-up appears once or on every login until completed; whether the survey
 is skippable; whether retakes are allowed; whether the nudge is a themed
 in-app banner rather than a native `window.alert`; whether to keep all 22
 questions, trim to the ones that change behavior, or wire the generation
-pipeline to a real UI so the answers earn their cost.
+pipeline to a real UI so the answers earn their cost; whether `experience`
+should be a 4th question driving the starting block phase; what equipment
+preset each "gym access" answer maps to; whether the short survey is skippable
+or forced on first login.
 
 **Status:** under discussion, 2026-12-25. Step 1 of the ordered plan; no code
 until the entry model is chosen.
