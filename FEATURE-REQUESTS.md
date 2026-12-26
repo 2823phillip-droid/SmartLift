@@ -239,7 +239,8 @@ lifted.
 
 **Status:** implemented 2026-12-26 (plan step 7, ADR-026 option A) — Quick
 Setup intro section with no new question, reworded prefaces, Settings "How
-progression works" entry. On-device test in progress on build 1.0 (14).
+progression works" entry. Validated on device on build 1.0 (14), 2026-12-26
+(looks OK, Settings explainer visible).
 
 ## Progression
 
@@ -427,8 +428,8 @@ ballistic, but goblet squats / presses are legitimately loaded strength
 movements, and `_HIIT_PATTERNS` already classifies "kettlebell swing" by name.
 
 **Status:** under discussion, 2026-12-26. No code until scoped; implementation
-hold lifted 2026-12-26 (two-track plan step 1). On-device test in progress on
-build 1.0 (14). **User direction 2026-12-26:** anything built
+hold lifted 2026-12-26 (two-track plan step 1); build 1.0 (14) validated on
+device 2026-12-26. **User direction 2026-12-26:** anything built
 under HIIT templates is separate from the phases altogether; history is still
 tracked and the Home graph can still show an exercise's own progress. Note the
 graph (`/api/exercise-names/progress`) and last-session recap
@@ -514,8 +515,9 @@ event grouping rather than a workout family; and how this interacts with the
 settled two-track split and the structured-routine requirement.
 
 **Status:** under discussion, 2026-12-26. No code — flagged by the user as a
-come-back-to item. Active gates: implementation hold, build 1.0 (11) device
-test, and `docs/two-track-progression-plan.md` steps 1-3.
+come-back-to item. Gates cleared: implementation hold lifted 2026-12-26,
+build 1.0 (14) device-tested 2026-12-26, two-track plan steps 1/2/7 shipped.
+This taxonomy is the next decision before plan step 3; step 9 depends on it.
 
 ### Global HIIT workout library + HIIT of the Day (under discussion, 2026-12-25)
 

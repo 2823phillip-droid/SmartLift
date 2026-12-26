@@ -38,6 +38,12 @@ should be reachable in Settings. For a HIIT template (AMRAP / For Rounds), the
 Ready screen should show no Foundation pill and ending the session should not
 advance the phase clock. Report anything that reads as mixed vocabulary.
 
+**Validated on device 2026-12-26:** user updated to build 1.0 (14), reported it
+looks OK and confirmed the "How progression works" instructions are visible in
+Settings. No issues reported. The HIIT-specific checks (no Foundation pill, no
+phase-clock anchor) and the Quick Setup intro page are not yet explicitly
+confirmed on device.
+
 ## Build 1.0 (13) — 2026-12-26 (TestFlight)
 Verified re-baseline after the undocumented Xcode-side build 1.0 (12).
 `Askeo-1.0-13.xcarchive`, ASC `24f32729-d5c3-4c0f-bba1-95ac97fc2919`,

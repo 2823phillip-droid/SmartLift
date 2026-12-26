@@ -16,8 +16,8 @@ volume stats, "Take Survey" hidden once done. **Home volume tile shipped
 all-time tile removed, plain lbs/kg labels). **1.0 (9)** optional post-workout
 notes; **1.0 (10)** configurable workout week + first-workout anchor +
 week-boundary phase changes (ADR-023/024); **1.0 (11)** Home phase-status tile
-(ADR-025). On-device test pending (user plans a
-full account reset to test end-to-end). **Two-track progression design settled 2026-12-26, not implemented**; plan in
+(ADR-025). Build 1.0 (14) device-tested 2026-12-26 (looks OK, Settings
+explainer visible); user still plans a full account reset to test end-to-end. **Two-track progression design settled 2026-12-26, not implemented**; plan in
 `docs/two-track-progression-plan.md`. **Implementation hold lifted 2026-12-26**
 by the user: step 1 is authorized and takes priority over the ordered plan
 (steps 2-5) and the pending device test. The step-1 storage decision was settled 2026-12-26 as **option A**
@@ -61,6 +61,11 @@ unbuilt.
 - **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
+- **Build 1.0 (14) device test (2026-12-26, user):** on 14, "it looks ok", and
+  the "How progression works" instructions are visible in Settings. No issues
+  reported. Quick Setup intro page and HIIT-specific gating (no Foundation
+  pill, no phase-clock anchor) not explicitly confirmed on device yet; no
+  fixes requested. Gate cleared for moving on to the next plan step.
 - **Build 1.0 (14) shipped 2026-12-26:** two-track steps 1/2/7 in
   `Askeo-1.0-14.xcarchive`, `index-BDmW2wPM.js` (verified in archive), ASC
   `ddf6bb51-e680-4f8a-904d-6798b0e411b4`, external `IN_BETA_TESTING`, beta
@@ -114,7 +119,8 @@ unbuilt.
   in gitignored `backups/block_state_user2_before_phase_prompt_test_20261226.json`.
   On build 1.0 (8), end a workout (the check runs in `endWorkout`) to see the
   popup. Restore the snapshot afterwards if the account is to be reused.
-- **On-device test (pending):** update to TestFlight build 1.0 (14), or Xcode
+- **On-device test (build 1.0 (14) validated 2026-12-26; earlier checklist
+  retained):** update to TestFlight build 1.0 (14), or Xcode
   Product → Clean Build Folder (Shift+Cmd+K) then Run. Verify the Quick Setup
   appears exactly once, skip/cancel sticks, "Take Survey" is hidden after
   completion, equipment boxes are ticked, units toggle works, and Foundation
