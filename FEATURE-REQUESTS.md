@@ -122,6 +122,44 @@ Hermes") with its `TODO.md` pointer; this entry mirrors it for Askeo Fitness.
 
 **Status:** Backlog. Discuss scope before implementation.
 
+## HIIT / Conditioning
+
+### Global HIIT workout library + HIIT of the Day (under discussion, 2026-12-25)
+
+**Idea:** a CrossFit-style competitor surface: an owner-curated HIIT workout
+database available to all users, with the app cycling through a "HIIT of the
+Day" workout. The traditional strength/block-periodization progression model
+stays as-is.
+
+**What already ships (verified 2026-12-25):**
+- `WorkoutTemplate.type` accepts `strength` / `hiit` / `active_rest`;
+  `hiit_format`, `time_limit_seconds`, `round_count` columns exist.
+- `TemplateEditorScreen` offers HIIT with AMRAP (time limit) and For Rounds
+  (round count); `ActiveWorkoutScreen` has countdown / count-up timers,
+  `PostWorkoutScreen` saves `amrap_result`, `HistoryScreen` renders rounds.
+- `HomeScreen.getDailyQuote()` already does deterministic date-hash rotation —
+  a precedent for daily selection.
+- TODO.md "HIIT / Workout Template Structure" is a **separate**, unbuilt item
+  about gym-specific template folders; this item is about a shared global
+  library, and its "build a couple HIIT workouts" intent belongs here.
+
+**What is missing (no code today):**
+- Templates are per-user (`user_id`, `context_id`); there is no global/curated
+  workout table, admin curation endpoint, or seeding path.
+- No daily-rotation logic, "of the Day" UI, or endpoint.
+- `intervals` exists in the model/comment/types but has no editor or execution
+  branch; "For Time" / fixed-workout is also unbuilt.
+- No HIIT progression or scoring; the progression engine is strength-only.
+
+**Open questions:** owner-curated vs user-contributed; same workout for all
+users each day vs per-user rotation; home-screen card vs replacing workout
+selection; which HIIT formats to ship first; whether scoring/leaderboard is in
+scope; how "competitor to CrossFit" bounds the product scope.
+
+**Status:** under discussion, 2026-12-25. No code until these are settled and
+the ordered plan is approved. The user wants the questionnaire / UI-bug /
+clone / image-upload cleanup first.
+
 ## History / UI
 
 ### More prominent pre/post workout notes in history

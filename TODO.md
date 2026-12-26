@@ -540,6 +540,9 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       scoped personal access token, read-only tools first; see
       FEATURE-REQUESTS.md → AI / Integrations. Under discussion, no code
       until the build is approved.
+- [ ] Global HIIT workout library + "HIIT of the Day" rotation (under
+      discussion; see FEATURE-REQUESTS.md → "HIIT / Conditioning"). Sequenced
+      after the questionnaire / UI-bug / clone / image-upload cleanup.
 - [ ] Web interface (workout builder, progression view, exercise library, routine management)
 - [ ] Apple Watch companion (quick logging, rest timer, current set)
 - [ ] Custom videos for missing exercises (see GIF/Video Creation section)
