@@ -62,20 +62,47 @@ jwt=$(xcrun altool --generate-jwt --apiKey "$key_id" --apiIssuer "$issuer" 2>&1 
 api() { curl -s -H "Authorization: Bearer $jwt" "$@"; }
 
 version=$(plutil -extract ApplicationProperties.CFBundleVersion raw "$ARCHIVE/Info.plist")
-build_id=$(api "https://api.appstoreconnect.apple.com/v1/builds?filter%5Bapp%5D=$APP_ID&filter%5Bversion%5D=$version" \
-  | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["data"][0]["id"] if d.get("data") else "")')
-[ -n "$build_id" ] || { echo "build $version not visible in ASC yet (still processing)" >&2; exit 1; }
+
+# Poll until the upload registers as VALID. An upload that succeeds locally can
+# take minutes to appear; never re-upload from this branch.
+build_id=""
+i=0
+while [ "$i" -lt 24 ]; do
+  build_id=$(api "https://api.appstoreconnect.apple.com/v1/builds?filter%5Bapp%5D=$APP_ID&filter%5Bversion%5D=$version" \
+    | python3 -c 'import sys,json; d=json.load(sys.stdin); print(next((b["id"] for b in d.get("data",[]) if b.get("attributes",{}).get("processingState")=="VALID"), ""))' 2>/dev/null)
+  [ -n "$build_id" ] && break
+  i=$((i+1))
+  echo "==> build $version not visible in ASC yet (poll $i/24); waiting 15s"
+  sleep 15
+done
+[ -n "$build_id" ] || { echo "build $version never appeared as VALID in ASC; investigate the upload, do not re-run blindly" >&2; exit 1; }
+echo "==> Build $version ($build_id) is VALID"
 
 api -X POST -H "Content-Type: application/json" \
   -d "{\"data\":[{\"type\":\"builds\",\"id\":\"$build_id\"}]}" \
   "https://api.appstoreconnect.apple.com/v1/betaGroups/$EXTERNAL_GROUP_ID/relationships/builds" >/dev/null
 
+state=""
+i=0
+while [ "$i" -lt 12 ]; do
+  state=$(api "https://api.appstoreconnect.apple.com/v1/builds/$build_id/buildBetaDetail" \
+    | python3 -c 'import sys,json; print(json.load(sys.stdin).get("data",{}).get("attributes",{}).get("externalBuildState",""))' 2>/dev/null)
+  [ "$state" = "IN_BETA_TESTING" ] && break
+  if [ "$state" = "READY_FOR_BETA_SUBMISSION" ]; then
+    api -X POST -H "Content-Type: application/json" \
+      -d "{\"data\":{\"type\":\"betaAppReviewSubmissions\",\"relationships\":{\"build\":{\"data\":{\"type\":\"builds\",\"id\":\"$build_id\"}}}}}" \
+      "https://api.appstoreconnect.apple.com/v1/betaAppReviewSubmissions" >/dev/null
+    echo "==> Submitted for beta review"
+    break
+  fi
+  i=$((i+1)); sleep 5
+done
+
+# A VALID build plus a 204 group-add is NOT a shipped build: require external
+# delivery before exiting 0 so release docs are never written off a false pass.
 state=$(api "https://api.appstoreconnect.apple.com/v1/builds/$build_id/buildBetaDetail" \
   | python3 -c 'import sys,json; print(json.load(sys.stdin).get("data",{}).get("attributes",{}).get("externalBuildState",""))')
-if [ "$state" = "READY_FOR_BETA_SUBMISSION" ]; then
-  api -X POST -H "Content-Type: application/json" \
-    -d "{\"data\":{\"type\":\"betaAppReviewSubmissions\",\"relationships\":{\"build\":{\"data\":{\"type\":\"builds\",\"id\":\"$build_id\"}}}}}" \
-    "https://api.appstoreconnect.apple.com/v1/betaAppReviewSubmissions" >/dev/null
-  echo "==> Submitted for beta review"
-fi
-echo "==> Build $version ($build_id) distributed; external state: $state"
+sub=$(api "https://api.appstoreconnect.apple.com/v1/betaAppReviewSubmissions?filter%5Bbuild%5D=$build_id" \
+  | python3 -c 'import sys,json; d=json.load(sys.stdin).get("data",[]); print(d[0]["attributes"].get("betaReviewState","") if d else "NONE")')
+echo "==> Build $version ($build_id) external=$state betaReview=$sub"
+[ "$state" = "IN_BETA_TESTING" ] || { echo "build $version NOT delivered to external testers (external=$state)" >&2; exit 1; }
