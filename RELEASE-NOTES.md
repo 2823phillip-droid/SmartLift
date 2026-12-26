@@ -7,6 +7,30 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (15) — 2026-12-26 (TestFlight)
+Benchmark taxonomy and retest model (ADR-027/028/029, two-track plan step 3).
+`Askeo-1.0-15.xcarchive`, ASC `328c5f1d-e057-4afb-924e-0cb29e319035`,
+`index-BCG1yjbd.js`, external `IN_BETA_TESTING`, beta review `APPROVED`.
+
+- **Benchmarks screen** (Home → Benchmarks): group filters for Places / Names /
+  Seasons, the owner-curated catalogue, retest history with the delta vs the
+  previous attempt, and a log-result form with a scaling picker.
+- **Backend:** global owner-curated `BenchmarkWorkout` table, per-user
+  `BenchmarkResult`, `WorkoutTemplate.benchmark_workout_id` link, Alembic
+  `0003_benchmark_taxonomy` + SQLite guard, admin-only curation endpoint,
+  read catalogue, scaling-validated result logging, and a retest-history
+  endpoint whose deltas never cross scaling options (ADR-029).
+- **Catalogue ships empty on purpose.** Workout names, loads and definitions
+  are curated in a separate workout-building session — the app does not invent
+  them. Until then the Benchmarks screen shows the empty-state explainer.
+- No auto-prescription: HIIT progression is score-over-time, not +5 lb advice.
+  Steps 4-6, 8, 9 of the two-track plan remain unbuilt.
+
+**What to test:** open Home → Benchmarks, confirm the empty state explains the
+separate curation session, and that the four group filters work. Once a
+definition is curated, log results under different scalings and check the
+delta only compares the same scaling. Strength templates should be unchanged.
+
 ## Build 1.0 (14) — 2026-12-26 (TestFlight)
 Two-track progression foundation (ADR-026, option A), plan steps 1, 2 and 7.
 `Askeo-1.0-14.xcarchive`, ASC `ddf6bb51-e680-4f8a-904d-6798b0e411b4`,

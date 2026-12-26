@@ -241,6 +241,30 @@ Each entry records what a build did, so we know what each one contains without d
   from build 11's phase-status tile code (`5606382`), and the repo's
   `CURRENT_PROJECT_VERSION` is still 11, so 12's version bump was Xcode-side.
 
+### Build `BCG1yjbd` — 2026-12-26
+- **Commit:** `39a1d17` (feature) / `d0d24a1` (deploy version-info) /
+  `9b599a1` (version bump)
+- **Minified:** YES (927.23 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 14 -> 15; TestFlight build 1.0 (15),
+  ASC `328c5f1d-e057-4afb-924e-0cb29e319035`
+- **Archive:** `Askeo-1.0-15.xcarchive`; `CFBundleVersion=15`,
+  `index-BCG1yjbd.js` in `Products/Applications/App.app/public/assets/`,
+  local `public/index.html` references the same hash.
+- **What changed:** two-track plan step 3 — `BenchmarkWorkout` +
+  `BenchmarkResult` models, `WorkoutTemplate.benchmark_workout_id`, Alembic
+  `0003_benchmark_taxonomy` + SQLite guard, admin curation path, catalogue and
+  retest-delta endpoints, and the Benchmarks screen. 4 backend + 5 frontend
+  contract tests.
+- **Verified:** 161 backend tests, 33 frontend tests, `npx tsc --noEmit` and
+  `npm run build` exit 0; `alembic upgrade head` twice on a throwaway SQLite
+  DB (second a no-op) with both tables + column present; `scripts/deploy.py`
+  green (`/api/version` = `39a1d17`, health 200, smoke 401), `fly logs` shows
+  `Running upgrade 0002_is_warmup -> 0003_benchmark_taxonomy` on production
+  Postgres; new endpoints return 401 unauthenticated; CI green. Headless
+  archive **ARCHIVE SUCCEEDED**; `scripts/upload-testflight.sh` -> 6 polls to
+  VALID, group-add, beta submission, final `external=IN_BETA_TESTING
+  betaReview=APPROVED`.
+
 ### Build `BDmW2wPM` — 2026-12-26
 - **Commit:** `8bb3c96` (feature) / `a48f990` (deploy version-info) /
   `891ef37` (version bump)
