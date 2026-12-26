@@ -513,9 +513,19 @@ Templates reference it via `benchmark_workout_id` and results bind to that id
 so retests are comparable; per-user templates stay untouched. ADR-026's
 `type`/`hiit_format` track switch is unchanged.
 
-**Open questions:** the exact family/grouping shape — in particular whether
-"The Open" is a season/event grouping rather than a workout family; whether
-scaling is user-entered; and how definitions interact with the
+**User direction 2026-12-26 (under discussion, not settled):** the
+owner-curated library will be built off "the bible", organized as
+**Places / Names / Seasons**. This supersedes the earlier flat Girls/Heroes/Open
+framing and answers the grouping question with a custom three-way taxonomy
+rather than the options offered. Exact representation in `BenchmarkWorkout` is
+open: Places and Names behave like workout families, Seasons is a time-bound
+grouping (like The Open), so a single `family` enum is probably insufficient.
+Whether "the bible" is a readable source (file/URL/reference) that canonical
+definitions and groupings can be derived from is not yet established.
+
+**Open questions:** the exact grouping shape (Places / Names / Seasons and how
+Seasons differs from a family); what "the bible" refers to as a data source;
+whether scaling is user-entered; and how definitions interact with the
 structured-routine requirement.
 
 **Status:** data-model decision settled 2026-12-26 (ADR-027, option A);
