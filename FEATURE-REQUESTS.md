@@ -422,11 +422,46 @@ pending. Week boundary, average window, layout, and units are settled as above
 stats row, `kg·reps`/`lbs·reps` via `toDisplayWeight`). **Polished in 1.0 (8):
 the standalone all-time tile was removed and labels are plain `lbs`/`kg`.**
 **Dependency:** ADR-022's phase-transition popup needs the same volume value
-("…a Load Meter of X% and a volume of Y"), so this stats endpoint should feed
-both the Home tile and that popup. **Backend done 2026-12-26:**
-`GET /api/stats/volume` returns all four values (Monday-start calendar weeks,
-warmups/seeds excluded) and already feeds the popup; only the HomeScreen tile
-and typed `api.ts` helper remain.
+("…a Load Meter of X% and a volume of Y"), so `GET /api/stats/volume` feeds
+both the Home tile and that popup. **Settled in 1.0 (10):** volume weeks now
+follow `workout_week_start` (ADR-023), not a hardcoded Monday.
+
+### Surface current phase status (under discussion, 2026-12-26)
+
+**Idea:** show the user's current block status somewhere persistent — phase,
+week number, and a phase-end / phase-transition date. Suggested homes: a Home
+tile or a Settings row.
+
+**Inventory (verified 2026-12-26):**
+- `GET /api/progression/block-state` already returns `block_mode`, `week_number`,
+  `phase`, `start_date`, `phase_description`, `created_at`, `updated_at`.
+- `PreWorkoutScreen` (Ready screen) already renders a phase-context pill with
+  the block name, "Week N" and `phase_description`. `ActiveWorkoutScreen`'s
+  header shows `block_mode` only. `SettingsScreen` calls `getBlockState()` only
+  when `coach_progression` is OFF, to populate the manual phase selector.
+  `HomeScreen` fetches no block state at all.
+- `GET /api/progression/advancement/check` returns `is_last_week`,
+  `phase_change_effective` (the next configured week-start day),
+  `pending_phase_change`, `current_week`, `min_weeks`, `load_pct`. It also calls
+  `ensure_phase_anchor()` and `apply_pending_phase_change()`, so it is not
+  read-only. `get_block_state` already applies a pending change on app open.
+- `PHASE_ADVANCEMENT_THRESHOLDS` / `BLOCK_ADVANCEMENT_THRESHOLDS` hold the
+  per-phase minimum weeks; the `pending_phase_change` setting holds the
+  effective date once the user accepts.
+
+**Open questions:** "phase end date" is ambiguous — the date the minimum weeks
+are reached (start of the last week), the last day of the phase, or the
+effective date of an accepted transition; whether to show a computed countdown
+when nothing is pending, and what it should say ("Week 4 of 6", "Phase ends
+Monday <date>", or "On track to change <date>"); Home tile vs Settings row vs
+extending the existing Ready-screen pill; whether the Home tile is allowed to
+call the (write-capable) advancement check, or should use a new read-only
+summary endpoint; how it behaves before the first workout (unanchored, no clock
+running), for `coach_progression` OFF (manual phases), and while a change is
+pending.
+
+**Status:** under discussion, 2026-12-26. No code until these are settled.
+Build 1.0 (10) on-device test is the active gate.
 
 ## History / UI
 
