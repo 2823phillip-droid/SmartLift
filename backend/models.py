@@ -86,6 +86,8 @@ class WorkoutTemplate(Base):
     hiit_format = Column(String, nullable=True)  # "amrap" | "for_rounds" | "intervals"
     time_limit_seconds = Column(Integer, nullable=True)  # for AMRAP / fixed-time formats
     round_count = Column(Integer, nullable=True)  # for "for_rounds" format
+    # ADR-027: optional link to a canonical benchmark workout definition.
+    benchmark_workout_id = Column(Integer, ForeignKey("benchmark_workouts.id", ondelete="SET NULL"), nullable=True)
 
     user = relationship("User", back_populates="templates")
     context = relationship("Context", back_populates="templates")
@@ -374,3 +376,42 @@ class Reminder(Base):
     triggered_at = Column(DateTime, nullable=True)
 
     user = relationship("User", back_populates="reminders")
+
+class BenchmarkWorkout(Base):
+    """ADR-027/028/029: canonical, owner-curated HIIT workout definition.
+
+    Content is curated by the owner in a separate workout-building session;
+    this table ships empty. `group_type` is place | name | season; a season is
+    a per-user cadence label (ADR-028), not a container of workouts.
+    """
+    __tablename__ = "benchmark_workouts"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False, unique=True)
+    group_type = Column(String, nullable=False, default="name")
+    season_label = Column(String, nullable=True)
+    event_label = Column(String, nullable=True)
+    quarter = Column(String, nullable=True)  # e.g. "2026-Q1"
+    rx_standards = Column(Text, nullable=True)  # loads, reps, movement standards
+    scaling_options = Column(Text, nullable=True)  # JSON array of option names
+    definition = Column(Text, nullable=True)  # JSON: movements, loads, reps, rounds, time_cap_seconds, standards
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+
+    results = relationship("BenchmarkResult", back_populates="benchmark_workout", cascade="all, delete-orphan")
+
+
+class BenchmarkResult(Base):
+    """ADR-027/029: per-user result bound to a canonical definition + scaling."""
+    __tablename__ = "benchmark_results"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    benchmark_workout_id = Column(Integer, ForeignKey("benchmark_workouts.id", ondelete="CASCADE"), nullable=False, index=True)
+    session_id = Column(Integer, ForeignKey("workout_sessions.id", ondelete="SET NULL"), nullable=True)
+    scaling = Column(String, nullable=False, default="rx")
+    score = Column(String, nullable=True)  # display string: time, rounds+reps, max load
+    score_value = Column(Float, nullable=True)  # numeric value used for the delta
+    notes = Column(Text, nullable=True)
+    completed_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+    benchmark_workout = relationship("BenchmarkWorkout", back_populates="results")
+    user = relationship("User")

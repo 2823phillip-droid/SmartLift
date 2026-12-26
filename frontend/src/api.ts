@@ -250,11 +250,13 @@ export async function ensureApiBase(): Promise<void> {
 import type {
   ExerciseEntry, ProgressionTransition, SessionHistory, SessionTarget,
   SetLog, SetLogUpdate, WorkoutTemplate, VolumeStats, PhaseStatus, ProgressionTrack,
+  BenchmarkWorkout, BenchmarkResult, BenchmarkResults,
 } from "./types";
 export type {
   Context, ExerciseEntry, ExerciseNameProgressResponse, ExerciseLibraryItem,
   ProgressionTransition, Session, SessionHistory, SessionTarget, SetLog,
   SetLogUpdate, WorkoutTemplate, VolumeStats, PhaseStatus, ProgressionTrack,
+  BenchmarkWorkout, BenchmarkResult, BenchmarkResults,
 } from "./types";
 
 /** Frontend view of a template as returned by the template endpoints. */
@@ -510,6 +512,20 @@ export const api = {
   getPhaseStatus: () => request<PhaseStatus>("/progression/phase-status"),
   getProgressionTrack: (templateId?: number) =>
     request<ProgressionTrack>(`/progression/track${templateId ? `?template_id=${templateId}` : ""}`),
+  getBenchmarkWorkouts: (groupType?: string, quarter?: string) => {
+    const q = new URLSearchParams();
+    if (groupType) q.set("group_type", groupType);
+    if (quarter) q.set("quarter", quarter);
+    return request<BenchmarkWorkout[]>(`/benchmark-workouts${q.toString() ? `?${q}` : ""}`);
+  },
+  getBenchmarkResults: (workoutId: number, scaling?: string) =>
+    request<BenchmarkResults>(`/benchmark-workouts/${workoutId}/results${scaling ? `?scaling=${encodeURIComponent(scaling)}` : ""}`),
+  createBenchmarkResult: (workoutId: number, body: {
+    scaling?: string; score?: string; score_value?: number; notes?: string;
+  }) => request<BenchmarkResult>(`/benchmark-workouts/${workoutId}/results`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  }),
   patchBlockState: (data: any) =>
     request("/api/progression/block-state/advance", {
       method: "PATCH",

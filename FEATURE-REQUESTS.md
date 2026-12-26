@@ -551,11 +551,17 @@ above: the user's naming-standard source, not an importable dataset.
 
 **Status:** data model and naming source settled 2026-12-26 (ADR-027 option A,
 ADR-028 option A, ADR-029 option A; "the bible" is the user's naming-standard
-source). Only the structured-routine interaction (plan step 5) remains under
-discussion and does not block the schema. No code yet. Gates cleared:
-implementation hold lifted 2026-12-26, build 1.0 (14) device-tested
-2026-12-26, two-track plan steps 1/2/7 shipped. Prerequisite for plan step 3;
-step 9 depends on it.
+source). **Schema and retest path implemented 2026-12-26 (plan step 3).**
+Only the structured-routine interaction (plan step 5) remains under
+discussion. Gates cleared: implementation hold lifted 2026-12-26, build 1.0
+(14) device-tested 2026-12-26, two-track plan steps 1/2/7 shipped. Step 9
+depends on this.
+
+**Next workout-building session (user direction 2026-12-26):** a separate
+session to identify which **Places** and **Names** to use, then add the
+exercises to those workouts and define the workouts. That is content curation
+through the admin path, not new code; the `benchmark_workouts` table ships
+empty by design and no workout names or loads are invented by the agent.
 
 ### Season social board / cross-user competition (under discussion, 2026-12-26)
 

@@ -532,8 +532,9 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 ## Future work (unbuilt)
 
 - **Two-track progression (design settled 2026-12-26, hold lifted 2026-12-26;
-  step 1 authorized and prioritized over the ordered plan):** **steps 1, 2, 7
-  implemented 2026-12-26 (ADR-026 option A); steps 3-6/8/9 unbuilt.** Ordered
+  step 1 authorized and prioritized over the ordered plan):** **steps 1, 2, 3
+  and 7 implemented 2026-12-26 (ADR-026 option A, ADR-027/028/029); steps
+  4-6/8/9 unbuilt.** Ordered
   steps, grounded inventory, and deferred questions in
   `docs/two-track-progression-plan.md`. Steps 1-9 cover track foundation,
   surface gating, HIIT benchmark retesting, HIIT strength day, structured
@@ -575,17 +576,19 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       TestFlight build 1.0 (10); on-device test pending. iOS notifications
       deferred. See FEATURE-REQUESTS.md → "Phase changes wait for the start of
       the training week".
-- [ ] Benchmark workout taxonomy / workout-definition foundation — **data
-      model settled 2026-12-26 (ADR-027, option A): new global owner-curated
-      `BenchmarkWorkout` table; templates reference `benchmark_workout_id` and
-      results bind to it. ADR-028: `group_type` (place/name/season) + nullable
-      `season_label`/`event_label`/`quarter`; Season is a per-user cadence
-      label, not a container. ADR-029: `rx_standards` + named
-      `scaling_options`, chosen at result time, deltas grouped by scaling.**
-      Remaining: Alembic revision + SQLite guard, schemas and read/admin
-      endpoints. See
+- [x] Benchmark workout taxonomy / workout-definition foundation — shipped
+      2026-12-26 with plan step 3 (ADR-027 option A, ADR-028 option A,
+      ADR-029 option A): global owner-curated `BenchmarkWorkout` table,
+      `group_type` (place/name/season) + `quarter`, `rx_standards` + named
+      `scaling_options`, `BenchmarkResult` with per-user results bound to
+      `benchmark_workout_id`, Alembic `0003_benchmark_taxonomy` + SQLite guard,
+      admin curation path and retest-delta endpoint. See
       FEATURE-REQUESTS.md → HIIT / Conditioning → "Benchmark workout
-      taxonomy". Prerequisite for two-track plan steps 3 and 9.
+      taxonomy". Step 9 depends on it.
+- [ ] **Workout-building session (separate, user-owned curation):** identify
+      which Places and Names to use, add the exercises to those workouts, then
+      define the workouts through the admin path. No new code expected; the
+      `benchmark_workouts` table ships empty by design.
 - [ ] Season social board / cross-user competition (deferred future feature,
       user direction 2026-12-26): each user's logged Season benchmark posts to
       a shared board for competition. See FEATURE-REQUESTS.md → HIIT /

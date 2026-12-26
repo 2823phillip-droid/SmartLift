@@ -61,6 +61,16 @@ unbuilt.
 - **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
+- **Step 3 implemented 2026-12-26 (two-track plan):** `BenchmarkWorkout` +
+  `BenchmarkResult` models, `0003_benchmark_taxonomy` Alembic revision +
+  SQLite `cols()` guard, `WorkoutTemplate.benchmark_workout_id`, admin-only
+  curation endpoint, read catalogue, result logging with scaling validation,
+  retest-delta endpoint (deltas grouped by scaling), and a Benchmark screen
+  with group filters, history, deltas and a log form. 161 backend tests, 33
+  frontend tests, `tsc --noEmit` clean. **The catalogue ships empty on
+  purpose** — a separate workout-building session will pick the Places and
+  Names, add the exercises, and define the workouts; no names or loads are
+  invented by the agent. Steps 4-6, 8, 9 remain unbuilt.
 - **Build 1.0 (14) device test (2026-12-26, user):** on 14, "it looks ok", and
   the "How progression works" instructions are visible in Settings. No issues
   reported. Quick Setup intro page and HIIT-specific gating (no Foundation

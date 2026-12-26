@@ -26,6 +26,7 @@ import RemindersScreen from "./pages/RemindersScreen";
 import CustomExerciseCreateScreen from "./pages/CustomExerciseCreateScreen";
 import ExerciseLibraryScreen from "./pages/ExerciseLibraryScreen";
 import CardioScreen from "./pages/CardioScreen";
+import BenchmarkScreen from "./pages/BenchmarkScreen";
 
 type View =
   | "home"
@@ -50,7 +51,8 @@ type View =
   | "reminders"
   | "create_custom_exercise"
   | "exercise_library"
-  | "cardio";
+  | "cardio"
+  | "benchmarks";
 
 const tabRootToView: Record<Tab, View> = {
   home: "home",
@@ -83,6 +85,7 @@ const viewToTab: Record<View, Tab | null> = {
   create_custom_exercise: "settings",
   exercise_library: "workouts",
   cardio: "history",
+  benchmarks: "workouts",
 };
 
 export default function App() {
@@ -584,6 +587,7 @@ export default function App() {
               {view === "create_custom_exercise" && <CustomExerciseCreateScreen onBack={goBack} />}
               {view === "exercise_library" && <ExerciseLibraryScreen onBack={goBack} />}
               {view === "cardio" && <CardioScreen />}
+              {view === "benchmarks" && <BenchmarkScreen onBack={goBack} />}
             </ErrorBoundary>
           </div>
         )}

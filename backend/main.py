@@ -24,6 +24,8 @@ from models import (
     BlockState,
     CardioLog,
     ExerciseLibrary,
+    BenchmarkWorkout,
+    BenchmarkResult,
 )
 from progression import model_picker, advance_block, is_block_complete, build_set_target_message, normalize_phase
 import secrets
@@ -496,6 +498,14 @@ def _run_migrations():
                     ))
                     conn.commit()
 
+            # ADR-027: link existing templates to canonical benchmark workouts.
+            # New benchmark tables are created by init_db()'s create_all above;
+            # only the new column on an existing table needs a guard.
+            tpl_cols = cols("workout_templates")
+            if "benchmark_workout_id" not in tpl_cols:
+                conn.execute(_text("ALTER TABLE workout_templates ADD COLUMN benchmark_workout_id INTEGER"))
+                conn.commit()
+
     except Exception as e:
         # Never boot with a partial schema: a swallowed migration error used to
         # skip every remaining ALTER and leave production inconsistent.
@@ -646,6 +656,7 @@ class WorkoutTemplateCreate(BaseModel):
     hiit_format: Optional[str] = None  # "amrap" | "for_rounds" | "intervals"
     time_limit_seconds: Optional[int] = None  # for AMRAP / fixed-time formats
     round_count: Optional[int] = None  # for "for_rounds" format
+    benchmark_workout_id: Optional[int] = None  # ADR-027 canonical definition
 
 class WorkoutTemplateOut(BaseModel):
     id: int
@@ -659,6 +670,7 @@ class WorkoutTemplateOut(BaseModel):
     hiit_format: Optional[str] = None
     time_limit_seconds: Optional[int] = None
     round_count: Optional[int] = None
+    benchmark_workout_id: Optional[int] = None
     exercises: List[ExerciseEntryOut] = []
 
     class Config:
@@ -674,6 +686,7 @@ class WorkoutTemplateUpdate(BaseModel):
     hiit_format: Optional[str] = None
     time_limit_seconds: Optional[int] = None
     round_count: Optional[int] = None
+    benchmark_workout_id: Optional[int] = None
 
 class ApiBaseModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -1437,6 +1450,7 @@ def _template_out(tpl: WorkoutTemplate) -> WorkoutTemplateOut:
         hiit_format=getattr(tpl, "hiit_format", None),
         time_limit_seconds=getattr(tpl, "time_limit_seconds", None),
         round_count=getattr(tpl, "round_count", None),
+        benchmark_workout_id=getattr(tpl, "benchmark_workout_id", None),
         exercises=[
             ExerciseEntryOut(
                 id=e.id,
@@ -1502,6 +1516,8 @@ def create_template(payload: WorkoutTemplateCreate, db: Session = Depends(get_db
                 coach_rules=payload.coach_rules,
                 hiit_format=payload.hiit_format,
                 time_limit_seconds=payload.time_limit_seconds,
+                round_count=payload.round_count,
+                benchmark_workout_id=payload.benchmark_workout_id,
                 user_id=current_user.id,
             )
             db.add(tpl)
@@ -1546,6 +1562,8 @@ def update_template(template_id: int, payload: WorkoutTemplateUpdate, db: Sessio
         tpl.coach_rules = payload.coach_rules
     if payload.hiit_format is not None:
         tpl.hiit_format = payload.hiit_format
+    if payload.benchmark_workout_id is not None:
+        tpl.benchmark_workout_id = payload.benchmark_workout_id
     if payload.time_limit_seconds is not None:
         tpl.time_limit_seconds = payload.time_limit_seconds
     db.commit()
@@ -4825,3 +4843,176 @@ def delete_cardio_log(log_id: int, db: Session = Depends(get_db), current_user: 
     db.delete(log)
     db.commit()
     return {"ok": True}
+
+# --- Benchmark taxonomy (ADR-027/028/029, two-track plan step 3) ---
+
+BENCHMARK_GROUP_TYPES = ("place", "name", "season")
+
+
+class BenchmarkWorkoutOut(BaseModel):
+    id: int
+    name: str
+    group_type: str
+    season_label: Optional[str] = None
+    event_label: Optional[str] = None
+    quarter: Optional[str] = None
+    rx_standards: Optional[str] = None
+    scaling_options: Optional[str] = None
+    definition: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class BenchmarkWorkoutCreate(BaseModel):
+    name: str
+    group_type: str = "name"
+    season_label: Optional[str] = None
+    event_label: Optional[str] = None
+    quarter: Optional[str] = None
+    rx_standards: Optional[str] = None
+    scaling_options: Optional[str] = None  # JSON array of option names
+    definition: Optional[str] = None       # JSON: movements, loads, reps, rounds, time cap, standards
+
+
+class BenchmarkResultCreate(BaseModel):
+    scaling: str = "rx"
+    score: Optional[str] = None
+    score_value: Optional[float] = None
+    notes: Optional[str] = None
+    session_id: Optional[int] = None
+    completed_at: Optional[datetime] = None
+
+
+class BenchmarkResultOut(BaseModel):
+    id: int
+    benchmark_workout_id: int
+    scaling: str
+    score: Optional[str] = None
+    score_value: Optional[float] = None
+    notes: Optional[str] = None
+    session_id: Optional[int] = None
+    completed_at: datetime
+    delta: Optional[float] = None  # vs previous result with the SAME scaling
+
+    class Config:
+        from_attributes = True
+
+
+class BenchmarkResultsOut(BaseModel):
+    workout: BenchmarkWorkoutOut
+    scaling: Optional[str] = None
+    results: List[BenchmarkResultOut]
+
+
+def _benchmark_scaling_options(workout) -> List[str]:
+    options = ["rx"]
+    if workout.scaling_options:
+        try:
+            parsed = json.loads(workout.scaling_options)
+            if isinstance(parsed, list):
+                options.extend(str(x) for x in parsed if str(x) != "rx")
+        except (ValueError, TypeError):
+            pass
+    return options
+
+
+@app.get("/api/benchmark-workouts", response_model=List[BenchmarkWorkoutOut])
+def list_benchmark_workouts(
+    group_type: Optional[str] = None,
+    quarter: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_dep),
+):
+    """Read-only catalogue. Definitions are owner-curated in a separate session."""
+    q = db.query(BenchmarkWorkout)
+    if group_type:
+        q = q.filter(BenchmarkWorkout.group_type == group_type)
+    if quarter:
+        q = q.filter(BenchmarkWorkout.quarter == quarter)
+    return q.order_by(BenchmarkWorkout.name).all()
+
+
+@app.post("/api/benchmark-workouts", response_model=BenchmarkWorkoutOut)
+def create_benchmark_workout(
+    payload: BenchmarkWorkoutCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_dep),
+):
+    """Admin-only curation path; no definitions are seeded by code."""
+    if current_user.role != UserRole.admin:
+        raise HTTPException(status_code=403, detail="Admin only")
+    if payload.group_type not in BENCHMARK_GROUP_TYPES:
+        raise HTTPException(status_code=400, detail="group_type must be place, name or season")
+    existing = db.query(BenchmarkWorkout).filter(BenchmarkWorkout.name == payload.name).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="Benchmark workout name already exists")
+    row = BenchmarkWorkout(**payload.model_dump())
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
+@app.post("/api/benchmark-workouts/{workout_id}/results", response_model=BenchmarkResultOut)
+def create_benchmark_result(
+    workout_id: int,
+    payload: BenchmarkResultCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_dep),
+):
+    """Log a per-user result bound to a canonical definition and a scaling option."""
+    workout = db.query(BenchmarkWorkout).filter(BenchmarkWorkout.id == workout_id).first()
+    if not workout:
+        raise HTTPException(status_code=404, detail="Benchmark workout not found")
+    if payload.scaling not in _benchmark_scaling_options(workout):
+        raise HTTPException(status_code=400, detail="Unknown scaling option for this workout")
+    row = BenchmarkResult(
+        user_id=current_user.id,
+        benchmark_workout_id=workout_id,
+        scaling=payload.scaling,
+        score=payload.score,
+        score_value=payload.score_value,
+        notes=payload.notes,
+        session_id=payload.session_id,
+        completed_at=payload.completed_at or datetime.now(timezone.utc),
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return BenchmarkResultOut.model_validate(row)
+
+
+@app.get("/api/benchmark-workouts/{workout_id}/results", response_model=BenchmarkResultsOut)
+def list_benchmark_results(
+    workout_id: int,
+    scaling: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_dep),
+):
+    """Retest history for one user. Deltas NEVER cross scaling options (ADR-029)."""
+    workout = db.query(BenchmarkWorkout).filter(BenchmarkWorkout.id == workout_id).first()
+    if not workout:
+        raise HTTPException(status_code=404, detail="Benchmark workout not found")
+    q = db.query(BenchmarkResult).filter(
+        BenchmarkResult.user_id == current_user.id,
+        BenchmarkResult.benchmark_workout_id == workout_id,
+    )
+    if scaling:
+        q = q.filter(BenchmarkResult.scaling == scaling)
+    rows = q.order_by(BenchmarkResult.completed_at.asc(), BenchmarkResult.id.asc()).all()
+    previous: dict = {}
+    out: List[BenchmarkResultOut] = []
+    for row in rows:
+        item = BenchmarkResultOut.model_validate(row)
+        prev = previous.get(row.scaling)
+        if prev is not None and row.score_value is not None and prev.score_value is not None:
+            item = item.model_copy(update={"delta": row.score_value - prev.score_value})
+        previous[row.scaling] = row
+        out.append(item)
+    out.reverse()
+    return BenchmarkResultsOut(
+        workout=BenchmarkWorkoutOut.model_validate(workout),
+        scaling=scaling,
+        results=out,
+    )

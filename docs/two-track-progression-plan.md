@@ -1,8 +1,8 @@
 # Two-track progression implementation plan
 
-Status: design settled 2026-12-26; **steps 1, 2 and 7 implemented
-2026-12-26 (ADR-026 option A), steps 3-6/8/9 unbuilt**. Doc checkpoint for a
-fresh session. See also `FEATURE-REQUESTS.md` → "Modality-aware progression /
+Status: design settled 2026-12-26; **steps 1, 2, 3 and 7 implemented
+2026-12-26 (ADR-026 option A, ADR-027/028/029); steps 4-6/8/9 unbuilt**. Doc
+checkpoint for a fresh session. See also `FEATURE-REQUESTS.md` → "Modality-aware progression /
 kettlebell users", "Onboarding explainer for the two tracks", "Global HIIT
 workout library + HIIT of the Day", and `memory/decisions.md` ADR-019..025.
 
@@ -89,6 +89,15 @@ workouts are explicitly out of scope. Onboarding must explain this.
 - **Step 7 (settled option A):** Quick Setup "How Askeo Progresses Your
   Training" intro section with zero questions, reworded `coach`/`foundation`
   prefaces, and a revisitable "How progression works" entry in Settings.
+
+- **Step 3 (ADR-027/028/029):** `BenchmarkWorkout` (global, owner-curated)
+  and `BenchmarkResult` (per-user) tables, `WorkoutTemplate.benchmark_workout_id`
+  link, Alembic `0003_benchmark_taxonomy` + SQLite guard, admin-only curation
+  endpoint, read catalogue, result logging with scaling validation, and a
+  retest-history endpoint whose deltas never cross scaling options. Frontend:
+  a Benchmark screen with group filters, retest history, delta display and a
+  log-result form. The catalogue ships empty: naming and workout definitions
+  are owned by a separate workout-building session.
 
 ## Implementation steps
 

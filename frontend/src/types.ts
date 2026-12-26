@@ -289,6 +289,39 @@ export interface ProgressionTrack {
   template_track: string | null;
 }
 
+/** ADR-027/028/029: canonical, owner-curated benchmark workout definition. */
+export interface BenchmarkWorkout {
+  id: number;
+  name: string;
+  group_type: "place" | "name" | "season";
+  season_label: string | null;
+  event_label: string | null;
+  quarter: string | null;
+  rx_standards: string | null;
+  scaling_options: string | null;
+  definition: string | null;
+}
+
+/** GET /api/benchmark-workouts/{id}/results — per-user retest history. */
+export interface BenchmarkResult {
+  id: number;
+  benchmark_workout_id: number;
+  scaling: string;
+  score: string | null;
+  score_value: number | null;
+  notes: string | null;
+  session_id: number | null;
+  completed_at: string;
+  /** Delta vs the previous result with the SAME scaling (ADR-029). */
+  delta: number | null;
+}
+
+export interface BenchmarkResults {
+  workout: BenchmarkWorkout;
+  scaling: string | null;
+  results: BenchmarkResult[];
+}
+
 /** GET /api/stats/volume — Monday-start calendar weeks, canonical lbs·reps. */
 export interface VolumeStats {
   this_week: number;
