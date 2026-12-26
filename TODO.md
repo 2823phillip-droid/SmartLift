@@ -580,8 +580,10 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       `BenchmarkWorkout` table; templates reference `benchmark_workout_id` and
       results bind to it. ADR-028: `group_type` (place/name/season) + nullable
       `season_label`/`event_label`/`quarter`; Season is a per-user cadence
-      label, not a container.** Remaining: Alembic revision + SQLite guard,
-      schemas and read/admin endpoints, Rx/scaling entry. See
+      label, not a container. ADR-029: `rx_standards` + named
+      `scaling_options`, chosen at result time, deltas grouped by scaling.**
+      Remaining: Alembic revision + SQLite guard, schemas and read/admin
+      endpoints. See
       FEATURE-REQUESTS.md → HIIT / Conditioning → "Benchmark workout
       taxonomy". Prerequisite for two-track plan steps 3 and 9.
 - [ ] Season social board / cross-user competition (deferred future feature,

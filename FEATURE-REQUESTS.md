@@ -537,13 +537,21 @@ logged per user, and step 9's rotation reads `quarter`. Places/Names feed
 step 3's retest model. A cross-user social/competition board over Season
 results is deferred (see the "Season social board" entry below).
 
-**Open questions:** what "the bible" refers to as a data source; whether
-scaling is user-entered; and how definitions interact with the
-structured-routine requirement.
+**Settled 2026-12-26 (ADR-029, option A):** `BenchmarkWorkout` carries
+`rx_standards` and named `scaling_options`; the user picks an option when
+logging a result, which stores `scaling` alongside score/date/
+`benchmark_workout_id`. Step 3 computes deltas only within the same scaling
+option, so scaled and Rx results never silently compete. Scaling is
+user-selected from curated options, not free text.
+
+**Open questions:** what "the bible" refers to as a data source; and how
+definitions interact with the structured-routine requirement. Neither blocks
+the schema.
 
 **Status:** data model settled 2026-12-26 (ADR-027 option A, ADR-028 option
-A); the Rx/scaling question and the "bible" as a data source remain under
-discussion. No code yet. Gates cleared: implementation hold lifted 2026-12-26,
+A, ADR-029 option A). Only the "bible" as a curation source and the
+structured-routine interaction remain under discussion; neither blocks the
+schema. No code yet. Gates cleared: implementation hold lifted 2026-12-26,
 build 1.0 (14) device-tested 2026-12-26, two-track plan steps 1/2/7 shipped.
 Prerequisite for plan step 3; step 9 depends on it.
 

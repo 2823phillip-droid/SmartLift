@@ -829,6 +829,41 @@ item rather than folded into this schema.
 
 ---
 
+## ADR-029 — Rx/scaling is a named option chosen at result time
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, two-track, hiit, benchmark-taxonomy, data-model]
+
+**Context:** ADR-027 and ADR-028 established the global owner-curated
+`BenchmarkWorkout` table and the Places / Names / Seasons grouping. A fixed
+test is only comparable if the result says which variant was performed. The
+plan's remaining open question was whether scaling is user-entered. Options
+were A) `rx_standards` plus named `scaling_options`, chosen when logging, with
+deltas grouped by scaling; B) free-text `scaling` on the result; C) Rx-only
+for now. The user chose A.
+
+**Decision:**
+1. `BenchmarkWorkout` carries `rx_standards` (loads, reps, movement standards)
+   and a set of named `scaling_options`.
+2. A result stores the chosen `scaling` alongside the score, date and
+   `benchmark_workout_id`. The user picks an option when logging — scaling is
+   user-selected from curated options, not free text.
+3. Step 3 computes retest deltas **only within the same scaling option**. A
+   scaled result never silently competes with an Rx result, so every displayed
+   delta is like-for-like.
+4. Consequence for the deferred social board (ADR-028): ranking across scaled
+   vs Rx results needs its own explicit rule; there is no implicit
+   cross-scaling comparison to inherit.
+
+**Consequence:** one table with grouping, standards and scaling columns; one
+Alembic revision plus the SQLite guard; Pydantic schemas and read/admin
+endpoints; and a result-side `scaling` field. The "bible" as a curation source
+and how definitions interact with the structured-routine requirement (step 5)
+remain open but do not block this schema.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -844,3 +879,4 @@ item rather than folded into this schema.
 - 2026-12-26 — Added ADR-026 (progression track = `WorkoutTemplate.type` + `hiit_format`, user-level `training_style` AppSetting; option A)
 - 2026-12-26 — Added ADR-027 (canonical benchmark workouts as a global `BenchmarkWorkout` table; option A)
 - 2026-12-26 — Added ADR-028 (`group_type` place/name/season + quarter; Season is a per-user cadence label, social board deferred)
+- 2026-12-26 — Added ADR-029 (`rx_standards` + named `scaling_options`; deltas grouped by scaling, option A)
