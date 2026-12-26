@@ -7,6 +7,48 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (5) — 2026-12-25 (TestFlight)
+First-run Quick Setup and the Foundation effort gate (ADR-019, ADR-020).
+Frontend bundle `index-CfUVpli9.js`.
+
+### Onboarding (ADR-019)
+- Replaced the 22-question questionnaire with a 4-question Quick Setup:
+  units, coach-controlled phase advancement, gym/equipment preset, and an
+  informative choice to start in the Foundation phase (explains double
+  progression, lower intensity, and the effort-8 hold).
+- Forced once on first login, gated by a durable server-side `survey_state`
+  `AppSetting`; "Skip for now" and "Cancel" record `skipped`, "Take Survey"
+  in Profile allows retakes. No more device-local `askeo_questionnaire_done`
+  flag, and `CustomWorkoutBuilderScreen` no longer deletes it.
+- Quick Setup writes real settings (`units_preference`, `coach_progression`,
+  `equipment_enabled`) using the 17 singular `EQUIPMENT_CATEGORIES` keys via
+  full-gym / home-gym / bodyweight-only presets — previously plural keys meant
+  most equipment boxes were never selected.
+- Fixed the block-state POST (was a doubled `/api/api/...` URL); the starting
+  phase is now the user's explicit choice sent as descriptive phase strings.
+
+### First-impression fixes (BUGS.md, Natalie's 2026-12-12 testing)
+- No "switch from linear to linear" coach banner on an empty account:
+  `evaluate_phase_effectiveness()` returns `should_switch=False` with no history.
+- Kilograms button clickable in Settings → Units: `save()` now clears `saving`
+  in `finally` and updates local settings state on success.
+- Questionnaire no longer re-triggers on app reopen.
+
+### Progression (ADR-020)
+- Foundation is now meaningfully gentler than ordinary double progression:
+  `FOUNDATION_MAX_EFFORT_FOR_INCREASE = 7`. If any set in the most recent
+  session was logged at effort 8-10, the weight is held even at the 10-rep
+  cap. ADR-018's canonical effort bands and all other models unchanged.
+
+### Tests
+- Backend: `test_foundation_effort_gate.py` (8 tests) — effort 8/9/10 block,
+  effort 7 permits, older-session sets ignored, missing effort neutral,
+  no-history coach recommendation guard.
+- Frontend: `tests/quick-setup-contract.test.mjs` wired into `test:units` —
+  4-question config, informative Foundation copy, equipment preset keys match
+  `SettingsScreen` categories, settings/gate writes present, no doubled API
+  prefix or legacy localStorage flag.
+
 ## Build 1.0 (4) — 2026-12-24 (TestFlight)
 Removes the bundled AI coach (`CODE-REVIEW.md` item 6, ADR-016/ADR-017).
 Frontend bundle `index-Bkk8GfC4.js`; backend deployed at `9596db1`.

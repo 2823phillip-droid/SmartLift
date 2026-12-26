@@ -2958,6 +2958,35 @@ def _model_prescription(
     }
 
 
+# Foundation-specific gate (ADR-020): the only thing that makes Foundation
+# different from ordinary double progression. A load is too heavy to progress
+# when any set from the most recent session was logged at effort 8-10.
+FOUNDATION_MAX_EFFORT_FOR_INCREASE = 7
+
+
+def _foundation_effort_allows_increase(history: list) -> bool:
+    """Every set in the most recent session must be at effort <= 7.
+
+    History is most-recent-first; sets are grouped by the date of the newest
+    set's ``completed_at``. When timestamps are unavailable (tests, older
+    rows) fall back to all available history. Missing effort is neutral (5)
+    via ``normalize_effort``, so it never blocks an increase on its own.
+    """
+    if not history:
+        return True
+    latest_day = str(history[0].get("completed_at") or "")[:10]
+
+    def in_recent_session(s):
+        if not latest_day:
+            return True
+        return str(s.get("completed_at") or "")[:10] == latest_day
+
+    return all(
+        normalize_effort(s.get("effort")) <= FOUNDATION_MAX_EFFORT_FOR_INCREASE
+        for s in history if in_recent_session(s)
+    )
+
+
 class FoundationModel:
     """
     Foundation block model. Focus on form, slow eccentrics, no max effort.
@@ -3067,7 +3096,14 @@ class FoundationModel:
                 next_reps = reps_target_val
         
         should_increase = next_weight > weight
-        
+
+        # ADR-020: Foundation's extra gate. Even at the rep cap, a load logged
+        # at effort 8-10 was too heavy to move up next week.
+        if should_increase and not _foundation_effort_allows_increase(history):
+            next_weight = weight
+            should_increase = False
+            status = "hard"
+
         # Set 2+ coaching message: reference previous set performance + progression guidance
         
         return _model_prescription(

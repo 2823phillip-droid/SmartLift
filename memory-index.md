@@ -1,8 +1,8 @@
 # Askeo — Index
 
-last_verified: 2026-12-24
-head: master HEAD (see git log -1); last doc checkpoint 2026-12-24 (item 6 batch 1 complete)
-release: TestFlight build 1.0 (4), 2026-12-24 (`index-Bkk8GfC4.js`, AI removal); previous 1.0 (3) `index-BjjZDs2a.js`; first build 1.0 (2) `index-BBvjcpGP.js`
+last_verified: 2026-12-25
+head: master HEAD (see git log -1); last doc checkpoint 2026-12-25 (step 1 of ordered plan implemented)
+release: TestFlight build 1.0 (5), 2026-12-25 (`index-CfUVpli9.js`, Quick Setup + Foundation effort gate); previous 1.0 (4) `index-Bkk8GfC4.js` (AI removal), 1.0 (3) `index-BjjZDs2a.js`; first build 1.0 (2) `index-BBvjcpGP.js`
 deploy: Fly app smartlift-api — verify with curl -s https://smartlift-api.fly.dev/healthz
 stack: FastAPI + SQLAlchemy backend, Vite + React + TypeScript frontend, Capacitor iOS
 

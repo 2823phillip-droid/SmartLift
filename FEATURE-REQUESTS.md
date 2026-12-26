@@ -196,8 +196,9 @@ Foundation effort gate is ADR-020. Remaining open: exact wording of the
 Foundation option and whether it is a "start in Foundation?" choice; exact
 category list for each equipment preset.
 
-**Status:** design settled 2026-12-25 (ADR-019, ADR-020); step 1 of the ordered
-plan, awaiting the user's go-ahead to implement. No code yet.
+**Status:** implemented 2026-12-25 as step 1 of the ordered plan (ADR-019,
+ADR-020); shipped in TestFlight build 1.0 (5), awaiting the user's on-device
+test. Open only for adjustments after testing.
 
 ## Progression
 

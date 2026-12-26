@@ -18,7 +18,7 @@ type Profile = {
   goals?: string[];
 };
 
-export default function ProfileScreen({ onBack, onOpenSettings, onLogout, user }: { onBack: () => void; onOpenSettings: () => void; onLogout?: () => void; user: { email?: string; first_name?: string; last_name?: string } | null }) {
+export default function ProfileScreen({ onBack, onOpenSettings, onLogout, onTakeSurvey, user }: { onBack: () => void; onOpenSettings: () => void; onLogout?: () => void; onTakeSurvey?: () => void; user: { email?: string; first_name?: string; last_name?: string } | null }) {
   const [profile, setProfile] = useState<Profile>({
     username: user?.first_name || "",
     email: user?.email || "",
@@ -143,6 +143,15 @@ export default function ProfileScreen({ onBack, onOpenSettings, onLogout, user }
               </div>
             </div>
           </div>
+
+          {onTakeSurvey && (
+            <button
+              onClick={onTakeSurvey}
+              className="w-full rounded-xl border border-indigo-800 bg-indigo-950/30 px-4 py-3 text-sm font-semibold text-indigo-200 hover:bg-indigo-950 hover:border-indigo-600 transition-colors"
+            >
+              Take Survey
+            </button>
+          )}
 
           {onLogout && (
             <button

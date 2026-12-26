@@ -363,7 +363,6 @@ export default function CustomWorkoutBuilderScreen({
       // Clear any stale draft on success
       try {
         localStorage.removeItem("new-routine-draft-v1");
-        localStorage.removeItem("askeo_questionnaire_done");
       } catch {}
 
       onSaved?.();

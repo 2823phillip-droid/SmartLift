@@ -125,6 +125,7 @@ export default function SettingsScreen({ onBack, onOpenDebug }: { onBack: () => 
     try {
       await api.setSetting(key, mode);
       setSaved(key);
+      setSettings((s) => ({ ...s, [key]: mode }));
       if (key === "units_preference") {
         setUnitsPreference(mode as "metric" | "imperial");
       }
@@ -134,6 +135,10 @@ export default function SettingsScreen({ onBack, onOpenDebug }: { onBack: () => 
     } catch (err) {
       setSettingsError((err as Error)?.message || "Save failed");
     } finally {
+      // BUGS.md Natalie #3: `saving` was never cleared, so after the first
+      // save the units buttons stayed disabled forever. Always release it,
+      // including on API failure.
+      setSaving(null);
       if (key !== "api_base") setTimeout(() => setSaved(null), 2000);
     }
   };

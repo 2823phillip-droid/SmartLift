@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test:units": "tsc --ignoreConfig --target es2022 --module esnext --moduleResolution bundler --outDir .units-test-build src/utils/units.ts && node --test tests/units-contract.test.mjs",
+    "test:units": "tsc --ignoreConfig --target es2022 --module esnext --moduleResolution bundler --outDir .units-test-build src/utils/units.ts && node --test tests/units-contract.test.mjs tests/quick-setup-contract.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

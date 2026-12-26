@@ -57,6 +57,23 @@ Each entry records what a build did, so we know what each one contains without d
 
 ## Build Log
 
+### Build `CfUVpli9` — 2026-12-25 (Quick Setup + Foundation effort gate)
+- **Minified:** YES (910.64 kB, `index-CfUVpli9.js`)
+- **What changed:**
+  - ADR-019: 4-question Quick Setup (units, coach progression, gym/equipment
+    preset, informative Foundation choice), forced once via server-side
+    `survey_state` AppSetting; skip/cancel recorded; "Take Survey" in Profile.
+    Equipment presets use the 17 singular `EQUIPMENT_CATEGORIES` keys.
+    Block-state POST fixed to `/progression/block-state`.
+  - ADR-020: `FOUNDATION_MAX_EFFORT_FOR_INCREASE = 7` in `progression.py`;
+    `FoundationModel.compute()` holds weight when any set in the most recent
+    session was effort 8-10, even at the rep cap.
+  - BUGS.md Natalie #1/#2/#3 fixed: no-history coach recommendation guard in
+    `rules.py`, `saving` cleared in `SettingsScreen.save()`, server-side gate.
+  - `test:units` now runs `tests/quick-setup-contract.test.mjs` too.
+- **Verified:** 121 backend tests pass, 7 frontend unit tests pass,
+  `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+
 ### Build `DICzOLs5` — 2026-11-23
 - **Commit:** `9e3d9b7` (remove: debug logging from resolveRest() that was flooding console)
 - **Minified:** YES (890KB)

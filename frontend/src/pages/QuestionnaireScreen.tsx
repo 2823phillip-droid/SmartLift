@@ -1,6 +1,7 @@
 import { useMemo, useState, useCallback, useEffect } from "react";
-import { withRetry, initApiBaseFromSettings, getApiBase, getAuthToken } from "../api";
-import { questionnaireSections } from "../config/questionnaire";
+import { api, withRetry, initApiBaseFromSettings } from "../api";
+import { setUnitsPreference } from "../utils/units";
+import { questionnaireSections, EQUIPMENT_PRESETS } from "../config/questionnaire";
 import type { Section, Question } from "../config/questionnaire";
 
 type Answers = Record<string, string | string[] | number | null>;
@@ -15,45 +16,10 @@ function defaultValue(q: Question): string | string[] | null {
   return null;
 }
 
-function getAllQuestions(answers: Answers): { section: Section; question: Question }[] {
+function getAllQuestions(): { section: Section; question: Question }[] {
   const out: { section: Section; question: Question }[] = [];
-  const buildMode = answers["build_mode"];
-  const experience = answers["experience"];
-  const modalitySecondary = answers["modality_secondary"];
-  const modalityMix = answers["modality_mix"];
-
-  const hasSecondaryCardio = Array.isArray(modalitySecondary)
-    ? modalitySecondary.some((v) => v !== "none")
-    : modalitySecondary !== "none";
-
-  const isSeparateCardio = modalityMix === "separate";
-
   for (const section of questionnaireSections) {
     for (const question of section.questions) {
-      // Skip split style in custom mode
-      if (question.key === "focus" && buildMode === "custom") continue;
-
-      // Skip training history for beginners
-      if (question.key === "training_history" && experience === "beginner") continue;
-
-      // Skip cardio timing and type when no supplementary cardio selected
-      if (
-        !hasSecondaryCardio &&
-        ["modality_mix", "cardio_timing", "cardio_type", "cardio_days_per_week", "cardio_session_minutes", "cardio_distance_goal"].includes(
-          question.key
-        )
-      ) {
-        continue;
-      }
-
-      // For together path, skip separate-only questions
-      if (question.key === "cardio_days_per_week" && !isSeparateCardio) continue;
-      if (question.key === "cardio_session_minutes" && !isSeparateCardio) continue;
-      if (question.key === "cardio_distance_goal" && !isSeparateCardio) continue;
-
-      // For separate path, skip together-only questions
-      if (question.key === "cardio_timing" && isSeparateCardio) continue;
-
       out.push({ section, question });
     }
   }
@@ -62,8 +28,8 @@ function getAllQuestions(answers: Answers): { section: Section; question: Questi
 
 type QuestionPage = { section: Section; pageKey: string | number; questions: { section: Section; question: Question }[] };
 
-function getPages(answers: Answers): QuestionPage[] {
-  const all = getAllQuestions(answers);
+function getPages(): QuestionPage[] {
+  const all = getAllQuestions();
   const pages: QuestionPage[] = [];
   let currentPage: QuestionPage | null = null;
 
@@ -79,20 +45,14 @@ function getPages(answers: Answers): QuestionPage[] {
   return pages;
 }
 
-function lbsToKg(lbs: number): number {
-  return lbs * 0.45359237;
-}
-
-function inchesToCm(inches: number): number {
-  return inches * 2.54;
-}
-
 export default function QuestionnaireScreen({
   onBack,
   onComplete,
+  onSkip,
 }: {
   onBack: () => void;
   onComplete: (draft: any, answers: Record<string, any>) => void;
+  onSkip: () => void;
 }) {
   const [answers, setAnswers] = useState<Answers>(() => {
     const initial: Answers = {};
@@ -104,7 +64,7 @@ export default function QuestionnaireScreen({
     return initial;
   });
 
-  const pages = useMemo(() => getPages(answers), [answers]);
+  const pages = useMemo(() => getPages(), []);
   const total = pages.length;
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -198,118 +158,59 @@ export default function QuestionnaireScreen({
     }
   };
 
+  const skip = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await withRetry(() => initApiBaseFromSettings(), { retries: 2, baseDelayMs: 300 });
+      // Server-side durable gate: skipping counts as "seen" so the setup
+      // screen does not reappear on the next login.
+      await api.setSetting("survey_state", "skipped");
+      onSkip();
+    } catch (err: any) {
+      setError(err?.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const submit = async () => {
     setLoading(true);
     setError(null);
     try {
       await withRetry(() => initApiBaseFromSettings(), { retries: 2, baseDelayMs: 300 });
 
-      // Build profile payload from answers, converting units if needed
-      const profile: Answers = {};
-      for (const s of questionnaireSections) {
-        for (const q of s.questions) {
-          const val = answers[q.key];
-          if (val !== null && val !== undefined && val !== "") {
-            if (q.key === "weight_kg" && unitsPreference === "imperial") {
-              const lbs = parseFloat(String(val));
-              if (!Number.isNaN(lbs) && lbs > 0) {
-                profile[q.key] = lbsToKg(lbs);
-              }
-            } else if (q.key === "height_cm" && unitsPreference === "imperial") {
-              const inches = parseFloat(String(val));
-              if (!Number.isNaN(inches) && inches > 0) {
-                profile[q.key] = inchesToCm(inches);
-              }
-            } else {
-              profile[q.key] = val;
-            }
-          }
-        }
+      const units = String(answers["units_preference"] || "imperial");
+      const coachProgression = String(answers["coach_progression"] ?? "true");
+      const gymAccess = String(answers["gym_access"] || "full_gym");
+      const startFoundation = String(answers["start_foundation"] ?? "true") === "true";
+      const equipment = EQUIPMENT_PRESETS[gymAccess] ?? EQUIPMENT_PRESETS.full_gym;
+
+      // Quick Setup writes real settings, not a fitness_profile blob. These
+      // keys are read by utils/units.ts, SettingsScreen and the workout builder.
+      await api.setSetting("units_preference", units);
+      await api.setSetting("coach_progression", coachProgression);
+      await api.setSetting("equipment_enabled", JSON.stringify(equipment));
+      if (typeof window !== "undefined") {
+        localStorage.setItem("equipment_enabled", JSON.stringify(equipment));
+        localStorage.setItem("coach_progression", coachProgression);
+        setUnitsPreference(units === "metric" ? "metric" : "imperial");
       }
 
-      // Map frontend keys to backend-expected keys
-      const backendProfile: Answers = {};
-      for (const [key, val] of Object.entries(profile)) {
-        if (key === "current_training_status") {
-          backendProfile["activity_level"] = val;
-        } else if (key === "cardio_type" && Array.isArray(val)) {
-          backendProfile["cardio_type"] = val.join(", ");
-        } else {
-          backendProfile[key] = val;
-        }
-      }
-
-      // Save profile
-      const profileSave = await fetch(`${getApiBase()}/profile/fitness`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getAuthToken()}`,
-        },
-        body: JSON.stringify(backendProfile),
-      });
-      if (!profileSave.ok) {
-        const errText = await profileSave.text();
-        throw new Error(`Profile save failed: ${profileSave.status} - ${errText}`);
-      }
-
-      // Save units preference to settings
-      if (unitsPreference) {
-        try {
-          await fetch(`${getApiBase()}/settings/${encodeURIComponent("units_preference")}`, {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${getAuthToken()}`,
-            },
-            body: JSON.stringify({ key: "units_preference", value: unitsPreference }),
-          });
-        } catch {
-          // non-fatal
-        }
-      }
-
-      // Save equipment selection to settings
-      if (answers.equipment && Array.isArray(answers.equipment)) {
-        try {
-          await fetch(`${getApiBase()}/settings/${encodeURIComponent("equipment_enabled")}`, {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${getAuthToken()}`,
-            },
-            body: JSON.stringify({ key: "equipment_enabled", value: JSON.stringify(answers.equipment) }),
-          });
-          // Also update localStorage for immediate effect
-          if (typeof window !== "undefined") {
-            localStorage.setItem("equipment_enabled", JSON.stringify(answers.equipment));
-          }
-        } catch {
-          // non-fatal
-        }
-      }
-
-      // Create block state based on experience level
-      const experience = answers.experience;
-      const isBeginner = experience === "beginner";
+      // Explicit choice of the starting phase (was inferred from
+      // "experience" and sent to a doubled-API-prefix URL).
       try {
-        await fetch(`${getApiBase()}/api/progression/block-state`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${getAuthToken()}`,
-          },
-          body: JSON.stringify({
-            block_mode: isBeginner ? "foundation" : "hypertrophy",
-            week_number: 1,
-            phase: isBeginner ? 1 : 3,  // 1=Foundation, 3=Hypertrophy
-          }),
+        await api.post("/progression/block-state", {
+          block_mode: startFoundation ? "foundation" : "hypertrophy",
+          week_number: 1,
+          phase: startFoundation ? "foundation_1" : "hypertrophy",
         });
       } catch {
-        // non-fatal - block state can be created later
+        // non-fatal — GET /progression/block-state creates a Foundation default
       }
 
-      // Mark questionnaire complete and return to workouts
+      // Server-side durable completion flag (ADR-019).
+      await api.setSetting("survey_state", "done");
       onComplete(null, answers);
     } catch (err: any) {
       setError(err?.message || "Something went wrong.");
@@ -328,8 +229,17 @@ export default function QuestionnaireScreen({
         >
           {step === 0 ? "Cancel" : "Back"}
         </button>
-        <div className="text-xs text-slate-500">
-          {progress.current} / {progress.total}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => void skip()}
+            disabled={loading}
+            className="text-xs text-slate-500 hover:text-slate-300 transition-colors disabled:opacity-50"
+          >
+            Skip for now
+          </button>
+          <div className="text-xs text-slate-500">
+            {progress.current} / {progress.total}
+          </div>
         </div>
       </div>
 
@@ -485,7 +395,7 @@ export default function QuestionnaireScreen({
           disabled={loading}
           className="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-900/30 hover:bg-indigo-500 active:scale-95 transition-all disabled:opacity-50"
         >
-          {loading ? "Generating..." : step === total - 1 ? "Finish" : "Next"}
+          {loading ? "Saving..." : step === total - 1 ? "Finish" : "Next"}
         </button>
       </div>
 

@@ -6,6 +6,17 @@ Format: DATE | FILE | TYPE | SUMMARY
 
 ---
 
+## 2026-12-25
+
+| Date | File | Type | Summary |
+|---|---|---|---|
+| 2026-12-25 | memory/decisions.md | decision | ADR-019 (4-question first-run Quick Setup, forced once, server-side `survey_state` gate) and ADR-020 (Foundation effort ≤7 gate before a weight increase) |
+| 2026-12-25 | FEATURE-REQUESTS.md | status | Onboarding survey audit, short-survey grounding and settled ADR-019 design; HIIT of the Day logged under discussion |
+| 2026-12-25 | BUGS.md | removal | Retired Natalie's 2026-12-12 testing section (all three first-impression bugs fixed) |
+| 2026-12-25 | RELEASE-NOTES.md / BUILD-NOTES.md / CONTEXT.md | release | Build 1.0 (5): Quick Setup + Foundation effort gate; 121 backend tests, 7 frontend unit tests |
+| 2026-12-25 | backend/progression.py, backend/rules.py | code | Foundation effort gate and no-history coach recommendation guard |
+| 2026-12-25 | frontend/src | code | Quick Setup config/screen, server-side gate in App.tsx, "Take Survey" in ProfileScreen, units toggle fix, equipment presets, block-state URL fix |
+
 ## 2026-12-24
 
 | Date | File | Type | Summary |

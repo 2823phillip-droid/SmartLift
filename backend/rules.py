@@ -916,12 +916,15 @@ def evaluate_phase_effectiveness(history: List[SetRecord], current_phase: str) -
     """Analyze recent set history and recommend whether to keep or change progression model."""
     real = _recent_real_sets(history, limit=20)
     if not real:
+        # No history means there is nothing to switch from. The old behavior
+        # (should_switch=True, recommended_phase="linear") produced nonsense
+        # like "switch from linear to linear" on a brand-new account.
         return PhaseRecommendation(
             current_phase=current_phase,
-            recommended_phase="linear",
-            reason="No training history yet. Starting with linear progression.",
+            recommended_phase=current_phase,
+            reason="No training history yet. Start logging sets and we'll watch how this progression model works for you.",
             confidence="low",
-            should_switch=True,
+            should_switch=False,
         )
 
     # Beginner guard: with very limited history, default to linear regardless of

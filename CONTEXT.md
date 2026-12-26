@@ -1,12 +1,35 @@
 # Active Context
-last_updated: 2026-12-24
+last_updated: 2026-12-25
 
 Purpose: the live task and next actions for the current session. Rewrite this file when the task changes; if the Current Task below does not match what you are doing right now, the latest user message wins.
 
 Updated when work in progress changes.
 
 ## Current Task
-Code review remediation of the Askeo Fitness codebase (findings in `CODE-REVIEW.md`). Work proceeds in commit → push → deploy → verify batches. **Items 1-5 are complete; item 6 batch 1 (ADR-016/017 AI removal) shipped as TestFlight build 1.0 (4) and was confirmed good on device by the user (2026-12-24); MCP integration is deferred.** Bundle `index-Bkk8GfC4.js`, 917.31 kB, IN_BETA_TESTING for both groups. Backend at `9596db1`.
+Cleaning up the UI and onboarding first impression, then building new features
+(ordered plan: 1 onboarding/UI bugs, 2 UI bug sweep, 3 create & clone,
+4 exercise image upload, 5 HIIT of the Day). **Step 1 is implemented**
+2026-12-25: 4-question Quick Setup + server-side gate (ADR-019), Foundation
+effort ≤7 gate (ADR-020), and the three Natalie first-impression bugs. Awaiting
+the user's on-device test; adjust afterwards if needed. Bundle
+`index-CfUVpli9.js`, TestFlight build 1.0 (5).
+
+## Completed (2026-12-25, step 1 of the ordered plan)
+- **ADR-019 Quick Setup:** 22-question questionnaire replaced by 4 questions
+  (units, coach progression, gym/equipment preset, informative Foundation
+  choice). Forced once on first login via a server-side `survey_state`
+  `AppSetting`; skip/cancel recorded; "Take Survey" in Profile for retakes.
+  Equipment presets map to the 17 singular `EQUIPMENT_CATEGORIES` keys;
+  block-state POST fixed (`/progression/block-state`, descriptive phases).
+- **ADR-020 Foundation effort gate:** `FOUNDATION_MAX_EFFORT_FOR_INCREASE = 7`;
+  weight held when any recent-session set was effort 8-10, even at rep cap.
+- **Natalie first-impression bugs:** no-history coach banner guard in `rules.py`,
+  `saving` cleared in `SettingsScreen.save()`, questionnaire re-trigger removed
+  (BUGS.md section retired).
+- **Tests:** `backend/tests/test_foundation_effort_gate.py` (8 tests) and
+  `frontend/tests/quick-setup-contract.test.mjs` wired into `test:units`.
+- **Verification:** 121 backend tests pass, 7 frontend unit tests pass,
+  `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
 
 ## Completed (2026-12-24)
 - Four independent reviews (progression engine, FastAPI layer, frontend, engineering posture) written up in `CODE-REVIEW.md` with an ordered 6-item fix plan and per-batch verification notes.
@@ -19,11 +42,17 @@ Code review remediation of the Askeo Fitness codebase (findings in `CODE-REVIEW.
   - Effects + popup: deps now list only values read (with `useCallback` for draft helpers), AMRAP effects include `isAmrap`/`timerStarted`; `endWorkout` awaits `checkAdvancement()` before `onEnd()` and defers navigation until the popup is confirmed/skipped, so it is reachable.
   - New test gate: `npm run test:units` (4 tests) wired into CI and deploy preflight.
 - ADR-016/017 (retire in-app AI tab / LLM-backed features in favor of MCP) implemented and shipped in TestFlight build 1.0 (4); MCP integration is the deferred follow-on. ADR-018 (1-10 effort bands) recorded in `memory/decisions.md`.
-- **Verification at HEAD:** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
+- **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
-- **On-device check (done):** build 1.0 (4) confirmed good by the user after updating.
-- MCP integration (deferred by the user; open questions in FEATURE-REQUESTS.md).
+- **On-device test (pending):** update to TestFlight build 1.0 (5), or Xcode
+  Product → Clean Build Folder (Shift+Cmd+K) then Run. Verify the Quick Setup
+  appears exactly once, skip/cancel sticks, "Take Survey" retakes, equipment
+  boxes are ticked, units toggle works, and Foundation holds weight after an
+  effort-8 set. Report any adjustments.
+- Step 2: UI bug sweep (remaining `BUGS.md` items).
+- Step 3: create & clone workout; step 4: exercise image upload (incl. the
+  5MB/HEIC issue and volume-vs-Tigris decision); step 5: HIIT of the Day.
 - Fly secrets are backfilled into LastPass (`Askeo/Fly ... Secrets`) with a names-only inventory in `SECRETS-INVENTORY.md`. Admin ASC key `X4CVUC5G52` is the only active key; retired Developer key `B9HJ58PBRZ` revoked. `trading-bot/.env` purged from local history and the Alpaca paper key regenerated, stored in LastPass `Alpaca/Alpaca API key`, and verified HTTP 200.
 - **TestFlight:** build 1.0 (4) uploaded and `IN_BETA_TESTING` for internal and external groups; user confirmed good on device. Durable headless path now in place: Admin ASC API key `X4CVUC5G52` (Issuer `5f1aef38-a400-40a9-9e00-9e8991468e33`), `.p8` in `~/.appstoreconnect/private_keys/`, identifiers + attachment in LastPass note `Askeo/App Store Connect Hermes API`, automation in `scripts/upload-testflight.sh`.
 - Address any bugs found in device testing.

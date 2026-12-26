@@ -172,8 +172,12 @@ export default function App() {
           }
           const me = await withRetry(() => api.me(), { retries: 2, baseDelayMs: 300 });
           setUser(me as any);
-          const profile = await withRetry(() => api.getFitnessProfile(), { retries: 2, baseDelayMs: 300 }).catch(() => ({}));
-          if ((profile as any) && Object.keys(profile as any).length === 0 && typeof window !== "undefined" && !localStorage.getItem("askeo_questionnaire_done")) {
+          // ADR-019: the Quick Setup gate is a durable server-side setting,
+          // not localStorage or an empty fitness_profile. A "skipped" or
+          // "done" value means the first-run screen must not appear again.
+          const settings = await withRetry(() => api.listSettings(), { retries: 2, baseDelayMs: 300 }).catch(() => [] as any[]);
+          const surveyDone = Array.isArray(settings) && settings.some((s: any) => s.key === "survey_state" && s.value);
+          if (!surveyDone) {
             setView("questionnaire");
           } else if (sessionId !== null && (selectedTemplateId !== null || selectedTemplateIdFromStorage !== null)) {
             setSelectedTemplateId(selectedTemplateIdFromStorage);
@@ -523,18 +527,14 @@ export default function App() {
               {view === "questionnaire" && (
                 <QuestionnaireScreen
                   onBack={() => {
-                    setView("home");
+                    // "Cancel" on the first page is a skip: record it so the
+                    // first-run screen does not reappear on the next login.
+                    void api.setSetting("survey_state", "skipped").finally(() => setView("home"));
                   }}
                   onComplete={async (_draft: any, _answers: any) => {
-                    try {
-                      if (typeof window !== "undefined") {
-                        localStorage.setItem("askeo_questionnaire_done", "1");
-                      }
-                    } catch {
-                      // non-fatal
-                    }
-                    setView("workouts");
+                    setView("home");
                   }}
+                  onSkip={() => setView("home")}
                 />
               )}
               {view === "workouts" && (
@@ -564,6 +564,7 @@ export default function App() {
                     setTab("settings");
                   }}
                   onLogout={logout}
+                  onTakeSurvey={() => setView("questionnaire")}
                   user={user}
                 />
               )}
