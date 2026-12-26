@@ -240,3 +240,27 @@ Each entry records what a build did, so we know what each one contains without d
   there is no local archive to inspect. No source commit separates 12's upload
   from build 11's phase-status tile code (`5606382`), and the repo's
   `CURRENT_PROJECT_VERSION` is still 11, so 12's version bump was Xcode-side.
+
+### Build `DKfCsjDZ` — 2026-12-26
+- **Commit:** `2e1158e` (upload-script hardening + version bump); no frontend
+  source change since 1.0 (11), so the bundle is unchanged.
+- **Minified:** YES (917.02 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 11 -> 13 (skipping 12, which ASC
+  already holds); TestFlight build 1.0 (13), ASC
+  `24f32729-d5c3-4c0f-bba1-95ac97fc2919`
+- **Archive:** `Askeo-1.0-13.xcarchive`; `CFBundleVersion=13`,
+  `index-DKfCsjDZ.js` in `Products/Applications/App.app/public/assets/`,
+  `ITSAppUsesNonExemptEncryption=false`.
+- **What changed (tooling only):** `scripts/upload-testflight.sh` now polls
+  `GET /builds?filter[version]=N` for `processingState=VALID` (24 x 15s), does
+  group-add, submits `POST /betaAppReviewSubmissions`, and exits non-zero unless
+  `externalBuildState=IN_BETA_TESTING`. Closes the gap that left 1.0 (12)
+  `READY_FOR_BETA_SUBMISSION`.
+- **Verified:** `sh -n` clean; `npm run build` + `npx cap sync ios` green and
+  both `dist/assets` and `ios/App/App/public/assets` hold
+  `index-DKfCsjDZ.js`; headless `xcodebuild ... archive` **ARCHIVE SUCCEEDED**;
+  `scripts/upload-testflight.sh` -> `Upload succeeded`, 7 polls until VALID,
+  group-add, beta submission, final `external=IN_BETA_TESTING
+  betaReview=APPROVED`. Full pipeline in one command, no Xcode Organizer step.
+- **Note:** 1.0 (12)'s contents were left unverified and skipped on user
+  direction; 13 re-establishes a known baseline.

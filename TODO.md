@@ -568,7 +568,7 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       Refinement: consider a "Free Style" HIIT format so strength-style
       templates can opt out of progression (superseded 2026-12-26 by structured
       HIIT routines + a HIIT strength-day format; see the same entry).
-      No code until scoped; on-device test in progress on build 1.0 (12).
+      No code until scoped; on-device test in progress on build 1.0 (13).
 - [x] Configurable workout-week start day + week-boundary phase switching with
       first-workout anchor and in-app last-week popup (ADR-023/024) — shipped in
       TestFlight build 1.0 (10); on-device test pending. iOS notifications

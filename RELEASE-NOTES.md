@@ -7,6 +7,25 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (13) — 2026-12-26 (TestFlight)
+Verified re-baseline after the undocumented Xcode-side build 1.0 (12).
+`Askeo-1.0-13.xcarchive`, ASC `24f32729-d5c3-4c0f-bba1-95ac97fc2919`,
+`index-DKfCsjDZ.js` (confirmed inside the archive), external
+`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`.
+
+- **No app code changed since 1.0 (11)**: the frontend bundle hash is identical
+  (`index-DKfCsjDZ.js`). Changes in `2e1158e` are build tooling only —
+  `scripts/upload-testflight.sh` now polls for `VALID`, adds the build to the
+  external group, submits beta review, and refuses to exit 0 until
+  `externalBuildState=IN_BETA_TESTING`; `CURRENT_PROJECT_VERSION` bumped to 13.
+- **Why:** 1.0 (12) was uploaded from Xcode Organizer without the two
+  distribution calls and has no local archive, so its contents could not be
+  verified. The user chose to skip that forensics and ship a clean, documented
+  build instead. 1.0 (12)'s contents remain unverified and are not asserted
+  here.
+- **What to test:** regression check only — Home phase-status tile, Home volume
+  tile (this week / previous / average / total), and Quick Setup appearing once.
+
 ## Build 1.0 (12) — 2026-12-26 (TestFlight)
 Follow-up build uploaded from Xcode Organizer and distributed to external
 testers 2026-12-26. External `IN_BETA_TESTING`, beta review `APPROVED`,

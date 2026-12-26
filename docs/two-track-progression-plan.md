@@ -16,7 +16,11 @@ uploaded 11:51 local) was an Xcode Organizer upload left internal-only at
 `READY_FOR_BETA_SUBMISSION`; docs listing 11 as current were correct for
 external distribution. Per the user's go-ahead, group-add + beta-review
 submission were run and 12 now has `externalBuildState=IN_BETA_TESTING` with
-`betaReviewState=APPROVED`. No two-track code was shipped with it.
+`betaReviewState=APPROVED`. No two-track code was shipped with it. On user
+direction the unresolved contents of 12 were skipped; build 1.0 (13) is a
+verified re-baseline (`index-DKfCsjDZ.js`, ASC
+`24f32729-d5c3-4c0f-bba1-95ac97fc2919`) shipped through the hardened headless
+pipeline. No two-track code shipped with 13 either.
 
 ## The decision in one paragraph
 

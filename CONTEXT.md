@@ -70,8 +70,21 @@ open and must be settled before code.
   stale. Per the user's go-ahead the two distribution calls were run: group-add
   (204), `POST /betaAppReviewSubmissions` (201), and
   `externalBuildState=IN_BETA_TESTING` with `betaReviewState=APPROVED`.
-  `autoNotifyEnabled=true`, so external testers were notified. 1.0 (12) is now
-  the current external build. No re-upload and no new archive.
+  `autoNotifyEnabled=true`, so external testers were notified. 1.0 (12) became
+  the current external build. No re-upload and no new archive. Its contents were
+  never verified; the user chose to skip that forensics and move to a clean,
+  documented 1.0 (13).
+- **Build 1.0 (13) shipped 2026-12-26 (agent-owned pipeline):** skipped the
+  unresolved 1.0 (12) contents on user direction. Hardened
+  `scripts/upload-testflight.sh` (poll for `VALID`, group-add, beta-review
+  submission, require `externalBuildState=IN_BETA_TESTING` before exit 0) and
+  bumped `CURRENT_PROJECT_VERSION` 11 -> 13 (`2e1158e`). `npm run build` +
+  `npx cap sync ios`, headless archive `Askeo-1.0-13.xcarchive`
+  (`CFBundleVersion=13`, `index-DKfCsjDZ.js`, encryption false), then
+  `scripts/upload-testflight.sh`: upload succeeded, 7 polls to `VALID`, ASC
+  `24f32729-d5c3-4c0f-bba1-95ac97fc2919`, external `IN_BETA_TESTING`,
+  `betaReviewState=APPROVED`. No frontend source change since 1.0 (11), so 13
+  is a verified re-baseline carrying the same JS bundle.
 - **Popup test setup (done 2026-12-26):** on the main account (user 2),
   `block_state.start_date` was set to 2026-11-07 so the derived week is 8;
   `coach_progression=true`, `units_preference=imperial`, load 51% (<60%) so the
@@ -79,7 +92,7 @@ open and must be settled before code.
   in gitignored `backups/block_state_user2_before_phase_prompt_test_20261226.json`.
   On build 1.0 (8), end a workout (the check runs in `endWorkout`) to see the
   popup. Restore the snapshot afterwards if the account is to be reused.
-- **On-device test (pending):** update to TestFlight build 1.0 (12), or Xcode
+- **On-device test (pending):** update to TestFlight build 1.0 (13), or Xcode
   Product → Clean Build Folder (Shift+Cmd+K) then Run. Verify the Quick Setup
   appears exactly once, skip/cancel sticks, "Take Survey" is hidden after
   completion, equipment boxes are ticked, units toggle works, and Foundation
@@ -89,11 +102,13 @@ open and must be settled before code.
 - Step 2: UI bug sweep (remaining `BUGS.md` items).
 - Step 3: create & clone workout; step 4: exercise image upload (incl. the
   5MB/HEIC issue and volume-vs-Tigris decision); step 5: HIIT of the Day.
-- **TestFlight (current, external):** build 1.0 (12), ASC
-  `56287c98-afb3-426f-8ab6-5f6d6f170311`, external `IN_BETA_TESTING`, beta
-  review submission `APPROVED`, `autoNotifyEnabled=true`. Uploaded via Xcode
-  Organizer; no local `Askeo-1.0-12.xcarchive`, so the bundle hash and source
-  delta are unverified. Previous: 1.0 (11)
+- **TestFlight (current, external):** build 1.0 (13), ASC
+  `24f32729-d5c3-4c0f-bba1-95ac97fc2919`, external `IN_BETA_TESTING`, beta
+  review `APPROVED`; archive `Askeo-1.0-13.xcarchive`, bundle
+  `index-DKfCsjDZ.js` (verified in the archive). Fully headless upload +
+  distribution via `scripts/upload-testflight.sh`. Previous: 1.0 (12)
+  `56287c98-afb3-426f-8ab6-5f6d6f170311` (Xcode-side upload, contents
+  unverified, skipped); 1.0 (11)
   `386d8e67-9b56-4b6d-8560-2ad744ed41d3` (`Askeo-1.0-11.xcarchive`,
   `index-DKfCsjDZ.js`) and 1.0 (10) `f71b1e17-1262-4432-a39c-1e9ddf538791`.
 - Fly secrets are backfilled into LastPass (`Askeo/Fly ... Secrets`) with a names-only inventory in `SECRETS-INVENTORY.md`. Admin ASC key `X4CVUC5G52` is the only active key; retired Developer key `B9HJ58PBRZ` revoked. `trading-bot/.env` purged from local history and the Alpaca paper key regenerated, stored in LastPass `Alpaca/Alpaca API key`, and verified HTTP 200.
