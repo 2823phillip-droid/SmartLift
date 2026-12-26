@@ -21,7 +21,9 @@ submission were run and 12 now has `externalBuildState=IN_BETA_TESTING` with
 direction the unresolved contents of 12 were skipped; build 1.0 (13) is a
 verified re-baseline (`index-DKfCsjDZ.js`, ASC
 `24f32729-d5c3-4c0f-bba1-95ac97fc2919`) shipped through the hardened headless
-pipeline. No two-track code shipped with 13 either.
+pipeline. No two-track code shipped with 13 either. Steps 1, 2 and 7 shipped
+in TestFlight build 1.0 (14) (`index-BDmW2wPM.js`, ASC
+`ddf6bb51-e680-4f8a-904d-6798b0e411b4`).
 
 ## The decision in one paragraph
 

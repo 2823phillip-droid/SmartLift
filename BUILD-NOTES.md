@@ -241,6 +241,28 @@ Each entry records what a build did, so we know what each one contains without d
   from build 11's phase-status tile code (`5606382`), and the repo's
   `CURRENT_PROJECT_VERSION` is still 11, so 12's version bump was Xcode-side.
 
+### Build `BDmW2wPM` — 2026-12-26
+- **Commit:** `8bb3c96` (feature) / `a48f990` (deploy version-info) /
+  `891ef37` (version bump)
+- **Minified:** YES (919.82 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 13 -> 14; TestFlight build 1.0 (14),
+  ASC `ddf6bb51-e680-4f8a-904d-6798b0e411b4`
+- **Archive:** `Askeo-1.0-14.xcarchive`; `CFBundleVersion=14`,
+  `index-BDmW2wPM.js` in `Products/Applications/App.app/public/assets/`,
+  `ITSAppUsesNonExemptEncryption=false`; local `public/index.html` references
+  the same hash.
+- **What changed:** two-track progression foundation (ADR-026 option A) —
+  `backend/track.py`, `GET /api/progression/track`, strength-surface gating,
+  `equipment`/`category` on `ExerciseEntryOut`, Quick Setup intro explainer and
+  Settings entry; 16 backend + 5 frontend contract tests.
+- **Verified:** 157 backend tests, 28 frontend unit tests, `npx tsc --noEmit`
+  exit 0, `npm run build` exit 0, `scripts/deploy.py` green (health 200, smoke
+  401, `/api/version` = `8bb3c96`), CI green; `GET /api/progression/track` ->
+  401 unauthenticated (endpoint present). Headless `xcodebuild ... archive`
+  **ARCHIVE SUCCEEDED**; `scripts/upload-testflight.sh` -> `Upload succeeded`,
+  9 polls to VALID, group-add, beta submission, final
+  `external=IN_BETA_TESTING betaReview=APPROVED`.
+
 ### Build `DKfCsjDZ` — 2026-12-26
 - **Commit:** `2e1158e` (upload-script hardening + version bump); no frontend
   source change since 1.0 (11), so the bundle is unchanged.

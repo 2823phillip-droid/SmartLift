@@ -7,6 +7,37 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (14) — 2026-12-26 (TestFlight)
+Two-track progression foundation (ADR-026, option A), plan steps 1, 2 and 7.
+`Askeo-1.0-14.xcarchive`, ASC `ddf6bb51-e680-4f8a-904d-6798b0e411b4`,
+`index-BDmW2wPM.js`, external `IN_BETA_TESTING`, beta review `APPROVED`.
+
+- **The split is by template.** `WorkoutTemplate.type` + `hiit_format` is the
+  template track; `training_style` is a user-level setting (`strength` / `hiit`
+  / `mixed`) that accompanies `coach_progression`. No new DB column or
+  migration, and no equipment restriction in the exercise picker.
+- **Strength surfaces are gated.** `GET /api/progression/track` returns the
+  server-authoritative `progression_enabled` flag. `phase-status`,
+  `advancement/check`, `end_session` phase anchoring, session targets and
+  `progression/calculate` all read it, so HIIT sessions don't anchor the phase
+  clock or trigger the phase prompt, and a hiit-only style sees no Home phase
+  tile. `ExerciseEntryOut` now forwards `equipment`/`category`.
+- **The app explains the two tracks.** Quick Setup opens with "How Askeo
+  Progresses Your Training" (an intro section, no new question), the coach and
+  Foundation prefaces were reworded, and Settings has a revisitable "How
+  progression works" entry.
+- **Not in this build:** HIIT benchmark retesting, the HIIT strength-day
+  format, structured-routine builder, HIIT history/graph, per-exercise
+  progression preferences, and the global HIIT library / HIIT of the Day
+  (plan steps 3-6, 8, 9).
+
+**What to test:** strength templates should look unchanged (phase tile, coach
+targets, phase prompt). Quick Setup should show the new intro page first and
+still ask only the five behavior-changing questions; "How progression works"
+should be reachable in Settings. For a HIIT template (AMRAP / For Rounds), the
+Ready screen should show no Foundation pill and ending the session should not
+advance the phase clock. Report anything that reads as mixed vocabulary.
+
 ## Build 1.0 (13) — 2026-12-26 (TestFlight)
 Verified re-baseline after the undocumented Xcode-side build 1.0 (12).
 `Askeo-1.0-13.xcarchive`, ASC `24f32729-d5c3-4c0f-bba1-95ac97fc2919`,

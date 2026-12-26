@@ -239,7 +239,7 @@ lifted.
 
 **Status:** implemented 2026-12-26 (plan step 7, ADR-026 option A) — Quick
 Setup intro section with no new question, reworded prefaces, Settings "How
-progression works" entry. On-device test in progress on build 1.0 (13).
+progression works" entry. On-device test in progress on build 1.0 (14).
 
 ## Progression
 
@@ -428,7 +428,7 @@ movements, and `_HIIT_PATTERNS` already classifies "kettlebell swing" by name.
 
 **Status:** under discussion, 2026-12-26. No code until scoped; implementation
 hold lifted 2026-12-26 (two-track plan step 1). On-device test in progress on
-build 1.0 (13). **User direction 2026-12-26:** anything built
+build 1.0 (14). **User direction 2026-12-26:** anything built
 under HIIT templates is separate from the phases altogether; history is still
 tracked and the Home graph can still show an exercise's own progress. Note the
 graph (`/api/exercise-names/progress`) and last-session recap
