@@ -8,7 +8,8 @@ Testers: check this before testing a new build to see what changed.
 ---
 
 ## Build 1.0 (11) — 2026-12-26 (TestFlight)
-Home phase-status tile (ADR-025).
+Home phase-status tile (ADR-025). `Askeo-1.0-11.xcarchive`,
+`index-DKfCsjDZ.js`; external group `IN_BETA_TESTING`, beta review approved.
 
 - New read-only `GET /api/progression/phase-status` returns block, phase,
   derived week, minimum weeks, next block, configured week-start day, anchored

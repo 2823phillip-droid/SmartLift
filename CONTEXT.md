@@ -69,11 +69,11 @@ full account reset to test end-to-end).
 - Step 2: UI bug sweep (remaining `BUGS.md` items).
 - Step 3: create & clone workout; step 4: exercise image upload (incl. the
   5MB/HEIC issue and volume-vs-Tigris decision); step 5: HIIT of the Day.
-- **TestFlight (current):** build 1.0 (10), ASC
-  `f71b1e17-1262-4432-a39c-1e9ddf538791`, external group `IN_BETA_TESTING`,
-  beta review submission `APPROVED`; archive `Askeo-1.0-10.xcarchive`,
-  bundle `index-CjNq_qNQ.js`. Previous: 1.0 (9)
-  `4d1b5c51-ef5a-4255-8506-6fdb85605fc3`.
+- **TestFlight (current):** build 1.0 (11), ASC
+  `386d8e67-9b56-4b6d-8560-2ad744ed41d3`, external group `IN_BETA_TESTING`,
+  beta review submission `APPROVED`; archive `Askeo-1.0-11.xcarchive`,
+  bundle `index-DKfCsjDZ.js`. Previous: 1.0 (10)
+  `f71b1e17-1262-4432-a39c-1e9ddf538791`.
 - Fly secrets are backfilled into LastPass (`Askeo/Fly ... Secrets`) with a names-only inventory in `SECRETS-INVENTORY.md`. Admin ASC key `X4CVUC5G52` is the only active key; retired Developer key `B9HJ58PBRZ` revoked. `trading-bot/.env` purged from local history and the Alpaca paper key regenerated, stored in LastPass `Alpaca/Alpaca API key`, and verified HTTP 200.
 - **TestFlight:** build 1.0 (4) uploaded and `IN_BETA_TESTING` for internal and external groups; user confirmed good on device. Durable headless path now in place: Admin ASC API key `X4CVUC5G52` (Issuer `5f1aef38-a400-40a9-9e00-9e8991468e33`), `.p8` in `~/.appstoreconnect/private_keys/`, identifiers + attachment in LastPass note `Askeo/App Store Connect Hermes API`, automation in `scripts/upload-testflight.sh`.
 - Address any bugs found in device testing.

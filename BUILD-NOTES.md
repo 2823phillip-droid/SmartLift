@@ -62,6 +62,15 @@ Each entry records what a build did, so we know what each one contains without d
   type + `api.getPhaseStatus()`, Home tile with week/progress bar/date line.
 - **Verified:** 141 backend tests pass, 23 frontend unit tests pass,
   `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+- **Minified:** YES (`index-DKfCsjDZ.js`, synced to iOS public path).
+- **Deploy:** `5606382` + `661fd13` (deploy version-info), `/api/version` =
+  `5606382`, CI green on both, `/healthz` 200.
+- **Release:** `Askeo-1.0-11.xcarchive`, `CFBundleVersion=11`,
+  `-exportArchive` -> `Upload succeeded`. ASC build
+  `386d8e67-9b56-4b6d-8560-2ad744ed41d3`, added to Askeo External, beta review
+  submission `APPROVED`, `externalBuildState=IN_BETA_TESTING`. First ASC poll
+  timed out (build not visible after 6 min); a second export/upload registered
+  it, then distribution succeeded.
 
 ### Build 1.0 (10) — 2026-12-26 (ADR-023 + ADR-024)
 - **What changed:** `workout_week_start` setting + Settings selector + Quick
