@@ -8,7 +8,8 @@ Testers: check this before testing a new build to see what changed.
 ---
 
 ## Build 1.0 (8) — 2026-12-26 (TestFlight)
-Volume tile polish.
+Volume tile polish. `Askeo-1.0-8.xcarchive`, `index-DAqmw3Y4.js`; external
+group `IN_BETA_TESTING`, beta review approved.
 
 - Removed the standalone "All-time volume" tile between Streak and Load; the
   stats row is now two tiles, and the lifetime total lives in the Volume card.

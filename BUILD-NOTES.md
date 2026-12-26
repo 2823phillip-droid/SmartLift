@@ -64,6 +64,13 @@ Each entry records what a build did, so we know what each one contains without d
   `api.getTotalVolume()` and its Home state.
 - **Verified:** 131 backend tests pass, 15 frontend unit tests pass,
   `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+- **Minified:** YES (912.80 kB, `index-DAqmw3Y4.js`, synced to iOS public path).
+- **Deploy:** `2ea9323` + `dff5293` (deploy version-info), `/api/version` =
+  `2ea9323`, CI green on both, `/healthz` 200.
+- **Release:** `Askeo-1.0-8.xcarchive`, `CFBundleVersion=8`,
+  `-exportArchive` -> `Upload succeeded`. ASC build
+  `600b4c71-142b-4605-8f56-cf4479c93c64`, added to Askeo External, beta review
+  submission `APPROVED`, `externalBuildState=IN_BETA_TESTING`.
 
 ### Build 1.0 (7) — 2026-12-26 (Home volume tile)
 - **What changed:** `VolumeStats` type, `api.getVolumeStats()`, wide Home
