@@ -237,4 +237,6 @@ Each entry records what a build did, so we know what each one contains without d
   ran the two distribution calls, so it sat `READY_FOR_BETA_SUBMISSION`. No
   local `Askeo-1.0-12.xcarchive` and no `/tmp/askeo_export_out`; no re-upload
   was needed. Bundle hash and source delta for 12 remain unverified because
-  there is no local archive to inspect.
+  there is no local archive to inspect. No source commit separates 12's upload
+  from build 11's phase-status tile code (`5606382`), and the repo's
+  `CURRENT_PROJECT_VERSION` is still 11, so 12's version bump was Xcode-side.

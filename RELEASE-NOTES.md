@@ -12,7 +12,13 @@ Follow-up build uploaded from Xcode Organizer and distributed to external
 testers 2026-12-26. External `IN_BETA_TESTING`, beta review `APPROVED`,
 `autoNotifyEnabled=true`. No local `Askeo-1.0-12.xcarchive`, so the bundled
 `index-*.js` hash and the source delta are **unverified** — no change list is
-asserted here. Confirm what changed in 12 on device before writing test steps.
+asserted here. Git record: the last source commit before the 11:51 PST upload
+was `5606382` (Home phase-status tile, build 11's feature); no `feat`/`fix`
+commit occurred between build 11's code and build 12's upload. The Home volume
+tile (this week / previous week / average / total) shipped in **1.0 (7)**
+(`a812d2d`) and was polished in **1.0 (8)** (`2ea9323`), so it is present in 12
+but is not 12's change. Confirm what changed in 12 on device before writing
+test steps.
 
 ## Build 1.0 (11) — 2026-12-26 (TestFlight)
 Home phase-status tile (ADR-025). `Askeo-1.0-11.xcarchive`,
