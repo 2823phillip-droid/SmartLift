@@ -530,16 +530,43 @@ definitions and groupings can be derived from is not yet established, and it
 has not been settled whether a Season is a tag on workouts or a container of
 quarterly benchmark workouts.
 
-**Open questions:** the exact grouping shape (Places / Names / Seasons and how
-Seasons differs from a family); what "the bible" refers to as a data source;
-whether scaling is user-entered; and how definitions interact with the
+**Settled 2026-12-26 (ADR-028, option A):** `group_type` (`place` | `name` |
+`season`) plus nullable `season_label` / `event_label` and `quarter` on
+`BenchmarkWorkout`; no Season container entity. A Season is a cadence label
+logged per user, and step 9's rotation reads `quarter`. Places/Names feed
+step 3's retest model. A cross-user social/competition board over Season
+results is deferred (see the "Season social board" entry below).
+
+**Open questions:** what "the bible" refers to as a data source; whether
+scaling is user-entered; and how definitions interact with the
 structured-routine requirement.
 
-**Status:** data-model decision settled 2026-12-26 (ADR-027, option A);
-remaining grouping/scaling questions under discussion. No code yet. Gates
-cleared: implementation hold lifted 2026-12-26, build 1.0 (14) device-tested
-2026-12-26, two-track plan steps 1/2/7 shipped. Prerequisite for plan step 3;
-step 9 depends on it.
+**Status:** data model settled 2026-12-26 (ADR-027 option A, ADR-028 option
+A); the Rx/scaling question and the "bible" as a data source remain under
+discussion. No code yet. Gates cleared: implementation hold lifted 2026-12-26,
+build 1.0 (14) device-tested 2026-12-26, two-track plan steps 1/2/7 shipped.
+Prerequisite for plan step 3; step 9 depends on it.
+
+### Season social board / cross-user competition (under discussion, 2026-12-26)
+
+**Idea (user, "eventually in the future"):** once Seasons are logged per user,
+each user doing the benchmark and logging it posts to a social board, creating
+a competition among all users. Explicitly a future feature, not part of the
+current benchmark-taxonomy or HIIT-library build.
+
+**What exists today:** ADR-028 keeps Season results per-user; there is no
+social, feed, leaderboard, sharing or cross-user read path of any kind. The
+global HIIT library entry's "whether scoring/leaderboard is in scope" open
+question is now owned by this entry. `GET /api/exercise-names/progress` and
+`/api/exercise-names/last-session` are per-user and read `SetLog` only.
+
+**Open questions:** what exactly gets posted (score, Rx/scaling, timestamp,
+workout name); privacy and opt-in defaults; whether the board is global or
+per-season/per-workout; ranking rules across scaled vs Rx results; moderation
+and deletion; and whether it needs a new feed table or can aggregate existing
+per-user results.
+
+**Status:** under discussion, 2026-12-26. Deferred future feature; no code.
 
 ### Global HIIT workout library + HIIT of the Day (under discussion, 2026-12-25)
 
@@ -574,9 +601,10 @@ stays as-is.
 
 **Open questions:** owner-curated vs user-contributed; same workout for all
 users each day vs per-user rotation; home-screen card vs replacing workout
-selection; which HIIT formats to ship first; whether scoring/leaderboard is in
-scope; how "competitor to CrossFit" bounds the product scope; and **what
-"progression" means for HIIT** (see below).
+selection; which HIIT formats to ship first; how "competitor to CrossFit"
+bounds the product scope; and **what "progression" means for HIIT** (see
+below). Scoring/leaderboard scope is now owned by the separate "Season social
+board / cross-user competition" entry below (deferred future feature).
 
 **HIIT progression research (2026-12-26, web):** CrossFit-style training does
 not use linear/double progression for WODs. It uses **benchmark / retest

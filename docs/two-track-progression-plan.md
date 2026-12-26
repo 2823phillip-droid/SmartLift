@@ -119,10 +119,13 @@ smoke) → next step. Ship a TestFlight build at the end of each deployable step
    workout taxonomy / workout-definition foundation" entry in
    `FEATURE-REQUESTS.md` → HIIT / Conditioning — the Girls/Heroes/Open-style
    organization layer (named families, canonical workout definitions) that
-   workouts are built on top of. **Data model settled 2026-12-26 (ADR-027,
-   option A):** a global owner-curated `BenchmarkWorkout` table; templates
-   reference `benchmark_workout_id` and results bind to it. Family/grouping
-   shape and scaling entry still open. Step 9 depends on it too.
+   workouts are built on top of.   **Data model settled 2026-12-26 (ADR-027 option A, ADR-028 option A):** a
+   global owner-curated `BenchmarkWorkout` table; templates reference
+   `benchmark_workout_id` and results bind to it; `group_type`
+   (place/name/season) + optional `quarter` express Places/Names as repeatable
+   workouts and Seasons as quarterly benchmarks. Rx/scaling entry still open;
+   a cross-user social board is a deferred future feature. Step 9 depends on
+   it too.
 4. **HIIT strength-day format.** Add `hiit_format="strength_day"` under
    `type="hiit"` (no schema change): structured form/weight work with
    HIIT-specific linear or max-load progression, its own result shape, no

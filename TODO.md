@@ -578,10 +578,16 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [ ] Benchmark workout taxonomy / workout-definition foundation — **data
       model settled 2026-12-26 (ADR-027, option A): new global owner-curated
       `BenchmarkWorkout` table; templates reference `benchmark_workout_id` and
-      results bind to it.** Remaining: Alembic revision + SQLite guard, schemas
-      and read/admin endpoints, family/grouping shape, scaling entry. See
+      results bind to it. ADR-028: `group_type` (place/name/season) + nullable
+      `season_label`/`event_label`/`quarter`; Season is a per-user cadence
+      label, not a container.** Remaining: Alembic revision + SQLite guard,
+      schemas and read/admin endpoints, Rx/scaling entry. See
       FEATURE-REQUESTS.md → HIIT / Conditioning → "Benchmark workout
       taxonomy". Prerequisite for two-track plan steps 3 and 9.
+- [ ] Season social board / cross-user competition (deferred future feature,
+      user direction 2026-12-26): each user's logged Season benchmark posts to
+      a shared board for competition. See FEATURE-REQUESTS.md → HIIT /
+      Conditioning → "Season social board"; ADR-028 keeps results per-user.
 - [ ] Global HIIT workout library + "HIIT of the Day" rotation (under
       discussion; see FEATURE-REQUESTS.md → "HIIT / Conditioning"). Sequenced
       after the questionnaire / UI-bug / clone / image-upload cleanup.

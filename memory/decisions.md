@@ -790,6 +790,45 @@ the structured-routine requirement. No code until those are settled.
 
 ---
 
+## ADR-028 — Benchmark grouping: Places / Names / Seasons as a cadence label
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, two-track, hiit, benchmark-taxonomy, data-model]
+
+**Context:** ADR-027 settled canonical benchmark workouts as a global
+owner-curated `BenchmarkWorkout` table. The remaining grouping decision came
+from the user's "built off the bible (Places/Names/Seasons)" direction: it
+copies CrossFit's intent — Places and Names are repeatable HIIT workouts whose
+fixed form makes progress measurable on retest, while Seasons are quarterly
+benchmarks (a time-bound testing cadence), not just another named family.
+Options offered were A) `group_type` plus a nullable quarter, B) a Season
+container entity, C) label only with cadence deferred. The user chose A and
+described a future social-competition board that is not part of this build.
+
+**Decision:**
+1. `BenchmarkWorkout` carries `group_type` (`place` | `name` | `season`) plus
+   nullable `season_label` / `event_label` and a nullable `quarter` (year +
+   Q1-Q4). No extra grouping table and no parent/child Season container.
+2. Places and Names are repeatable fixed workouts. Step 3's retest model
+   measures them through results bound to `benchmark_workout_id`; the grouping
+   columns only label them.
+3. A Season is a **cadence label logged per user**, not a container of
+   workouts. Step 9's rotation reads `quarter` to schedule quarterly
+   benchmarks.
+4. A cross-user social board / competition over logged Season results is a
+   **deferred future feature**, explicitly out of scope for steps 3 and 9. No
+   social, feed, leaderboard or sharing code is written now.
+
+**Consequence:** one table, one Alembic revision plus the SQLite guard for the
+grouping columns. Quarterly cadence is data plus rotation logic rather than a
+new entity. Season results stay per-user, so a future social board needs an
+explicit aggregation/read path over those results plus its own scope decisions
+(privacy, opt-in, what gets posted); it is recorded as a canonical backlog
+item rather than folded into this schema.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -804,3 +843,4 @@ the structured-routine requirement. No code until those are settled.
 - 2026-12-26 — Added ADR-025 (Home phase-status tile, read-only endpoint and date semantics)
 - 2026-12-26 — Added ADR-026 (progression track = `WorkoutTemplate.type` + `hiit_format`, user-level `training_style` AppSetting; option A)
 - 2026-12-26 — Added ADR-027 (canonical benchmark workouts as a global `BenchmarkWorkout` table; option A)
+- 2026-12-26 — Added ADR-028 (`group_type` place/name/season + quarter; Season is a per-user cadence label, social board deferred)
