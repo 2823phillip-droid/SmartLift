@@ -326,6 +326,24 @@ who aren't traditional lifters.
   `start_foundation`; there is no "mostly kettlebells" option and no way to
   opt out of strength-phase vocabulary.
 
+**Superseded / direction (user, 2026-12-26):** the earlier "Free Style HIIT"
+refinement is dropped — "a freestyle template of you just doing some random
+kettlebell exercises isn't going to help you". The point of the app is
+progression, not just workout logging; what helps is building a **structured
+HIIT routine** with the user's kettlebells so progress is measurable and the
+HIIT progression system can drive it. Proposed taxonomy:
+- `type="strength"` — traditional gym-goer templates → block periodization
+  (Foundation / Hypertrophy / Strength A/B/Peak / Deload)
+- `type="hiit"` — HIIT/CrossFit-style templates → HIIT progression
+  (benchmark retest), with formats including AMRAP, For Rounds, and a
+  **HIIT strength day** for form/weight work (CrossFit strength days are not
+  always AMRAP/HIIT)
+
+Grounding: `WorkoutTemplate.type` is `Enum(RoutineType)` with exactly
+`strength | hiit | active_rest`, so a new top-level value needs an enum change
+(Alembic + SQLite guard for Postgres enums); `hiit_format` is a free String
+column, so adding a `strength_day` format needs no schema change.
+
 **Refinement (user, 2026-12-26):** add a **Free Style HIIT** template format
 alongside AMRAP and For Rounds, so someone can build a "strength-style"
 template that lives under HIIT and therefore doesn't trigger the traditional
@@ -462,7 +480,17 @@ progression ladders. So the analogue for HIIT is **benchmark retesting /
 score-over-time**, not +5 lb increments. Candidate models to discuss: (A)
 benchmark retest with delta display, (B) a density/intensity ladder (more
 rounds/reps, less rest when a score improves), or (C) user-defined rules per
-workout/exercise.
+workout/exercise. **User agreed 2026-12-26** that HIIT-style workouts should
+use HIIT-style progression.
+
+**Structured-routine requirement (user, 2026-12-26):** to make retests
+comparable, HIIT templates must be structured routines (defined exercises,
+reps, rounds, loads, standards) — this matches the benchmark requirement that
+the test stays identical. Random/free-form kettlebell workouts are explicitly
+not the goal. CrossFit also has strength days (form work, pushing weight), so a
+**HIIT strength-day format** is proposed under `type="hiit"` rather than a
+second top-level `strength` type; whether that day uses block periodization or
+its own benchmark (e.g. max load) is open.
 
 **Status:** under discussion, 2026-12-25. No code until these are settled and
 the ordered plan is approved. The user wants the questionnaire / UI-bug /
