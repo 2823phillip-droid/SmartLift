@@ -63,6 +63,13 @@ Each entry records what a build did, so we know what each one contains without d
   all-time volume tile relabeled and converted through `formatVolume`.
 - **Verified:** 130 backend tests pass, 14 frontend unit tests pass,
   `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+- **Minified:** YES (913.26 kB, `index-DPFrGcrE.js`, synced to iOS public path).
+- **Deploy:** `a812d2d` + `1327112` (deploy version-info), `/api/version` =
+  `a812d2d`, CI green on both, `/healthz` 200.
+- **Release:** `Askeo-1.0-7.xcarchive`, `CFBundleVersion=7`,
+  `-exportArchive` -> `Upload succeeded`. ASC build
+  `46fb9c19-9cbc-4757-a885-586be3ec4beb`, added to Askeo External, beta review
+  submission `APPROVED`, `externalBuildState=IN_BETA_TESTING`.
 
 ### Build 1.0 (6) — 2026-12-26 (ADR-021 + ADR-022)
 - **What changed:** `weeks_in_phase` elapsed-calendar-week derivation;

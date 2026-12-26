@@ -8,7 +8,8 @@ Testers: check this before testing a new build to see what changed.
 ---
 
 ## Build 1.0 (7) — 2026-12-26 (TestFlight)
-Home volume tile.
+Home volume tile. `Askeo-1.0-7.xcarchive`, `index-DPFrGcrE.js`; external
+group `IN_BETA_TESTING`, beta review approved.
 
 - Wide "Volume" card below the Streak / All-time volume / Load stats row shows
   four values: **this week, previous week, average week, total**, plus a
