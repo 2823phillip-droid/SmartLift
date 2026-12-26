@@ -479,6 +479,38 @@ logs or extensions to those endpoints.
 
 ## HIIT / Conditioning
 
+### Benchmark workout taxonomy / workout-definition foundation (under discussion, 2026-12-26)
+
+**Idea (user, "one thing I will need to come back to"):** the way CrossFit
+workouts are built and organized — named benchmark families (Girls, Heroes,
+The Open) — needs a **foundation to build workouts on top of** before the
+global HIIT library and HIIT progression can be meaningful. This is the data
+model / taxonomy layer, not a UI feature.
+
+**Inventory (verified 2026-12-26):** CrossFit benchmarks are named, fixed tests
+whose reps, loads and movement standards stay identical; results are logged
+with date, score, Rx/scaling and standards, then compared like-for-like on
+retest (see the research note under "Global HIIT workout library"). In this
+codebase, `WorkoutTemplate` is per-user (`user_id`, `context_id`) with only
+`type`, `hiit_format`, `time_limit_seconds`, `round_count`; `ExerciseEntry`
+holds per-exercise sets/reps/weight; `amrap_result` is free-form JSON with
+rounds and weight/reps/distance per round. There is no workout-family/category
+field, no global/curated workout table, no Rx/scaling field, and no movement
+standards. `docs/two-track-progression-plan.md` steps 3 (fixed-test
+representation) and 9 (global HIIT library) both depend on this foundation.
+
+**Open questions:** what the canonical workout definition contains (name,
+family/benchmark group, movements, loads, reps, rounds, time cap, standards,
+Rx/scaling options); owner-curated vs user-contributed; whether a workout is a
+template or a separate global entity; how a result binds to a specific
+workout definition so retests are comparable; whether "The Open" is a season/
+event grouping rather than a workout family; and how this interacts with the
+settled two-track split and the structured-routine requirement.
+
+**Status:** under discussion, 2026-12-26. No code — flagged by the user as a
+come-back-to item. Active gates: implementation hold, build 1.0 (11) device
+test, and `docs/two-track-progression-plan.md` steps 1-3.
+
 ### Global HIIT workout library + HIIT of the Day (under discussion, 2026-12-25)
 
 **Idea:** a CrossFit-style competitor surface: an owner-curated HIIT workout
@@ -499,6 +531,10 @@ stays as-is.
   library, and its "build a couple HIIT workouts" intent belongs here.
 
 **What is missing (no code today):**
+- **Depends on "Benchmark workout taxonomy / workout-definition foundation"
+  above** — the global library needs a canonical workout definition (family,
+  fixed loads/reps/standards, Rx/scaling) before any curated workout can be
+  built or retested.
 - Templates are per-user (`user_id`, `context_id`); there is no global/curated
   workout table, admin curation endpoint, or seeding path.
 - No daily-rotation logic, "of the Day" UI, or endpoint.

@@ -44,6 +44,7 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-26 | backend/main.py, frontend/src, backend/tests, frontend/tests | code | Build 1.0 (11): `/progression/phase-status`, `PhaseStatus` type + helper, Home tile; 3 backend + 2 frontend tests |
 | 2026-12-26 | FEATURE-REQUESTS.md / TODO.md | status | Logged modality-aware progression / kettlebell users under discussion with open questions |
 | 2026-12-26 | docs/two-track-progression-plan.md, CONTEXT.md, TODO.md | plan | Wrote the two-track progression implementation plan (9 steps, grounded inventory, decisions, open questions); settled the onboarding explainer as option A and the no-equipment-restriction decision; implementation hold still in effect |
+| 2026-12-26 | FEATURE-REQUESTS.md / TODO.md / docs/two-track-progression-plan.md | status | Logged benchmark workout taxonomy / workout-definition foundation (Girls/Heroes/Open) as a user-flagged come-back-to item; made it a prerequisite of plan steps 3 and 9 |
 | 2026-12-26 | FEATURE-REQUESTS.md / TODO.md | status | Closed the week-definition question; logged Foundation-start anchor and skipped-workout notification as open questions |
 | 2026-12-26 | production `block_state` (user 2) | data | Targeted test edit: `start_date` set to 2026-11-07 (49 days back), `week_number` 8, so derived week is 8 and the ADR-022 prompt fires on the next workout end. One row, narrow predicate (`user_id=2 AND block_mode='foundation'`). Pre-edit snapshot + restore SQL in gitignored `backups/block_state_user2_before_phase_prompt_test_20261226.json`. No other rows changed. |
 

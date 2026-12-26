@@ -83,6 +83,12 @@ smoke) → next step. Ship a TestFlight build at the end of each deployable step
    (extend `amrap_result` or a new result table), compute the delta against the
    previous identical workout, and expose an endpoint + UI (PostWorkout,
    History, Home tile). Deterministic score-over-time, no auto-prescription.
+   **Prerequisite flagged by the user (come-back-to item):** the "Benchmark
+   workout taxonomy / workout-definition foundation" entry in
+   `FEATURE-REQUESTS.md` → HIIT / Conditioning — the Girls/Heroes/Open-style
+   organization layer (named families, canonical workout definitions) that
+   workouts are built on top of. Settle that data model before/with this step;
+   step 9 depends on it too.
 4. **HIIT strength-day format.** Add `hiit_format="strength_day"` under
    `type="hiit"` (no schema change): structured form/weight work with
    HIIT-specific linear or max-load progression, its own result shape, no
