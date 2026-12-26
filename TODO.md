@@ -585,10 +585,15 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       admin curation path and retest-delta endpoint. See
       FEATURE-REQUESTS.md → HIIT / Conditioning → "Benchmark workout
       taxonomy". Step 9 depends on it.
-- [ ] **Workout-building session (separate, user-owned curation):** identify
+- [ ] **Workout-building session (separate, owner-only curation):** identify
       which Places and Names to use, add the exercises to those workouts, then
-      define the workouts through the admin path. No new code expected; the
-      `benchmark_workouts` table ships empty by design.
+      define the workouts through the admin-only API (no admin screen yet).
+      Users see and do these workouts; they cannot add to the database. No new
+      code expected; `benchmark_workouts` ships empty by design.
+- [ ] User-created exercises / HIIT workouts outside the benchmark standard
+      (under discussion): how far custom exercises and user-built HIIT
+      templates go when there is no accurate progression for them. See
+      FEATURE-REQUESTS.md → HIIT / Conditioning.
 - [ ] Season social board / cross-user competition (deferred future feature,
       user direction 2026-12-26): each user's logged Season benchmark posts to
       a shared board for competition. See FEATURE-REQUESTS.md → HIIT /

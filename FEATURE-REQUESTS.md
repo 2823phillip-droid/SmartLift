@@ -562,6 +562,45 @@ session to identify which **Places** and **Names** to use, then add the
 exercises to those workouts and define the workouts. That is content curation
 through the admin path, not new code; the `benchmark_workouts` table ships
 empty by design and no workout names or loads are invented by the agent.
+**Scope (user, 2026-12-26):** owner-only — users see and do curated workouts,
+they cannot create or add to this database. There is **no way to accurately
+track progression for user-created HIIT workouts** outside this standard; see
+"User-created exercises / HIIT workouts outside the benchmark standard" below
+for the open discussion. No admin curation screen exists yet, so curation runs
+through the admin-only API.
+
+### User-created exercises / HIIT workouts outside the benchmark standard (under discussion, 2026-12-26)
+
+**User direction 2026-12-26:** "We will have to talk through allowing users to
+still create their own exercises outside of this standard. There will be no
+way to accurately track progression for users that are creating their own HIIT
+workouts." The owner-only benchmark library is settled (see the taxonomy and
+global-library entries); what user-built work gets is **not** settled.
+
+**Inventory (verified 2026-12-26):** custom exercises already ship —
+`ExerciseLibrary.is_custom`, `POST /api/exercise-library` (sets
+`is_custom=True`), `DELETE /api/exercise-library/{id}` restricted to custom
+rows, and `CustomExerciseCreateScreen`. Users can also already build their own
+HIIT templates via `TemplateEditorScreen` (`type=hiit`, `hiit_format` amrap /
+for_rounds). `POST /api/benchmark-workouts` is admin-only. The
+`WorkoutTemplate.benchmark_workout_id` link exists in the backend schemas and
+`_template_out()`, but `frontend/src/types.ts`' `WorkoutTemplate` /
+`WorkoutTemplateUpdate` interfaces do **not** declare it — a small type
+propagation gap, not a capability gap. User-built templates therefore have no
+`benchmark_workout_id` and no `BenchmarkResult` path; they still write
+`amrap_result` JSON, so history renders but no comparable retest delta exists.
+
+**Open questions:** whether user-created HIIT workouts stay log-only (no
+progression claims) or get an explicit "not tracked / no progression" label;
+whether custom exercises remain available inside curated benchmark workouts
+(which would break fixed-definition comparability) or are restricted to
+user-built templates; whether the template editor should hide or warn about
+the HIIT track for user-built workouts; and whether this changes the settled
+"no equipment restriction" direction (ADR-026).
+
+**Status:** under discussion, 2026-12-26. No code. Related: the superseded
+"Free Style HIIT" refinement under "Modality-aware progression / kettlebell
+users" and the settled structured-routine requirement.
 
 ### Season social board / cross-user competition (under discussion, 2026-12-26)
 
@@ -615,12 +654,17 @@ stays as-is.
   branch; "For Time" / fixed-workout is also unbuilt.
 - No HIIT progression or scoring; the progression engine is strength-only.
 
-**Open questions:** owner-curated vs user-contributed; same workout for all
-users each day vs per-user rotation; home-screen card vs replacing workout
-selection; which HIIT formats to ship first; how "competitor to CrossFit"
-bounds the product scope; and **what "progression" means for HIIT** (see
-below). Scoring/leaderboard scope is now owned by the separate "Season social
-board / cross-user competition" entry below (deferred future feature).
+**Settled 2026-12-26 (user):** the library is **owner-only**. "Us building
+these workouts and adding them to the app and people just being able to see it
+and do the workout. No one will be able to create and add to this database."
+Users are viewers/performers of curated workouts, never contributors.
+
+**Open questions:** same workout for all users each day vs per-user rotation;
+home-screen card vs replacing workout selection; which HIIT formats to ship
+first; how "competitor to CrossFit" bounds the product scope; and **what
+"progression" means for HIIT** (see below). Scoring/leaderboard scope is now
+owned by the separate "Season social board / cross-user competition" entry
+below (deferred future feature).
 
 **HIIT progression research (2026-12-26, web):** CrossFit-style training does
 not use linear/double progression for WODs. It uses **benchmark / retest
