@@ -240,7 +240,7 @@ lifted.
 **Status:** implemented 2026-12-26 (plan step 7, ADR-026 option A) — Quick
 Setup intro section with no new question, reworded prefaces, Settings "How
 progression works" entry. Validated on device on build 1.0 (14), 2026-12-26
-(looks OK, Settings explainer visible); build 1.0 (15) test pending.
+(looks OK, Settings explainer visible); build 1.0 (15) also validated on device 2026-12-26 (Benchmarks visible, looks good).
 
 ## Progression
 
@@ -429,7 +429,7 @@ movements, and `_HIIT_PATTERNS` already classifies "kettlebell swing" by name.
 
 **Status:** under discussion, 2026-12-26. No code until scoped; implementation
 hold lifted 2026-12-26 (two-track plan step 1); build 1.0 (14) validated on
-device 2026-12-26; build 1.0 (15) test pending. **User direction 2026-12-26:** anything built
+device 2026-12-26; build 1.0 (15) validated on device 2026-12-26. **User direction 2026-12-26:** anything built
 under HIIT templates is separate from the phases altogether; history is still
 tracked and the Home graph can still show an exercise's own progress. Note the
 graph (`/api/exercise-names/progress`) and last-session recap
@@ -554,8 +554,8 @@ ADR-028 option A, ADR-029 option A; "the bible" is the user's naming-standard
 source). **Schema and retest path implemented 2026-12-26 (plan step 3).**
 Only the structured-routine interaction (plan step 5) remains under
 discussion. Gates cleared: implementation hold lifted 2026-12-26, build 1.0
-(14) device-tested 2026-12-26, two-track plan steps 1/2/3/7 shipped (build 1.0 (15), device
-test pending). Step 9 depends on this.
+(14) device-tested 2026-12-26, two-track plan steps 1/2/3/7 shipped (build
+1.0 (15), device-tested 2026-12-26). Step 9 depends on this.
 
 **Next workout-building session (user direction 2026-12-26):** a separate
 session to identify which **Places** and **Names** to use, then add the

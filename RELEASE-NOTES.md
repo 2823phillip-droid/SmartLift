@@ -31,6 +31,11 @@ separate curation session, and that the four group filters work. Once a
 definition is curated, log results under different scalings and check the
 delta only compares the same scaling. Strength templates should be unchanged.
 
+**Validated on device 2026-12-26:** user updated to build 1.0 (15) and
+confirmed the Benchmarks screen is visible and "looks good". No issues
+reported. Retest logging and scaling deltas are not yet exercisable because
+the catalogue ships empty until the workout-building session.
+
 ## Build 1.0 (14) — 2026-12-26 (TestFlight)
 Two-track progression foundation (ADR-026, option A), plan steps 1, 2 and 7.
 `Askeo-1.0-14.xcarchive`, ASC `ddf6bb51-e680-4f8a-904d-6798b0e411b4`,

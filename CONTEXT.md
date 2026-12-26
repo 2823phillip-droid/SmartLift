@@ -61,6 +61,10 @@ unbuilt.
 - **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
+- **Build 1.0 (15) device test (2026-12-26, user):** on 15, "I see benchmarks,
+  looks good". No issues reported. Retest logging / scaling deltas not yet
+  exercised because the catalogue ships empty until the workout-building
+  session; no fixes requested. Gate cleared for the next step.
 - **Build 1.0 (15) shipped 2026-12-26:** benchmark taxonomy + retest model in
   `Askeo-1.0-15.xcarchive`, `index-BCG1yjbd.js` (verified in archive), ASC
   `328c5f1d-e057-4afb-924e-0cb29e319035`, external `IN_BETA_TESTING`, beta
@@ -135,8 +139,8 @@ unbuilt.
   in gitignored `backups/block_state_user2_before_phase_prompt_test_20261226.json`.
   On build 1.0 (8), end a workout (the check runs in `endWorkout`) to see the
   popup. Restore the snapshot afterwards if the account is to be reused.
-- **On-device test (build 1.0 (15) pending; earlier checklist retained):**
-  update to TestFlight build 1.0 (15), or Xcode
+- **On-device test (build 1.0 (15) validated 2026-12-26; earlier checklist
+  retained):** update to TestFlight build 1.0 (15), or Xcode
   Product → Clean Build Folder (Shift+Cmd+K) then Run. Verify the Quick Setup
   appears exactly once, skip/cancel sticks, "Take Survey" is hidden after
   completion, equipment boxes are ticked, units toggle works, and Foundation
