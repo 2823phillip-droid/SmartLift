@@ -243,6 +243,40 @@ threshold check (and thus the prompt) is offered. ADR-022 updated accordingly.
 **Status:** implemented 2026-12-26 (ADR-021 + ADR-022), shipped in TestFlight
 build 1.0 (6); on-device test pending.
 
+### Phase changes wait for the start of the training week (under discussion, 2026-12-26)
+
+**Idea:** a phase must never switch midweek. If the user's workout week is
+Monday–Friday, finishing the 6-week threshold on a Wednesday should show the
+prompt but not change the phase until the following Monday, so the current week
+finishes in the old phase and the new one starts on day 1 of the next week.
+The user's reason: people like consistency.
+
+**What ships today (ADR-022):** the prompt is shown at the derived week
+threshold via `/api/progression/advancement/check` on workout end; picking
+"Yes" calls `/api/progression/advancement/confirm`, which advances
+`block_mode` + `phase`, sets `week_number=1` and `start_date=now()`
+immediately. There is no week-boundary concept in `BlockState`; the week is
+derived as `(now − start_date).days // 7 + 1` (ADR-021) and `volume_stats`
+groups by Monday-start calendar weeks. No code reads a "training week" setting.
+
+**What's missing:** a definition of the user's training week (fixed Mon–Fri vs
+a configurable start day / days trained), a "pending phase change" state that
+survives app restarts, and a Monday-boundary application point (on workout end,
+on app open, or via the prescription endpoint). If `start_date` is set to the
+future Monday, `weeks_in_phase` currently clamps to 1 (`max(1, ...)`), so the
+derived week would fall back to week 1 during the pending window — that needs
+a deliberate rule.
+
+**Open questions:** is the week always Monday–Sunday (matching `volume_stats`)
+or configurable; does "Yes, start Monday" show a dated confirmation; what
+happens to the load meter / volume week when the boundary lands mid-window;
+should the prompt still recur on every workout end until the boundary; and
+whether the user's planned Mon–Fri training days come from the questionnaire's
+`days_per_week` / equipment answers or a new setting.
+
+**Status:** under discussion, 2026-12-26. No code until these are settled.
+Step 1 on-device test / popup test is the active gate.
+
 ### Phase Recommendation Banner (User-Controlled Mode)
 
 **Problem:** The coach recommendation banner on the home screen currently shows nonsensical suggestions (e.g., "switch from linear to linear" for new accounts with no history). It's currently disabled.

@@ -57,6 +57,13 @@ Each entry records what a build did, so we know what each one contains without d
 
 ## Build Log
 
+### Build 1.0 (9) — 2026-12-26 (Optional post-workout notes)
+- **What changed:** `PostWorkoutScreen` no longer disables the send/skip button
+  on empty feedback; quick tag tiles added; `feedbackText` combines typed notes
+  and tags, and no coach messages are written when it is empty.
+- **Verified:** 131 backend tests pass, 18 frontend unit tests pass,
+  `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+
 ### Build 1.0 (8) — 2026-12-26 (Volume tile polish)
 - **What changed:** removed the standalone all-time volume tile (row now
   `grid-cols-2`), plain `lbs`/`kg` labels on Home tile + popup + backend

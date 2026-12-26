@@ -27,6 +27,12 @@ export default function PostWorkoutScreen({
   const [session, setSession] = useState<WorkoutSession | null>(null);
   const [logs, setLogs] = useState<SetLog[]>([]);
   const [feedback, setFeedback] = useState("");
+  const [feedbackTags, setFeedbackTags] = useState<string[]>([]);
+  const quickTags = ["tired", "good", "sore", "strong", "off day"];
+  const toggleFeedbackTag = (tag: string) =>
+    setFeedbackTags((t) => (t.includes(tag) ? t.filter((x) => x !== tag) : [...t, tag]));
+  // Tags fill in the notes without typing; both are optional.
+  const feedbackText = [feedback.trim(), ...feedbackTags].filter(Boolean).join(", ");
   const [coachSent, setCoachSent] = useState(false);
   const [template, setTemplate] = useState<ExerciseEntry[]>([]);
   const [workoutTemplate, setWorkoutTemplate] = useState<WorkoutTemplate | null>(null);
@@ -79,17 +85,19 @@ export default function PostWorkoutScreen({
   }, [sessionId, templateId]);
 
   const sendToCoach = async () => {
-    if (!feedback.trim()) return;
-    await api.createCoachMessage({
-      session_id: sessionId,
-      role: "post_workout",
-      content: feedback,
-    });
-    await api.createCoachMessage({
-      session_id: sessionId,
-      role: "post_workout",
-      content: `Session summary: ${logs.length} sets logged. Volume: ${formatWeight(logs.reduce((a, b) => a + (b.actual_weight || 0) * (b.actual_reps || 0), 0), getUnitsPreference())}. Feedback: ${feedback}`,
-    });
+    if (feedbackText) {
+      await api.createCoachMessage({
+        session_id: sessionId,
+        role: "post_workout",
+        content: feedbackText,
+      });
+      await api.createCoachMessage({
+        session_id: sessionId,
+        role: "post_workout",
+        content: `Session summary: ${logs.length} sets logged. Volume: ${formatWeight(logs.reduce((a, b) => a + (b.actual_weight || 0) * (b.actual_reps || 0), 0), getUnitsPreference())}. Feedback: ${feedbackText}`,
+      });
+    }
+    // Notes are optional: skipping still reaches the summary.
     setCoachSent(true);
   };
 
@@ -247,7 +255,7 @@ export default function PostWorkoutScreen({
             </svg>
           </div>
           <h2 className="text-2xl font-bold tracking-tight">Great Session</h2>
-          <p className="text-xs text-slate-500 mt-1">Tell your coach how it felt before viewing your summary.</p>
+          <p className="text-xs text-slate-500 mt-1">Optionally tell your coach how it felt, then view your summary.</p>
         </div>
 
         <div className="grid grid-cols-4 gap-3">
@@ -281,12 +289,29 @@ export default function PostWorkoutScreen({
             className="w-full rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3.5 text-sm resize-none placeholder:text-slate-600 focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-colors"
             rows={3}
           />
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-slate-400">Quick Tags</label>
+            <div className="flex flex-wrap gap-2">
+              {quickTags.map((tag) => (
+                <button
+                  key={tag}
+                  onClick={() => toggleFeedbackTag(tag)}
+                  className={`rounded-full px-4 py-2 text-xs font-semibold border transition-all ${
+                    feedbackTags.includes(tag)
+                      ? "bg-indigo-600 border-indigo-500 text-white shadow-md shadow-indigo-900/20"
+                      : "border-slate-700 text-slate-400 hover:border-slate-600 hover:text-slate-300"
+                  }`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </div>
           <button
             onClick={sendToCoach}
-            disabled={!feedback.trim()}
-            className="w-full rounded-2xl bg-indigo-600 px-5 py-4 text-base font-semibold hover:bg-indigo-500 active:scale-[0.98] transition-all shadow-lg shadow-indigo-900/30 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
+            className="w-full rounded-2xl bg-indigo-600 px-5 py-4 text-base font-semibold hover:bg-indigo-500 active:scale-[0.98] transition-all shadow-lg shadow-indigo-900/30"
           >
-            Send to Coach
+            {feedbackText ? "Send to Coach" : "Skip & view summary"}
           </button>
         </div>
       </div>

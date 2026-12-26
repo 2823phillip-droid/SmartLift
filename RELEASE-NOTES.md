@@ -7,6 +7,17 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (9) — 2026-12-26 (TestFlight)
+Post-workout notes are optional.
+
+- "Great Session" no longer blocks you behind "Send to Coach": with no notes
+  the button reads **Skip & view summary** and advances immediately.
+- Added **Quick Tags** tiles (tired / good / sore / strong / off day) matching
+  the pre-workout session summary; tags combine with typed notes into one
+  optional feedback string. Empty feedback writes no coach messages.
+- `frontend/tests/post-workout-notes-contract.test.mjs` wired into
+  `test:units` (18 frontend unit tests now).
+
 ## Build 1.0 (8) — 2026-12-26 (TestFlight)
 Volume tile polish. `Askeo-1.0-8.xcarchive`, `index-DAqmw3Y4.js`; external
 group `IN_BETA_TESTING`, beta review approved.
