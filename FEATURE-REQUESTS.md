@@ -204,7 +204,7 @@ for adjustments after testing.
 
 ## Progression
 
-### Derive phase week from elapsed calendar weeks (decided ADR-021, unbuilt)
+### Derive phase week from elapsed calendar weeks (implemented, ADR-021/022)
 
 **Problem:** `block_state.week_number` has no producer, so the 6-week
 Foundation → Hypertrophy auto-advance gate never fires. Verified in production:
@@ -322,7 +322,7 @@ clone / image-upload cleanup first.
 
 ## Home / Stats
 
-### Volume tile with weekly / previous / average / total (under discussion, 2026-12-26)
+### Volume tile with weekly / previous / average / total (implemented, 2026-12-26)
 
 **Idea:** the Home stats row's "Total volume" tile is a lifetime cumulative
 number formatted as a weight and shows little. Replace or supplement with a
