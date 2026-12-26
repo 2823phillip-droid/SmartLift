@@ -3124,6 +3124,13 @@ def check_advancement(
 
     stats = volume_stats(db, current_user.id)
     weekly_volume = stats["this_week"]
+    units_row = db.query(AppSetting).filter(
+        AppSetting.key == "units_preference",
+        AppSetting.user_id == current_user.id,
+    ).first()
+    metric = units_row is not None and units_row.value == "metric"
+    volume_display = weekly_volume * 0.45359237 if metric else weekly_volume
+    volume_unit = "kg" if metric else "lbs"
     phase_name = current_block.replace("_", " ").title()
     next_name = next_block.replace("_", " ").title()
 
@@ -3132,7 +3139,7 @@ def check_advancement(
     elif load_met:
         message = (
             f"Congrats — you completed the {phase_name} phase with a Load Meter "
-            f"of {load_pct}% and a volume of {round(weekly_volume):,} lbs·reps. "
+            f"of {load_pct}% and a volume of {round(volume_display):,} {volume_unit}. "
             f"Are you ready to move to {next_name}?"
         )
     else:

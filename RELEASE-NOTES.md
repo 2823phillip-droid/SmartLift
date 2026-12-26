@@ -7,6 +7,19 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (8) — 2026-12-26 (TestFlight)
+Volume tile polish.
+
+- Removed the standalone "All-time volume" tile between Streak and Load; the
+  stats row is now two tiles, and the lifetime total lives in the Volume card.
+- Volume labels are now plain **lbs** (or **kg** for metric users) instead of
+  `lbs·reps` / `kg·reps`, on the Home tile, the phase-transition popup's
+  "Volume this week" row, and the backend "Congrats" message. Values are still
+  weight × reps, converted once at the display boundary.
+- Backend congrats message reads `units_preference` so metric users get a kg
+  value with a kg label.
+- Removed the now-unused `api.getTotalVolume()` helper and its Home state.
+
 ## Build 1.0 (7) — 2026-12-26 (TestFlight)
 Home volume tile. `Askeo-1.0-7.xcarchive`, `index-DPFrGcrE.js`; external
 group `IN_BETA_TESTING`, beta review approved.

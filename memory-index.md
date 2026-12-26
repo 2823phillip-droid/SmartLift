@@ -2,7 +2,7 @@
 
 last_verified: 2026-12-26
 head: master HEAD (see git log -1); last doc checkpoint 2026-12-26 (ADR-021 + ADR-022 shipped)
-release: TestFlight build 1.0 (7), 2026-12-26 (Home volume tile; current, on-device test pending); previous 1.0 (6) (elapsed calendar weeks + phase transition prompt), 1.0 (5) `index-D-NQtIJH.js` (Quick Setup + Foundation effort gate), 1.0 (4) `index-Bkk8GfC4.js` (AI removal), 1.0 (3) `index-BjjZDs2a.js`; first build 1.0 (2) `index-BBvjcpGP.js`
+release: TestFlight build 1.0 (8), 2026-12-26 (volume tile polish; current, on-device test pending); previous 1.0 (7) (Home volume tile), 1.0 (6) (elapsed calendar weeks + phase transition prompt), 1.0 (5) `index-D-NQtIJH.js` (Quick Setup + Foundation effort gate), 1.0 (4) `index-Bkk8GfC4.js` (AI removal), 1.0 (3) `index-BjjZDs2a.js`; first build 1.0 (2) `index-BBvjcpGP.js`
 deploy: Fly app smartlift-api — verify with curl -s https://smartlift-api.fly.dev/healthz
 stack: FastAPI + SQLAlchemy backend, Vite + React + TypeScript frontend, Capacitor iOS
 

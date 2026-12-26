@@ -31,6 +31,8 @@ Format: DATE | FILE | TYPE | SUMMARY
 | 2026-12-26 | frontend/src/types.ts, frontend/src/api.ts, frontend/src/pages/HomeScreen.tsx | code | Home volume tile (4 values + delta), `VolumeStats` type, `getVolumeStats`, units-correct volume formatting |
 | 2026-12-26 | frontend/tests/volume-tile-contract.test.mjs | tests | 3 new frontend contract tests wired into `test:units` |
 | 2026-12-26 | RELEASE-NOTES.md / BUILD-NOTES.md / CONTEXT.md / TODO.md / FEATURE-REQUESTS.md / memory-index.md | status | Build 1.0 (7) ship details; volume tile backlog closed |
+| 2026-12-26 | frontend/src, backend/main.py, backend/tests, frontend/tests | code | Build 1.0 (8) polish: standalone all-time tile removed, plain lbs/kg labels on all surfaces, backend metric-aware congrats message, 1 new backend test |
+| 2026-12-26 | RELEASE-NOTES.md / BUILD-NOTES.md / CONTEXT.md / FEATURE-REQUESTS.md / memory-index.md | status | Build 1.0 (8) ship details |
 
 
 ## 2026-12-24

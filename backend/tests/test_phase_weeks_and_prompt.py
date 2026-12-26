@@ -153,7 +153,22 @@ def test_prompt_congrats_message_when_load_met(client, monkeypatch):
     assert data["load_met"] is True
     assert "Congrats" in data["message"]
     assert "Load Meter of 75%" in data["message"]
+    assert f"volume of {round(data['weekly_volume']):,} lbs" in data["message"]
     assert "Hypertrophy" in data["message"]
+
+
+def test_prompt_congrats_message_uses_kg_for_metric(client, monkeypatch):
+    uid, headers = signup(client, email="metric@example.com")
+    seed_state(uid, days_ago=56, week_number=1)
+    seed_logs(uid, sessions=2, sets_per_session=4)
+    db = TestSession()
+    db.add(AppSetting(key="units_preference", user_id=uid, value="metric"))
+    db.commit()
+    db.close()
+    monkeypatch.setattr(rules, "compute_load", lambda *a, **k: 75)
+    data = client.get("/api/progression/advancement/check", headers=headers).json()
+    assert f"volume of {round(data['weekly_volume'] * 0.45359237):,} kg" in data["message"]
+    assert " lbs" not in data["message"]
 
 
 def test_before_threshold_no_prompt(client):

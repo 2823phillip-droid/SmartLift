@@ -15,7 +15,8 @@ test("phase prompt shows both coaching messages and all user choices", () => {
   assert.match(screen, /Start Foundation over again/);
   assert.match(screen, /Not Now/);
   assert.match(screen, /weekly_volume/);
-  assert.match(screen, /lbs·reps/);
+  assert.match(screen, /toDisplayWeight\(advancementData\.weekly_volume, getUnitsPreference\(\)\)/);
+  assert.match(screen, /getUnitsPreference\(\) === "metric" \? "kg" : "lbs"/);
 });
 
 test("popup choices call the confirm action parameter", () => {

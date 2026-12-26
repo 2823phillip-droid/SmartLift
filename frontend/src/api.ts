@@ -320,7 +320,6 @@ export const api = {
   getExerciseNames: () => request("/exercise-names"),
   getExerciseNameLastSession: (name: string) =>
     request(`/exercise-names/last-session?name=${encodeURIComponent(name)}`),
-  getTotalVolume: () => request("/stats/total-volume"),
   getVolumeStats: () => request<VolumeStats>("/stats/volume"),
   getStreak: () => request("/stats/streak"),
 

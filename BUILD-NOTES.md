@@ -57,6 +57,14 @@ Each entry records what a build did, so we know what each one contains without d
 
 ## Build Log
 
+### Build 1.0 (8) — 2026-12-26 (Volume tile polish)
+- **What changed:** removed the standalone all-time volume tile (row now
+  `grid-cols-2`), plain `lbs`/`kg` labels on Home tile + popup + backend
+  congrats message, backend units awareness via `units_preference`, removed
+  `api.getTotalVolume()` and its Home state.
+- **Verified:** 131 backend tests pass, 15 frontend unit tests pass,
+  `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+
 ### Build 1.0 (7) — 2026-12-26 (Home volume tile)
 - **What changed:** `VolumeStats` type, `api.getVolumeStats()`, wide Home
   "Volume" card with this week / previous week / average / total + delta,

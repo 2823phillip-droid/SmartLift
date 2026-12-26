@@ -1906,7 +1906,7 @@ export default function ActiveWorkoutScreen({
             <div className="flex justify-between">
               <span className="text-slate-400">Volume this week:</span>
               <span className="font-semibold text-slate-200">
-                {Math.round(advancementData.weekly_volume).toLocaleString()} lbs·reps
+                {Math.round(toDisplayWeight(advancementData.weekly_volume, getUnitsPreference())).toLocaleString()} {getUnitsPreference() === "metric" ? "kg" : "lbs"}
               </span>
             </div>
           </div>

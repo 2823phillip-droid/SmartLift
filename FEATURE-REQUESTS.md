@@ -363,7 +363,8 @@ previous week.
 **Status:** implemented 2026-12-26 in TestFlight build 1.0 (7); on-device test
 pending. Week boundary, average window, layout, and units are settled as above
 (Monday-start calendar weeks, all logged weeks, a wide card below the 3-tile
-stats row, `kg·reps`/`lbs·reps` via `toDisplayWeight`).
+stats row, `kg·reps`/`lbs·reps` via `toDisplayWeight`). **Polished in 1.0 (8):
+the standalone all-time tile was removed and labels are plain `lbs`/`kg`.**
 **Dependency:** ADR-022's phase-transition popup needs the same volume value
 ("…a Load Meter of X% and a volume of Y"), so this stats endpoint should feed
 both the Home tile and that popup. **Backend done 2026-12-26:**

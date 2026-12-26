@@ -24,10 +24,18 @@ test("Home tile calls the helper and renders all four values", () => {
   assert.match(home, /"Total", volumeStats\?\.total/);
 });
 
-test("volume is converted once at the display boundary, not shown as a weight", () => {
+test("stats row has two tiles; the standalone all-time volume tile is gone", () => {
+  assert.match(home, /grid-cols-2 gap-3/);
+  assert.doesNotMatch(home, /All-time volume/);
+  assert.doesNotMatch(home, /api\.getTotalVolume/);
+  assert.doesNotMatch(api, /getTotalVolume/);
+  assert.doesNotMatch(home, /setTotalVolume/);
+});
+
+test("volume is converted once at the display boundary with a plain weight label", () => {
   assert.match(home, /function formatVolume\(valueLbsReps: number, units: UnitsPreference\)/);
   assert.match(home, /const value = toDisplayWeight\(valueLbsReps, units\)/);
-  assert.match(home, /units === "metric" \? "kg·reps" : "lbs·reps"/);
-  assert.match(home, /All-time volume/);
+  assert.match(home, /units === "metric" \? "kg" : "lbs"/);
+  assert.doesNotMatch(home, /"lbs·reps"/);
   assert.doesNotMatch(home, /formatWeight\(totalVolume/);
 });
