@@ -9,6 +9,8 @@ Testers: check this before testing a new build to see what changed.
 
 ## Build 1.0 (10) — 2026-12-26 (TestFlight)
 Configurable workout week + week-boundary phase changes (ADR-023, ADR-024).
+`Askeo-1.0-10.xcarchive`, `index-CjNq_qNQ.js`; external group
+`IN_BETA_TESTING`, beta review approved.
 
 - **`workout_week_start` setting** (monday…sunday, default monday): new
   "Workout Week Starts" selector in Settings and a 5th Quick Setup question.

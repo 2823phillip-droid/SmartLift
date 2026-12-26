@@ -66,6 +66,13 @@ Each entry records what a build did, so we know what each one contains without d
   the boundary; `volume_stats` grouping follows the configured week.
 - **Verified:** 138 backend tests pass, 21 frontend unit tests pass,
   `npx tsc --noEmit` exit 0, `npm run build` exit 0, `scripts/deploy.py` green.
+- **Minified:** YES (`index-CjNq_qNQ.js`, synced to iOS public path).
+- **Deploy:** `d23d2d1` + `daa2935` (deploy version-info), `/api/version` =
+  `d23d2d1`, CI green on both, `/healthz` 200.
+- **Release:** `Askeo-1.0-10.xcarchive`, `CFBundleVersion=10`,
+  `-exportArchive` -> `Upload succeeded`. ASC build
+  `f71b1e17-1262-4432-a39c-1e9ddf538791`, added to Askeo External, beta review
+  submission `APPROVED`, `externalBuildState=IN_BETA_TESTING`.
 
 ### Build 1.0 (9) — 2026-12-26 (Optional post-workout notes)
 - **What changed:** `PostWorkoutScreen` no longer disables the send/skip button
