@@ -358,7 +358,13 @@ it still show a timer, and does ending one still count toward the phase clock
 and Load Meter.
 
 **Status:** under discussion, 2026-12-26. No code until scoped. Build 1.0 (11)
-device test is the active gate.
+device test is the active gate. **User direction 2026-12-26:** anything built
+under HIIT templates is separate from the phases altogether; history is still
+tracked and the Home graph can still show an exercise's own progress. Note the
+graph (`/api/exercise-names/progress`) and last-session recap
+(`/api/exercise-names/last-session`) read `SetLog` only, while AMRAP/For Rounds
+write `amrap_result` JSON — so HIIT history needs either non-progression set
+logs or extensions to those endpoints.
 
 ### Phase Recommendation Banner (User-Controlled Mode)
 
@@ -378,8 +384,16 @@ device test is the active gate.
 - If they log 20 lbs, next week should just use the same weight as previous week (no auto-progression)
 
 ### Per-exercise progression rate
-- Default progression is 5 lbs
-- Allow changing progression rate per exercise (e.g., 2.5 lbs for exercises that need smaller increments)
+- Default progression is 5 lbs (3 lbs in Hypertrophy, 0 in Maintenance —
+  `BLOCK_REP_TARGETS` per phase)
+- Allow changing progression rate per exercise (e.g., 2.5 lbs for exercises
+  that need smaller increments)
+- **User restated 2026-12-26:** "certain exercises I may want to progress 5
+  pounds, but maybe certain ones, 2.5 is more accurate" — same canonical item,
+  part of the wish to let users determine progression logic. `ExerciseEntry.
+  progression_type` and `coach_rules` (`{"muscle_group": "progression_type"}`)
+  are existing per-exercise/per-muscle-group precedents; the
+  `ProgressionPreferences` architecture below is the intended home.
 
 ### Adjustable progression parameters (user-tunable knobs)
 **Problem:** All progression parameters are hard-coded per block mode. Users ride whatever the coach decides with no ability to tune how progression works for their preferences.
@@ -431,7 +445,24 @@ stays as-is.
 **Open questions:** owner-curated vs user-contributed; same workout for all
 users each day vs per-user rotation; home-screen card vs replacing workout
 selection; which HIIT formats to ship first; whether scoring/leaderboard is in
-scope; how "competitor to CrossFit" bounds the product scope.
+scope; how "competitor to CrossFit" bounds the product scope; and **what
+"progression" means for HIIT** (see below).
+
+**HIIT progression research (2026-12-26, web):** CrossFit-style training does
+not use linear/double progression for WODs. It uses **benchmark / retest
+workouts** — named, fixed tests (Girls, Heroes, The Open) whose reps, loads and
+movement standards stay identical — and logs date, score (time for RFT,
+rounds+reps for AMRAP, max load), Rx/scaling, standards and subjective notes,
+then compares like-for-like retests. CrossFit's own coaching guidance says
+improvements should be measurable (workout times, weights lifted, repetitions),
+with weekly/biweekly repeats or quarterly testing blocks, tracked in SugarWOD,
+Beyond the Whiteboard, Wodify or a spreadsheet. Strength work inside CrossFit
+*does* use linear progression (weight for a given rep count), and skills use
+progression ladders. So the analogue for HIIT is **benchmark retesting /
+score-over-time**, not +5 lb increments. Candidate models to discuss: (A)
+benchmark retest with delta display, (B) a density/intensity ladder (more
+rounds/reps, less rest when a score improves), or (C) user-defined rules per
+workout/exercise.
 
 **Status:** under discussion, 2026-12-25. No code until these are settled and
 the ordered plan is approved. The user wants the questionnaire / UI-bug /
