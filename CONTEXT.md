@@ -6,27 +6,28 @@ Purpose: the live task and next actions for the current session. Rewrite this fi
 Updated when work in progress changes.
 
 ## Current Task
-Cleaning up the UI and onboarding first impression, then building new features
-(ordered plan: 1 onboarding/UI bugs, 2 UI bug sweep, 3 create & clone,
-4 exercise image upload, 5 HIIT of the Day). **Step 1 shipped** 2026-12-25
-(Quick Setup, ADR-019/020, Natalie bugs). **ADR-021 + ADR-022 shipped**
-2026-12-26: elapsed calendar weeks, user-controlled phase transition prompt,
-volume stats, "Take Survey" hidden once done. **Home volume tile shipped
-2026-12-26 in TestFlight build 1.0 (7); polished in 1.0 (8)** (standalone
-all-time tile removed, plain lbs/kg labels). **1.0 (9)** optional post-workout
-notes; **1.0 (10)** configurable workout week + first-workout anchor +
-week-boundary phase changes (ADR-023/024); **1.0 (11)** Home phase-status tile
-(ADR-025). Build 1.0 (14) device-tested 2026-12-26 (looks OK, Settings
-explainer visible); user still plans a full account reset to test end-to-end. **Two-track progression design settled 2026-12-26, not implemented**; plan in
-`docs/two-track-progression-plan.md`. **Implementation hold lifted 2026-12-26**
-by the user: step 1 is authorized and takes priority over the ordered plan
-(steps 2-5) and the pending device test. The step-1 storage decision was settled 2026-12-26 as **option A**
-(ADR-026): `WorkoutTemplate.type` + `hiit_format` is the template track and
-`training_style` is a user-level `AppSetting` accompanying
-`coach_progression`. **Steps 1, 2 and 7 of the two-track plan are implemented
-2026-12-26** (track resolution + read endpoint, strength-surface gating, and
-the onboarding explainer), pending deploy verification. Steps 3-6, 8, 9 remain
-unbuilt.
+Two-track progression work, **paused for the night 2026-12-26**. Checkpoint
+state: two-track plan steps 1, 2, 3 and 7 are implemented and shipped in
+TestFlight builds 1.0 (14)/(15)/(16), with ADR-030's instantiation path in
+1.0 (16). ADR-031 (HIIT skill session) and ADR-032 (HIIT pre/post summary
+modules) are settled but unbuilt; steps 4-6, 8, 9 remain unbuilt. The plan is
+`docs/two-track-progression-plan.md`.
+
+**Build 1.0 (16) is both the current and newest TestFlight build** — ASC
+`bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`, `VALID`, external and internal
+`IN_BETA_TESTING`, `betaReviewState=APPROVED`, `autoNotifyEnabled=true`, in the
+external group; re-verified through the ASC API 2026-12-26. No app code has
+changed since that archive (only the owner-only curation tool), so no new
+TestFlight build is needed. Tree clean at `885a357`, local == origin/master;
+`/healthz` ok, `/api/version` = `4aff700`.
+
+**Active gate:** the owner-only `benchmark_workouts` catalogue still ships empty
+(0 rows). The user fills in one AMRAP and one For Rounds in the local curation
+web form (`http://localhost:8787`), Hermes verifies each through the admin API,
+the user tests "Start this workout" on build 16, and only then does step 4 +
+ADR-032's HIIT pre/post modules get built. The original ordered plan (step 2 UI
+bug sweep, step 3 create & clone, step 4 exercise image upload, step 5 HIIT of
+the Day) and the full account reset remain open but deprioritized.
 
 ## Completed (2026-12-25, step 1 of the ordered plan)
 - **ADR-019 Quick Setup:** 22-question questionnaire replaced by 4 questions
@@ -61,6 +62,18 @@ unbuilt.
 - **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
+- **Checkpoint 2026-12-26 (end of night):** user done for the night. The final
+  request of the previous Slack thread ("update all the documentation and commit
+  everything") was never processed because the included Hermes usage ran out —
+  this checkpoint fulfills it. Verified live: git clean at `885a357`, local ==
+  origin/master; `/healthz` ok, `/api/version` = `4aff700`;
+  `GET /api/benchmark-workouts` = 0 rows; curation form 200 on localhost:8787;
+  ASC newest build 16 `IN_BETA_TESTING` / `APPROVED`. No new TestFlight build
+  needed: no app code changed since 1.0 (16), only the admin curation tool.
+- **Next session (user-owned first step):** fill in one AMRAP and one For Rounds
+  in `http://localhost:8787`, then tell Hermes to verify each through the admin
+  API and test "Start this workout" on build 16. After that, build plan step 4
+  (HIIT skill session, ADR-031) and the ADR-032 HIIT pre/post summary modules.
 - **Curation tool running 2026-12-26:** `scripts/benchmark_curator.py` +
   `scripts/benchmark_curator.html` serve a local form at
   `http://localhost:8787` with structured fields, exercise-library search

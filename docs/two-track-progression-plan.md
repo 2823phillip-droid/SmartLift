@@ -1,8 +1,15 @@
 # Two-track progression implementation plan
 
 Status: design settled 2026-12-26; **steps 1, 2, 3 and 7 implemented
-2026-12-26 (ADR-026 option A, ADR-027/028/029); steps 4-6/8/9 unbuilt**. Doc
-checkpoint for a fresh session. See also `FEATURE-REQUESTS.md` → "Modality-aware progression /
+2026-12-26 (ADR-026 option A, ADR-027/028/029); steps 4-6/8/9 unbuilt**.
+ADR-031 (skill session, step 4) and ADR-032 (HIIT pre/post summary modules)
+are settled 2026-12-26 but unbuilt. **End-of-night checkpoint 2026-12-26:**
+owner-only curation web form shipped as a local admin tool (`885a357`,
+`http://localhost:8787`); catalogue still 0 rows; the user curates the first
+AMRAP and For Rounds before step 4 can be exercised. Build 1.0 (16) is the
+newest and current external TestFlight build (ASC re-verified: VALID,
+external/internal `IN_BETA_TESTING`, beta review `APPROVED`). Doc checkpoint
+for a fresh session. See also `FEATURE-REQUESTS.md` → "Modality-aware progression /
 kettlebell users", "Onboarding explainer for the two tracks", "Global HIIT
 workout library + HIIT of the Day", and `memory/decisions.md` ADR-019..025.
 
@@ -114,6 +121,14 @@ logging. Overlaps step 6; `HistoryScreen`'s `amrap_result` block stays.
   Benchmarks screen starts it through the normal pre-workout flow; and
   `update_session_amrap_result` binds a `BenchmarkResult` (scaling + derived
   score) to the definition. Catalogue remains owner-only.
+
+- **Owner-only curation tool (`885a357`, 2026-12-26):** local web form at
+  `http://localhost:8787` with exercise-library ID search, movement rows, live
+  JSON preview, validation and a one-click admin API write; credentials read
+  from LastPass per request, no secrets in the browser or repo. This is the
+  tool for the separate workout-building session, not app code — no new
+  TestFlight build was needed. Verified form/search/preview/validation;
+  catalogue still 0 rows.
 
 ## Implementation steps
 

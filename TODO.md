@@ -1,27 +1,38 @@
 # TODO
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 
 Purpose: roadmap and phase plan. Architecture detail belongs in memory/progression-glossary.md; decisions belong in memory/decisions.md; session history belongs in memory/session-log.md. The "What We Just Learned" and "Architecture Decision" sections are reference notes, not plan items.
 
 ## Current State (as of this update)
 
-- **Git HEAD:** see `git log -1` (last doc checkpoint 2026-12-24)
-- **Build:** Dec 24 web bundle `index-Bkk8GfC4.js` (AI removal); TestFlight
-  build 1.0 (4) IN_BETA_TESTING for internal + external groups, confirmed good
-  on device. Previous 1.0 (3) carried `index-BjjZDs2a.js`. Headless upload
-  path: Admin ASC API key `X4CVUC5G52` in LastPass +
-  `scripts/upload-testflight.sh` (no Xcode Apple ID session needed).
-- **Release:** TestFlight build 1.0 (4), `IN_BETA_TESTING` (2026-12-24).
-- **Deploy status:** Backend on Fly (smartlift-api), `/healthz` returns ok,
-  `/api/version` shows `9596db1`; `scripts/deploy.py` owns the pipeline and
-  gates on a clean tree, pytest, `npm run test:units` and `npm run build`.
-  Alembic runs in `backend/entrypoint.sh` before gunicorn. GitHub Actions CI
-  green on master.
+- **Git HEAD:** `885a357` (benchmark curation web form), clean tree, local ==
+  origin/master. Doc checkpoint 2026-12-26 (end of night).
+- **Build / TestFlight:** build 1.0 (16) is the current and newest external
+  build: `Askeo-1.0-16.xcarchive`, `index-mhZcs7iw.js`, ASC
+  `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`. ASC re-verified 2026-12-26: `VALID`,
+  external and internal `IN_BETA_TESTING`, `betaReviewState=APPROVED`,
+  `autoNotifyEnabled=true`, in the Askeo External group. No newer build exists;
+  no new build is needed since no app code changed after 1.0 (16).
+- **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
+  `/api/version` = `4aff700` (deployed 2026-12-27T00:17:13Z UTC).
+  `scripts/deploy.py` owns the pipeline (clean tree, pytest,
+  `npm run test:units`, `npm run build`); CI green on master. Latest verified
+  gates: 164 backend tests, 37 frontend tests, `tsc --noEmit` clean.
+- **Two-track plan:** steps 1, 2, 3 and 7 implemented and shipped
+  (1.0 (14)/(15)), ADR-030 instantiation path in 1.0 (16). ADR-031 (skill
+  session) and ADR-032 (HIIT pre/post summary modules) settled 2026-12-26,
+  unbuilt; steps 4-6, 8, 9 unbuilt. See `docs/two-track-progression-plan.md`.
+- **Curation tool:** `scripts/benchmark_curator.py` + `.html` serve a local
+  owner-only form at `http://localhost:8787` that writes definitions through
+  the admin API; credentials read from LastPass per request. Verified form 200,
+  exercise ID search, live payload preview and validation. `benchmark_workouts`
+  still ships empty (0 rows) — the user builds the first AMRAP and For Rounds.
 - **Code review remediation:** `CODE-REVIEW.md` items 1-5 complete and deployed;
   item 6 batch 1 (ADR-016/017 AI removal) shipped in build 1.0 (4) and confirmed
-  on device. 113 backend tests and 4 frontend units-contract tests pass. Only
-  the MCP integration half of item 6 remains (deferred by the user).
-- **Progression system:** Phase 4 COMPLETE, Phase 5 Foundation logic redesign COMPLETE. All changes deployed:
+  on device. Only the MCP integration half of item 6 remains (deferred by the user).
+  Headless upload path: Admin ASC API key `X4CVUC5G52` in LastPass +
+  `scripts/upload-testflight.sh` (no Xcode Apple ID session needed).
+- **Progression system (historic engine notes, still true):** Phase 4 COMPLETE, Phase 5 Foundation logic redesign COMPLETE. All changes deployed:
   - Foundation 2 removed — single 6-week foundation phase with 60% load threshold
   - Linear baseline removed as block mode (Strength A/B/C implement linear progression)
   - Strength Peak/C model added (3-5 reps, 1 week, linear progression)
@@ -534,7 +545,10 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - **Two-track progression (design settled 2026-12-26, hold lifted 2026-12-26;
   step 1 authorized and prioritized over the ordered plan):** **steps 1, 2, 3
   and 7 implemented 2026-12-26 (ADR-026 option A, ADR-027/028/029); steps
-  4-6/8/9 unbuilt.** Ordered
+  4-6/8/9 unbuilt.** ADR-031 (skill session) and ADR-032 (HIIT pre/post
+  summary modules) settled 2026-12-26 but unbuilt; the owner-only curation web
+  form (`885a357`, `http://localhost:8787`) is ready for the workout-building
+  session, whose content is the active gate. Ordered
   steps, grounded inventory, and deferred questions in
   `docs/two-track-progression-plan.md`. Steps 1-9 cover track foundation,
   surface gating, HIIT benchmark retesting, HIIT strength day, structured
@@ -559,10 +573,11 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [x] Surface current phase status on the Home tile (phase, week, earliest /
       confirmed transition date; ADR-025) — shipped in TestFlight build 1.0 (11);
       on-device test pending.
-- [x] Onboarding explainer for the two tracks — design settled 2026-12-26
-      (option A: Quick Setup intro section + reworded prefaces + Settings
-      entry), not implemented; hold lifted 2026-12-26 (step 7 of the two-track
-      plan).
+- [x] Onboarding explainer for the two tracks — settled 2026-12-26 as option A
+      (Quick Setup intro section + reworded prefaces + Settings entry) and
+      implemented as step 7 of the two-track plan; shipped in TestFlight build
+      1.0 (14), device-tested 2026-12-26 (Settings "How progression works"
+      confirmed visible).
 - [ ] Modality-aware progression / kettlebell users: avoid showing strength
       block-periodization vocabulary and +5 lb prescriptions to users whose
       training is ballistic/kettlebell-based (under discussion; see
@@ -587,7 +602,11 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       taxonomy". Step 9 depends on it.
 - [ ] **Workout-building session (separate, owner-only curation):** identify
       which Places and Names to use, add the exercises to those workouts, then
-      define the workouts through the admin-only API (no admin screen yet).
+      define the workouts through the local owner-only curation web form at
+      `http://localhost:8787` (`scripts/benchmark_curator.py` + `.html`,
+      `885a357`), which writes the admin-only API using LastPass credentials
+      per request; there is no in-app admin screen. Verified form/search/
+      preview/validation; catalogue still 0 rows.
       Users see and do these workouts; they cannot add to the database. The
       instantiation path (ADR-030, option B) is shipped, so curated definitions
       become doable per-user HIIT templates automatically; `benchmark_workouts`

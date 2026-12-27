@@ -83,7 +83,7 @@ Hermes") with its `TODO.md` pointer; this entry mirrors it for Askeo Fitness.
 
 ## Onboarding / First impression
 
-### Survey entry point and first-login gate (under discussion, 2026-12-25)
+### Survey entry point and first-login gate (implemented 2026-12-25, ADR-019 / build 1.0 (5))
 
 **Problem (user):** the questionnaire appears "random and annoying" on first
 setup (observed on Natalie's app). First impression matters. Either force it
@@ -202,7 +202,7 @@ ADR-020); shipped in TestFlight build 1.0 (5). "Take Survey" is now hidden once
 a targeted `survey_state` reset. Awaiting the user's on-device test; open only
 for adjustments after testing.
 
-### Onboarding explainer for the two tracks (under discussion, 2026-12-26)
+### Onboarding explainer for the two tracks (implemented 2026-12-26, plan step 7 / build 1.0 (14))
 
 **Idea:** explain in-app (maybe during Quick Setup) that the app is a
 progression tool, not just a workout logger, and teach which template to use
@@ -283,7 +283,7 @@ threshold check (and thus the prompt) is offered. ADR-022 updated accordingly.
 **Status:** implemented 2026-12-26 (ADR-021 + ADR-022), shipped in TestFlight
 build 1.0 (6); on-device test pending.
 
-### Phase changes wait for the start of the training week (under discussion, 2026-12-26)
+### Phase changes wait for the start of the training week (implemented 2026-12-26, ADR-023/024 / build 1.0 (10))
 
 **Idea:** a phase must never switch midweek. If the user's workout week is
 Monday–Friday, finishing the 6-week threshold on a Wednesday should show the
@@ -504,7 +504,7 @@ logs or extensions to those endpoints.
 
 ## HIIT / Conditioning
 
-### Benchmark workout taxonomy / workout-definition foundation (under discussion, 2026-12-26)
+### Benchmark workout taxonomy / workout-definition foundation (implemented 2026-12-26, plan step 3 / build 1.0 (15))
 
 **Idea (user, "one thing I will need to come back to"):** the way CrossFit
 workouts are built and organized — named benchmark families (Girls, Heroes,
@@ -590,10 +590,14 @@ shipped; the workout-building session now only supplies content.
 they cannot create or add to this database. There is **no way to accurately
 track progression for user-created HIIT workouts** outside this standard; see
 "User-created exercises / HIIT workouts outside the benchmark standard" below
-for the open discussion. No admin curation screen exists yet, so curation runs
-through the admin-only API.
+for the open discussion. **Curation tool built 2026-12-26 (`885a357`):** a
+local owner-only web form at `http://localhost:8787`
+(`scripts/benchmark_curator.py` + `.html`) writes definitions through the
+admin-only API using LastPass credentials per request; verified form/search/
+preview/validation, catalogue still 0 rows. No in-app admin screen, no secrets
+in the browser or repo; no new TestFlight build was needed.
 
-### Separate HIIT summary side / two-sided app structure (under discussion, 2026-12-26)
+### Separate HIIT summary side / two-sided app structure (settled 2026-12-26, ADR-032; unbuilt)
 
 **Question (user, 2026-12-26):** "Could we create a separate summary screen
 for the HIIT side? It seems this app is turning into two sides. Traditional and
@@ -823,7 +827,7 @@ the standalone all-time tile was removed and labels are plain `lbs`/`kg`.**
 both the Home tile and that popup. **Settled in 1.0 (10):** volume weeks now
 follow `workout_week_start` (ADR-023), not a hardcoded Monday.
 
-### Surface current phase status (under discussion, 2026-12-26)
+### Surface current phase status (implemented 2026-12-26, ADR-025 / build 1.0 (11))
 
 **Idea:** show the user's current block status somewhere persistent — phase,
 week number, and a phase-end / phase-transition date. Suggested homes: a Home

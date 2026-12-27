@@ -1,6 +1,6 @@
 # Session Log — Askeo / Workout-Logger
 
-last_updated: 2026-12-24 (updated at end of each session)
+last_updated: 2026-12-26 (updated at end of each session)
 purpose: chronological record of Hermes sessions that changed project state. Read this to catch up on recent work before starting a new session.
 
 This file is the curated index. Full session transcripts are in the Hermes session DB and can be searched via `session_search(query="...")`. Individual session notes for debugging sessions are in `../.hermes/skills/software-development/smartlift-deploy-debug/references/` (97 session reference files as of 2026-09-18).
@@ -8,6 +8,45 @@ This file is the curated index. Full session transcripts are in the Hermes sessi
 ## Format
 
 Each entry: DATE — goal (one line) → outcome, HEAD at end of session, key files touched, known issues left for next session.
+
+---
+
+## 2026-12-26 — Two-track steps 1/2/3/7, builds 1.0 (14)-(16), curation tool, end-of-night checkpoint
+
+**Goal:** Implement the two-track progression plan through step 3, settle the
+HIIT skill/summary design, and give the user a way to curate benchmark
+workouts; end the night with docs, git and TestFlight all current.
+
+**Outcome:** Steps 1/2/7 shipped in 1.0 (14), step 3 (benchmark taxonomy) in
+1.0 (15), ADR-030 instantiation in 1.0 (16) — 14 and 15 device-tested, 16's
+on-device test pending. ADR-031 (skill session) and ADR-032 (HIIT pre/post
+summary modules) settled, not built. Local owner-only curation web form shipped
+(`885a357`, `http://localhost:8787`); catalogue still empty on purpose. Build
+1.0 (16) re-verified as the newest and current external TestFlight build
+(`IN_BETA_TESTING`, beta review `APPROVED`). HEAD `885a357`, clean tree,
+local == origin/master.
+
+**What happened:**
+- Design: two tracks (strength block periodization vs HIIT benchmark retesting),
+  ADR-026..032 recorded in `memory/decisions.md`.
+- Code: derived progression track + strength-surface gating, benchmark
+  taxonomy + Alembic `0003_benchmark_taxonomy`, Benchmarks screen,
+  instantiation path with `BenchmarkResult` binding; 164 backend and 37
+  frontend tests at the 1.0 (16) ship.
+- The previous Slack thread's last request ("update all the documentation on
+  commit everything") was never processed because the included Hermes usage
+  ran out; the end-of-night docs checkpoint fulfills it.
+- Verified live at the checkpoint: `/healthz` ok, `/api/version`=`4aff700`,
+  `GET /api/benchmark-workouts` 0 rows, curation form 200, ASC newest build 16
+  `VALID` / `IN_BETA_TESTING` / `APPROVED`. No new build needed — no app code
+  changed since 1.0 (16).
+
+**Known issues left / next session:** catalogue 0 rows — user fills one AMRAP
+and one For Rounds in the curation form, Hermes verifies each via the admin
+API, user tests "Start this workout" on build 16. Then build plan step 4
+(ADR-031 skill session) and ADR-032's HIIT pre/post modules. Steps 4-6, 8, 9
+unbuilt; the original ordered plan and full account reset remain open; build
+1.0 (16) on-device test pending.
 
 ---
 
