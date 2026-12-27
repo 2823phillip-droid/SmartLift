@@ -7,6 +7,31 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (16) — 2026-12-26 (TestFlight)
+Curated benchmark workouts become real, doable HIIT workouts (ADR-030, option
+B). `Askeo-1.0-16.xcarchive`, ASC `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`,
+`index-mhZcs7iw.js`, external `IN_BETA_TESTING`, beta review `APPROVED`.
+
+- **"Start this workout"** on the Benchmarks screen instantiates a curated
+  definition into that user's own HIIT template (fixed exercises, loads, reps,
+  rounds, time cap), then hands off to the normal pre-workout flow. Idempotent
+  per user; users never write to the owner-only `benchmark_workouts` catalogue.
+- **Scaling picker** in PostWorkout for benchmark templates; saving a HIIT
+  result writes a `BenchmarkResult` bound to the definition and the session,
+  with the chosen scaling and a deterministic score (total logged reps).
+  Re-saving is idempotent and unknown scaling options are rejected.
+- `frontend/src/types.ts` now declares `benchmark_workout_id` on
+  `WorkoutTemplate`/`WorkoutTemplateUpdate` (closes the propagation gap).
+- **Catalogue still ships empty.** The workout-building session supplies the
+  Places/Names, exercises and definitions; no names or loads are invented.
+  No auto-prescription — HIIT progression is score-over-time.
+
+**What to test:** until curation lands, the Benchmarks screen still shows the
+empty state, so "Start this workout" can't be exercised yet. Once the first
+definition is curated, start it, complete a HIIT session, pick a scaling, and
+check the result appears in Benchmarks with a delta only against the same
+scaling. Strength templates should be unchanged.
+
 ## Build 1.0 (15) — 2026-12-26 (TestFlight)
 Benchmark taxonomy and retest model (ADR-027/028/029, two-track plan step 3).
 `Askeo-1.0-15.xcarchive`, ASC `328c5f1d-e057-4afb-924e-0cb29e319035`,

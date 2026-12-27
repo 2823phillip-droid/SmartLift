@@ -24,7 +24,9 @@ verified re-baseline (`index-DKfCsjDZ.js`, ASC
 pipeline. No two-track code shipped with 13 either. Steps 1, 2 and 7 shipped
 in TestFlight build 1.0 (14) (`index-BDmW2wPM.js`, ASC
 `ddf6bb51-e680-4f8a-904d-6798b0e411b4`). Step 3 shipped in 1.0 (15)
-(`index-BCG1yjbd.js`, ASC `328c5f1d-e057-4afb-924e-0cb29e319035`).
+(`index-BCG1yjbd.js`, ASC `328c5f1d-e057-4afb-924e-0cb29e319035`). The
+ADR-030 instantiation path shipped in 1.0 (16) (`index-mhZcs7iw.js`, ASC
+`bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`).
 
 ## The decision in one paragraph
 

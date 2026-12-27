@@ -241,6 +241,27 @@ Each entry records what a build did, so we know what each one contains without d
   from build 11's phase-status tile code (`5606382`), and the repo's
   `CURRENT_PROJECT_VERSION` is still 11, so 12's version bump was Xcode-side.
 
+### Build `mhZcs7iw` — 2026-12-26
+- **Commit:** `4aff700` (feature) / `337c2e2` (deploy version-info) /
+  `3119cc4` (version bump)
+- **Minified:** YES (928.81 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 15 -> 16; TestFlight build 1.0 (16),
+  ASC `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`
+- **Archive:** `Askeo-1.0-16.xcarchive`; `CFBundleVersion=16`,
+  `index-mhZcs7iw.js` in `Products/Applications/App.app/public/assets/`,
+  local `public/index.html` references the same hash.
+- **What changed:** ADR-030 instantiation path — `POST
+  /api/benchmark-workouts/{id}/instantiate`, per-user HIIT template with real
+  `ExerciseEntry` rows, start-workout action, scaling picker in PostWorkout,
+  `BenchmarkResult` binding from `amrap_result`, and frontend type propagation.
+  3 backend + 4 frontend contract tests.
+- **Verified:** 164 backend tests, 37 frontend tests, `npx tsc --noEmit` and
+  `npm run build` exit 0, `scripts/deploy.py` green (`/api/version` =
+  `4aff700`, health 200, smoke 401), new endpoint 401 unauthenticated, CI
+  green. Headless archive **ARCHIVE SUCCEEDED**;
+  `scripts/upload-testflight.sh` -> 5 polls to VALID, group-add, beta
+  submission, final `external=IN_BETA_TESTING betaReview=APPROVED`.
+
 ### Build `BCG1yjbd` — 2026-12-26
 - **Commit:** `39a1d17` (feature) / `d0d24a1` (deploy version-info) /
   `9b599a1` (version bump)
