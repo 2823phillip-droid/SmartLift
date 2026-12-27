@@ -76,6 +76,12 @@ workouts are explicitly out of scope. Onboarding must explain this.
   server-side `survey_state`, skippable, only behavior-changing questions;
   "Take Survey" hidden once done (build 1.0 (6)).
 
+**ADR-032 (2026-12-26, settled, not built):** HIIT-specific pre- and
+post-workout summary modules routed by the loaded template's track; no
+complete separation of Home/History/nav. The pre-workout module owns the
+ADR-031 last-attempt recap and the post-workout module owns HIIT result
+logging. Overlaps step 6; `HistoryScreen`'s `amrap_result` block stays.
+
 ## Implemented (2026-12-26)
 
 - **Step 1 (ADR-026 option A):** `backend/track.py` derives the template track

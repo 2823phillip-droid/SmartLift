@@ -955,6 +955,59 @@ Alembic revision + SQLite guard.
 
 ---
 
+## ADR-032 — HIIT-specific pre- and post-workout summary modules
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, two-track, hiit, ui, summary, navigation]
+
+**Context:** The user observed that the app is turning into two sides
+(Traditional and HIIT) and asked whether the HIIT side should have its own
+summary page, and whether a complete separation would be easier. Grounding:
+ADR-026 already separates behavior by `WorkoutTemplate.type` + `hiit_format`;
+result shapes differ (`SetLog` vs `amrap_result` / `BenchmarkResult`), but
+`HistoryScreen`, `PreWorkoutScreen`, `PostWorkoutScreen` and `HomeScreen` are
+shared with format branches, and `App.tsx` has one `View` union and one
+`viewToTab` mapping. The Ready recap reads `SetLog` only, which is why it
+cannot show the ADR-031 skill-session log (sets, form quality, tags, effort,
+weight, reps, notes). Options: A) a dedicated HIIT summary screen routed by
+track with shared Home/History/nav, B) a complete split with a HIIT tab and
+duplicated screens, C) extend the existing shared recap (step 6). The user
+chose A and clarified: "Not a complete separation, just the pre and post
+summary module built specifically for the HIIT section."
+
+**Decision:**
+1. Add **HIIT-only pre-workout (Ready/preview) and post-workout summary
+   modules** — e.g. `HiitPreWorkoutScreen` / `HiitPostWorkoutScreen` — as new
+   `View` values in `App.tsx`, mapped to the existing `workouts` tab. They read
+   HIIT result shapes directly instead of `SetLog`.
+2. **No complete separation**: keep the shared Home screen, History list/tab,
+   tab bar, auth, and the single `View` union / `viewToTab` mapping. Do not
+   duplicate those screens or add a HIIT tab.
+3. Route to the HIIT modules by the **loaded template's track**
+   (`type === "hiit"` and its `hiit_format`), consistent with ADR-026 — not by
+   the user-level `training_style`. Strength templates keep the existing
+   `PreWorkoutScreen` / `PostWorkoutScreen` unchanged.
+4. The HIIT pre-workout module owns the ADR-031 last-attempt recap: show
+   everything from the previous attempt of the same workout (sets, form
+   quality, tags, effort, weight, reps, text notes). The HIIT post-workout
+   module owns the practice/result logging for `amrap`, `for_rounds` and
+   `skill` formats, including the scaling picker for curated benchmarks
+   (ADR-029/030).
+5. Existing `HistoryScreen`'s `if (s.amrap_result)` block stays for now; this
+   decision does not replace it. It overlaps two-track plan step 6 (HIIT
+   history/graph) — implement the pre/post modules narrowly and do not claim
+   HIIT graphs work.
+
+**Consequence:** the strength surfaces stay untouched and regression risk is
+bounded to the HIIT branch. The ADR-031 skill recap becomes implementable
+without teaching a `SetLog`-only screen three HIIT result shapes. `App.tsx`
+needs to know the selected template's track before choosing the pre-workout
+view, so the routing decision is a small change there. No new DB schema is
+implied by this ADR.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -973,3 +1026,4 @@ Alembic revision + SQLite guard.
 - 2026-12-26 — Added ADR-029 (`rx_standards` + named `scaling_options`; deltas grouped by scaling, option A)
 - 2026-12-26 — Added ADR-030 (curated definitions instantiate into per-user doable HIIT templates with bound results; option B)
 - 2026-12-26 — Added ADR-031 (HIIT skill session = practice log with form quality, tags, effort, weight, reps and notes; last-attempt recap on the Ready screen; no progression model)
+- 2026-12-26 — Added ADR-032 (HIIT-specific pre/post summary modules routed by template track; no complete separation; option A)

@@ -623,8 +623,16 @@ see; whether "separate completely" means duplicating shared screens or just
 routing to a HIIT-specific summary component; and how this interacts with step
 6 (HIIT history/graph) and the ADR-031 last-attempt recap.
 
-**Status:** under discussion, 2026-12-26. No code — evaluative question, not a
-settled decision.
+**Settled 2026-12-26 (ADR-032, option A):** not a complete separation — just
+**pre- and post-workout summary modules built specifically for the HIIT
+section**, routed by the loaded template's track. Shared Home, History,
+tab bar, auth and the single `View` union stay. The HIIT pre-workout module
+owns the ADR-031 last-attempt recap; the HIIT post-workout module owns HIIT
+result/practice logging. `HistoryScreen`'s `amrap_result` block stays for now.
+Open questions about which summary / HIIT tab / mixed users are closed by this
+choice; step 6 (HIIT history/graph) remains a separate unbuilt item.
+
+**Status:** settled 2026-12-26 (ADR-032), not implemented. No code yet.
 
 ### User-created exercises / HIIT workouts outside the benchmark standard (under discussion, 2026-12-26)
 
