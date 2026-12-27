@@ -427,6 +427,17 @@ shared `BlockState` — the two tracks stay cleanly separated. Note `equipment`
 ballistic, but goblet squats / presses are legitimately loaded strength
 movements, and `_HIIT_PATTERNS` already classifies "kettlebell swing" by name.
 
+**Refinement 2026-12-26 (user, under discussion — supersedes the "strength
+day" framing):** "The strength day that I'm really referring to in the HIIT is
+more like a skill session, not a strength session. Days that are not about
+time or rounds, but work on a specific movement." So step 4 is a
+**skill/practice session** format, not HIIT-specific linear weight progression
+or a max-load benchmark. The "linear weight/reps or max-load benchmark"
+direction above no longer describes it. What progression means for a session
+with no time cap, no rounds and no score-over-time is still open — the app is a
+progression tool, and the research note below says skills use progression
+ladders. No code until that shape is settled.
+
 **Status:** under discussion, 2026-12-26. No code until scoped; implementation
 hold lifted 2026-12-26 (two-track plan step 1); build 1.0 (14) validated on
 device 2026-12-26; build 1.0 (15) validated on device 2026-12-26; build 1.0 (16) test pending. **User direction 2026-12-26:** anything built
