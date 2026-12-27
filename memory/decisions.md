@@ -866,6 +866,49 @@ block this schema.
 
 ---
 
+## ADR-030 — Curated definitions instantiate into real, doable workouts
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, two-track, hiit, benchmark-taxonomy, data-model]
+
+**Context:** ADR-027/028/029 shipped a global owner-curated `BenchmarkWorkout`
+table, but curation produced *definition records* only: four endpoints, a
+read-only catalogue screen with no start-workout action, and no path from a
+definition to a `WorkoutTemplate` with real `ExerciseEntry` rows. The user
+confirmed that the workout-building session means building **actual workouts**
+(Places/Names selection, exercises added to workouts, workouts defined), not
+just a catalogue. Options: A) definitions only, B) build the instantiation path
+first then curate, C) curate now and add B later. The user chose B.
+
+**Decision:**
+1. A curated definition is instantiated into a **per-user** HIIT template
+   (`type=hiit`, `hiit_format`/time cap/round count from the definition,
+   `benchmark_workout_id` set) with real `ExerciseEntry` rows resolved from the
+   definition's movements against `ExerciseLibrary`. Instantiation is
+   idempotent per user.
+2. Users can start that template through the normal pre-workout / active-workout
+   flow; the Benchmarks screen exposes a start-workout action.
+3. Completing a session whose template has `benchmark_workout_id` writes a
+   `BenchmarkResult` bound to that definition and the session, with the
+   user-selected scaling (ADR-029) and a deterministically derived score from
+   `amrap_result`. No auto-prescription.
+4. The definition catalogue stays **owner-only** (ADR-027, and the settled
+   "no one will be able to create and add to this database" direction).
+   Instantiation creates user-owned *templates*, not catalogue rows; users
+   still cannot write to `benchmark_workouts`.
+5. The `frontend/src/types.ts` `WorkoutTemplate` / `WorkoutTemplateUpdate`
+   propagation gap for `benchmark_workout_id` is closed in the same change.
+
+**Consequence:** the workout-building session becomes content curation through
+the admin-only API, and users can see and do those workouts. Custom exercises
+and user-built HIIT templates outside this standard remain a separate open
+discussion with no accurate progression (see the canonical backlog item).
+Structured-routine builder (step 5) and HIIT history/graph (step 6) remain
+unbuilt.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -882,3 +925,4 @@ block this schema.
 - 2026-12-26 — Added ADR-027 (canonical benchmark workouts as a global `BenchmarkWorkout` table; option A)
 - 2026-12-26 — Added ADR-028 (`group_type` place/name/season + quarter; Season is a per-user cadence label, social board deferred)
 - 2026-12-26 — Added ADR-029 (`rx_standards` + named `scaling_options`; deltas grouped by scaling, option A)
+- 2026-12-26 — Added ADR-030 (curated definitions instantiate into per-user doable HIIT templates with bound results; option B)
