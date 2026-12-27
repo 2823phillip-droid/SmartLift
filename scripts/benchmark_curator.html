@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Askeo — Benchmark Curation</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; background: #0b1120; color: #e2e8f0;
+         font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #94a3b8; font-size: 12px; margin-bottom: 24px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 1100px; }
+  .card { background: #111c2f; border: 1px solid #1e293b; border-radius: 16px; padding: 18px; }
+  .card h2 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #818cf8; margin: 0 0 14px; }
+  label { display: block; font-size: 11px; color: #94a3b8; margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; background: #0b1120; border: 1px solid #334155;
+    border-radius: 10px; padding: 9px 11px; color: #e2e8f0; font: inherit; }
+  textarea { min-height: 68px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #6366f1; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  button { cursor: pointer; border-radius: 10px; border: 1px solid #334155;
+    background: #1e293b; color: #e2e8f0; padding: 9px 14px; font: inherit; }
+  button:hover { border-color: #6366f1; }
+  button.primary { background: #4f46e5; border-color: #6366f1; color: white; font-weight: 600; }
+  button.tiny { padding: 4px 9px; font-size: 11px; }
+  .movement { border: 1px solid #1e293b; border-radius: 12px; padding: 10px; margin-top: 10px; background: #0e1829; }
+  .movement .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .movement .name { font-weight: 600; font-size: 13px; }
+  .movement .id { color: #64748b; font-size: 11px; }
+  .results { max-height: 180px; overflow-y: auto; margin-top: 6px; }
+  .results div { padding: 6px 9px; border-radius: 8px; cursor: pointer; font-size: 12px; }
+  .results div:hover { background: #1e293b; }
+  .results .meta { color: #64748b; font-size: 11px; }
+  pre { background: #060b16; border: 1px solid #1e293b; border-radius: 12px; padding: 12px;
+        overflow: auto; font-size: 11px; color: #a5b4fc; max-height: 340px; }
+  .msg { margin-top: 12px; font-size: 12px; min-height: 18px; }
+  .ok { color: #34d399; } .err { color: #fb7185; }
+  .existing { font-size: 12px; color: #94a3b8; }
+  .existing span { display: inline-block; background: #1e293b; border-radius: 999px;
+                   padding: 3px 10px; margin: 0 6px 6px 0; }
+  .hint { font-size: 11px; color: #64748b; margin-top: 5px; }
+</style>
+</head>
+<body>
+<h1>Benchmark Curation</h1>
+<div class="sub">Owner-only. Definitions written here go live in the app immediately — no TestFlight build needed.</div>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>Definition</h2>
+      <label>Name (from your naming standard)</label>
+      <input id="name" placeholder="e.g. Fran">
+      <div class="row">
+        <div><label>Group type</label><select id="group_type">
+          <option value="name">Name</option><option value="place">Place</option><option value="season">Season</option>
+        </select></div>
+        <div><label>Quarter (seasons)</label><input id="quarter" placeholder="2026-Q1"></div>
+        <div><label>Format</label><select id="hiit_format">
+          <option value="amrap">AMRAP</option><option value="for_rounds">For Rounds</option>
+        </select></div>
+      </div>
+      <div class="row">
+        <div><label>Time cap (minutes)</label><input id="time_limit_minutes" type="number" step="1" min="1" value="20"></div>
+        <div><label>Rounds (For Rounds)</label><input id="round_count" type="number" step="1" min="1" value="3"></div>
+        <div><label>Scaling options (comma separated)</label><input id="scaling_options" placeholder="scaled, beginner"></div>
+      </div>
+      <div class="row">
+        <div><label>Season label</label><input id="season_label"></div>
+        <div><label>Event label</label><input id="event_label"></div>
+        <div></div>
+      </div>
+      <label>Rx standards (loads, reps, movement standards)</label>
+      <textarea id="rx_standards" placeholder="21-15-9 thrusters 95lb / pull-ups, chest-to-bar"></textarea>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Movements</h2>
+      <label>Search the exercise library (1402 exercises)</label>
+      <input id="exercise_q" placeholder="Start typing: thruster, pull-up, burpee…">
+      <div class="hint">Click a result to add it. Use the ID shown — some names are duplicated in the library.</div>
+      <div class="results" id="exercise_results"></div>
+      <div id="movements"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Actions</h2>
+      <button class="primary" id="save" style="width:100%">Save definition to app</button>
+      <div class="msg" id="msg"></div>
+      <h2 style="margin-top:18px">JSON preview</h2>
+      <pre id="preview">{}</pre>
+      <div class="hint">This is the exact payload sent to POST /api/benchmark-workouts.</div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Already curated</h2>
+      <div class="existing" id="existing">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let movements = [];
+
+function collect() {
+  return {
+    name: $("name").value,
+    group_type: $("group_type").value,
+    quarter: $("quarter").value,
+    hiit_format: $("hiit_format").value,
+    time_limit_minutes: $("time_limit_minutes").value,
+    round_count: $("round_count").value,
+    scaling_options: $("scaling_options").value,
+    season_label: $("season_label").value,
+    event_label: $("event_label").value,
+    rx_standards: $("rx_standards").value,
+    movements: movements.map(m => ({
+      exercise_library_id: m.id, name: m.name,
+      reps: Number(m.reps), weight: Number(m.weight || 0),
+      distance: m.distance === "" ? undefined : Number(m.distance),
+    })),
+  };
+}
+
+function renderMovements() {
+  const box = $("movements");
+  box.innerHTML = "";
+  movements.forEach((m, i) => {
+    const el = document.createElement("div");
+    el.className = "movement";
+    const head = document.createElement("div");
+    head.className = "head";
+    const title = document.createElement("div");
+    title.innerHTML = '<div class="name"></div><div class="id"></div>';
+    title.querySelector(".name").textContent = m.name;
+    title.querySelector(".id").textContent = "ID " + m.id + " · movement " + (i + 1);
+    const controls = document.createElement("div");
+    ["↑", "↓", "✕"].forEach((label, k) => {
+      const b = document.createElement("button");
+      b.className = "tiny"; b.textContent = label;
+      b.onclick = () => {
+        if (k === 2) movements.splice(i, 1);
+        else {
+          const j = k === 0 ? i - 1 : i + 1;
+          if (j >= 0 && j < movements.length) [movements[i], movements[j]] = [movements[j], movements[i]];
+        }
+        renderMovements(); refreshPreview();
+      };
+      controls.appendChild(b);
+    });
+    head.appendChild(title); head.appendChild(controls);
+    el.appendChild(head);
+    const nums = document.createElement("div");
+    nums.className = "row";
+    [["reps", "Reps", m.reps], ["weight", "Weight (lbs)", m.weight], ["distance", "Distance (m)", m.distance]].forEach(([key, label, val]) => {
+      const wrap = document.createElement("div");
+      const l = document.createElement("label"); l.textContent = label;
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.step = "any"; inp.value = val ?? "";
+      inp.oninput = () => { m[key] = inp.value; refreshPreview(); };
+      wrap.appendChild(l); wrap.appendChild(inp); nums.appendChild(wrap);
+    });
+    el.appendChild(nums);
+    box.appendChild(el);
+  });
+}
+
+let searchTimer;
+$("exercise_q").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  const q = $("exercise_q").value.trim();
+  searchTimer = setTimeout(async () => {
+    const box = $("exercise_results");
+    box.innerHTML = "";
+    if (!q) return;
+    try {
+      const r = await fetch("/api/exercises?q=" + encodeURIComponent(q));
+      const rows = await r.json();
+      rows.slice(0, 20).forEach(ex => {
+        const item = document.createElement("div");
+        const meta = document.createElement("span");
+        meta.className = "meta";
+        meta.textContent = ` #${ex.id} · ${ex.equipment || "—"} · ${ex.measurement_type || "—"}`;
+        item.textContent = ex.name;
+        item.appendChild(meta);
+        item.onclick = () => {
+          movements.push({ id: ex.id, name: ex.name, reps: 10, weight: 0, distance: "" });
+          $("exercise_results").innerHTML = "";
+          $("exercise_q").value = "";
+          renderMovements(); refreshPreview();
+        };
+        box.appendChild(item);
+      });
+      if (!rows.length) box.textContent = "No matches";
+    } catch (e) { box.textContent = "Search failed: " + e.message; }
+  }, 200);
+});
+
+let previewTimer;
+function refreshPreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(async () => {
+    try {
+      const r = await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(collect()) });
+      const d = await r.json();
+      $("preview").textContent = JSON.stringify(d.payload || d, null, 2);
+    } catch (e) { $("preview").textContent = "Preview failed: " + e.message; }
+  }, 250);
+}
+document.querySelectorAll("input, select, textarea").forEach(el => el.addEventListener("input", refreshPreview));
+
+$("save").onclick = async () => {
+  const msg = $("msg"); msg.className = "msg"; msg.textContent = "Saving…";
+  try {
+    const r = await fetch("/api/benchmarks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(collect()) });
+    const d = await r.json();
+    if (r.ok) { msg.className = "msg ok"; msg.textContent = `Saved "${d.name}" (id ${d.id}, ${d.group_type}). Live in the app now.`; loadExisting(); }
+    else { msg.className = "msg err"; msg.textContent = "Error " + r.status + ": " + (d.detail || JSON.stringify(d)); }
+  } catch (e) { msg.className = "msg err"; msg.textContent = "Save failed: " + e.message; }
+};
+
+async function loadExisting() {
+  try {
+    const r = await fetch("/api/benchmarks");
+    const rows = await r.json();
+    const box = $("existing"); box.innerHTML = "";
+    if (!rows.length) box.textContent = "None yet — the catalogue is empty.";
+    rows.forEach(w => {
+      const s = document.createElement("span");
+      s.textContent = `${w.name} (${w.group_type}${w.quarter ? ", " + w.quarter : ""})`;
+      box.appendChild(s);
+    });
+  } catch (e) { $("existing").textContent = "Could not load: " + e.message; }
+}
+
+renderMovements(); refreshPreview(); loadExisting();
+</script>
+</body>
+</html>

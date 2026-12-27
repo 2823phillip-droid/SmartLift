@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Local curation form for owner-only benchmark workout definitions.
+
+Serves a dark-themed web form on localhost and writes curated definitions to
+the production Askeo API using admin credentials read from LastPass on each
+request. No credentials are stored in this file or sent to the browser.
+
+Usage: python3 scripts/benchmark_curator.py [port]   (default 8787)
+"""
+import json
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+VAULT_ID = "4753540690468217519"  # Askeo/Askeo (admin)
+BASE = "https://askeo.fit"
+FORM = Path(__file__).with_name("benchmark_curator.html")
+GROUP_TYPES = ("place", "name", "season")
+HIIT_FORMATS = ("amrap", "for_rounds")
+
+
+def admin_token():
+    user = subprocess.check_output(["lpass", "show", "--username", VAULT_ID]).decode().strip()
+    password = subprocess.check_output(["lpass", "show", "--password", VAULT_ID]).decode().strip()
+    req = urllib.request.Request(
+        BASE + "/api/auth/login",
+        data=json.dumps({"email": user, "password": password}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = json.load(r)
+    if data.get("user", {}).get("role") != "admin":
+        raise RuntimeError("vault account is not an admin")
+    return data["token"]
+
+
+def api(method, path, body=None):
+    headers = {"Authorization": "Bearer " + admin_token(), "Content-Type": "application/json"}
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read()
+            return r.status, (json.loads(raw) if raw else None)
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        try:
+            return e.code, json.loads(raw)
+        except ValueError:
+            return e.code, raw.decode()[:300]
+
+
+def build_payload(form):
+    """Turn structured form fields into the exact POST /api/benchmark-workouts body."""
+    name = str(form.get("name") or "").strip()
+    group_type = str(form.get("group_type") or "name")
+    hiit_format = str(form.get("hiit_format") or "amrap")
+    if not name:
+        raise ValueError("Name is required")
+    if group_type not in GROUP_TYPES:
+        raise ValueError("group_type must be place, name or season")
+    if hiit_format not in HIIT_FORMATS:
+        raise ValueError("hiit_format must be amrap or for_rounds")
+
+    movements = []
+    for i, raw in enumerate(form.get("movements") or []):
+        lib_id = raw.get("exercise_library_id")
+        try:
+            lib_id = int(lib_id)
+        except (TypeError, ValueError):
+            raise ValueError(f"Movement {i + 1}: pick an exercise from the search results")
+        try:
+            reps = int(raw.get("reps") or 0)
+            weight = float(raw.get("weight") or 0)
+        except (TypeError, ValueError):
+            raise ValueError(f"Movement {i + 1}: reps and weight must be numbers")
+        if reps <= 0:
+            raise ValueError(f"Movement {i + 1}: reps must be greater than zero")
+        movement = {"exercise_library_id": lib_id, "reps": reps, "weight": weight}
+        if raw.get("name"):
+            movement["name"] = str(raw["name"])
+        if raw.get("distance") not in (None, ""):
+            try:
+                movement["distance"] = float(raw["distance"])
+            except (TypeError, ValueError):
+                raise ValueError(f"Movement {i + 1}: distance must be a number")
+        movements.append(movement)
+    if not movements:
+        raise ValueError("Add at least one movement")
+
+    time_limit = raw_number(form.get("time_limit_minutes"))
+    round_count = raw_number(form.get("round_count"))
+    if hiit_format == "amrap" and time_limit is None:
+        time_limit = 20  # minutes, only used to derive seconds below
+
+    definition = {
+        "hiit_format": hiit_format,
+        "round_count": int(round_count) if (hiit_format == "for_rounds" and round_count is not None) else None,
+        "time_limit_seconds": int(time_limit * 60) if (hiit_format == "amrap" and time_limit is not None) else None,
+        "movements": movements,
+    }
+
+    scalings = [s.strip() for s in str(form.get("scaling_options") or "").split(",") if s.strip()]
+    payload = {
+        "name": name,
+        "group_type": group_type,
+        "season_label": str(form.get("season_label") or "").strip() or None,
+        "event_label": str(form.get("event_label") or "").strip() or None,
+        "quarter": str(form.get("quarter") or "").strip() or None,
+        "rx_standards": str(form.get("rx_standards") or "").strip() or None,
+        "scaling_options": json.dumps(scalings) if scalings else None,
+        "definition": json.dumps(definition),
+    }
+    return payload, definition
+
+
+def raw_number(value):
+    if value in (None, ""):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        raise ValueError("Time limit and round count must be numbers")
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, status, body, content_type="application/json"):
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def log_message(self, fmt, *args):
+        sys.stderr.write("[curator] " + (fmt % args) + "\n")
+
+    def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path in ("/", "/index.html"):
+            self._send(200, FORM.read_bytes(), "text/html; charset=utf-8")
+            return
+        if parsed.path == "/api/exercises":
+            q = urllib.parse.parse_qs(parsed.query).get("q", [""])[0]
+            status, data = api("GET", "/api/exercise-library?q=" + urllib.parse.quote(q))
+            self._send(status, data)
+            return
+        if parsed.path == "/api/benchmarks":
+            status, data = api("GET", "/api/benchmark-workouts")
+            self._send(status, data)
+            return
+        self._send(404, {"detail": "not found"})
+
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            form = json.loads(self.rfile.read(length) or b"{}")
+        except ValueError:
+            self._send(400, {"detail": "invalid JSON body"})
+            return
+        try:
+            if parsed.path == "/api/preview":
+                payload, definition = build_payload(form)
+                self._send(200, {"payload": payload, "definition": definition})
+                return
+            if parsed.path == "/api/benchmarks":
+                payload, _ = build_payload(form)
+                status, data = api("POST", "/api/benchmark-workouts", payload)
+                self._send(status, data)
+                return
+        except ValueError as e:
+            self._send(400, {"detail": str(e)})
+            return
+        except Exception as e:
+            self._send(500, {"detail": f"{type(e).__name__}: {e}"})
+            return
+        self._send(404, {"detail": "not found"})
+
+
+if __name__ == "__main__":
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8787
+    print(f"Benchmark curator: http://localhost:{port}", flush=True)
+    HTTPServer(("127.0.0.1", port), Handler).serve_forever()

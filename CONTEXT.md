@@ -61,6 +61,16 @@ unbuilt.
 - **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
+- **Curation tool running 2026-12-26:** `scripts/benchmark_curator.py` +
+  `scripts/benchmark_curator.html` serve a local form at
+  `http://localhost:8787` with structured fields, exercise-library search
+  (exact IDs), movement rows with sets/reps/weight/distance, live JSON preview
+  and a one-click write to the admin-only `POST /api/benchmark-workouts`.
+  Credentials come from LastPass on each request; nothing secret is in the
+  browser or the repo. Start with `python3 scripts/benchmark_curator.py 8787`.
+  Verified: form 200, exercise search 2 hits for "thruster", preview builds
+  the exact payload, validation rejects missing names/IDs, catalogue still 0
+  rows (no definitions written by the agent — the user fills the form).
 - **Build 1.0 (16) shipped 2026-12-26:** ADR-030 instantiation path in
   `Askeo-1.0-16.xcarchive`, `index-mhZcs7iw.js` (verified in archive), ASC
   `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`, external `IN_BETA_TESTING`, beta
