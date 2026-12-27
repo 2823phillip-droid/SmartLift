@@ -929,9 +929,10 @@ progression model, but a rich practice log surfaced on the next attempt.
    prescriptions, no score-over-time, no `BenchmarkResult` delta. It lives
    under `type="hiit"` with a new `hiit_format="skill"` (no schema change to
    the enum, since `hiit_format` is a free String column).
-2. The practice log captures **form quality, easily attachable tags, effort
-   level, weight, reps, and a free-text area for anything else**. Reuse the
-   existing shapes where they fit: `SetLog.effort` (1-10),
+2. The practice log captures **sets, form quality, easily attachable tags,
+   effort level, weight, reps, and a free-text area for anything else**
+   (sets added by the user 2026-12-26). Reuse the existing shapes where they
+   fit: `SetLog.effort` (1-10),
    `SetLog.form_quality` (0=clean / 1=struggled_held / 2=broke),
    `actual_weight`/`actual_reps`, and the PostWorkout quick-tag pattern.
 3. On the **preview/Ready screen** before starting the same skill again, show

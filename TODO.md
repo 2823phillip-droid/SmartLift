@@ -594,9 +594,13 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       still ships empty by design. Definition shape: `definition` JSON with
       `hiit_format`, `round_count`, `time_limit_seconds` and `movements`
       (`exercise_library_id` or `name`, `reps`, `weight`, `distance`).
+- [ ] Separate HIIT summary side / two-sided app structure (under
+      discussion): whether the HIIT track gets its own summary page, tab or
+      duplicated screens. See FEATURE-REQUESTS.md → HIIT / Conditioning →
+      "Separate HIIT summary side".
 - [ ] HIIT skill-session format (two-track plan step 4, ADR-031):
-      `hiit_format="skill"`, no progression model; log form quality, tags,
-      effort, weight, reps and free-text notes; Ready/preview screen shows the
+      `hiit_format="skill"`, no progression model; log sets, form quality,
+      tags, effort, weight, reps and free-text notes; Ready/preview screen shows the
       full last-attempt log. Needs the recap to read the skill log (step 6
       overlap) and new editor/execution/result branches.
 - [ ] User-created exercises / HIIT workouts outside the benchmark standard

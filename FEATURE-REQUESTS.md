@@ -436,9 +436,10 @@ the earlier "linear weight/reps or max-load benchmark" direction no longer
 describes it.
 
 **Settled 2026-12-26 (ADR-031):** no progression model for skill sessions. Log
-form quality, easily attachable tags, effort level, weight, reps and a free-text
-area for anything else; on the Ready/preview screen before the next attempt at
-the same skill, show everything from the last time. Reuse `SetLog.effort`,
+**sets**, form quality, easily attachable tags, effort level, weight, reps and
+a free-text area for anything else (sets added 2026-12-26); on the
+Ready/preview screen before the next attempt at the same skill, show
+everything from the last time. Reuse `SetLog.effort`,
 `SetLog.form_quality`, `actual_weight`/`actual_reps` and the PostWorkout
 quick-tag pattern. The recap must learn to read that log — today it reads
 `SetLog` only (see the capability note under "User-created exercises / HIIT
@@ -591,6 +592,39 @@ track progression for user-created HIIT workouts** outside this standard; see
 "User-created exercises / HIIT workouts outside the benchmark standard" below
 for the open discussion. No admin curation screen exists yet, so curation runs
 through the admin-only API.
+
+### Separate HIIT summary side / two-sided app structure (under discussion, 2026-12-26)
+
+**Question (user, 2026-12-26):** "Could we create a separate summary screen
+for the HIIT side? It seems this app is turning into two sides. Traditional and
+HIIT. So would it be easier to separate the HIIT side completely so it has its
+own summary page?" Asked while settling the skill-session recap (ADR-031).
+
+**Inventory (verified 2026-12-26):**
+- Behavior/prescription layer is **already separated** by ADR-026:
+  `WorkoutTemplate.type` + `hiit_format` is the track switch; strength surfaces
+  are gated on `progression_enabled`; HIIT sessions never anchor the phase
+  clock.
+- Result layer is **partially separated**: strength writes `SetLog`; HIIT
+  formats write `amrap_result` JSON (plus `BenchmarkResult` for curated
+  definitions). `HistoryScreen` has exactly one `if (s.amrap_result)` block
+  that renders HIIT rounds inside the otherwise shared screen.
+- UI layer is **shared with format branches**: `HistoryScreen`,
+  `PostWorkoutScreen` (`(isAmrap || isForRounds)`), `PreWorkoutScreen` (recap
+  built from `api.getSessionSetLogs(last.id)`, `SetLog`-only) and `HomeScreen`
+  (phase tile gated). `BenchmarkScreen` is the first HIIT-only surface.
+  `App.tsx` has one `View` union and a `viewToTab` mapping — there is no
+  separate HIIT tab or navigation tree.
+
+**Open questions:** what "summary page" means (pre-workout preview,
+post-workout summary, or History detail); whether it replaces the History tab's
+`amrap_result` block; whether the tab bar gets a HIIT tab; what mixed users
+see; whether "separate completely" means duplicating shared screens or just
+routing to a HIIT-specific summary component; and how this interacts with step
+6 (HIIT history/graph) and the ADR-031 last-attempt recap.
+
+**Status:** under discussion, 2026-12-26. No code — evaluative question, not a
+settled decision.
 
 ### User-created exercises / HIIT workouts outside the benchmark standard (under discussion, 2026-12-26)
 

@@ -154,8 +154,9 @@ smoke) → next step. Ship a TestFlight build at the end of each deployable step
    about time or rounds, but work on a specific movement." That supersedes the
    earlier linear-weight / max-load direction. **Settled:** `hiit_format="skill"`
    under `type="hiit"` (no enum schema change), **no progression model**; a
-   practice log of form quality, tags, effort, weight, reps and free-text
-   notes, with everything from the last attempt shown on the Ready/preview
+   practice log of sets, form quality, tags, effort, weight, reps and
+   free-text notes, with everything from the last attempt shown on the
+   Ready/preview
    screen the next time. No Foundation/Hypertrophy phases, no shared
    `BlockState`, no `BenchmarkResult` delta. The recap must learn to read the
    skill log (overlaps step 6). No skill branch exists yet in
