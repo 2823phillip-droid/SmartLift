@@ -5,7 +5,7 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 
 ## Current State (as of this update)
 
-- **Git HEAD:** `885a357` (benchmark curation web form), clean tree, local ==
+- **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
   origin/master. Doc checkpoint 2026-12-26 (end of night).
 - **Build / TestFlight:** build 1.0 (16) is the current and newest external
   build: `Askeo-1.0-16.xcarchive`, `index-mhZcs7iw.js`, ASC

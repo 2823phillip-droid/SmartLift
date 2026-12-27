@@ -18,7 +18,7 @@ modules) are settled but unbuilt; steps 4-6, 8, 9 remain unbuilt. The plan is
 `IN_BETA_TESTING`, `betaReviewState=APPROVED`, `autoNotifyEnabled=true`, in the
 external group; re-verified through the ASC API 2026-12-26. No app code has
 changed since that archive (only the owner-only curation tool), so no new
-TestFlight build is needed. Tree clean at `885a357`, local == origin/master;
+TestFlight build is needed. Tree clean at master HEAD, local == origin/master;
 `/healthz` ok, `/api/version` = `4aff700`.
 
 **Active gate:** the owner-only `benchmark_workouts` catalogue still ships empty
@@ -65,7 +65,7 @@ the Day) and the full account reset remain open but deprioritized.
 - **Checkpoint 2026-12-26 (end of night):** user done for the night. The final
   request of the previous Slack thread ("update all the documentation and commit
   everything") was never processed because the included Hermes usage ran out —
-  this checkpoint fulfills it. Verified live: git clean at `885a357`, local ==
+  this checkpoint fulfills it. Verified live: git clean, local ==
   origin/master; `/healthz` ok, `/api/version` = `4aff700`;
   `GET /api/benchmark-workouts` = 0 rows; curation form 200 on localhost:8787;
   ASC newest build 16 `IN_BETA_TESTING` / `APPROVED`. No new TestFlight build

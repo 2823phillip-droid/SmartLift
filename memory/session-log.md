@@ -23,7 +23,7 @@ on-device test pending. ADR-031 (skill session) and ADR-032 (HIIT pre/post
 summary modules) settled, not built. Local owner-only curation web form shipped
 (`885a357`, `http://localhost:8787`); catalogue still empty on purpose. Build
 1.0 (16) re-verified as the newest and current external TestFlight build
-(`IN_BETA_TESTING`, beta review `APPROVED`). HEAD `885a357`, clean tree,
+(`IN_BETA_TESTING`, beta review `APPROVED`). Clean tree at master HEAD,
 local == origin/master.
 
 **What happened:**
