@@ -587,7 +587,15 @@ export default function App() {
               {view === "create_custom_exercise" && <CustomExerciseCreateScreen onBack={goBack} />}
               {view === "exercise_library" && <ExerciseLibraryScreen onBack={goBack} />}
               {view === "cardio" && <CardioScreen />}
-              {view === "benchmarks" && <BenchmarkScreen onBack={goBack} />}
+              {view === "benchmarks" && (
+                <BenchmarkScreen
+                  onBack={goBack}
+                  onStartWorkout={(tplId) => {
+                    setSelectedTemplateId(tplId);
+                    navigate("pre_workout");
+                  }}
+                />
+              )}
             </ErrorBoundary>
           </div>
         )}

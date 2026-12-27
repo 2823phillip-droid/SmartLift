@@ -37,7 +37,10 @@ function formatDelta(delta: number | null): string {
   return `${sign}${Math.round(delta * 100) / 100}`;
 }
 
-export default function BenchmarkScreen({ onBack }: { onBack?: () => void } = {}) {
+export default function BenchmarkScreen({ onBack, onStartWorkout }: {
+  onBack?: () => void;
+  onStartWorkout?: (templateId: number) => void;
+} = {}) {
   const [workouts, setWorkouts] = useState<BenchmarkWorkout[]>([]);
   const [filter, setFilter] = useState<string>("all");
   const [selected, setSelected] = useState<BenchmarkWorkout | null>(null);
@@ -49,6 +52,7 @@ export default function BenchmarkScreen({ onBack }: { onBack?: () => void } = {}
   const [scoreValue, setScoreValue] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [starting, setStarting] = useState(false);
 
   const loadCatalogue = useCallback(async () => {
     setLoading(true);
@@ -97,6 +101,22 @@ export default function BenchmarkScreen({ onBack }: { onBack?: () => void } = {}
       setError((e as Error)?.message || String(e));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const startWorkout = async () => {
+    if (!selected || !onStartWorkout) return;
+    setStarting(true);
+    try {
+      // ADR-030: instantiate the curated definition into this user's own
+      // doable HIIT template, then hand off to the normal start-workout flow.
+      const tpl = await api.instantiateBenchmarkWorkout(selected.id);
+      onStartWorkout(tpl.id);
+      setError(null);
+    } catch (e) {
+      setError((e as Error)?.message || String(e));
+    } finally {
+      setStarting(false);
     }
   };
 
@@ -171,6 +191,15 @@ export default function BenchmarkScreen({ onBack }: { onBack?: () => void } = {}
             <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400 mb-1">Retest history</div>
             <div className="text-sm font-bold text-slate-100">{selected.name}</div>
           </div>
+          {onStartWorkout && (
+            <button
+              onClick={() => void startWorkout()}
+              disabled={starting}
+              className="w-full rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+            >
+              {starting ? "Preparing workout…" : "Start this workout"}
+            </button>
+          )}
 
           {results && results.results.length > 0 ? (
             <div className="space-y-2">

@@ -74,6 +74,7 @@ export interface WorkoutTemplate {
   hiit_format?: string;       // "amrap" | "for_rounds" | "intervals"
   time_limit_seconds?: number; // for AMRAP / fixed-time formats
   round_count?: number;        // for "for_rounds" format
+  benchmark_workout_id?: number | null; // ADR-027/030 curated definition link
   exercises: ExerciseEntry[];
 }
 
@@ -86,6 +87,7 @@ export interface WorkoutTemplateUpdate {
   hiit_format?: string;
   time_limit_seconds?: number;
   round_count?: number;
+  benchmark_workout_id?: number | null;
 }
 
 export interface WorkoutSession {

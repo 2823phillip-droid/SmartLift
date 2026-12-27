@@ -1994,6 +1994,7 @@ class SessionNotesUpdate(BaseModel):
 
 class SessionAmrapResultUpdate(BaseModel):
     amrap_result: Optional[str] = None  # JSON: {exercise_id: {rounds, actual_weight, actual_reps}}
+    scaling: str = "rx"  # ADR-029/030: chosen when a benchmark result is bound
 
 
 @app.patch("/api/sessions/{session_id}/notes", response_model=SessionOut)
@@ -2029,6 +2030,41 @@ def update_session_amrap_result(session_id: int, payload: SessionAmrapResultUpda
         s.amrap_result = payload.amrap_result
     db.commit()
     db.refresh(s)
+
+    # ADR-030: a session from a curated definition binds a BenchmarkResult to
+    # that definition. Idempotent on session_id; no auto-prescription.
+    tpl = db.query(WorkoutTemplate).filter(WorkoutTemplate.id == s.template_id).first()
+    bw_id = getattr(tpl, "benchmark_workout_id", None) if tpl else None
+    if bw_id and s.amrap_result:
+        workout = db.query(BenchmarkWorkout).filter(BenchmarkWorkout.id == bw_id).first()
+        if workout:
+            if payload.scaling not in _benchmark_scaling_options(workout):
+                raise HTTPException(status_code=400, detail="Unknown scaling option for this workout")
+            score_value, score = _score_from_amrap_result(s.amrap_result)
+            when = s.ended_at or datetime.now(timezone.utc)
+            bound = db.query(BenchmarkResult).filter(
+                BenchmarkResult.user_id == current_user.id,
+                BenchmarkResult.session_id == s.id,
+            ).first()
+            if bound:
+                bound.scaling = payload.scaling
+                bound.score_value = score_value
+                bound.score = score
+                bound.completed_at = when
+            else:
+                db.add(BenchmarkResult(
+                    user_id=current_user.id,
+                    benchmark_workout_id=bw_id,
+                    session_id=s.id,
+                    scaling=payload.scaling,
+                    score=score,
+                    score_value=score_value,
+                    notes=f"Auto-logged from session {s.id}",
+                    completed_at=when,
+                ))
+            db.commit()
+            db.refresh(s)
+
     return SessionOut(
         id=s.id,
         template_id=s.template_id,
@@ -5016,3 +5052,135 @@ def list_benchmark_results(
         scaling=scaling,
         results=out,
     )
+
+# --- Benchmark instantiation (ADR-030, option B) ---
+
+
+def _benchmark_definition(workout) -> dict:
+    """Parse the curated fixed-definition JSON; never invent missing content."""
+    if not workout.definition:
+        raise HTTPException(status_code=400, detail="Benchmark workout has no definition yet")
+    try:
+        data = json.loads(workout.definition)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=400, detail="Invalid benchmark definition JSON")
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="Invalid benchmark definition JSON")
+    return data
+
+
+def _score_from_amrap_result(raw: str):
+    """Deterministic score: total logged reps across all rounds_data.
+
+    No auto-prescription and no model calls — this is just a comparable number
+    derived from what the user actually logged.
+    """
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError):
+        return None, None
+    if not isinstance(data, dict):
+        return None, None
+    total = 0.0
+    for payload in data.values():
+        if not isinstance(payload, dict):
+            continue
+        for row in payload.get("rounds_data") or []:
+            if isinstance(row, dict):
+                try:
+                    total += float(row.get("actual_reps") or 0)
+                except (TypeError, ValueError):
+                    pass
+    if total <= 0:
+        return None, None
+    return total, f"{int(total)} reps"
+
+
+@app.post("/api/benchmark-workouts/{workout_id}/instantiate", response_model=WorkoutTemplateOut)
+def instantiate_benchmark_workout(
+    workout_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_dep),
+):
+    """ADR-030: turn a curated definition into a per-user, doable HIIT template.
+
+    Idempotent per user. Users write their own templates here, never the
+    owner-only `benchmark_workouts` catalogue.
+    """
+    workout = db.query(BenchmarkWorkout).filter(BenchmarkWorkout.id == workout_id).first()
+    if not workout:
+        raise HTTPException(status_code=404, detail="Benchmark workout not found")
+    existing = db.query(WorkoutTemplate).filter(
+        WorkoutTemplate.user_id == current_user.id,
+        WorkoutTemplate.benchmark_workout_id == workout_id,
+    ).first()
+    if existing:
+        return _template_out(existing)
+
+    definition = _benchmark_definition(workout)
+    movements = definition.get("movements") or []
+    if not movements:
+        raise HTTPException(status_code=400, detail="Benchmark definition has no movements")
+
+    resolved = []
+    for index, movement in enumerate(movements):
+        if not isinstance(movement, dict):
+            raise HTTPException(status_code=400, detail="Invalid movement in benchmark definition")
+        lib_id = movement.get("exercise_library_id")
+        lib = None
+        if lib_id is not None:
+            lib = db.query(ExerciseLibrary).filter(ExerciseLibrary.id == lib_id).first()
+        elif movement.get("name"):
+            lib = db.query(ExerciseLibrary).filter(
+                func.lower(ExerciseLibrary.name) == str(movement["name"]).lower()
+            ).first()
+        if not lib:
+            raise HTTPException(
+                status_code=400,
+                detail=f"No exercise library match for movement {movement.get('name') or lib_id}",
+            )
+        resolved.append((index, movement, lib))
+
+    context = db.query(Context).filter(Context.user_id == current_user.id).order_by(Context.id).first()
+    if not context:
+        context = Context(user_id=current_user.id, name="Benchmarks", description="Curated benchmark workouts")
+        db.add(context)
+        db.commit()
+        db.refresh(context)
+
+    name = _next_unique_template_name(db, cast(int, current_user.id), context.id, workout.name)
+    rounds = int(definition.get("round_count") or 1)
+    tpl = WorkoutTemplate(
+        context_id=context.id,
+        user_id=current_user.id,
+        name=name,
+        type=RoutineType.hiit,
+        hiit_format=definition.get("hiit_format") or "amrap",
+        time_limit_seconds=definition.get("time_limit_seconds"),
+        round_count=definition.get("round_count"),
+        benchmark_workout_id=workout_id,
+    )
+    db.add(tpl)
+    db.flush()
+
+    for index, movement, lib in resolved:
+        reps = int(movement.get("reps") or 10)
+        weight = float(movement.get("weight") or 0)
+        distance = movement.get("distance")
+        per_round = [{"weight": weight, "reps": reps, "distance": distance} for _ in range(max(1, rounds))]
+        db.add(ExerciseEntry(
+            user_id=current_user.id,
+            template_id=tpl.id,
+            exercise_library_id=lib.id,
+            name=lib.name,
+            sets_target=max(1, rounds),
+            reps_target=reps,
+            start_weight=weight,
+            rest_seconds=90,
+            is_overridden=False,
+            order=index,
+            per_set_data=json.dumps(per_round),
+        ))
+    db.commit()
+    db.refresh(tpl)
+    return _template_out(tpl)

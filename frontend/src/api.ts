@@ -348,7 +348,7 @@ export const api = {
     request(`/sessions/${id}`, { method: "DELETE" }),
   deleteSetLog: (sessionId: number, logId: number) =>
     request(`/sessions/${sessionId}/set-logs/${logId}`, { method: "DELETE" }),
-  updateSessionAmrapResult: (sessionId: number, data: { amrap_result?: string }) =>
+  updateSessionAmrapResult: (sessionId: number, data: { amrap_result?: string; scaling?: string }) =>
     request(`/sessions/${sessionId}/amrap-result`, {
       method: "PATCH",
       body: JSON.stringify(data),
@@ -526,6 +526,8 @@ export const api = {
     method: "POST",
     body: JSON.stringify(body),
   }),
+  instantiateBenchmarkWorkout: (workoutId: number) =>
+    request<WorkoutTemplate>(`/benchmark-workouts/${workoutId}/instantiate`, { method: "POST" }),
   patchBlockState: (data: any) =>
     request("/api/progression/block-state/advance", {
       method: "PATCH",

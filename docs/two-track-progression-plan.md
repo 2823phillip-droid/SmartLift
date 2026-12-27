@@ -100,6 +100,13 @@ workouts are explicitly out of scope. Onboarding must explain this.
   log-result form. The catalogue ships empty: naming and workout definitions
   are owned by a separate workout-building session.
 
+- **ADR-030 (option B):** instantiation path — `POST
+  /api/benchmark-workouts/{id}/instantiate` builds an idempotent per-user HIIT
+  template from the curated definition, with real exercise entries; the
+  Benchmarks screen starts it through the normal pre-workout flow; and
+  `update_session_amrap_result` binds a `BenchmarkResult` (scaling + derived
+  score) to the definition. Catalogue remains owner-only.
+
 ## Implementation steps
 
 Each step: code + tests → docs/progress notes → commit → push →

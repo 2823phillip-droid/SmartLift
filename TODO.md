@@ -588,8 +588,12 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 - [ ] **Workout-building session (separate, owner-only curation):** identify
       which Places and Names to use, add the exercises to those workouts, then
       define the workouts through the admin-only API (no admin screen yet).
-      Users see and do these workouts; they cannot add to the database. No new
-      code expected; `benchmark_workouts` ships empty by design.
+      Users see and do these workouts; they cannot add to the database. The
+      instantiation path (ADR-030, option B) is shipped, so curated definitions
+      become doable per-user HIIT templates automatically; `benchmark_workouts`
+      still ships empty by design. Definition shape: `definition` JSON with
+      `hiit_format`, `round_count`, `time_limit_seconds` and `movements`
+      (`exercise_library_id` or `name`, `reps`, `weight`, `distance`).
 - [ ] User-created exercises / HIIT workouts outside the benchmark standard
       (under discussion): how far custom exercises and user-built HIIT
       templates go when there is no accurate progression for them. See

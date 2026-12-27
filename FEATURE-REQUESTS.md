@@ -561,11 +561,12 @@ discussion. Gates cleared: implementation hold lifted 2026-12-26, build 1.0
 session to identify which **Places** and **Names** to use, then add the
 exercises to those workouts and define the workouts. Curation writes
 `benchmark_workouts` through the admin-only API; the table ships empty by
-design and no workout names or loads are invented by the agent. **Settled
-2026-12-26 (ADR-030, option B):** curation means building actual doable
-workouts, so definitions instantiate into per-user HIIT templates with real
-exercise entries and a start-workout action; completed sessions bind a
-`BenchmarkResult` to the definition.
+design and no workout names or loads are invented by the agent. **Settled 2026-12-26 (ADR-030, option B):** curation means building actual
+doable workouts, so definitions instantiate into per-user HIIT templates with
+real exercise entries and a start-workout action; completed sessions bind a
+`BenchmarkResult` to the definition. **Implemented 2026-12-26** — the
+instantiation path, start-workout action, scaling picker and result binding are
+shipped; the workout-building session now only supplies content.
 **Scope (user, 2026-12-26):** owner-only — users see and do curated workouts,
 they cannot create or add to this database. There is **no way to accurately
 track progression for user-created HIIT workouts** outside this standard; see

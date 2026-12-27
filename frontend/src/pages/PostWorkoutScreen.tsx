@@ -44,6 +44,9 @@ export default function PostWorkoutScreen({
   const [finishing, setFinishing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  // ADR-029/030: scaling chosen when a curated benchmark result is bound.
+  const [benchmarkScaling, setBenchmarkScaling] = useState("rx");
+  const [benchmarkScalings, setBenchmarkScalings] = useState<string[]>(["rx"]);
 
   const endWorkout = async () => {
     if (!sessionId || finishing) return;
@@ -80,6 +83,24 @@ export default function PostWorkoutScreen({
       });
       api.getTemplate(templateId).then((tpl) => {
         setWorkoutTemplate(tpl);
+        if (tpl.benchmark_workout_id) {
+          api.getBenchmarkWorkouts().then((rows) => {
+            const def = rows.find((w) => w.id === tpl.benchmark_workout_id);
+            const options = ["rx"];
+            if (def?.scaling_options) {
+              try {
+                const parsed = JSON.parse(def.scaling_options);
+                if (Array.isArray(parsed)) {
+                  for (const value of parsed) {
+                    const name = String(value);
+                    if (name !== "rx" && !options.includes(name)) options.push(name);
+                  }
+                }
+              } catch { /* malformed curation data is ignored */ }
+            }
+            setBenchmarkScalings(options);
+          }).catch(() => {});
+        }
       });
     }
   }, [sessionId, templateId]);
@@ -142,7 +163,10 @@ export default function PostWorkoutScreen({
         })),
       };
     }
-    await api.updateSessionAmrapResult(sessionId, { amrap_result: JSON.stringify(result) });
+    await api.updateSessionAmrapResult(sessionId, {
+      amrap_result: JSON.stringify(result),
+      scaling: benchmarkScaling,
+    });
     endWorkout();
   };
 
@@ -539,6 +563,26 @@ export default function PostWorkoutScreen({
             );
           })}
         </div>
+
+          {workoutTemplate?.benchmark_workout_id && benchmarkScalings.length > 1 && (
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400 mb-2">
+                Benchmark scaling
+              </div>
+              <select
+                value={benchmarkScaling}
+                onChange={(e) => setBenchmarkScaling(e.target.value)}
+                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200"
+              >
+                {benchmarkScalings.map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+              <div className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                Your score is compared only with previous results at the same scaling.
+              </div>
+            </div>
+          )}
 
           <button
             onClick={saveAmrapResult}

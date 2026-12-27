@@ -61,6 +61,16 @@ unbuilt.
 - **Verification at build 1.0 (4):** 113 backend tests pass, 4 frontend units tests pass, frontend build exit 0, deploy health + smoke OK, `/api/version` shows `9596db1`, CI green, tree clean, local == origin/master. Deploy version-info commit `47f65c3`; synced web bundle `index-Bkk8GfC4.js`.
 
 ## Next Actions
+- **ADR-030 / instantiation path implemented 2026-12-26:** curated definitions
+  now instantiate into per-user doable HIIT templates with real `ExerciseEntry`
+  rows, a "Start this workout" action on the Benchmarks screen, and
+  `BenchmarkResult` rows bound to the definition when a session's HIIT result
+  is saved (user-selected scaling, deterministic rep-total score, idempotent
+  on `session_id`). `frontend/src/types.ts` now declares
+  `benchmark_workout_id` on `WorkoutTemplate`/`WorkoutTemplateUpdate`. 164
+  backend tests, 37 frontend tests, `tsc --noEmit` clean. The catalogue stays
+  owner-only; the workout-building session can now produce workouts users
+  actually do. Steps 4-6, 8, 9 remain unbuilt.
 - **Build 1.0 (15) device test (2026-12-26, user):** on 15, "I see benchmarks,
   looks good". No issues reported. Retest logging / scaling deltas not yet
   exercised because the catalogue ships empty until the workout-building

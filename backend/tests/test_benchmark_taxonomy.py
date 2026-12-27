@@ -145,6 +145,11 @@ def test_retest_delta_never_crosses_scaling(client):
     assert filtered["results"][1]["delta"] is None
 
 
+import json
+
+from models import ExerciseLibrary
+
+
 def test_results_are_per_user(client):
     uid, h1 = signup(client, "one@example.com")
     make_admin(uid)
@@ -156,3 +161,112 @@ def test_results_are_per_user(client):
     body = client.get(f"/api/benchmark-workouts/{wid}/results", headers=h2).json()
     assert body["results"] == []
     assert body["workout"]["name"] == "Fran"  # definitions are global
+
+
+def add_exercises(names):
+    db = TestSession()
+    for name in names:
+        db.add(ExerciseLibrary(name=name, equipment="barbell", measurement_type="weight_reps"))
+    db.commit()
+    ids = {r.name: r.id for r in db.query(ExerciseLibrary).all()}
+    db.close()
+    return ids
+
+
+def defined_workout(client, headers, ids, **overrides):
+    definition = {
+        "hiit_format": "for_rounds",
+        "round_count": 3,
+        "time_limit_seconds": None,
+        "movements": [
+            {"exercise_library_id": ids["Thruster"], "name": "Thruster", "reps": 21, "weight": 95},
+            {"exercise_library_id": ids["Pull-up"], "name": "Pull-up", "reps": 21, "weight": 0},
+        ],
+    }
+    return create_definition(client, headers, definition=json.dumps(definition), **overrides)
+
+
+def test_instantiate_creates_a_doable_template_with_real_exercises(client):
+    uid, headers = signup(client)
+    make_admin(uid)
+    ids = add_exercises(["Thruster", "Pull-up"])
+    resp = defined_workout(client, headers, ids)
+    assert resp.status_code == 200, resp.text
+    wid = resp.json()["id"]
+
+    inst = client.post(f"/api/benchmark-workouts/{wid}/instantiate", headers=headers)
+    assert inst.status_code == 200, inst.text
+    tpl = inst.json()
+    assert tpl["type"] == "hiit"
+    assert tpl["hiit_format"] == "for_rounds"
+    assert tpl["benchmark_workout_id"] == wid
+    # _template_out returns canonical library names, so assert the links instead.
+    assert len(tpl["exercises"]) == 2
+    assert [e["exercise_library_id"] for e in tpl["exercises"]] == [ids["Thruster"], ids["Pull-up"]]
+    assert all(e["name"] for e in tpl["exercises"])
+    assert tpl["exercises"][0]["reps_target"] == 21
+    assert tpl["exercises"][0]["sets_target"] == 3
+    assert tpl["exercises"][0]["per_set_data"] is not None
+
+    # idempotent: a second call returns the same template, not a duplicate
+    again = client.post(f"/api/benchmark-workouts/{wid}/instantiate", headers=headers)
+    assert again.status_code == 200
+    assert again.json()["id"] == tpl["id"]
+    listed = client.get("/api/templates", headers=headers).json()
+    assert len([t for t in listed if t["benchmark_workout_id"] == wid]) == 1
+
+    # normal users cannot write to the owner-only catalogue
+    _, h2 = signup(client, "viewer@example.com")
+    assert client.post("/api/benchmark-workouts", json={"name": "Mine"}, headers=h2).status_code == 403
+    # but they can instantiate their own copy
+    assert client.post(f"/api/benchmark-workouts/{wid}/instantiate", headers=h2).status_code == 200
+
+
+def test_instantiate_requires_curation_content(client):
+    uid, headers = signup(client)
+    make_admin(uid)
+    wid = create_definition(client, headers, name="Empty").json()["id"]
+    assert client.post(f"/api/benchmark-workouts/{wid}/instantiate", headers=headers).status_code == 400
+    bad = create_definition(client, headers, name="Bad", definition="not-json").json()["id"]
+    assert client.post(f"/api/benchmark-workouts/{bad}/instantiate", headers=headers).status_code == 400
+    unmatched = create_definition(
+        client, headers, name="Unmatched",
+        definition=json.dumps({"movements": [{"name": "Nonexistent Movement"}]}),
+    ).json()["id"]
+    assert client.post(f"/api/benchmark-workouts/{unmatched}/instantiate", headers=headers).status_code == 400
+
+
+def test_completed_session_binds_a_benchmark_result_with_scaling(client):
+    uid, headers = signup(client)
+    make_admin(uid)
+    ids = add_exercises(["Thruster", "Pull-up"])
+    wid = defined_workout(client, headers, ids).json()["id"]
+    tpl = client.post(f"/api/benchmark-workouts/{wid}/instantiate", headers=headers).json()
+
+    session = client.post("/api/sessions", json={"template_id": tpl["id"]}, headers=headers)
+    assert session.status_code == 200, session.text
+    sid = session.json()["id"]
+    amrap = json.dumps({
+        str(tpl["exercises"][0]["id"]): {"rounds": 3, "rounds_data": [
+            {"actual_weight": 95, "actual_reps": 21, "actual_distance": None},
+            {"actual_weight": 95, "actual_reps": 15, "actual_distance": None},
+            {"actual_weight": 95, "actual_reps": 9, "actual_distance": None},
+        ]},
+    })
+    saved = client.patch(f"/api/sessions/{sid}/amrap-result",
+                         json={"amrap_result": amrap, "scaling": "scaled"}, headers=headers)
+    assert saved.status_code == 200, saved.text
+    results = client.get(f"/api/benchmark-workouts/{wid}/results", headers=headers).json()
+    assert len(results["results"]) == 1
+    row = results["results"][0]
+    assert row["session_id"] == sid
+    assert row["scaling"] == "scaled"
+    assert row["score_value"] == 45  # 21 + 15 + 9, deterministic
+    assert row["delta"] is None
+
+    # re-saving is idempotent and validates the scaling option
+    assert client.patch(f"/api/sessions/{sid}/amrap-result",
+                        json={"amrap_result": amrap, "scaling": "scaled"}, headers=headers).status_code == 200
+    assert len(client.get(f"/api/benchmark-workouts/{wid}/results", headers=headers).json()["results"]) == 1
+    assert client.patch(f"/api/sessions/{sid}/amrap-result",
+                        json={"amrap_result": amrap, "scaling": "bogus"}, headers=headers).status_code == 400
