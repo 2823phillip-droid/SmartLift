@@ -148,15 +148,17 @@ smoke) → next step. Ship a TestFlight build at the end of each deployable step
    dataset); only the structured-routine interaction (step 5) remains open. A
    cross-user social board is a deferred future feature. Step 9 depends on it
    too.
-4. **HIIT skill-session format** (user reframed 2026-12-26, under discussion).
-   Formerly "HIIT strength-day format": the user clarified it is "more like a
-   skill session, not a strength session. Days that are not about time or
-   rounds, but work on a specific movement." That supersedes the earlier
-   linear-weight / max-load direction. Needs a new `hiit_format` under
-   `type="hiit"` (no schema change), its own execution UI and result shape,
-   and a decision on what progression means without time, rounds or a score
-   (candidate: skill progression ladders). No Foundation/Hypertrophy phases,
-   no shared `BlockState`. Not built; no `strength_day`/skill branch exists in
+4. **HIIT skill-session format** (reframed 2026-12-26, shape settled by
+   ADR-031; not built). Formerly "HIIT strength-day format": the user clarified
+   it is "more like a skill session, not a strength session. Days that are not
+   about time or rounds, but work on a specific movement." That supersedes the
+   earlier linear-weight / max-load direction. **Settled:** `hiit_format="skill"`
+   under `type="hiit"` (no enum schema change), **no progression model**; a
+   practice log of form quality, tags, effort, weight, reps and free-text
+   notes, with everything from the last attempt shown on the Ready/preview
+   screen the next time. No Foundation/Hypertrophy phases, no shared
+   `BlockState`, no `BenchmarkResult` delta. The recap must learn to read the
+   skill log (overlaps step 6). No skill branch exists yet in
    `ActiveWorkoutScreen`, `PostWorkoutScreen` or `TemplateEditorScreen`.
 5. **Structured HIIT routine builder.** Make HIIT templates comparable by
    construction — fixed exercises/loads/reps/rounds/standards, scaling capture

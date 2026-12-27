@@ -909,6 +909,51 @@ unbuilt.
 
 ---
 
+## ADR-031 — HIIT skill session: a practice log, not a progression model
+
+Status: accepted
+Date: 2026-12-26
+Tags: [progression, two-track, hiit, skill-session, data-model]
+
+**Context:** Two-track plan step 4 was reframed (2026-12-26) from a "HIIT
+strength day" to a skill/practice session: days that are not about time or
+rounds, but working on a specific movement. The shipped code has no such
+`hiit_format`; `amrap_result`/`BenchmarkResult` are time-, rounds- and
+score-based. Options offered for what "progression" means were (A) skill
+progression ladders, (B) practice log only, (C) a measurable max test. The
+user chose a B-shaped answer with an explicit last-session recap: no
+progression model, but a rich practice log surfaced on the next attempt.
+
+**Decision:**
+1. A skill session has **no progression model** — no phases, no +5 lb
+   prescriptions, no score-over-time, no `BenchmarkResult` delta. It lives
+   under `type="hiit"` with a new `hiit_format="skill"` (no schema change to
+   the enum, since `hiit_format` is a free String column).
+2. The practice log captures **form quality, easily attachable tags, effort
+   level, weight, reps, and a free-text area for anything else**. Reuse the
+   existing shapes where they fit: `SetLog.effort` (1-10),
+   `SetLog.form_quality` (0=clean / 1=struggled_held / 2=broke),
+   `actual_weight`/`actual_reps`, and the PostWorkout quick-tag pattern.
+3. On the **preview/Ready screen** before starting the same skill again, show
+   **everything from the last attempt** — form quality, tags, effort, weight,
+   reps and the text notes. This is the "see what I logged last time" surface
+   for the skill track, not a progression comparison.
+4. ADR-026/030 still hold: the track switch is `WorkoutTemplate.type` +
+   `hiit_format`, curated definitions instantiate into per-user templates,
+   and HIIT sessions never anchor the strength phase clock.
+
+**Consequence:** the Ready-screen recap currently builds from
+`api.getSessionSetLogs(last.id)` and `GET /api/exercise-names/last-session`
+reads `SetLog` only, which is why HIIT history shows nothing there today.
+Step 4 must teach that recap to read the skill-session log (or write
+non-progression `SetLog` rows for skill sessions) and render the extra fields.
+This overlaps two-track plan step 6 (HIIT history and graph); implement the
+recap narrowly for skill sessions and do not claim HIIT graphs work. No
+migration is needed for `hiit_format`, but any new result fields need the
+Alembic revision + SQLite guard.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -926,3 +971,4 @@ unbuilt.
 - 2026-12-26 — Added ADR-028 (`group_type` place/name/season + quarter; Season is a per-user cadence label, social board deferred)
 - 2026-12-26 — Added ADR-029 (`rx_standards` + named `scaling_options`; deltas grouped by scaling, option A)
 - 2026-12-26 — Added ADR-030 (curated definitions instantiate into per-user doable HIIT templates with bound results; option B)
+- 2026-12-26 — Added ADR-031 (HIIT skill session = practice log with form quality, tags, effort, weight, reps and notes; last-attempt recap on the Ready screen; no progression model)

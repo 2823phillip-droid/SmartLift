@@ -427,16 +427,22 @@ shared `BlockState` — the two tracks stay cleanly separated. Note `equipment`
 ballistic, but goblet squats / presses are legitimately loaded strength
 movements, and `_HIIT_PATTERNS` already classifies "kettlebell swing" by name.
 
-**Refinement 2026-12-26 (user, under discussion — supersedes the "strength
-day" framing):** "The strength day that I'm really referring to in the HIIT is
-more like a skill session, not a strength session. Days that are not about
-time or rounds, but work on a specific movement." So step 4 is a
-**skill/practice session** format, not HIIT-specific linear weight progression
-or a max-load benchmark. The "linear weight/reps or max-load benchmark"
-direction above no longer describes it. What progression means for a session
-with no time cap, no rounds and no score-over-time is still open — the app is a
-progression tool, and the research note below says skills use progression
-ladders. No code until that shape is settled.
+**Refinement 2026-12-26 (user — supersedes the "strength day" framing):**
+"The strength day that I'm really referring to in the HIIT is more like a
+skill session, not a strength session. Days that are not about time or rounds,
+but work on a specific movement." So step 4 is a **skill/practice session**
+format, not HIIT-specific linear weight progression or a max-load benchmark;
+the earlier "linear weight/reps or max-load benchmark" direction no longer
+describes it.
+
+**Settled 2026-12-26 (ADR-031):** no progression model for skill sessions. Log
+form quality, easily attachable tags, effort level, weight, reps and a free-text
+area for anything else; on the Ready/preview screen before the next attempt at
+the same skill, show everything from the last time. Reuse `SetLog.effort`,
+`SetLog.form_quality`, `actual_weight`/`actual_reps` and the PostWorkout
+quick-tag pattern. The recap must learn to read that log — today it reads
+`SetLog` only (see the capability note under "User-created exercises / HIIT
+workouts outside the benchmark standard").
 
 **Status:** under discussion, 2026-12-26. No code until scoped; implementation
 hold lifted 2026-12-26 (two-track plan step 1); build 1.0 (14) validated on
