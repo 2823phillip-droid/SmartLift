@@ -302,8 +302,10 @@ export interface BenchmarkWorkout {
   rx_standards: string | null;
   scaling_options: string | null;
   definition: string | null;
-  /** ADR-034: summary, verse or passage about this person/place. */
+  /** ADR-034/053: verse or passage text attached to this person/place. */
   significance: string | null;
+  /** ADR-053: owner's commentary on why that verse/passage fits the workout. */
+  commentary: string | null;
   /** ADR-052: JSON of upper/lower/cardio/core percentages summing to 100. */
   focus_weights: string | null;
 }

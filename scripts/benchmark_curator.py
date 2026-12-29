@@ -160,7 +160,8 @@ def build_payload(form):
         "event_label": str(form.get("event_label") or "").strip() or None,
         "quarter": str(form.get("quarter") or "").strip() or None,
         "rx_standards": str(form.get("rx_standards") or "").strip() or None,
-        "significance": str(form.get("significance") or "").strip() or None,
+        "significance": str(form.get("significance") or "").strip() or None,  # ADR-053: verse / passage
+        "commentary": str(form.get("commentary") or "").strip() or None,      # ADR-053: owner's commentary
         "focus_weights": focus_weights_json(form),  # ADR-052
         "scaling_options": json.dumps(scalings) if scalings else None,
         "definition": json.dumps(definition),

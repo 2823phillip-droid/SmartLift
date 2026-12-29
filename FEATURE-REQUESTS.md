@@ -955,17 +955,20 @@ tags (Alembic `0004_program_foundation` + SQLite guards), volume score for
 Places, `type="strength"` instantiation with fixed prescriptions, no phase
 engine on benchmark templates, SetLog-based result binding at `end_session`,
 curation form significance/sets fields, and the ADR-045 entitlement seam.
-**Built 2026-12-29 (ADR-049/052 slice):** 4-key `focus_weights` column
-(`0005_focus_weights`), server-side sum-to-100 validation, four curation-form
-inputs with a sum indicator, `/api/coverage` advisory 30/30/30/10 ratio
-display, frontend typing, and 11 new backend + 1 new frontend contract test.
-182 backend tests, 42 frontend tests, `tsc --noEmit` clean, build OK. No
+**Built 2026-12-29 (ADR-053):** significance splits into a verse/passage
+`significance` field and a new `commentary` column (`0006_commentary` +
+SQLite guard), propagated through the schemas, two curation-form textareas,
+two blocks in the live app preview's Ready view, the HIIT pre-workout module
+and the frontend typing. Both are attached content, never in scoring/deltas.
+**Built 2026-12-29:** the "HIIT format reference" (12 formats with
+definitions, score axes and status badges) and the live three-view App preview
+on the curation page; the extra HIIT formats remain open scoping, not built.
+183 backend tests, 43 frontend tests, `tsc --noEmit` clean, build OK. No
 rotation solver or weekly threshold (ADR-052 deferred). Production Postgres
-needs the next deploy for the columns; a fresh iOS bundle must be synced for
-device testing. **Built 2026-12-28:** ADR-032 HIIT pre/post summary modules
-(`HIITPreWorkoutScreen` / `HIITPostWorkoutScreen`, routed by track in
-`App.tsx`). Still unbuilt: ADR-031 skill format and the deferred step 9
-rotation/weekly threshold.
+needs the next deploy for the `commentary` column; a fresh iOS bundle is
+needed before the app-side verse/commentary labels reach a device. Still
+unbuilt: ADR-031 skill format and the deferred step 9 rotation/weekly
+threshold.
 
 **Product model recap (user, 2026-12-28 — consolidation, no new decision):**
 one app, three capabilities plus a product split:

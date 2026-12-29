@@ -115,8 +115,12 @@
       </div>
       <label>Rx standards (loads, reps, movement standards)</label>
       <textarea id="rx_standards" placeholder="21-15-9 thrusters 95lb / pull-ups, chest-to-bar"></textarea>
-      <label>Significance (summary, verse, or passage about this name/place)</label>
-      <textarea id="significance" placeholder="e.g. Joshua 6 — the walls of Jericho…"></textarea>
+      <label>Verse / passage (scripture text or reference)</label>
+      <textarea id="significance" placeholder="e.g. Joshua 6:1-20 — the walls of Jericho…"></textarea>
+      <label>Commentary (why this passage fits the workout)</label>
+      <textarea id="commentary" placeholder="e.g. Seven days of marching, seven trumpets, seven circuits — obedience and persistence before the walls fall…"></textarea>
+      <div class="hint">ADR-053: both are attached content, not part of the fixed standard.
+        They never enter scoring or retest deltas and stay correctable after release.</div>
       <label>Focus weights (% — must sum to 100)</label>
       <div class="row" style="grid-template-columns:repeat(4,minmax(0,1fr))">
         <div><label>Upper</label><input id="focus_upper" type="number" step="any" min="0" value="30"></div>
@@ -277,6 +281,7 @@ function collect() {
     event_label: $("event_label").value,
     rx_standards: $("rx_standards").value,
     significance: $("significance").value,
+    commentary: $("commentary").value,
     focus_upper: $("focus_upper").value,
     focus_lower: $("focus_lower").value,
     focus_cardio: $("focus_cardio").value,
@@ -309,6 +314,7 @@ function renderAppPreview() {
   const quarter = esc(d.quarter);
   const rx = esc(d.rx_standards);
   const sig = esc(d.significance);
+  const commentary = esc(d.commentary);
   const scalings = String(d.scaling_options || "").split(",").map(s => s.trim()).filter(Boolean);
   const chip = (t) => `<span class="pv-chip">${esc(t)}</span>`;
   const moves = d.movements || [];
@@ -327,14 +333,16 @@ function renderAppPreview() {
       <div class="pv-box"><div class="pv-kicker indigo">Retest history</div>
         <div style="font-size:14px;font-weight:700;margin-top:4px">${name}</div>
         <div class="pv-btn indigo">Start this workout</div></div>`;
-    note = "This is the Benchmarks screen. Significance and focus weights are not shown here — significance appears on the Ready screen, focus weights are curation-only.";
+    note = "This is the Benchmarks screen. Verse / passage, commentary and focus weights are not shown here — the verse and commentary appear on the Ready screen, focus weights are curation-only.";
   } else if (previewView === "ready") {
     html = `
       <div class="pv-row"><div class="pv-title">Ready?</div><div class="pv-sub">Back</div></div>
       <div style="text-align:center;margin-top:14px">
         <div style="font-size:17px;font-weight:600">${name}</div><div class="pv-sub">${fmt}</div></div>
-      ${sig ? `<div class="pv-box indigo"><div class="pv-kicker indigo">Significance</div>
+      ${sig ? `<div class="pv-box indigo"><div class="pv-kicker indigo">Verse / Passage</div>
         <div class="pv-text" style="margin-top:8px">${sig}</div></div>` : ""}
+      ${commentary ? `<div class="pv-box"><div class="pv-kicker indigo">Commentary</div>
+        <div class="pv-text" style="margin-top:8px">${commentary}</div></div>` : ""}
       <div class="pv-box"><div class="pv-text dim">First time doing this workout. This result becomes your baseline.</div></div>
       <div class="pv-label">How are you feeling?</div>
       <div class="pv-input">Tired but ready, sore from yesterday, feeling strong...</div>

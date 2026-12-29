@@ -394,7 +394,10 @@ class BenchmarkWorkout(Base):
     rx_standards = Column(Text, nullable=True)  # loads, reps, movement standards
     scaling_options = Column(Text, nullable=True)  # JSON array of option names
     definition = Column(Text, nullable=True)  # JSON: movements, loads, reps, rounds, time_cap_seconds, standards
-    significance = Column(Text, nullable=True)  # ADR-034: summary, verse or passage about this person/place
+    # ADR-034/053: the verse or passage text attached to this name/place.
+    significance = Column(Text, nullable=True)
+    # ADR-053: owner's commentary on why that verse/passage fits this workout.
+    commentary = Column(Text, nullable=True)
     # ADR-049/052: JSON of {"upper","lower","cardio","core"} percentages summing to 100.
     focus_weights = Column(Text, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

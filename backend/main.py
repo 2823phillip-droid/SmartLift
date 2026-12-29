@@ -407,6 +407,10 @@ def _run_migrations():
             if "significance" not in bwcols:
                 conn.execute(_text("ALTER TABLE benchmark_workouts ADD COLUMN significance TEXT"))
                 conn.commit()
+            # ADR-053: owner's commentary on the curated verse/passage.
+            if "commentary" not in bwcols:
+                conn.execute(_text("ALTER TABLE benchmark_workouts ADD COLUMN commentary TEXT"))
+                conn.commit()
             # ADR-049/052: 4-key weighted composition vector.
             if "focus_weights" not in bwcols:
                 conn.execute(_text("ALTER TABLE benchmark_workouts ADD COLUMN focus_weights TEXT"))
@@ -4966,7 +4970,8 @@ class BenchmarkWorkoutOut(BaseModel):
     rx_standards: Optional[str] = None
     scaling_options: Optional[str] = None
     definition: Optional[str] = None
-    significance: Optional[str] = None  # ADR-034
+    significance: Optional[str] = None  # ADR-034/053: verse or passage text
+    commentary: Optional[str] = None    # ADR-053: owner's commentary on that passage
     focus_weights: Optional[str] = None  # ADR-052: JSON of 4 percentages summing to 100
 
     class Config:
@@ -4982,7 +4987,8 @@ class BenchmarkWorkoutCreate(BaseModel):
     rx_standards: Optional[str] = None
     scaling_options: Optional[str] = None  # JSON array of option names
     definition: Optional[str] = None       # JSON: movements, loads, reps, rounds, time cap, standards
-    significance: Optional[str] = None    # ADR-034: summary, verse or passage
+    significance: Optional[str] = None    # ADR-034/053: verse or passage text
+    commentary: Optional[str] = None      # ADR-053: owner's commentary on that passage
     focus_weights: Optional[str] = None   # ADR-052: JSON of 4 percentages summing to 100
 
 

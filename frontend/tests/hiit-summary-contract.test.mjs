@@ -22,7 +22,9 @@ test("ADR-032: App.tsx routes pre/post summary modules by template track", () =>
 
 test("ADR-032/044: HIIT pre-workout shows the last-time summary only", () => {
   assert.match(pre, /getBenchmarkResults/);
-  assert.match(pre, /Significance/);
+  assert.match(pre, /Verse \/ Passage/);
+  assert.match(pre, /Commentary/);
+  assert.match(pre, /recap\?\.workout\?\.commentary/);
   assert.match(pre, /Last time/);
   assert.match(pre, /last\.atmosphere/);
   assert.match(pre, /resultTags/);
@@ -48,6 +50,19 @@ test("ADR-034/036 result fields are typed on the frontend", () => {
   assert.match(types, /conditions: string \| null/);
   assert.match(types, /atmosphere: string \| null/);
   assert.match(types, /tags: string \| null/);
+});
+
+test("ADR-053: verse/passage + commentary are typed, curated and previewed", () => {
+  assert.match(types, /commentary: string \| null/);
+  assert.match(main, /commentary: Optional\[str\] = None/);
+  const curator = readFileSync("../scripts/benchmark_curator.py", "utf8");
+  const html = readFileSync("../scripts/benchmark_curator.html", "utf8");
+  assert.match(curator, /"commentary": str\(form\.get\("commentary"\)/);
+  assert.match(html, /id="commentary"/);
+  assert.match(html, /Verse \/ passage \(scripture text or reference\)/);
+  assert.match(html, /Commentary \(why this passage fits the workout\)/);
+  assert.match(html, /pv-kicker indigo">Verse \/ Passage/);
+  assert.match(html, /pv-kicker indigo">Commentary/);
 });
 
 test("ADR-052: 4-key focus weights, validation and coverage display", () => {

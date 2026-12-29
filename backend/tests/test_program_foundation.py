@@ -125,6 +125,31 @@ def test_significance_round_trips_through_the_catalogue(client):
     assert out["workout"]["significance"] == "John 21 — follow me"
 
 
+def test_commentary_round_trips_and_never_enters_scoring(client):
+    """ADR-053: verse/passage + commentary are attached content, not standard."""
+    uid, headers = signup(client, "commentary@example.com")
+    make_admin(uid)
+    ids = add_exercises(["Thruster"])
+    verse = "Joshua 6:1-20 — the walls of Jericho"
+    commentary = "Seven circuits mirror seven days of marching; persistence before the walls fall."
+    resp = create_definition(client, headers, name_definition(ids),
+                             significance=verse, commentary=commentary, group_type="name")
+    assert resp.status_code == 200, resp.text
+    wid = resp.json()["id"]
+    assert resp.json()["commentary"] == commentary
+    listed = client.get("/api/benchmark-workouts", headers=headers).json()
+    assert listed[0]["significance"] == verse and listed[0]["commentary"] == commentary
+    out = client.get(f"/api/benchmark-workouts/{wid}/results", headers=headers).json()
+    assert out["workout"]["significance"] == verse
+    assert out["workout"]["commentary"] == commentary
+    # The score derives from logged reps/weight only — attached content cannot move it.
+    raw = json.dumps({"1": {"rounds_data": [{"actual_reps": 10, "actual_weight": 95}]}})
+    assert main_module._score_from_amrap_result(raw) == (10.0, "10 reps")
+    import inspect
+    score_src = inspect.getsource(main_module._score_from_amrap_result)
+    assert "commentary" not in score_src and "significance" not in score_src
+
+
 def test_place_instantiates_as_strength_with_fixed_prescriptions(client):
     uid, headers = signup(client)
     make_admin(uid)

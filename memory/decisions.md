@@ -1841,6 +1841,40 @@ the rotation algorithm absorbing the ~10% weekly tolerance later.
 
 ---
 
+## ADR-053 — Significance splits into verse/passage + commentary sections
+
+Status: accepted
+Date: 2026-12-29
+Tags: [two-track, hiit, benchmark-taxonomy, significance, curation, content]
+
+**Context:** ADR-034 put a single `significance` text column on every curated
+workout ("summary, verse or passage"), surfaced as one "Significance" block on
+the ADR-032 HIIT pre-workout module. While building the first workout the
+owner asked for two sections on the curation page: "a Verse/passage section,
+and then a commentary section" — the scripture itself, then the explanation
+of why it belongs to that workout.
+
+**Decision:**
+1. `significance` continues to hold the **verse / passage text or reference**
+   (ADR-034's field, now named for what it actually is). No data migration is
+   needed and the catalogue is still empty.
+2. A new `commentary` `Text` column holds the **owner's commentary** on why
+   that passage fits the workout. Additive Alembic + SQLite `cols()` guard,
+   propagated through `BenchmarkWorkoutOut` / `BenchmarkWorkoutCreate`.
+3. The curation form has two labelled textareas ("Verse / passage" and
+   "Commentary"); the live app preview's Ready view renders a "Verse /
+   Passage" block and a "Commentary" block, and the HIIT pre-workout module
+   does the same.
+4. **Both are attached content, not part of the standard** (ADR-041/046):
+   neither enters `_score_from_amrap_result` or retest deltas, and both stay
+   correctable after the paid release.
+
+**Consequence:** one new column (`0006_commentary`) and a fresh iOS bundle for
+the app-side labels; production Postgres needs a deploy. No new workout rows,
+no change to any standard, and no effect on scoring or deltas.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -1880,3 +1914,4 @@ the rotation algorithm absorbing the ~10% weekly tolerance later.
 - 2026-12-29 — Added ADR-050 (weekly coverage threshold: each focus tag ≥ 100 across the 3 slots, graceful fallback for a partial pool; composition rule fully specified)
 - 2026-12-29 — Added ADR-051 (one classification per exercise — upper/lower/cardio — mapped from existing library fields; workout-level weighted focus vectors and weekly ≥100 threshold stay, two distinct layers)
 - 2026-12-29 — Added ADR-052 (four focus classes upper/lower/cardio/core with a 30/30/30/10 catalogue ratio; ~10% weekly tolerance intent, rotation algorithm and weekly threshold deferred; ADR-050's ≥100 rule suspended)
+- 2026-12-29 — Added ADR-053 (significance splits into verse/passage + commentary; both attached content, not part of the immutable standard)

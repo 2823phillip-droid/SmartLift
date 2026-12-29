@@ -6,8 +6,9 @@ import type { BenchmarkResults, WorkoutTemplate } from "../types";
  * ADR-032: HIIT-only pre-workout summary module.
  *
  * Routed by the loaded template's track (App.tsx). Owns the ADR-031
- * last-attempt recap and shows the ADR-034 significance plus the ADR-036
- * per-attempt conditions, atmosphere/feel/injury text and quick tags.
+ * last-attempt recap and shows the ADR-034/053 significance (verse/passage
+ * plus the owner's commentary) and the ADR-036 per-attempt conditions,
+ * atmosphere/feel/injury text and quick tags.
  * Shared Home, History, tab bar, auth and the single View union stay.
  */
 export default function HIITPreWorkoutScreen({
@@ -73,7 +74,8 @@ export default function HIITPreWorkoutScreen({
   if (loading) return <div className="text-center text-slate-500 py-10">Loading...</div>;
 
   const last = recap?.results?.[0] ?? null;
-  const significance = recap?.workout?.significance ?? null;
+  const verse = recap?.workout?.significance ?? null;
+  const commentary = recap?.workout?.commentary ?? null;
   let conditions: { movements?: Record<string, { sets?: Array<{ weight?: number | null; reps?: number | null; distance?: number | null }> }>; duration_seconds?: number } = {};
   let resultTags: string[] = [];
   try {
@@ -111,11 +113,17 @@ export default function HIITPreWorkoutScreen({
         </p>
       </div>
 
-      {/* ADR-034: significance is attached content, not part of the standard. */}
-      {significance && (
+      {/* ADR-034/053: verse/passage + commentary are attached content, not part of the standard. */}
+      {verse && (
         <div className="rounded-2xl border border-indigo-800/60 bg-indigo-950/30 p-4">
-          <div className="text-[10px] font-semibold text-indigo-400 uppercase tracking-widest">Significance</div>
-          <div className="text-sm text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap">{significance}</div>
+          <div className="text-[10px] font-semibold text-indigo-400 uppercase tracking-widest">Verse / Passage</div>
+          <div className="text-sm text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap">{verse}</div>
+        </div>
+      )}
+      {commentary && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+          <div className="text-[10px] font-semibold text-indigo-400 uppercase tracking-widest">Commentary</div>
+          <div className="text-sm text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap">{commentary}</div>
         </div>
       )}
 
