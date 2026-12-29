@@ -1,5 +1,12 @@
 # Code Review — Askeo Fitness
 
+**Status (2026-12-28): historical record, not an active plan.** Items 1-5 are
+complete and deployed; item 6's bundled-AI removal shipped in build 1.0 (4).
+The only remaining half (MCP integration) is deferred and tracked canonically
+in `FEATURE-REQUESTS.md` → "MCP server for bring-your-own AI". This file stays
+because test docstrings and the changelog/session-log reference it by path;
+see `memory-index.md` → "Standard documents" for the maintained doc set.
+
 Date: 2026-12-23
 Method: four independent read-only reviews (progression engine, FastAPI layer,
 frontend, engineering posture), plus direct verification of the top findings.

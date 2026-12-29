@@ -1,0 +1,526 @@
+id,name,tier,equipment,category,movement_pattern,hitt_worthy,is_compound
+1,3/4 sit-up,circuit,body weight,strength,core_flexion,0,0
+2,45° side bend,circuit,body weight,strength,core_flexion,0,0
+3,air bike,circuit,body weight,strength,core_circumduction,0,0
+5,alternate heel touchers,circuit,body weight,strength,core_flexion,0,0
+8,archer pull up,circuit,body weight,strength,pull_vertical_compound,1,1
+9,archer push up,circuit,body weight,strength,push_up,1,1
+13,arms overhead full sit-up (male),circuit,body weight,strength,core_flexion,0,0
+22,assisted motion russian twist,circuit,medicine ball,strength,core_anti_rotation,0,0
+36,astride jumps (male),circuit,body weight,cardio,cardio_plio,1,0
+37,back and forth step,circuit,body weight,cardio,cardio_plio,1,0
+39,back lever,circuit,body weight,strength,push_up,1,1
+41,backward jump,circuit,body weight,plyometrics,cardio_plio,1,0
+98,barbell bench front squat,circuit,barbell,strength,push_flat_compound,1,1
+99,barbell bench press,circuit,barbell,strength,push_flat_compound,1,1
+100,barbell bench squat,circuit,barbell,strength,push_flat_compound,1,1
+102,barbell bent over row,circuit,barbell,strength,pull_horizontal_compound,1,1
+104,barbell clean and press,circuit,barbell,strength,push_vertical_compound,1,1
+105,barbell clean-grip front squat,circuit,barbell,strength,squat_compound,1,1
+106,barbell close-grip bench press,circuit,barbell,strength,push_flat_compound,1,1
+108,barbell deadlift,circuit,barbell,strength,hinge_compound,1,1
+109,barbell decline bench press,circuit,barbell,strength,push_flat_compound,1,1
+111,barbell decline close grip to skull press,circuit,barbell,strength,push_tricep_compound,0,1
+113,barbell decline wide-grip press,circuit,barbell,strength,push_decline_compound,0,1
+117,barbell front chest squat,circuit,barbell,strength,squat_compound,1,1
+120,barbell front squat,circuit,barbell,strength,squat_compound,1,1
+121,barbell full squat,circuit,barbell,strength,squat_compound,1,1
+122,barbell full squat (back pov),circuit,barbell,strength,squat_compound,,1
+123,barbell full squat (side pov),circuit,barbell,strength,squat_compound,,1
+124,barbell full zercher squat,circuit,barbell,strength,squat_compound,1,1
+127,barbell good morning,circuit,barbell,strength,hinge_compound,1,1
+128,barbell guillotine bench press,circuit,barbell,strength,push_flat_compound,1,1
+129,barbell hack squat,circuit,barbell,strength,squat_compound,1,1
+130,barbell high bar squat,circuit,barbell,strength,squat_compound,,1
+131,barbell incline bench press,circuit,barbell,strength,push_flat_compound,1,1
+132,barbell incline close grip bench press,circuit,barbell,strength,push_flat_compound,1,1
+133,barbell incline reverse-grip press,circuit,barbell,strength,push_flat_compound,1,1
+134,barbell incline row,circuit,barbell,strength,pull_horizontal_compound,1,1
+136,barbell jefferson squat,circuit,barbell,strength,squat_compound,1,1
+137,barbell jm bench press,circuit,barbell,strength,push_flat_compound,1,1
+138,barbell jump squat,circuit,barbell,plyometrics,squat_compound,1,1
+139,barbell lateral lunge,circuit,barbell,strength,lunge_compound,1,1
+140,barbell low bar squat,circuit,barbell,strength,squat_compound,1,1
+141,barbell lunge,circuit,barbell,strength,lunge_compound,1,1
+143,barbell lying close-grip press,circuit,barbell,strength,push_tricep_compound,1,1
+150,barbell narrow stance squat,circuit,barbell,strength,squat_compound,1,1
+151,barbell one arm bent over row,circuit,barbell,strength,pull_horizontal_compound,1,1
+152,barbell one arm floor press,circuit,barbell,strength,push_flat_compound,1,1
+153,barbell one arm side deadlift,circuit,barbell,strength,hinge_compound,1,1
+154,barbell one arm snatch,circuit,barbell,strength,hinge_compound,1,1
+155,barbell one leg squat,circuit,barbell,strength,squat_compound,1,1
+156,barbell overhead squat,circuit,barbell,strength,squat_compound,1,1
+159,barbell pendlay row,circuit,barbell,strength,pull_horizontal_compound,1,1
+160,barbell pin presses,circuit,barbell,strength,push_flat_compound,1,1
+162,barbell press sit-up,circuit,barbell,strength,core_flexion,0,0
+166,barbell rack pull,circuit,barbell,strength,hinge_compound,1,1
+169,barbell rear lunge,circuit,barbell,strength,lunge_compound,1,1
+170,barbell rear lunge v. 2,circuit,barbell,strength,lunge_compound,1,1
+172,barbell reverse close-grip bench press,circuit,barbell,strength,push_flat_compound,1,1
+181,barbell rollerout,circuit,barbell,strength,core_anti_extension,0,0
+182,barbell rollerout from bench,circuit,barbell,strength,core_anti_extension,0,0
+183,barbell romanian deadlift,circuit,barbell,strength,hinge_compound,1,1
+184,barbell seated behind head military press,circuit,barbell,strength,push_vertical_compound,1,1
+185,barbell seated bradford rocky press,circuit,barbell,strength,push_vertical_compound,1,1
+189,barbell seated good morning,circuit,barbell,strength,hinge_compound,1,1
+190,barbell standing/seated overhead press,circuit,barbell,strength,push_vertical_compound,1,1
+192,barbell seated twist,circuit,barbell,strength,core_anti_rotation,0,0
+195,barbell side split squat,circuit,barbell,strength,squat_compound,1,1
+196,barbell side split squat v. 2,circuit,barbell,strength,squat_compound,1,1
+197,barbell single leg deadlift,circuit,barbell,strength,hinge_compound,1,1
+198,barbell single leg split squat,circuit,barbell,strength,squat_compound,1,1
+199,barbell sitted alternate leg raise,circuit,barbell,strength,core_circumduction,0,0
+200,barbell sitted alternate leg raise (female),circuit,barbell,strength,core_circumduction,,0
+201,barbell skier,circuit,barbell,strength,hinge_compound,1,1
+202,barbell speed squat,circuit,barbell,strength,squat_compound,1,1
+203,barbell split squat v. 2,circuit,barbell,strength,squat_compound,1,1
+204,barbell squat (on knees),circuit,barbell,strength,squat_compound,1,1
+205,barbell squat jump step rear lunge,circuit,barbell,plyometrics,squat_compound,1,1
+206,barbell standing ab rollerout,circuit,barbell,strength,core_anti_extension,0,0
+208,barbell standing bradford press,circuit,barbell,strength,push_vertical_compound,1,1
+211,barbell standing close grip military press,circuit,barbell,strength,push_vertical_compound,1,1
+220,barbell standing wide military press,circuit,barbell,strength,push_vertical_compound,1,1
+222,barbell step-up,circuit,barbell,strength,lunge_compound,1,1
+223,barbell stiff leg good morning,circuit,barbell,strength,hinge_compound,1,1
+224,barbell straight leg deadlift,circuit,barbell,strength,hinge_compound,1,1
+225,barbell sumo deadlift,circuit,barbell,strength,hinge_compound,1,1
+226,barbell thruster,circuit,barbell,strength,push_vertical_compound,1,1
+230,barbell wide bench press,circuit,barbell,strength,push_flat_compound,1,1
+232,barbell wide squat,circuit,barbell,strength,squat_compound,1,1
+236,barbell zercher squat,circuit,barbell,strength,squat_compound,1,1
+238,battling ropes,circuit,rope,cardio,cardio_plio,1,0
+239,bear crawl,circuit,body weight,cardio,cardio_plio,1,0
+241,bench dip (knees bent),circuit,body weight,strength,push_tricep_compound,1,1
+242,bench dip on floor,circuit,body weight,strength,push_tricep_compound,1,1
+244,bench pull-ups,circuit,body weight,strength,pull_vertical_compound,1,1
+247,biceps narrow pull-ups,circuit,body weight,strength,pull_vertical_compound,1,1
+248,biceps pull-up,circuit,body weight,strength,pull_vertical_compound,1,1
+249,body-up,circuit,body weight,strength,push_flat_compound,1,1
+250,bodyweight drop jump squat,circuit,body weight,plyometrics,squat_compound,1,1
+251,bodyweight incline side plank,circuit,body weight,strength,core_anti_extension,0,0
+254,bodyweight squatting row,circuit,body weight,strength,pull_horizontal_compound,1,1
+255,bodyweight squatting row (with towel),circuit,body weight,strength,pull_horizontal_compound,1,1
+257,bodyweight standing close-grip one arm row,circuit,body weight,strength,pull_horizontal_compound,1,1
+258,bodyweight standing close-grip row,circuit,body weight,strength,pull_horizontal_compound,1,1
+259,bodyweight standing one arm row,circuit,body weight,strength,pull_horizontal_compound,1,1
+260,bodyweight standing one arm row (with towel),circuit,body weight,strength,pull_horizontal_compound,,1
+261,bodyweight standing row,circuit,body weight,strength,pull_horizontal_compound,1,1
+262,bodyweight standing row (with towel),circuit,body weight,strength,pull_horizontal_compound,,1
+263,bottoms-up,circuit,body weight,strength,core_carries,1,0
+264,box jump down with one leg stabilization,circuit,body weight,plyometrics,cardio_plio,1,0
+266,burpee,circuit,body weight,cardio,cardio_plio,1,0
+267,butt-ups,circuit,body weight,strength,core_flexion,0,0
+427,cambered bar lying row,circuit,barbell,strength,pull_horizontal_compound,1,1
+428,captains chair straight leg raise,circuit,body weight,strength,core_circumduction,0,0
+431,chest dip,circuit,body weight,strength,push_tricep_compound,1,1
+432,chest dip (on dip-pull-up cage),circuit,body weight,strength,push_tricep_compound,1,1
+433,chest dip on straight bar,circuit,body weight,strength,push_tricep_compound,1,1
+435,chest tap push-up (male),circuit,body weight,strength,push_up,1,1
+436,chin-up,circuit,body weight,strength,pull_vertical_compound,1,1
+437,chin-ups (narrow parallel grip),circuit,body weight,strength,pull_vertical_compound,1,1
+439,clap push up,circuit,body weight,plyometrics,push_up,1,1
+440,clock push-up,circuit,body weight,strength,push_up,1,1
+441,close grip chin-up,circuit,body weight,strength,pull_vertical_compound,1,1
+442,close-grip push-up,circuit,body weight,strength,push_up,1,1
+443,close-grip push-up (on knees),circuit,body weight,strength,push_up,1,1
+444,cocoons,circuit,body weight,strength,core_flexion,0,0
+446,cross body crunch,circuit,body weight,strength,core_flexion,0,0
+447,crunch (hands overhead),circuit,body weight,strength,core_flexion,0,0
+450,crunch floor,circuit,body weight,strength,core_flexion,0,0
+451,curl-up,circuit,body weight,strength,core_flexion,0,0
+452,curtsey squat,circuit,body weight,strength,squat_compound,1,1
+453,cycle cross trainer,conditioning,leverage machine,cardio,cardio_plio,1,0
+454,dead bug,circuit,body weight,strength,core_anti_extension,0,0
+455,decline crunch,circuit,body weight,strength,core_flexion,0,0
+456,decline push-up,circuit,body weight,strength,push_up,1,1
+457,decline sit-up,circuit,body weight,strength,core_flexion,0,0
+459,diamond push-up,circuit,body weight,strength,push_up,1,1
+461,drop push up,circuit,body weight,strength,push_up,1,1
+467,dumbbell alternate side press,circuit,dumbbell,strength,push_vertical_compound,1,1
+470,dumbbell arnold press,circuit,dumbbell,strength,push_vertical_compound,1,1
+471,dumbbell arnold press v. 2,circuit,dumbbell,strength,push_vertical_compound,1,1
+473,dumbbell bench press,circuit,dumbbell,strength,push_flat_compound,1,1
+474,dumbbell bench seated press,circuit,dumbbell,strength,push_incline_compound,1,1
+475,dumbbell bench squat,circuit,dumbbell,strength,squat_compound,1,1
+476,dumbbell bent over row,circuit,dumbbell,strength,pull_horizontal_compound,1,1
+485,dumbbell burpee,circuit,dumbbell,cardio,cardio_plio,1,0
+486,dumbbell clean,circuit,dumbbell,strength,hinge_compound,1,1
+487,dumbbell close grip press,circuit,dumbbell,strength,push_tricep_compound,1,1
+488,dumbbell close-grip press,circuit,dumbbell,strength,push_tricep_compound,1,1
+490,dumbbell contralateral forward lunge,circuit,dumbbell,strength,lunge_compound,1,1
+493,dumbbell cuban press,circuit,dumbbell,strength,push_vertical_compound,1,1
+494,dumbbell cuban press v. 2,circuit,dumbbell,strength,push_vertical_compound,1,1
+495,dumbbell deadlift,circuit,dumbbell,strength,hinge_compound,1,1
+496,dumbbell decline bench press,circuit,dumbbell,strength,push_flat_compound,1,1
+498,dumbbell decline hammer press,circuit,dumbbell,strength,push_decline_compound,0,1
+500,dumbbell decline one arm hammer press,circuit,dumbbell,strength,push_decline_compound,0,1
+504,dumbbell decline twist fly,circuit,dumbbell,strength,push_decline_compound,0,1
+512,dumbbell goblet squat,circuit,dumbbell,strength,squat_compound,1,1
+518,dumbbell incline alternate press,circuit,dumbbell,strength,push_incline_compound,0,1
+519,dumbbell incline bench press,circuit,dumbbell,strength,push_flat_compound,1,1
+521,dumbbell incline breeding,circuit,dumbbell,strength,push_incline_compound,0,1
+527,dumbbell incline hammer press,circuit,dumbbell,strength,push_incline_compound,0,1
+528,dumbbell incline hammer press on exercise ball,circuit,dumbbell,strength,push_incline_compound,0,1
+532,dumbbell incline one arm hammer press,circuit,dumbbell,strength,push_incline_compound,0,1
+533,dumbbell incline one arm hammer press on exercise ball,circuit,dumbbell,strength,push_incline_compound,0,1
+535,dumbbell incline one arm press,circuit,dumbbell,strength,push_incline_compound,0,1
+536,dumbbell incline one arm press on exercise ball,circuit,dumbbell,strength,push_incline_compound,0,1
+537,dumbbell incline palm-in press,circuit,dumbbell,strength,push_incline_compound,0,1
+541,dumbbell incline row,circuit,dumbbell,strength,pull_horizontal_compound,1,1
+546,dumbbell incline twisted flyes,circuit,dumbbell,strength,push_decline_compound,0,1
+547,dumbbell incline two arm extension,circuit,dumbbell,strength,push_incline_compound,0,1
+555,dumbbell lunge,circuit,dumbbell,strength,lunge_compound,1,1
+582,dumbbell neutral grip bench press,circuit,dumbbell,strength,push_flat_compound,1,1
+584,dumbbell one arm bent-over row,circuit,dumbbell,strength,pull_horizontal_compound,1,1
+587,dumbbell one arm decline chest press,circuit,dumbbell,strength,push_flat_compound,1,1
+591,dumbbell one arm hammer press on exercise ball,circuit,dumbbell,strength,push_incline_compound,0,1
+592,dumbbell one arm incline chest press,circuit,dumbbell,strength,push_flat_compound,1,1
+596,dumbbell one arm press on exercise ball,circuit,dumbbell,strength,push_vertical_compound,1,1
+608,dumbbell one arm shoulder press,circuit,dumbbell,strength,push_vertical_compound,1,1
+609,dumbbell one arm shoulder press v. 2,circuit,dumbbell,strength,push_vertical_compound,1,1
+610,dumbbell one arm snatch,circuit,dumbbell,strength,hinge_compound,1,1
+624,dumbbell palm rotational bent over row,circuit,dumbbell,strength,pull_horizontal_compound,1,1
+625,dumbbell palms in incline bench press,circuit,dumbbell,strength,push_flat_compound,1,1
+627,dumbbell plyo squat,circuit,dumbbell,plyometrics,squat_compound,1,1
+630,dumbbell press on exercise ball,circuit,dumbbell,strength,push_flat_compound,1,1
+637,dumbbell push press,circuit,dumbbell,strength,push_vertical_compound,1,1
+644,dumbbell rear lunge,circuit,dumbbell,strength,lunge_compound,1,1
+646,dumbbell reverse bench press,circuit,dumbbell,strength,push_flat_compound,1,1
+654,dumbbell romanian deadlift,circuit,dumbbell,strength,hinge_compound,1,1
+659,dumbbell seated alternate press,circuit,dumbbell,strength,push_incline_compound,0,1
+660,dumbbell seated alternate shoulder,circuit,dumbbell,strength,push_vertical_compound,1,1
+687,dumbbell seated shoulder press,circuit,dumbbell,strength,push_vertical_compound,1,1
+688,dumbbell seated shoulder press (parallel grip),circuit,dumbbell,strength,push_vertical_compound,1,1
+691,dumbbell side bend,circuit,dumbbell,strength,core_flexion,0,0
+694,dumbbell single arm overhead carry,circuit,dumbbell,strength,core_carries,1,0
+696,dumbbell single leg deadlift,circuit,dumbbell,strength,hinge_compound,1,1
+697,dumbbell single leg deadlift with stepbox support,circuit,dumbbell,strength,hinge_compound,1,1
+698,dumbbell single leg split squat,circuit,dumbbell,strength,squat_compound,1,1
+699,dumbbell single leg squat,circuit,dumbbell,strength,squat_compound,1,1
+700,dumbbell squat,circuit,dumbbell,strength,squat_compound,1,1
+702,dumbbell standing alternate overhead press,circuit,dumbbell,strength,push_vertical_compound,1,1
+718,dumbbell standing one arm palm in press,circuit,dumbbell,strength,push_vertical_compound,1,1
+720,dumbbell standing overhead press,circuit,dumbbell,strength,push_vertical_compound,1,1
+721,dumbbell standing palms in press,circuit,dumbbell,strength,push_flat_compound,1,1
+727,dumbbell step-up,circuit,dumbbell,strength,lunge_compound,1,1
+728,dumbbell step-up lunge,circuit,dumbbell,strength,lunge_compound,1,1
+729,dumbbell step-up split squat,circuit,dumbbell,strength,squat_compound,1,1
+730,dumbbell stiff leg deadlift,circuit,dumbbell,strength,hinge_compound,1,1
+732,dumbbell straight leg deadlift,circuit,dumbbell,strength,hinge_compound,1,1
+733,dumbbell sumo pull through,circuit,dumbbell,strength,hinge_compound,1,1
+734,dumbbell supported squat,circuit,dumbbell,strength,squat_compound,1,1
+737,dumbbell twisting bench press,circuit,dumbbell,strength,push_flat_compound,1,1
+747,elbow dips,circuit,body weight,strength,push_tricep_compound,1,1
+748,elbow lift - reverse push-up,circuit,body weight,strength,push_up,1,1
+749,elbow-to-knee,circuit,body weight,strength,core_flexion,0,0
+750,elevator,circuit,body weight,strength,push_flat_compound,1,1
+794,farmers walk,circuit,dumbbell,strength,core_carries,1,0
+796,flag,circuit,body weight,strength,core_circumduction,0,0
+797,flexion leg sit up (bent knee),circuit,body weight,strength,core_flexion,0,0
+798,flexion leg sit up (straight arm),circuit,body weight,strength,core_flexion,0,0
+799,floor fly (with barbell),circuit,barbell,strength,push_flat_compound,1,1
+800,flutter kicks,circuit,body weight,strength,core_circumduction,0,0
+801,forward jump,circuit,body weight,plyometrics,cardio_plio,1,0
+802,forward lunge (male),circuit,body weight,strength,lunge_compound,1,1
+803,frankenstein squat,circuit,barbell,strength,squat_compound,1,1
+804,frog crunch,circuit,body weight,strength,core_flexion,0,0
+805,frog planche,circuit,body weight,strength,push_up,1,1
+806,front lever,circuit,body weight,strength,push_up,1,1
+807,front lever reps,circuit,body weight,strength,push_up,1,1
+808,front plank with twist,circuit,body weight,strength,core_anti_extension,0,0
+809,full maltese,circuit,body weight,strength,push_up,1,1
+810,full planche,circuit,body weight,strength,push_up,1,1
+811,full planche push-up,circuit,body weight,strength,push_up,1,1
+812,gironda sternum chin,circuit,body weight,strength,pull_vertical_compound,1,1
+817,groin crunch,circuit,body weight,strength,core_flexion,0,0
+820,half knee bends (male),circuit,body weight,cardio,squat_bodyweight,0,1
+821,half sit-up (male),circuit,body weight,strength,core_flexion,0,0
+823,hands bike,conditioning,upper body ergometer,cardio,cardio_plio,1,0
+827,handstand push-up,circuit,body weight,strength,push_up,1,1
+829,hanging leg raise,circuit,body weight,strength,core_circumduction,0,0
+830,hanging oblique knee raise,circuit,body weight,strength,core_circumduction,0,0
+831,hanging pike,circuit,body weight,strength,core_circumduction,0,0
+832,hanging straight leg hip raise,circuit,body weight,strength,core_circumduction,0,0
+833,hanging straight leg raise,circuit,body weight,strength,core_circumduction,0,0
+834,hanging straight twisting leg hip raise,circuit,body weight,strength,core_circumduction,0,0
+835,high knee against wall,circuit,body weight,cardio,cardio_plio,1,0
+841,impossible dips,circuit,body weight,strength,push_tricep_compound,1,1
+844,incline close-grip push-up,circuit,body weight,strength,push_up,1,1
+845,incline leg hip raise (leg straight),circuit,body weight,strength,core_anti_extension,0,0
+846,incline push up depth jump,circuit,body weight,plyometrics,push_up,1,1
+847,incline push-up,circuit,body weight,strength,push_up,1,1
+848,incline push-up (on box),circuit,body weight,strength,push_up,1,1
+850,incline scapula push up,circuit,body weight,strength,push_up,1,1
+851,incline twisting sit-up,circuit,body weight,strength,core_flexion,0,0
+855,inverted row,circuit,body weight,strength,pull_horizontal_compound,1,1
+856,inverted row bent knees,circuit,body weight,strength,pull_horizontal_compound,1,1
+857,inverted row on bench,circuit,body weight,strength,pull_horizontal_compound,1,1
+858,inverted row v. 2,circuit,body weight,strength,pull_horizontal_compound,1,1
+859,inverted row with straps,circuit,body weight,strength,pull_horizontal_compound,1,1
+861,isometric chest squeeze,circuit,body weight,strength,push_flat_compound,1,1
+862,isometric wipers,circuit,body weight,strength,core_flexion,0,0
+863,jack burpee,circuit,body weight,cardio,cardio_plio,1,0
+864,jack jump (male),circuit,body weight,cardio,cardio_plio,1,0
+865,jackknife sit-up,circuit,body weight,strength,core_flexion,0,0
+866,janda sit-up,circuit,body weight,strength,core_flexion,0,0
+867,jump rope,circuit,rope,cardio,cardio_plio,1,0
+868,jump squat,circuit,body weight,plyometrics,squat_compound,1,1
+869,jump squat v. 2,circuit,body weight,plyometrics,squat_compound,1,1
+871,kettlebell alternating hang clean,circuit,kettlebell,strength,hinge_compound,1,1
+872,kettlebell alternating press,circuit,kettlebell,strength,push_vertical_compound,1,1
+873,kettlebell alternating press on floor,circuit,kettlebell,strength,push_vertical_compound,1,1
+874,kettlebell alternating renegade row,circuit,kettlebell,strength,pull_horizontal_compound,1,1
+875,kettlebell alternating row,circuit,kettlebell,strength,pull_horizontal_compound,1,1
+876,kettlebell arnold press,circuit,kettlebell,strength,push_vertical_compound,1,1
+877,kettlebell bent press,circuit,kettlebell,strength,push_flat_compound,1,1
+878,kettlebell bottoms up clean from the hang position,circuit,kettlebell,strength,core_carries,1,0
+879,kettlebell double alternating hang clean,circuit,kettlebell,strength,hinge_compound,0,1
+880,kettlebell double jerk,circuit,kettlebell,strength,hinge_compound,1,1
+881,kettlebell double push press,circuit,kettlebell,strength,push_vertical_compound,1,1
+882,kettlebell double snatch,circuit,kettlebell,strength,hinge_compound,1,1
+884,kettlebell extended range one arm press on floor,circuit,kettlebell,strength,push_flat_compound,1,1
+886,kettlebell front squat,circuit,kettlebell,strength,squat_compound,1,1
+887,kettlebell goblet squat,circuit,kettlebell,strength,squat_compound,1,1
+888,kettlebell hang clean,circuit,kettlebell,strength,hinge_compound,1,1
+889,kettlebell lunge pass through,circuit,kettlebell,strength,lunge_compound,1,1
+890,kettlebell one arm clean and jerk,circuit,kettlebell,strength,hinge_compound,1,1
+891,kettlebell one arm floor press,circuit,kettlebell,strength,push_flat_compound,1,1
+892,kettlebell one arm jerk,circuit,kettlebell,strength,hinge_compound,1,1
+893,kettlebell one arm military press to the side,circuit,kettlebell,strength,push_vertical_compound,1,1
+894,kettlebell one arm push press,circuit,kettlebell,strength,push_vertical_compound,1,1
+895,kettlebell one arm row,circuit,kettlebell,strength,pull_horizontal_compound,1,1
+896,kettlebell one arm snatch,circuit,kettlebell,strength,hinge_compound,1,1
+897,kettlebell pirate supper legs,circuit,kettlebell,strength,core_flexion,0,0
+898,kettlebell pistol squat,circuit,kettlebell,strength,squat_compound,1,1
+899,kettlebell plyo push-up,circuit,kettlebell,plyometrics,push_up,1,1
+900,kettlebell seated press,circuit,kettlebell,strength,push_vertical_compound,1,1
+901,kettlebell seated two arm military press,circuit,kettlebell,strength,push_vertical_compound,1,1
+902,kettlebell seesaw press,circuit,kettlebell,strength,push_flat_compound,1,1
+903,kettlebell sumo high pull,circuit,kettlebell,strength,hinge_compound,1,1
+904,kettlebell swing,circuit,kettlebell,strength,hinge_compound,1,1
+905,kettlebell thruster,circuit,kettlebell,strength,push_vertical_compound,1,1
+906,kettlebell turkish get up (squat style),circuit,kettlebell,strength,squat_compound,1,1
+907,kettlebell two arm clean,circuit,kettlebell,strength,hinge_compound,1,1
+908,kettlebell two arm military press,circuit,kettlebell,strength,push_vertical_compound,1,1
+909,kettlebell two arm row,circuit,kettlebell,strength,pull_horizontal_compound,1,1
+911,kick out sit,circuit,body weight,strength,push_up,1,1
+912,kipping muscle up,circuit,body weight,strength,push_up,1,1
+913,knee touch crunch,circuit,body weight,strength,core_flexion,0,0
+914,kneeling jump squat,circuit,barbell,plyometrics,squat_compound,1,1
+916,kneeling plank tap shoulder (male),circuit,body weight,strength,core_anti_extension,0,0
+917,kneeling push-up (male),circuit,body weight,strength,push_up,1,1
+918,korean dips,circuit,body weight,strength,push_tricep_compound,1,1
+919,l-pull-up,circuit,body weight,strength,pull_vertical_compound,1,1
+920,l-sit on floor,circuit,body weight,strength,core_circumduction,0,0
+921,landmine 180,circuit,barbell,strength,core_anti_rotation,0,0
+923,lean planche,circuit,body weight,strength,push_up,1,1
+924,left hook (boxing),circuit,body weight,strength,boxing,0,0
+925,leg pull in flat bench,circuit,body weight,strength,core_circumduction,0,0
+931,lever bent over row,circuit,barbell,strength,pull_horizontal_compound,1,1
+957,lever one arm bent over row,circuit,barbell,strength,pull_horizontal_compound,1,1
+987,barbell landmine squat,circuit,barbell,strength,squat_compound,1,1
+1000,lunge with jump,circuit,body weight,plyometrics,lunge_compound,1,1
+1001,lunge with twist,circuit,body weight,strength,lunge_compound,1,1
+1003,lying elbow to knee,circuit,body weight,strength,core_flexion,0,0
+1004,lying leg raise flat bench,circuit,body weight,strength,core_circumduction,0,0
+1005,lying leg-hip raise,circuit,body weight,strength,core_circumduction,0,0
+1008,medicine ball catch and overhead throw,circuit,medicine ball,plyometrics,plyometric,1,0
+1009,medicine ball chest pass,circuit,medicine ball,strength,push_flat_compound,1,1
+1010,medicine ball chest push from 3 point stance,circuit,medicine ball,strength,push_flat_compound,1,1
+1011,medicine ball chest push multiple response,circuit,medicine ball,strength,push_flat_compound,1,1
+1012,medicine ball chest push single response,circuit,medicine ball,strength,push_flat_compound,1,1
+1013,medicine ball chest push with run release,circuit,medicine ball,strength,push_flat_compound,1,1
+1014,medicine ball close grip push up,circuit,medicine ball,strength,push_up,1,1
+1015,medicine ball overhead slam,circuit,medicine ball,strength,plyometric,1,0
+1016,medicine ball supine chest throw,circuit,medicine ball,strength,push_flat_compound,1,1
+1017,mixed grip chin-up,circuit,body weight,strength,pull_vertical_compound,1,1
+1018,modified hindu push-up (male),circuit,body weight,strength,push_up,1,1
+1019,modified push up to lower arms,circuit,body weight,strength,push_up,1,1
+1021,mountain climber,circuit,body weight,cardio,cardio_plio,1,0
+1022,muscle up,circuit,body weight,strength,push_up,1,1
+1023,muscle-up (on vertical bar),circuit,body weight,strength,push_up,1,1
+1026,negative crunch,circuit,body weight,strength,core_flexion,0,0
+1027,oblique crunch v. 2,circuit,body weight,strength,core_flexion,0,0
+1028,oblique crunches floor,circuit,body weight,strength,core_flexion,0,0
+1031,one arm against wall,circuit,body weight,strength,cardio_plio,1,0
+1032,one arm chin-up,circuit,body weight,strength,pull_vertical_compound,1,1
+1033,one arm dip,circuit,body weight,strength,push_tricep_compound,1,1
+1034,one arm slam (with medicine ball),circuit,medicine ball,strength,push_flat_compound,1,1
+1035,one arm towel row,circuit,body weight,strength,pull_horizontal_compound,1,1
+1038,one leg squat,circuit,body weight,strength,squat_compound,1,1
+1039,otis up,circuit,weighted,strength,push_up,0,1
+1040,outside leg kick push-up,circuit,body weight,strength,push_up,1,1
+1043,pelvic tilt into bridge,circuit,body weight,strength,core_circumduction,0,0
+1046,plyo push up,circuit,body weight,plyometrics,push_up,1,1
+1049,potty squat,circuit,body weight,strength,squat_compound,1,1
+1050,potty squat with support,circuit,body weight,strength,squat_compound,1,1
+1051,power clean,circuit,barbell,strength,hinge_compound,1,1
+1052,power point plank,circuit,body weight,strength,core_anti_extension,0,0
+1053,prisoner half sit-up (male),circuit,body weight,strength,core_flexion,0,0
+1055,pull up (neutral grip),circuit,body weight,strength,pull_vertical_compound,1,1
+1057,pull-up,circuit,body weight,strength,pull_vertical_compound,1,1
+1058,push and pull bodyweight,circuit,body weight,strength,push_up,1,1
+1059,push to run,circuit,body weight,cardio,cardio_plio,1,0
+1061,push-up,circuit,body weight,strength,push_up,1,1
+1064,push-up (wall),circuit,body weight,strength,push_up,1,1
+1065,push-up (wall) v. 2,circuit,body weight,strength,push_up,1,1
+1066,push-up close-grip off dumbbell,circuit,dumbbell,strength,push_up,1,1
+1067,push-up inside leg kick,circuit,body weight,strength,push_up,1,1
+1068,push-up medicine ball,circuit,medicine ball,strength,push_up,1,1
+1069,push-up on lower arms,circuit,body weight,strength,push_up,1,1
+1070,push-up plus,circuit,body weight,strength,push_up,1,1
+1071,push-up to side plank,circuit,body weight,strength,core_anti_extension,0,0
+1072,quads (bodyweight squat),circuit,body weight,strength,squat_compound,1,1
+1073,quarter sit-up,circuit,body weight,strength,core_flexion,0,0
+1074,quick feet v. 2,circuit,body weight,cardio,cardio_plio,1,0
+1075,raise single arm push-up,circuit,body weight,strength,push_up,1,1
+1078,rear pull-up,circuit,body weight,strength,pull_vertical_compound,1,1
+1087,reverse crunch,circuit,body weight,strength,core_flexion,0,0
+1088,reverse dip,circuit,body weight,strength,push_tricep_compound,1,1
+1092,reverse hyper on flat bench,circuit,body weight,strength,push_flat_compound,1,1
+1093,reverse plank with leg lift,circuit,body weight,strength,core_anti_extension,0,0
+1094,ring dips,circuit,body weight,strength,push_tricep_compound,1,1
+1096,rocky pull-up pulldown,circuit,body weight,strength,pull_vertical_compound,1,1
+1105,rope climb,circuit,rope,strength,cardio_plio,1,0
+1106,Run,circuit,body weight,cardio,cardio_plio,1,0
+1107,Run (Treadmill),circuit,body weight,cardio,cardio_plio,1,0
+1109,russian twist,circuit,body weight,strength,core_anti_rotation,0,0
+1113,scissor jumps (male),circuit,body weight,cardio,cardio_plio,1,0
+1116,seated leg raise,circuit,body weight,strength,core_circumduction,0,0
+1119,seated side crunch (wall),circuit,body weight,strength,core_flexion,0,0
+1123,semi squat jump (male),circuit,body weight,cardio,squat_compound,1,1
+1124,short stride run,circuit,body weight,cardio,cardio_plio,1,0
+1125,shoulder grip pull-up,circuit,body weight,strength,pull_vertical_compound,1,1
+1126,shoulder tap,circuit,body weight,strength,push_up,1,1
+1127,shoulder tap push-up,circuit,body weight,strength,push_up,1,1
+1136,side push-up,circuit,body weight,strength,push_up,1,1
+1140,single arm push-up,circuit,body weight,strength,push_up,1,1
+1143,single leg platform slide,circuit,body weight,strength,lunge_compound,1,1
+1144,single leg squat (pistol) male,circuit,body weight,strength,squat_compound,1,1
+1145,sissy squat,circuit,body weight,strength,squat_compound,1,1
+1146,sit-up v. 2,circuit,body weight,strength,core_flexion,0,0
+1147,sit-up with arms on chest,circuit,body weight,strength,core_flexion,0,0
+1148,skater hops,circuit,body weight,cardio,cardio_plio,1,0
+1149,ski ergometer,conditioning,skierg machine,cardio,cardio_plio,1,0
+1150,ski step,circuit,body weight,cardio,cardio_plio,1,0
+1152,sled 45 degrees one leg press,circuit,sled machine,strength,squat_compound,1,1
+1154,sled 45° leg press,circuit,sled machine,strength,squat_compound,1,1
+1155,sled 45° leg press (back pov),circuit,sled machine,strength,squat_compound,,1
+1156,sled 45° leg press (side pov),circuit,sled machine,strength,squat_compound,,1
+1157,sled 45° leg wide press,circuit,sled machine,strength,squat_compound,1,1
+1159,sled closer hack squat,circuit,sled machine,strength,squat_compound,1,1
+1161,sled hack squat,circuit,sled machine,strength,squat_compound,1,1
+1163,sled lying squat,circuit,sled machine,strength,squat_compound,1,1
+1213,snatch pull,circuit,barbell,strength,hinge_compound,1,1
+1216,spider crawl push up,circuit,body weight,strength,push_up,1,1
+1219,split squats,circuit,body weight,strength,squat_compound,1,1
+1220,squat jerk,circuit,barbell,strength,squat_compound,1,1
+1227,standing behind neck press,circuit,barbell,strength,push_vertical_compound,1,1
+1229,standing calves,circuit,body weight,strength,cardio_plio,1,0
+1236,star jump (male),circuit,body weight,cardio,cardio_plio,1,0
+1237,stationary bike run v. 3,conditioning,stationary bike,cardio,cardio_plio,1,0
+1238,stationary bike walk,conditioning,leverage machine,cardio,cardio_plio,1,0
+1239,straddle maltese,circuit,body weight,strength,push_up,1,1
+1240,straddle planche,circuit,body weight,strength,push_up,1,1
+1242,superman push-up,circuit,body weight,strength,core_flexion,1,0
+1243,suspended abdominal fallout,circuit,body weight,strength,core_anti_extension,0,0
+1244,suspended push-up,circuit,body weight,strength,push_up,1,1
+1245,suspended reverse crunch,circuit,body weight,strength,core_flexion,0,0
+1246,suspended row,circuit,body weight,strength,core_anti_extension,0,0
+1247,suspended split squat,circuit,body weight,strength,squat_compound,1,1
+1248,swimmer kicks v. 2 (male),circuit,body weight,strength,core_flexion,0,0
+1250,three bench dip,circuit,body weight,strength,push_tricep_compound,1,1
+1252,trap bar deadlift,circuit,trap bar,strength,hinge_compound,1,1
+1253,triceps dip,circuit,body weight,strength,push_tricep_compound,1,1
+1254,triceps dip (bench leg),circuit,body weight,strength,push_tricep_compound,1,1
+1255,triceps dip (between benches),circuit,body weight,strength,push_tricep_compound,1,1
+1256,triceps dips floor,circuit,body weight,strength,push_tricep_compound,1,1
+1259,tuck crunch,circuit,body weight,strength,core_flexion,0,0
+1261,twist hip lift,circuit,body weight,strength,core_anti_rotation,0,0
+1262,twisted leg raise,circuit,body weight,strength,core_circumduction,0,0
+1263,twisted leg raise (female),circuit,body weight,strength,core_circumduction,0,0
+1267,v-sit on floor,circuit,body weight,strength,core_flexion,0,0
+1268,vertical leg raise (on parallel bars),circuit,body weight,strength,core_circumduction,0,0
+1269,walk elliptical cross trainer,conditioning,elliptical machine,cardio,cardio_plio,1,0
+1270,walking high knees lunge,circuit,body weight,cardio,lunge_compound,1,1
+1271,walking lunge,circuit,body weight,strength,lunge_compound,1,1
+1272,walking on incline treadmill,conditioning,leverage machine,cardio,cardio_plio,1,0
+1273,walking on stepmill,conditioning,stepmill machine,cardio,cardio_plio,1,0
+1274,weighted bench dip,circuit,weighted,strength,push_tricep_compound,1,1
+1275,weighted close grip chin-up on dip cage,circuit,weighted,strength,push_tricep_compound,1,1
+1276,weighted cossack squats (male),circuit,weighted,strength,squat_compound,1,1
+1277,weighted crunch,circuit,weighted,strength,core_flexion,0,0
+1278,weighted decline sit-up,circuit,weighted,strength,core_flexion,0,0
+1280,weighted drop push up,circuit,weighted,plyometrics,push_up,1,1
+1281,weighted front plank,circuit,weighted,strength,core_anti_extension,0,0
+1283,weighted hanging leg-hip raise,circuit,weighted,strength,core_circumduction,0,0
+1285,weighted kneeling step with swing,circuit,weighted,strength,cardio_plio,1,0
+1286,weighted lunge with swing,circuit,weighted,strength,lunge_compound,1,1
+1287,weighted muscle up,circuit,weighted,strength,push_up,1,1
+1288,weighted muscle up (on bar),circuit,weighted,strength,push_up,1,1
+1289,weighted one hand pull up,circuit,weighted,strength,pull_vertical_compound,1,1
+1290,weighted overhead crunch (on stability ball),circuit,weighted,strength,core_flexion,0,0
+1291,weighted pull-up,circuit,weighted,strength,pull_vertical_compound,1,1
+1293,weighted russian twist,circuit,weighted,strength,core_anti_rotation,0,0
+1294,weighted russian twist (legs up),circuit,weighted,strength,core_anti_rotation,0,0
+1295,weighted russian twist v. 2,circuit,weighted,strength,core_anti_rotation,0,0
+1297,weighted seated twist (on stability ball),circuit,weighted,strength,core_anti_rotation,0,0
+1298,weighted side bend (on stability ball),circuit,weighted,strength,core_flexion,0,0
+1299,weighted sissy squat,circuit,weighted,strength,squat_compound,1,1
+1300,weighted squat,circuit,weighted,strength,squat_compound,1,1
+1302,weighted standing hand squeeze,circuit,weighted,strength,cardio_plio,1,0
+1303,weighted straight bar dip,circuit,weighted,strength,push_tricep_compound,1,1
+1304,weighted stretch lunge,circuit,weighted,strength,lunge_compound,1,1
+1305,weighted svend press,circuit,weighted,strength,cardio_plio,1,0
+1306,weighted three bench dips,circuit,weighted,strength,push_tricep_compound,1,1
+1307,weighted tricep dips,circuit,weighted,strength,push_tricep_compound,1,1
+1308,weighted triceps dip on high parallel bars,circuit,weighted,strength,push_tricep_compound,1,1
+1310,wheel run,circuit,body weight,cardio,cardio_plio,1,0
+1311,wide grip pull-up,circuit,body weight,strength,pull_vertical_compound,1,1
+1312,wide grip rear pull-up,circuit,body weight,strength,pull_vertical_compound,1,1
+1313,wide hand push up,circuit,body weight,strength,push_up,1,1
+1314,wide-grip chest dip on high parallel bars,circuit,body weight,strength,push_tricep_compound,1,1
+1315,wind sprints,circuit,body weight,cardio,cardio_plio,1,0
+1323,weighted lying side lifting head (with head harness),circuit,weighted,strength,core_flexion,0,0
+1324,weighted seated neck extension (with head harness),circuit,weighted,strength,core_flexion,0,0
+1327,weighted crunch (behind head),circuit,weighted,strength,core_flexion,0,0
+1328,walk wave machine,conditioning,elliptical machine,cardio,cardio_plio,1,0
+1329,boxing jab,circuit,body weight,cardio,boxing,0,0
+1330,boxing right cross,circuit,body weight,cardio,boxing,0,0
+1331,boxing right uppercut,circuit,body weight,cardio,boxing,0,0
+1332,boxing left uppercut,circuit,body weight,strength,boxing,0,0
+1336,rear leg hook kick,circuit,body weight,strength,cardio_plio,1,0
+1337,front leg hook kick,circuit,body weight,strength,cardio_plio,1,0
+1338,front groin kick,circuit,body weight,strength,cardio_plio,1,0
+1339,rear axe kick,circuit,body weight,strength,cardio_plio,0,0
+1340,front snap kick,circuit,body weight,strength,cardio_plio,1,0
+1341,spin hook kick,circuit,body weight,strength,cardio_plio,1,0
+1342,side kick,circuit,body weight,strength,cardio_plio,1,0
+1343,roundhouse kick,circuit,body weight,strength,cardio_plio,1,0
+1344,heel push kick,circuit,body weight,strength,cardio_plio,1,0
+1345,spin back kick,circuit,body weight,strength,cardio_plio,1,0
+1346,weighted lying neck extension (with head harness),circuit,weighted,strength,core_flexion,0,0
+1347,weighted lying neck flexion (with head harness),circuit,weighted,strength,core_flexion,0,0
+1348,weighted standing neck extension (with head harness),circuit,weighted,strength,core_flexion,0,0
+1351,roll overs into v sits,circuit,body weight,strength,core_anti_extension,0,0
+1353,dumbbell step up lunge,circuit,dumbbell,strength,lunge_compound,1,1
+1354,barbell split squat (version 2),circuit,barbell,strength,squat_compound,1,1
+1355,barbell leg twist press,circuit,barbell,strength,core_flexion,0,0
+1362,quick feet run,circuit,body weight,cardio,cardio_plio,1,0
+1363,prancing,circuit,body weight,strength,cardio_plio,1,0
+1364,zigzag hops,circuit,body weight,plyometrics,cardio_plio,1,0
+1365,skips,circuit,body weight,cardio,cardio_plio,1,0
+1367,strongman keg toss,circuit,weighted,plyometrics,cardio_plio,,0
+1368,barbell weightlifting complex,circuit,olympic barbell,strength,hinge_compound,1,1
+1370,double under jump rope,circuit,rope,cardio,cardio_plio,1,0
+1371,dumbbell complex push up row clean and press,circuit,dumbbell,strength,push_up,1,1
+1372,jump box over (male),circuit,body weight,plyometrics,cardio_plio,1,0
+1375,broad jump to vertical,circuit,body weight,plyometrics,cardio_plio,1,0
+1376,medicine ball overhead throw,circuit,medicine ball,plyometrics,push_flat_compound,1,1
+1377,kettlebell overhead carry,circuit,kettlebell,strength,core_carries,1,0
+1378,single leg board jump,circuit,body weight,plyometrics,cardio_plio,1,0
+1379,medicine ball crunch,circuit,medicine ball,strength,core_flexion,0,0
+1380,single leg vertical jump,circuit,body weight,plyometrics,cardio_plio,1,0
+1382,stepdown squat,circuit,body weight,strength,squat_compound,1,1
+1383,shuffle,circuit,body weight,cardio,cardio_plio,1,0
+1384,backwards run,circuit,body weight,cardio,cardio_plio,1,0

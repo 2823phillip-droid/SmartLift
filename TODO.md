@@ -1,5 +1,5 @@
 # TODO
-last_updated: 2026-12-26
+last_updated: 2026-12-28
 
 Purpose: roadmap and phase plan. Architecture detail belongs in memory/progression-glossary.md; decisions belong in memory/decisions.md; session history belongs in memory/session-log.md. The "What We Just Learned" and "Architecture Decision" sections are reference notes, not plan items.
 
@@ -17,7 +17,7 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
   `/api/version` = `4aff700` (deployed 2026-12-27T00:17:13Z UTC).
   `scripts/deploy.py` owns the pipeline (clean tree, pytest,
   `npm run test:units`, `npm run build`); CI green on master. Latest verified
-  gates: 164 backend tests, 37 frontend tests, `tsc --noEmit` clean.
+  gates: 182 backend tests, 42 frontend tests, `tsc --noEmit` clean.
 - **Two-track plan:** steps 1, 2, 3 and 7 implemented and shipped
   (1.0 (14)/(15)), ADR-030 instantiation path in 1.0 (16). ADR-031 (skill
   session) and ADR-032 (HIIT pre/post summary modules) settled 2026-12-26,
@@ -542,6 +542,68 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
+- **Doc standardization (done 2026-12-28):** the maintained doc set is
+  defined in `memory-index.md` → "Standard documents" (one home per idea:
+  ADRs in `memory/decisions.md`, backlog in `FEATURE-REQUESTS.md`, ordered
+  plan in `TODO.md`, design reference in `docs/`, release picture in
+  `docs/release-day-vision.md`). Stale authoritative docs refreshed
+  (`README.md`, `Askeo.md`, `PROJECT.md`, header dates). Old material
+  archived, not deleted: `docs/archive/legacy/` holds `roadmap.html`,
+  `home.html`, `dashboard.html`, `home.html.bak`, `todo.html.bak`,
+  `questionnaire-miro-spec.md`, `workout-generation-design.md`,
+  `WORKOUT_STRUCTURES.md`. Unused public HTML routes (`/`, `/home`,
+  `/dashboard`, `/flowchart`, `/roadmap`, `/architecture`, `/todo`) removed
+  from `backend/main.py`; real public web pages deferred (canonical item in
+  `FEATURE-REQUESTS.md` → "Public web pages"). Backend tests: 164 pass.
+  `CODE-REVIEW.md` stays (test docstrings reference it) with a completed-status
+  header; its MCP remainder is canonical in `FEATURE-REQUESTS.md` →
+  "AI / Integrations". Only `backend/main.py` changed in app code (route
+  removals); no functional behavior removed.
+
+- **Program-side foundation (implemented 2026-12-28, authorized option A):**
+  `BenchmarkWorkout.significance` + `BenchmarkResult` conditions/atmosphere/tags
+  (Alembic `0004_program_foundation` + SQLite guards), volume score for
+  Places, `type="strength"` instantiation with fixed prescriptions, no phase
+  engine on benchmark templates, SetLog-based result binding at `end_session`,
+  entitlement seam (`_is_pro`/`requires_pro`, `pro` on the track endpoint),
+  curation form significance + sets fields. 171 backend tests pass.
+  **Settled 2026-12-29 (ADR-046):** curation editable during build, locked at
+  paid release (refines ADR-041); no edit/delete endpoint exists yet, so
+  build-phase changes are fresh rows. The lock is a shared curation rule, not
+  an enforcement mechanism — no flag or edit path to build.
+  **ADR-032 modules built 2026-12-28:** `HIITPreWorkoutScreen` (last-time
+  summary: significance, conditions, atmosphere, tags, score/delta) and
+  `HIITPostWorkoutScreen` (AMRAP/For Rounds result logging plus ADR-036
+  atmosphere/tags capture and scaling picker), routed by template track in
+  `App.tsx` via `selectedTemplateType`. 41 frontend unit tests pass,
+  `tsc --noEmit` clean, `npm run build` succeeds; new module strings present
+  in `dist/assets/index-CgA0gQc7.js`. **Settled 2026-12-29 (incremental
+  curation):** workouts are inserted one at a time as the owner produces them;
+  the framework (step 9 rotation) must read whatever rows exist with empty/
+  partial states, and insertion is a data write via the admin curation form,
+  not an app build. **Settled 2026-12-29 (ADR-047):** composition focus tags
+  (`upper` / `lower` / `cardio`) on `BenchmarkWorkout`, equal counts per tag,
+  and weekly 3-slot coverage of all three alongside ADR-038's 2:1 Name/Place
+  emphasis; rotation is the same for all users. **Settled 2026-12-29
+  (ADR-048):** focus tags are weighted vectors (equal summed weight per tag
+  is the balance target, weekly coverage is a weighted threshold).
+  **Settled 2026-12-29 (ADR-051):** one classification per exercise
+  (`upper` / `lower` / `cardio`), mapped from existing library fields; the
+  workout-level weighted `focus_weights` system and ≥100 weekly threshold
+  stay as a separate layer. **Settled 2026-12-29 (ADR-052):** four focus
+  classes (`upper` / `lower` / `cardio` / `core`) with a 30/30/30/10
+  catalogue ratio; ~10% weekly tolerance, rotation algorithm and weekly
+  threshold deferred (ADR-050 suspended). **Built 2026-12-29 (ADR-049/052
+  slice):** 4-key `focus_weights` column on `BenchmarkWorkout` (Alembic
+  `0005_focus_weights` + SQLite `cols()` guard), server validation (exactly
+  upper/lower/cardio/core, non-negative, sum 100), four curation-form inputs
+  with sum indicator, `/api/coverage` advisory 30/30/30/10 ratio display, and
+  frontend typing. 182 backend + 42 frontend tests pass, `tsc --noEmit` clean,
+  build OK, Alembic head `0005_focus_weights` verified on local SQLite
+  (idempotent). No rotation solver (ADR-052 deferred).
+  **Next:** deploy (production Postgres needs the columns), then
+  curate incrementally, then device-test build 1.0 (16) with a fresh bundle;
+  exercise-library gaps and rotation/steps 5/6/8/9 follow.
 - **Two-track progression (design settled 2026-12-26, hold lifted 2026-12-26;
   step 1 authorized and prioritized over the ordered plan):** **steps 1, 2, 3
   and 7 implemented 2026-12-26 (ADR-026 option A, ADR-027/028/029); steps
@@ -550,8 +612,48 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   form (`885a357`, `http://localhost:8787`) is ready for the workout-building
   session, whose content is the active gate. Ordered
   steps, grounded inventory, and deferred questions in
-  `docs/two-track-progression-plan.md`. Steps 1-9 cover track foundation,
-  surface gating, HIIT benchmark retesting, HIIT strength day, structured
+  `docs/two-track-progression-plan.md`. Release-day product picture
+  (Free/Pro, three capabilities, in/out of scope) in
+  `docs/release-day-vision.md`. **Design decision log 2026-12-28:**
+  defining what Places/Names/Seasons grouping actually enforces (identity
+  integrity of fixed tests + whole-body movement coverage) — canonical entry
+  in `FEATURE-REQUESTS.md` → "Benchmark workout taxonomy / workout-definition
+  foundation"; ADR-033 settled Places/Names as fixed workouts and Season as
+  a quarterly cadence; ADR-034 settled Names = repeatable measuring stick,
+  Places = commemorative test, and every workout carries a summary/verse/
+  passage about that person or place; ADR-035 settled Season = owner-built
+  tougher quarterly midterm (quiz/test/midterm metaphor); ADR-036 settled
+  per-attempt weights/reps/time + atmosphere/feel/injury notes + quick tags
+  on `BenchmarkResult`, surfaced on the next pre-workout summary; exercise
+  audit in `docs/hiit-exercise-audit.md` (516 circuit-usable, 9
+  conditioning-only, gaps listed). Definition immutability, whole-body
+  coverage rules, significance field shape, tag vocabulary and validation
+  location remain open; no code until scoped. **Settled 2026-12-28 (ADR-037):**
+  Names = repeatable HIIT measuring stick, Places = repeatable traditional
+  strength measuring stick, Season = quarterly HIIT/Traditional hybrid tying
+  them together; freestyle side for user-built traditional/HIIT workouts
+  logged in the canonical entry in `FEATURE-REQUESTS.md` → "Benchmark workout
+  taxonomy / workout-definition foundation". **Settled 2026-12-28 (ADR-038):**
+  weekly rotation = 3 benchmarks + a skill day (optional rest/practice),
+  2:1 Name/Place emphasis alternating weekly; implies ~24–36 workouts for
+  8–12 week retests. **Settled 2026-12-28 (ADR-039):** cycle ~24–30
+  workouts, Names/Places identified first, phased build toward 30–40,
+  owner-curated content only. **Settled 2026-12-28 (ADR-040):** traditional
+  Place score = total volume Σ weight×reps over sets; Names keep total-reps
+  HIIT score. **Settled 2026-12-28 (ADR-041):** fixed benchmark
+  prescriptions for Places and immutable standard once named; only results
+  vary. **Settled 2026-12-28 (ADR-042):** simple per-exercise +5 lb
+  suggestion from last attempt on the pre-workout summary, advisory and
+  user-overridable; reverses ADR-041's no-progression rule. **Settled
+  2026-12-28 (ADR-043):** +5 applies to compound weighted movements
+  derived from existing tags. **Settled 2026-12-28 (ADR-044):** no
+  progression suggestion on program side; last-time summary only —
+  supersedes ADR-042/043 and restores ADR-041's no-progression rule.
+  Significance shape/tag vocabulary, week-level coverage rule and validation
+  location remain open (all additive); no code until scoped — canonical
+  entry in `FEATURE-REQUESTS.md` → "Benchmark workout taxonomy /
+  workout-definition foundation". Steps 1-9 cover track
+  foundation, surface gating, HIIT benchmark retesting, HIIT strength day, structured
   routines, HIIT history/graph, the onboarding explainer, user-determined
   progression logic, and the global HIIT library / HIIT of the Day.
 
@@ -564,6 +666,19 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       scoped personal access token, read-only tools first; see
       FEATURE-REQUESTS.md → AI / Integrations. Under discussion, no code
       until the build is approved.
+- **Paid tiers / feature gating:** **settled 2026-12-28 (ADR-045)** — two
+  tiers Free/Pro; Free keeps logging + History + freestyle template building
+  but no progression model or pre-workout summary; Pro unlocks everything
+  (progression model, pre-workout/last-time summary, MCP when built, and the
+  program workouts). Gating must be server-authoritative. **Payment
+  mechanics deferred 2026-12-28:** build only one server-authoritative
+  entitlement seam (single `_is_pro`/`requires_pro` check used by the
+  `track.py` flag chain, catalogue/instantiate/result endpoints and MCP
+  token issuance; UI hides but never enforces); no purchase code, tier
+  column or receipt validation yet. Canonical entry in `FEATURE-REQUESTS.md` →
+  "Monetization / paid tiers" → "Feature gating by paid tier". `User.role`
+  is the only access field today; README lists Stripe subscriptions as
+  future work. No code until scoped.
 - [x] Derive phase weeks from elapsed calendar weeks + user-controlled phase
       transition popup (ADR-021 + ADR-022) — shipped in TestFlight build 1.0 (6);
       on-device test pending.

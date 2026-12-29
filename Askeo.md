@@ -1,6 +1,15 @@
 # Askeo — Architecture Reference
-last_updated: 2026-10-07
+last_updated: 2026-12-28
 purpose: Stack, endpoints, data model, and operational gotchas. The agent map is memory-index.md; use this file for architecture detail, not for the project plan.
+
+Verified 2026-12-28: the old public HTML pages (`/`, `/home`,
+`/dashboard`, `/roadmap`, `/architecture`, `/todo`, `/flowchart`) were
+unused and have been retired — routes removed from `backend/main.py`, pages
+archived to `docs/archive/legacy/`. Production still serves the old build
+until the next deploy; `/healthz`, `/readyz` and `/api/version` remain.
+Product scope lives in `docs/release-day-vision.md`, decisions in
+`memory/decisions.md`, and the maintained doc set in `memory-index.md` →
+"Standard documents".
 
 ## Stack
 - Backend: FastAPI + SQLAlchemy 2.0 + Pydantic v2
@@ -26,17 +35,17 @@ purpose: Stack, endpoints, data model, and operational gotchas. The agent map is
 - GIF viewing: opens in webview via `@capacitor/browser`
 
 ## Key Endpoints
-- `/healthz` — health check
-- `/todo` — text/markdown version of TODO.md (current priorities)
-- `/roadmap` — visual project roadmap
-- `/architecture` — system architecture document
-- `/flowchart` — questionnaire flow mapping
+- `/healthz` — health check (Fly check), `/readyz` — readiness, `/api/version` — deploy SHA
+- **Public HTML pages retired 2026-12-28:** `/`, `/home`, `/dashboard`,
+  `/flowchart`, `/roadmap`, `/architecture`, `/todo`. Routes removed from
+  `backend/main.py`; HTML artifacts in `docs/archive/legacy/`. Real public
+  web pages are a deferred future item (FEATURE-REQUESTS.md).
 - `/api/auth/login`, `/api/auth/signup` — auth (JWT)
 - `/api/auth/google` — Google OAuth login (iOS + web)
 - `/api/exercise-library` — list exercises (optionally query `?q=`)
 - `/api/exercise-library/sync` — import exercises JSON into DB
 - `/api/profile/fitness` — GET/PUT user fitness profile (questionnaire answers)
-- `/api/trainer/generate` — generate workout draft from questionnaire answers (**retired from questionnaire flow** in `439c55f`; still live for AI coach `generate_workout` tool use)
+- `/api/trainer/generate` — generate workout draft from questionnaire answers (**retired from questionnaire flow** in `439c55f`; deterministic feature, kept)
 - `/api/workout-library` — workout templates
 - `/api/workout-library/import` — import from exercise library
 - `/api/rules/next-prescription` — compute next session prescription + persist AlgorithmState
@@ -64,7 +73,8 @@ purpose: Stack, endpoints, data model, and operational gotchas. The agent map is
 - **AAAA record**: `@` → `2a09:8280:1::158:fa7:0` (Fly IPv6, set in Namecheap DNS)
 - **Nameservers**: Namecheap default (`dns1.registrar-servers.com`, `dns2.registrar-servers.com`)
 - **Public API base**: `https://askeo.fit/api`
-- **Roadmap**: `https://askeo.fit/roadmap`
+- Public web pages: deferred until the product is more solid (see
+  FEATURE-REQUESTS.md → "Public web pages")
 - **Health check**: `https://askeo.fit/healthz`
 
 ### How to update domain settings later

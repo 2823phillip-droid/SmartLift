@@ -6,6 +6,33 @@ Format: DATE | FILE | TYPE | SUMMARY
 
 ---
 
+## 2026-12-28
+
+| Date | File | Type | Summary |
+|---|---|---|---|
+| 2026-12-28 | memory/decisions.md | decision | Added ADR-033 through ADR-045 (grouping integrity, Christian purpose split, Season midterm, per-attempt capture, Names/Places as repeatable measuring sticks, weekly rotation, cycle size, volume scoring, immutable standard, +5 suggestion and its supersession, last-time-summary-only simplification, Free/Pro tiers) |
+| 2026-12-28 | FEATURE-REQUESTS.md | status | Canonical taxonomy entry updated with research notes (Girls vs Heroes, CrossFit immutability, rotation cadence), product model recap, ADR-033..044 settlements; new "Monetization / paid tiers" → "Feature gating by paid tier" canonical item with ADR-045 and deferred payment mechanics |
+| 2026-12-28 | docs/release-day-vision.md | created | Release-day product picture: Free/Pro, three capabilities, program side, in/out of scope, nuances |
+| 2026-12-28 | docs/hiit-exercise-audit.md, docs/hiit-usable-exercises.csv | created | Audit of 1,384 exercises: 516 circuit-usable, 9 conditioning-only, gaps and tag fixes |
+| 2026-12-28 | memory-index.md | updated | last_verified 2026-12-28; new "Standard documents (maintained going forward)" table (one home per idea), map entries, archive section, verified dead routes |
+| 2026-12-28 | TODO.md, README.md, Askeo.md, CODE-REVIEW.md | updated | Stale headers and claims refreshed; standard-doc pointers; completed-status header on CODE-REVIEW.md |
+| 2026-12-28 | docs/archive/legacy/ | archive | Moved dead/misleading artifacts: roadmap.html, home.html.bak, todo.html.bak, questionnaire-miro-spec.md, workout-generation-design.md, WORKOUT_STRUCTURES.md. Archived, not deleted |
+| 2026-12-28 | backend/main.py, backend/home.html, backend/dashboard.html | code / archive | Removed unused public HTML routes (`/`, `/home`, `/dashboard`, `/flowchart`, `/roadmap`, `/architecture`, `/todo`); archived home.html and dashboard.html. `/healthz`, `/readyz`, `/api/version` remain; 164 backend tests pass. Real public web pages deferred (canonical item in FEATURE-REQUESTS.md → "Public web pages") |
+| 2026-12-28 | Askeo.md, PROJECT.md, memory-index.md | updated | Retired-route and dead-link notes; public-web-pages pointer |
+| 2026-12-28 | backend/models.py, backend/main.py, backend/migrations/versions/0004_program_foundation.py, scripts/benchmark_curator.* | code | Program-side foundation slice (ADR-034/036/040/041/045): significance column, per-attempt conditions/atmosphere/tags on results, volume score for Places, `type=strength` instantiation with fixed prescriptions, no phase engine on benchmark templates, SetLog-based result binding at end_session, entitlement seam with `pro` on the track endpoint, curation form significance/sets fields. 171 backend tests pass; Alembic 0004 verified on local SQLite, idempotent |
+| 2026-12-28 | frontend/src/App.tsx, frontend/src/pages/HIITPreWorkoutScreen.tsx, frontend/src/pages/HIITPostWorkoutScreen.tsx, frontend/src/api.ts, frontend/src/types.ts, frontend/tests | code | ADR-032 HIIT pre/post summary modules routed by template track; last-time summary (significance, conditions, atmosphere, tags, score/delta) and HIIT result + ADR-036 capture. Updated the ADR-030 instantiation contract for strength Places; added hiit-summary-contract tests. 41 frontend unit tests pass, `tsc --noEmit` clean, `npm run build` succeeds (`index-CgA0gQc7.js`) |
+| 2026-12-29 | memory/decisions.md, FEATURE-REQUESTS.md, TODO.md | decision | ADR-046: curated standards editable during the build, locked at paid release (refines ADR-041); significance stays correctable, results always writable. No code; lock is a shared curation rule, not an enforcement mechanism — the lock-mechanism question is closed |
+| 2026-12-29 | FEATURE-REQUESTS.md, TODO.md | status | Incremental curation settled: owner inserts workouts one at a time; step 9 rotation must read whatever rows exist with empty/partial states; insertion is an admin data write, not an app build. Production needs the next deploy for the columns |
+| 2026-12-29 | memory/decisions.md, FEATURE-REQUESTS.md, TODO.md | decision | ADR-047: composition focus tags upper/lower/cardio with equal catalogue counts, weekly coverage of all three, 2:1 Name/Place as a separate axis, same rotation for all users. No code; tag shape open |
+| 2026-12-29 | memory/decisions.md, FEATURE-REQUESTS.md, TODO.md | decision | ADR-048: focus tags are weighted vectors; catalogue balance = equal summed weight per tag, weekly coverage = weighted threshold; resolves ADR-047's tag-shape question. No code; weight representation and weekly threshold open |
+| 2026-12-29 | memory/decisions.md, FEATURE-REQUESTS.md, TODO.md | decision | ADR-049: focus weights are percentages summing to 100, three curation-form inputs with validation; coverage totals an advisory aid, no auto-rebalance or hard gate. No code; only the weekly coverage threshold remains open |
+| 2026-12-29 | memory/decisions.md, FEATURE-REQUESTS.md, TODO.md | decision | ADR-050: weekly coverage threshold = each focus tag ≥ 100 across the 3 slots with graceful fallback for a partial pool; composition rule fully specified, implementation is next |
+| 2026-12-29 | memory/decisions.md, FEATURE-REQUESTS.md, TODO.md, docs/release-day-vision.md | decision | ADR-051: one classification per exercise (upper/lower/cardio), mapped from existing exercise-library fields — exercise-layer simplification only; weighted workout-level focus vectors and the ≥100 weekly threshold stay as a separate layer. No code |
+| 2026-12-29 | memory/decisions.md, FEATURE-REQUESTS.md, TODO.md | decision | ADR-052: four focus classes upper/lower/cardio/core with an advisory 30/30/30/10 catalogue ratio; ~10% weekly tolerance intent, rotation algorithm and weekly threshold deferred (ADR-050's ≥100 rule suspended). No code |
+| 2026-12-29 | backend/models.py, backend/main.py, backend/migrations/versions/0005_focus_weights.py, backend/tests/test_focus_tags.py, scripts/benchmark_curator.*, frontend/src/types.ts, frontend/tests | code | ADR-049/052 slice: 4-key `focus_weights` column (Alembic 0005 + SQLite guard), server validation (4 classes, non-negative, sum 100), four curation-form inputs with sum indicator, `/api/coverage` advisory 30/30/30/10 ratio display, frontend typing. 182 backend tests, 42 frontend tests, `tsc --noEmit` clean, build OK; migration verified idempotent on local SQLite. No rotation solver |
+
+---
+
 ## 2026-12-25
 
 | Date | File | Type | Summary |

@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-08-06
+last_updated: 2026-12-28
 created: 2026-07-31
 tags: [decisions, adr]
 related: memory/ directory
@@ -1008,6 +1008,839 @@ implied by this ADR.
 
 ---
 
+## ADR-033 — Places and Names are fixed workouts; Season is a quarterly cadence that selects them
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, grouping]
+
+**Context:** ADR-028 made `group_type` (`place` | `name` | `season`) a label
+only, with no parent/child container. As the owner-curated benchmark library
+grows, the user needs the grouping to preserve the integrity of what each
+workout is and to keep workouts whole-body and comparable on retest. Options
+were (A) Places/Names are fixed repeatable workouts and Season is a quarterly
+cadence selecting which workouts to test, (B) all three are fixed workouts with
+Season as a label, (C) Season is a container of workouts. The user chose A.
+
+**Decision:**
+1. `place` and `name` rows are fixed, repeatable benchmark workouts. Each is a
+   canonical definition whose movements, loads, reps, rounds, time cap and
+   standards stay identical so `BenchmarkResult` deltas are comparable.
+2. `season` is a **quarterly cadence**, not a standalone workout: it selects
+   which Place/Name workouts to test in a given `quarter` (step 9's rotation
+   reads `quarter`). `group_type="season"` rows must not be instantiated as
+   doable workouts; the exact representation of the cadence (a selection rule
+   on Place/Name rows vs a separate season-definition row) remains open.
+3. All three groups are benchmarked in their own way, but the distinction
+   between a Place workout and a Name workout, and the Season's own benchmark
+   semantics, are **not yet settled** — they are the next design questions.
+4. Whole-body integrity is grounded in `ExerciseLibrary.movement_pattern`
+   (already populated); see `docs/hiit-exercise-audit.md` for the 525
+   HIIT-usable movements and the gaps to add before curating benchmarks.
+
+**Consequence:** no schema change is implied by this decision alone; admin
+curation validation must stop Season rows from being instantiated as workouts.
+ADR-028's "no Season container" rule holds. Open questions carried in
+`FEATURE-REQUESTS.md`: Place vs Name distinction, Season's benchmark
+semantics, definition immutability/versioning, and whole-body coverage rules.
+
+---
+
+## ADR-034 — Christian purpose split: Names are measuring sticks, Places are commemorative tests, and every workout carries significance
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, grouping, significance]
+
+**Context:** ADR-033 settled Places/Names as fixed workouts and Season as a
+quarterly cadence. Grounded in CrossFit's Girls vs Heroes distinction
+(purpose and naming origin, not scoring mechanics — see the research note in
+`FEATURE-REQUESTS.md`), the user settled on mirroring that split in a
+Christian version: **Names = repeatable measuring stick** (Girls analogue),
+**Places = commemorative test with its own intent** (Heroes analogue). Every
+workout, whether a Name (e.g. John) or a Place (e.g. Jericho), should give
+a summary, verse, or passage about the significance of that person or place.
+
+**Decision:**
+1. `group_type="name"` is a **repeatable measuring stick**: fixed definition,
+   retest deltas computed within the same scaling option (ADR-029), compared
+   over time.
+2. `group_type="place"` is a **commemorative test with its own intent**:
+   performed and logged with date, scaling, score/notes, but with no
+   retest-delta expectation — the significance of the place is the point, not
+   repeated improvement against a prior score.
+3. **Every `BenchmarkWorkout`** (both `name` and `place`) carries a
+   significance field: a summary, verse, or passage about the significance of
+   that person or place. This is part of the canonical definition, surfaced
+   wherever the workout is presented (Benchmarks screen, pre-workout preview /
+   ADR-032 HIIT module, and the instantiated template).
+4. ADR-033's Season cadence holds: `season` is not a standalone workout.
+   Season's own benchmark semantics remain open.
+
+**Consequence:** `name` and `place` now have different result semantics, so
+the retest-delta path should be scoped to measuring-stick (`name`) workouts
+and `place` results shown without a delta. `BenchmarkWorkout` has no
+significance/summary/verse/passage column today — adding it needs an Alembic
+revision + SQLite `cols()` guard, propagation through
+`BenchmarkWorkoutOut`/`Create`, the local curation form, and the frontend
+screens. No code until the remaining open questions are scoped.
+
+---
+
+## ADR-035 — Season is the quarterly midterm: an owner-built, tougher standalone workout
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, grouping, season]
+
+**Context:** ADR-028/033/034 defined `season` as a quarterly cadence label,
+not a standalone workout, and `group_type="season"` rows were not to be
+instantiated. The user now settles the Season's own benchmark semantics in a
+quiz / test / midterm metaphor: **Names and Places are quizzes and tests;
+the Season is the midterm** — a workout the owner builds for that quarter
+that is a little bit tougher, rather than a label over a set of other workouts.
+This supersedes ADR-028 decision 3, ADR-033 decision 2's "not a standalone
+workout / must not be instantiated" rule, and ADR-034 decision 4.
+
+**Decision:**
+1. `group_type="season"` is a **doable, standalone quarterly midterm
+   workout** built and curated by the owner for its `quarter`, intentionally a
+   little tougher than the Names (quizzes / repeatable measuring sticks) and
+   Places (commemorative tests).
+2. A Season benchmark is scored on its own like any other fixed workout;
+   it is not a container of other workouts and does not aggregate their
+   results. Step 9's rotation reads `quarter` to surface that quarter's
+   midterm.
+3. "A little bit tougher" is an owner curation guideline, not an enforced
+   difficulty score — no automated toughness gate is implied.
+4. No enum or `group_type` schema change is needed (the column already
+   accepts `season`), but admin curation validation and the instantiation
+   path must stop rejecting `season` rows as non-doable.
+
+**Consequence:** the three groups now have distinct benchmark semantics:
+Names = repeatable measuring stick / quiz (retest deltas within scaling),
+Places = commemorative test (no retest-delta expectation), Season = tougher
+quarterly midterm (doable, bound to `quarter`). Every workout, including a
+Season midterm, carries the ADR-034 significance field (summary, verse, or
+passage) unless the user explicitly exempts it. Open questions carried in
+`FEATURE-REQUESTS.md`: definition immutability/versioning, whole-body
+coverage rules, significance field shape, and where validation lives.
+
+---
+
+## ADR-036 — Per-attempt conditions, atmosphere/feel/injury notes, and quick tags feed the next pre-workout summary
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, result-capture, recap]
+
+**Context:** The user settled that the canonical `BenchmarkWorkout` holds the
+standard (standard weight, reps, time cap, standards), while the user
+defines their own weights, reps, and times per attempt. To keep retests
+honest and build a mental picture of each workout, the user wants every
+attempt to capture what they actually used plus how it felt, and to see
+all of it the next time that workout (e.g. "John") comes up as the WOD.
+
+**Decision:**
+1. `BenchmarkResult` captures the **actual conditions of the attempt**:
+   user-defined weights, reps, and time used, alongside the existing
+   `scaling`, `score`, `score_value`, and `completed_at`. Deltas compare only
+   attempts with comparable conditions (at minimum the same scaling, and
+   with the recorded conditions available so the user can see what changed).
+2. Each attempt also captures a **free-text field for atmosphere, how they
+   felt, and any injuries**, plus **quick-tap tags** that accumulate a mental
+   picture of the workout over time. Reuse the existing quick-tag chip pattern
+   from `PreWorkoutScreen.tsx` (`quickTags` / `toggleTag`) and the
+   `WorkoutSession.pre_workout_mood` / `pre_workout_tags` precedent, but
+   store these on the attempt/result so they are tied to that benchmark
+   definition rather than to an unrelated session check-in.
+3. When a workout next appears as the WOD, the **pre-workout summary
+   presents all of this** — last attempt's actual weights/reps/time,
+   atmosphere/feel/injury notes, quick tags, and the ADR-034 significance
+   field (summary, verse, or passage) — for that definition. This is the
+   HIIT pre-workout module settled in ADR-032; the existing
+   `PreWorkoutScreen` recap reads `SetLog` only and cannot show it.
+
+**Consequence:** `BenchmarkResult` needs new columns for actual conditions,
+notes/atmosphere, and tags (Alembic revision + SQLite `cols()` guard),
+plus propagation through `BenchmarkResultCreate`/`Out`, the session result
+binding in `update_session_amrap_result` (`main.py` ~2034), and the new
+HIIT pre-workout module. `BenchmarkResult` currently has only `scaling`,
+`score`, `score_value`, `notes`, `session_id`, `completed_at`, and
+`_score_from_amrap_result` derives `score_value` as total logged reps —
+so neither actual conditions nor tags are stored today. No code until the
+remaining open questions are scoped.
+
+---
+
+## ADR-037 — Names and Places are both repeatable measuring sticks (HIIT vs traditional); Season ties them together
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, grouping, strength]
+
+**Context:** ADR-034 (Christian version of CrossFit's Girls/Heroes) set Names
+as repeatable measuring sticks and Places as commemorative tests with no
+retest expectation. The user has since clarified that the commemorative
+split was only an attempt to copy CrossFit and does not fit his program:
+**both Names and Places should be repeatable measuring sticks**, with the
+difference being modality — Names are HIIT, Places are traditional strength.
+The user also reframed Season from ADR-035's standalone tougher workout into
+a hybrid that **ties Names and Places together into a single
+HIIT/Traditional workout** for the quarter. ADR-034's significance field
+(summary, verse, or passage on every workout) and ADR-036's per-attempt
+capture and pre-workout summary still hold.
+
+**Decision:**
+1. `group_type="name"` = **repeatable HIIT measuring stick** (e.g. John):
+   fixed definition, retest deltas within the same scaling.
+2. `group_type="place"` = **repeatable traditional strength measuring
+   stick** (e.g. Jericho = 7×7 bench, deadlift, back squat; Nineveh =
+   bench, incline press, DB overhead tricep extensions): fixed definition,
+   retest deltas within the same scaling. ADR-034's "commemorative / no
+   retest-delta expectation" rule for Places is **superseded** — the
+   significance (verse/passage) stays, but the workout is measured.
+3. `group_type="season"` = **quarterly midterm that ties a Name and a Place
+   together into one HIIT/Traditional workout** — bound to `quarter`,
+   doable, intentionally tougher. ADR-035's "standalone workout unrelated
+   to other workouts" rule is **superseded**.
+4. Every workout across all three groups carries the ADR-034 significance
+   field and ADR-036 per-attempt conditions, atmosphere/feel/injury notes,
+   and quick tags, surfaced on the next pre-workout summary.
+
+**Consequence:** `list_benchmark_results` already computes deltas for any
+workout within the same scaling, so both Names and Places get deltas with
+no endpoint change. However `_score_from_amrap_result` derives
+`score_value` as total logged reps, which ignores load and therefore cannot
+express a traditional strength day's improvement (7×7 at 135 lb and 7×7 at
+185 lb both score 147 reps) — a strength score metric must be chosen.
+`instantiate_benchmark_workout` always creates `type=hiit` templates;
+Place definitions need `type=strength` instantiation (set grid, compound
+lifts, traditional cardio such as 10 min stair stepper or walk/run) and a
+decision on whether fixed benchmark prescriptions or `model_picker`
+progression applies. No code until these are settled.
+
+---
+
+## ADR-038 — Weekly program rotation: 3 benchmarks + a skill day, with a 2:1 Name/Place emphasis that alternates weekly
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, rotation, program-structure]
+
+**Context:** The two-track plan's step 9 rotation reads `quarter` to surface
+quarterly benchmarks, and research notes grounded an 8–12 week retest window
+and a 3–4 days/week practitioner baseline. The user settled the program as a
+week-to-week mix of Names (HIIT) and Places (traditional strength), each
+standardized as a benchmark (ADR-037), with a freestyle side for user-built
+workouts and an optional rest/practice day (ADR-031). The remaining fork was
+what "rotating between Names and Places" means for the weekly slots.
+
+**Decision:**
+1. Every week has **exactly 3 benchmark workouts plus a skill day**. The skill
+   day is optional for the individual: rest, or the ADR-031
+   `hiit_format="skill"` practice log.
+2. The 3 benchmark slots split **2:1 between the two groups**, alternating
+   which group gets two: a week is either **2 Names + 1 Place** or **1 Name +
+   2 Places**. This gives a deterministic weekly emphasis while guaranteeing
+   both modalities every week; it is the user's "mix and match weeks" idea
+   expressed as a rule.
+3. Both groups remain standardized benchmarks with retest deltas within the
+   same scaling (ADR-037), ADR-034 significance, and ADR-036 per-attempt
+   capture and pre-workout summary. Season midterms (ADR-035/037) remain
+   quarterly with a `quarter` label.
+4. No requirement that every user performs every workout remains a product
+   principle, but the program rotation itself is deterministic at 3/week.
+
+**Consequence:** at 3 benchmark slots/week, keeping each workout's retest gap
+within the grounded 8–12 week window requires **~24–36 distinct workouts**
+(3 × 8–12), and since each group averages 1.5 slots/week that is ~12–18
+Names plus ~12–18 Places. The earlier ~16–20 workout target assumed 2
+benchmark slots/week and would now produce a ~5–7 week full rotation, tighter
+than the guidance. Curation load therefore rises, or retests come sooner.
+No code until the cycle size and remaining open questions are scoped.
+
+---
+
+## ADR-039 — Cycle size ~24–30, identified first, built in phases toward 30–40 workouts
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, rotation, curation]
+
+**Context:** ADR-038 settled 3 benchmark workouts + a skill day per week with
+a 2:1 Name/Place emphasis and noted that the 8–12 week retest window implies
+~24–36 distinct workouts. The cycle-size question was the remaining open
+item in the canonical backlog entry; the user chose the larger cycle and a
+phased build.
+
+**Decision:**
+1. The target rotating cycle is **~24–30 workouts** (~12–15 Names + ~12–15
+   Places), matching the grounded 8–12 week retest window at 3 benchmarks/
+   week (ADR-038).
+2. **Names and Places are identified first** (the naming/content work the
+   user owns), then a **couple of workouts are built**, and the catalogue
+   grows in phases toward **30–40 workouts**. This is the "start small,
+   expand" approach applied inside the larger settled cycle, not a small
+   permanent cycle.
+3. No names, movements, loads, or verses are invented by the agent; content
+   is owner-curated through the existing admin-only curation path. The
+   catalogue ships empty until the user builds it.
+
+**Consequence:** 30 workouts at 3/week = a 10-week full rotation; 36 = 12
+weeks; 40 = ~13 weeks, slightly beyond the 8–12 week guidance but consistent
+with the "work toward" target. The first built pair unblocks build 1.0 (16)
+on-device testing (the active gate). Remaining open questions — strength
+score metric, fixed vs `model_picker` progression for Places, definition
+immutability, week-level coverage rule, significance field shape/tag
+vocabulary, and where validation lives — must be scoped before the code
+paths for a traditional Place are built.
+
+---
+
+## ADR-040 — Traditional Place score is total volume: Σ weight × reps × sets
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, scoring, strength]
+
+**Context:** ADR-037 made Places repeatable traditional strength measuring
+sticks, so they need a score that expresses strength improvement on retest.
+`_score_from_amrap_result` derives `BenchmarkResult.score_value` as total
+logged reps across `rounds_data`, ignoring load — 7×7 at 135 lb and 7×7 at
+185 lb both score 147 reps. The user chose a scoring system that includes
+weight, reps, and sets.
+
+**Decision:**
+1. A `group_type="place"` workout's `score_value` is **total volume**:
+   Σ (weight × reps) over every logged set/round across the workout's
+   movements. Sets are inherently included because each set contributes its
+   own weight × reps term. The `score` display string shows the volume in
+   the user's units.
+2. Retest deltas for Places compare this volume within the same `scaling`
+   option (ADR-029/037); `list_benchmark_results` already computes deltas
+   generically, so no endpoint change is needed.
+3. Names keep the existing total-reps score for HIIT. The score formula is
+   chosen by the workout's group/format, not applied globally.
+4. ADR-036's per-attempt conditions, notes and tags stay alongside the score.
+
+**Consequence:** no new columns are needed for the score itself — the
+existing `amrap_result` JSON already carries `actual_weight` and
+`actual_reps` per `rounds_data` row (7 sets can be 7 rounds), and the
+Σ weight×reps formula already exists in `HistoryScreen` total volume,
+`PreWorkoutScreen` recap (`exVolume`) and `PostWorkoutScreen` summary.
+Work needed: a `_score_from_amrap_result` branch for volume, the display
+string, and letting Place definitions instantiate as `type="strength"`
+templates so the set grid logs loads and reps. Caveat: changing the
+exercise list or adding sets between retests changes the comparison, so
+the fixed definition must stay unchanged (open question 3 in the backlog).
+
+---
+
+## ADR-041 — The standard is fixed once a workout is named; only results vary
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, curation, scoring, data-model]
+
+**Context:** ADR-040 settled total-volume scoring for Places and flagged that
+changing the exercise list or set count between retests breaks the
+comparison. The grounded CrossFit research note in `FEATURE-REQUESTS.md`
+showed benchmarks are published as fixed definitions and never edited, with
+variation recorded on the result side (Rx/scaling). The user settled both
+remaining forks at once: Places use **fixed benchmark prescriptions**, and
+**once a workout is named, its standard never changes — only the results of
+the user doing it**.
+
+**Decision:**
+1. Program-side Places instantiate as `type="strength"` templates with
+   **fixed benchmark prescriptions** (e.g. Jericho always 7×7 at the
+   standard loads). No `model_picker` / `BlockState` phase clock and no
+   +5 lb auto-progression on program-side benchmark workouts. The user
+   chooses their own weights, reps, and times per attempt (ADR-036), and
+   improvement shows as volume on retest (ADR-040).
+2. A curated `BenchmarkWorkout`'s **standard is immutable**: `name`,
+   `definition`, `rx_standards`, `scaling_options`, and `group_type` do
+   not change once the workout is named. Only `BenchmarkResult` rows
+   (score, conditions, notes, tags) accumulate. A genuinely different
+   test is a **new named workout**, matching CrossFit's "New Girls"
+   precedent — not an edit to an existing one. **The ADR-034 significance
+   field (summary/verse/passage) is attached content, NOT part of the
+   standard**: it never enters `_score_from_amrap_result` or the delta,
+   so it can be corrected or expanded without affecting comparability.
+3. This applies to Names, Places and Season midterms. ADR-029's named
+   scaling options and ADR-036's per-attempt capture remain the sanctioned
+   way to express per-attempt variation without touching the definition.
+4. Freestyle user-built templates remain outside this rule (ADR-037).
+
+**Consequence:** the admin curation path needs a guard against editing a
+definition (currently `POST /api/benchmark-workouts` only creates, so this
+is mostly a rule to preserve), and the local curation form must not offer
+an "edit definition" flow — a correction means a new row with a new name.
+Adding the significance column is a normal additive Alembic revision +
+SQLite `cols()` guard; it does not change any workout's standard and needs
+no new workout rows. The significance shape is therefore not locked by
+this ADR, only by the curation form we choose to build. The `BenchmarkResult`
+condition/tag columns (ADR-036) are still pending. Retest deltas stay
+comparable by construction.
+
+---
+
+## ADR-042 — Simple per-exercise +5 lb suggestion from the last attempt; user-overridable
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, prescriptions, strength]
+
+**Context:** ADR-041 settled fixed benchmark prescriptions and an immutable
+standard once a workout is named. The user then reframed this: use a simple
+progression on Names and Places — show "last time you did this much weight on
+bench press, let's start you at +5 lb", with the user free to change the
+weight. This is the app *helping push progression*, not an enforced
+prescription, and it reverses ADR-041's "no +5 lb auto-progression on
+program-side benchmark workouts" rule while keeping its immutable standard.
+
+**Decision:**
+1. On a program-side benchmark workout (Name or Place), the pre-workout
+   summary shows the last attempt's recorded conditions (ADR-036) and
+   suggests **last weight + 5 lb per exercise** as the starting weight for
+   the next attempt. No phase clock, no `BLOCK_REP_TARGETS` phase
+   increments, no `model_picker` rep-cap triggers.
+2. The suggestion is **advisory and user-overridable**: the user can always
+   change the weight. It is a next-attempt starting value, not a change to
+   the immutable standard (ADR-041) — the definition, `rx_standards` and
+   `scaling_options` stay fixed, and ADR-040's volume score reflects whatever
+   the user actually lifted.
+3. Increments stay **per-exercise**, consistent with the user's standing
+   preference and the `ExerciseEntry.progression_type` / `coach_rules` /
+   preferences-model precedents; a single global +5 rule is not intended.
+4. The suggestion belongs with the last-time recap on the pre-workout
+   summary (ADR-032/036 HIIT module for Names; the `SetLog`-based recap for
+   `type="strength"` Places), so "show what you did, then offer +5" is one
+   surface.
+
+**Consequence:** `backend/track.py`'s `strength_progression_enabled` still
+gates `calculate_progression` and `_do_session_targets` to the strength
+track, so this suggestion must be a **separate, read-only path** derived
+from `BenchmarkResult` conditions rather than turning on the phase engine
+for `type="hiit"` Names. No `BlockState` / `model_picker` changes and no
+phase vocabulary in the program side. Still open: which movements count as
+progression-worthy ("at least most of the exercises"), the week-level
+coverage rule, significance field shape/tag vocabulary, and where curation
+validation lives.
+
+---
+
+## ADR-043 — +5 suggestion applies to compound weighted movements, derived from existing tags
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, prescriptions, strength]
+
+**Context:** ADR-042 settled a simple, advisory, user-overridable +5 lb
+suggestion per exercise on Names and Places. The remaining open question was
+which movements are progression-worthy ("at least most of the exercises").
+The user chose the tag-derived option and narrowed it: certain movements
+such as **kettlebell swings** are not ideal for a +5 bump, so the rule is
+probably **just compound exercises**.
+
+**Decision:**
+1. The +5 suggestion is derived from **existing exercise tags**, with no new
+   per-workout curation field: compound weighted movements where a weight
+   was actually logged last time. Candidate signals are
+   `ExerciseLibrary.movement_pattern` ending in `_compound`,
+   `ExerciseLibrary.is_compound`, `equipment`, and the ADR-036 recorded
+   `actual_weight` from the last attempt.
+2. Bodyweight, cardio/distance, conditioning, isolation, and non-compound
+   movements show last time's value with no bump.
+3. ADR-042's advisory/overridable nature, per-exercise increments, separate
+   read-only path (not the phase engine), and ADR-041's immutable standard
+   all still hold.
+4. **Not settled:** the exact exception mechanism for ballistic/technical
+   compounds. Verified in `backend/workout.db`: `kettlebell swing` (id 904)
+   is `movement_pattern=hinge_compound`, `is_compound=1`,
+   `equipment=kettlebell` — so "compound only" by tag **includes** kettlebell
+   swings and the other kettlebell cleans/jerks/snatches. An explicit
+   exclusion rule is required; see the open question in `FEATURE-REQUESTS.md`.
+
+**Consequence:** `is_compound` splits 553/831 rows and
+`movement_pattern LIKE '%compound%'` spans 90 body weight, 84 barbell, 72
+dumbbell, 50 cable, 37 leverage machine, 34 kettlebell, 32 smith machine,
+and smaller buckets — so a derived rule needs both an equipment/pattern
+filter and an exception list, not a single column check. `measurement_type`
+is empty for these kettlebell rows, so "weighted" is best determined by
+whether `actual_weight` was logged, not by `measurement_type`.
+
+---
+
+## ADR-044 — No progression suggestion on the program side; last-time summary only
+
+Status: accepted
+Date: 2026-12-28
+Tags: [progression, two-track, hiit, benchmark-taxonomy, recap, simplification]
+
+**Context:** ADR-042 settled an advisory +5 lb suggestion derived from the
+last attempt, and ADR-043 narrowed it to compound weighted movements with an
+open exception mechanism for ballistics such as kettlebell swings. The user
+found that complexity unnecessary and simplified: **forget progression on
+this side of the app** — just post the summary of the last time the user did
+the workout, and let them go from there.
+
+**Decision:**
+1. ADR-042 and ADR-043 are **superseded**. There is **no +5 lb suggestion,
+   no per-exercise increment logic, and no applicability/exception rules**
+   on program-side benchmark workouts (Names, Places, Season).
+2. ADR-041's "no `model_picker` / `BlockState` phases or +5 lb
+   auto-progression on program-side benchmark workouts" rule is restored in
+   full, along with the immutable standard once a workout is named.
+3. The program-side pre-workout experience is **the last-time summary only**:
+   ADR-036's per-attempt conditions (actual weights/reps/time),
+   atmosphere/feel/injury text, quick tags, and the ADR-034 significance.
+   The user chooses their own weights from there. Names need the ADR-032
+   HIIT pre-workout module; `type="strength"` Places already have the
+   `SetLog`-based recap.
+4. ADR-040's volume score and ADR-029's like-for-like deltas stay; the
+   user's own load choices are what make the score move.
+
+**Consequence:** the separate read-only path from `BenchmarkResult`
+conditions that ADR-042 required for Names is no longer needed — only the
+recap read. The ballistic-exception open question in ADR-043 is retired.
+Remaining open items are all secondary and additive: significance field
+shape and tag vocabulary, week-level whole-body balance rule, and where
+curation validation lives. None requires changing a named workout's
+standard.
+
+---
+
+## ADR-045 — Two tiers: Free and Pro; Pro unlocks everything
+
+Status: accepted
+Date: 2026-12-28
+Tags: [monetization, paid-tiers, gating, progression, program, mcp]
+
+**Context:** The two-track plan and ADR-026..044 produced three capabilities
+— a freestyle traditional progression side (`model_picker` / `BlockState`),
+freestyle HIIT templates with History, and an owner-curated Names/Places
+benchmark program side — plus a deferred MCP server (ADR-017). The user
+asked which features were worth gating by paid tier and considered multiple
+tiers, then settled on the simplest shape: **Free and Pro, with Pro getting
+access to everything**; some users will use the program, some the freestyle
+side. Canonical backlog item: `FEATURE-REQUESTS.md` → "Monetization / paid
+tiers" → "Feature gating by paid tier".
+
+**Decision:**
+1. **Two tiers: Free and Pro.** No third tier, no separate program tier, and
+   no per-feature add-ons. This retires the multi-tier open question.
+2. **Free** = workout logging, History tab, and freestyle template building
+   (traditional strength and HIIT templates with custom exercises). No
+   progression model and no pre-workout / last-time summary.
+3. **Pro unlocks everything**: the `model_picker` progression model and
+   coach/phase surfaces, the pre-workout last-time summary (ADR-036 capture
+   + ADR-032 HIIT module, plus the existing `SetLog` recap for
+   `type="strength"` Places), **MCP server access when built**, and the
+   **program workouts** (curated Names/Places/Seasons catalogue,
+   instantiation, `BenchmarkResult` retest deltas and significance).
+4. Gating must be **server-authoritative**, not just hidden UI: the
+   `backend/track.py` progression flag chain, the catalogue/instantiate/
+   result endpoints, and MCP token issuance/tool calls all check the
+   entitlement. `GET /api/progression/track` should be able to report it.
+
+**Consequence:** `User` has only `role` (user/admin), with no tier or
+entitlement column and no StoreKit/receipt/Stripe purchase code (README lists
+"[ ] Stripe subscriptions" as future work). So this needs a new entitlement
+field + Alembic revision + SQLite `cols()` guard and server-side purchase/
+receipt validation. TestFlight 1.0 (16) is IN_BETA_TESTING with ASC creds in
+LastPass; grandfathering existing testers and the fact that askeo.fit is
+also a web app are open implementation questions. No code until these are
+scoped.
+
+---
+
+## ADR-046 — Curation is editable during the build, locked at paid release
+
+Status: accepted
+Date: 2026-12-29
+Tags: [progression, two-track, hiit, benchmark-taxonomy, curation, release, monetization]
+
+**Context:** ADR-041 made the curated standard immutable once a workout is
+named, and its consequence noted that `POST /api/benchmark-workouts` only
+creates definitions (no edit path), so immutability is mostly a rule to
+preserve. While simulating placeholder workouts, the owner clarified the
+phasing: **workouts can be modified while the app is being built**, but
+**once it goes live and is pushed into a paid membership, the standards have
+to be locked**. This refines (does not rewrite) ADR-041 by attaching the
+lock to a release state rather than to the moment of naming.
+
+**Decision:**
+1. During the build/curation phase, owner-curated definitions may be edited
+   or removed. Placeholder/simulation rows are build-phase data only and must
+   never be curated into production under the real Names/Places.
+2. At paid release, the standard (`name`, `definition`, `rx_standards`,
+   `scaling_options`, `group_type`) is **locked**: no edits, no recreation
+   under the same identity. A genuinely different test is a new named
+   workout (ADR-041's "New Girls" precedent).
+3. ADR-041's distinction survives: **significance is attached content**,
+   not part of the standard, so the verse/passage remains correctable after
+   the lock.
+4. `BenchmarkResult` rows, `scaling` choices and per-attempt conditions/
+   atmosphere/tags always remain writable — only the standard locks.
+
+**Consequence:** the current code has **no edit or delete endpoint** for
+`benchmark_workouts`; build-phase modification today means creating fresh
+rows (the catalogue is empty and no results exist, so this is harmless).
+**Settled 2026-12-29 (user):** no enforcement mechanism is needed. The
+shared understanding of *why we won't change a standard after release* is
+the rule; no lock flag, no admin edit path, no guard will be built. Retest
+deltas stay comparable by curation discipline (the same way CrossFit keeps
+fixed benchmarks), not by a system guarantee. Significance stays correctable
+as attached content and results always stay writable.
+
+---
+
+## ADR-047 — Composition tags: upper / lower / cardio, equal counts, weekly coverage
+
+Status: accepted
+Date: 2026-12-29
+Tags: [progression, two-track, hiit, benchmark-taxonomy, rotation, composition, tagging]
+
+**Context:** ADR-038 settled a deterministic weekly rotation (3 benchmark
+slots + a skill day, 2:1 Name/Place emphasis alternating) and ADR-039 settled
+a growing ~24–40 workout cycle. Step 9's "same for all users each day vs
+per-user rotation" question was closed in favour of the same rotation for
+all users. The owner then defined the composition rule behind the catalogue:
+every week must hit **upper body, lower body, and cardio**; an even number of
+workouts should represent each group equally so the rotation can cycle through
+varied combinations while always covering all three; and a **tagged system**
+should accomplish this. This is catalogue-level balance (option A of the
+composition fork), not per-workout whole-body coverage.
+
+**Decision:**
+1. `BenchmarkWorkout` carries a **focus tag** for the program's composition
+   axis: `upper` / `lower` / `cardio` (exact shape — single primary vs
+   multi-tag — is the next open question below).
+2. The catalogue is curated toward **equal counts per focus tag**, so each
+   workout is "a piece of the pie" and the full set represents a balanced
+   exercise system. Counts are visible during incremental curation so the
+   owner can see which group needs the next workout.
+3. The deterministic weekly rotation must produce 3 slots that **cover upper,
+   lower and cardio**, while also honouring ADR-038's 2:1 Name/Place emphasis
+   and `quarter` for Season midterms. These are two independent axes
+   (modality vs body focus); the rotation satisfies both.
+4. The rotation reads whatever rows exist, with graceful fallback while a
+   focus group is empty (partial catalogue is normal per the 2026-12-29
+   incremental-curation decision). No fixed-size assumption.
+
+**Consequence:** no focus column exists today — an additive Alembic revision
++ SQLite `cols()` guard, schema propagation and a curation-form field are
+needed. Derived classification from `movement_pattern` / `muscle_group` is
+possible (the HIIT audit has both) but the audit/ADR-043 showed derived
+tags mis-classify some movements (e.g. `kettlebell swing` is
+`hinge_compound`). The rotation (step 9) is unbuilt, so this composition rule
+can be built into it from the start. Season midterms' focus tagging is an
+open detail. No code until the tag shape is scoped.
+
+---
+
+## ADR-048 — Focus tags are weighted, not binary
+
+Status: accepted
+Date: 2026-12-29
+Tags: [progression, two-track, hiit, benchmark-taxonomy, rotation, composition, tagging]
+
+**Context:** ADR-047 settled focus tags `upper` / `lower` / `cardio`, equal
+catalogue counts and weekly coverage of all three, leaving the tag shape
+(single primary vs multi-tag) open. The owner proposed **weighting the tags**:
+Jericho gets more weight on lower body but still carries upper body too. This
+resolves the shape question — a weighted vector expresses both dominant
+emphasis and secondary coverage, so neither single-primary nor flat multi-tag
+is needed.
+
+**Decision:**
+1. Each `BenchmarkWorkout` carries a **weighted focus vector** across
+   `upper` / `lower` / `cardio`, rather than one tag or a flat set of tags.
+   A workout can be mostly lower body while still contributing some upper.
+2. Catalogue balance (ADR-047 decision 2) becomes **equal summed weight per
+   tag** across the available catalogue, not equal row counts. Weighted
+   totals are visible during incremental curation so the owner can see which
+   group is underweight and what to build next.
+3. Weekly rotation coverage (ADR-047 decision 3) becomes a **weighted
+   threshold**: the 3 slots' combined weights must cover upper, lower and
+   cardio, while still honouring ADR-038's 2:1 Name/Place emphasis and
+   `quarter` for Season midterms. Graceful fallback while a group is empty
+   stays (partial catalogue is normal).
+4. ADR-047's category-level balance intent, same-for-all-users rotation, and
+   ADR-046's shared curation rule all still hold.
+
+**Consequence:** a `focus_weights` column (JSON text) needs an additive
+Alembic revision + SQLite `cols()` guard, schema propagation and curation
+form inputs with validation; `GET /api/benchmark-workouts` already returns
+all rows, so weighted totals can be computed client-side for the coverage
+display. The rotation (step 9) is unbuilt, so weighted coverage can be
+built in from the start. Open question: how weights are entered/represented
+and what the weekly coverage threshold is.
+
+---
+
+## ADR-049 — Focus weights are percentages summing to 100
+
+Status: accepted
+Date: 2026-12-29
+Tags: [progression, two-track, hiit, benchmark-taxonomy, rotation, composition, tagging]
+
+**Context:** ADR-048 settled weighted focus vectors across upper/lower/cardio
+and left the weight representation and weekly coverage threshold open. The
+owner settled the representation: percentages summing to 100 (option A of
+the representation question).
+
+**Decision:**
+1. Each `BenchmarkWorkout.focus_weights` is JSON with three numeric keys
+   (`upper`, `lower`, `cardio`) expressed as **percentages summing to 100**
+   — e.g. Jericho `{"upper": 30, "lower": 60, "cardio": 10}`.
+2. The curation form gets three numeric inputs with validation that the
+   values are non-negative and sum to 100. `focus_weights` is an additive
+   Alembic revision + SQLite `cols()` guard, propagated through
+   `BenchmarkWorkoutOut` / `BenchmarkWorkoutCreate`.
+3. Catalogue balance = equal **summed percentage** per tag across available
+   workouts; the curation tool shows those totals as an advisory aid (no hard
+   gate, no auto-rebalance — ADR-046/048).
+4. Weekly rotation still honours ADR-038's 2:1 Name/Place emphasis and
+   `quarter` for Season midterms, reading whatever rows exist with graceful
+   fallback. The exact weekly coverage threshold remains open.
+
+**Consequence:** `GET /api/benchmark-workouts` already returns all rows, so
+weighted totals and the coverage display can be computed without a new
+endpoint. The composition rule is now fully specified except for the weekly
+threshold, after which the step 9 rotation can be built.
+
+---
+
+## ADR-050 — Weekly coverage threshold: each focus tag ≥ 100 across the 3 slots
+
+Status: accepted
+Date: 2026-12-29
+Tags: [progression, two-track, hiit, benchmark-taxonomy, rotation, composition, tagging]
+
+**Context:** ADR-049 settled focus weights as percentages summing to 100 per
+workout and left the weekly coverage threshold as the last open piece before
+the step 9 rotation can be built. Three benchmark slots per week (ADR-038)
+therefore contribute 300 percentage points; a proportional share is 100 per
+tag. The owner settled option A: each tag ≥ 100 across the 3 slots.
+
+**Decision:**
+1. The deterministic weekly rotation must produce 3 slots whose combined
+   `focus_weights` give **each of upper, lower and cardio at least 100** —
+   one full workout's worth of emphasis per focus, a proportional third of
+   the week.
+2. The rotation also honours ADR-038's 2:1 Name/Place emphasis alternating
+   weekly, `quarter` for Season midterms, and the same rotation for all users.
+3. Because the catalogue is partial while the owner builds workouts
+   incrementally (2026-12-29 decision), the rotation uses the already-settled
+   **graceful fallback**: when no combination reaches 100 on every tag, it
+   picks the best available combination rather than failing or leaving a slot
+   empty. No fixed-size assumption.
+4. Catalogue-level balance remains an advisory equal-summed-percentage target
+   with a coverage display for the owner (ADR-048/049), not an enforcement
+   gate (ADR-046).
+
+**Consequence:** the composition rule is now fully specified. The remaining
+work is implementation: a `focus_weights` column (additive Alembic revision
++ SQLite `cols()` guard), schema propagation, curation-form inputs with
+sum-to-100 validation and coverage totals, and the step 9 rotation endpoint
+with weighted coverage plus its tests.
+
+---
+
+## ADR-051 — One classification per exercise; workout-level weighted tags stay
+
+Status: accepted
+Date: 2026-12-29
+Tags: [progression, two-track, hiit, benchmark-taxonomy, rotation, composition, tagging, simplification]
+
+**Context:** Asked whether an exercise can carry both tags (e.g. jump rope =
+lower + cardio), the owner chose simplicity for the **exercise** layer:
+"We go with the one classification on the exercise. Each exercise gets one
+classification. Otherwise it will just become too complicated and we will get
+no where." This was **only** about that exercise-level caveat. ADR-048/049/050
+(weighted focus vectors on workouts, percentages summing to 100, weekly ≥100
+per tag) are **not** removed — they are a separate layer.
+
+**Decision:**
+1. **Each exercise gets exactly one classification** (`upper`, `lower`, or
+   `cardio`): no multi-tag and no weighting at the exercise level. Jump rope
+   is classified `cardio` (`cardio_plio`), not also lower.
+2. Reuse the exercise library's existing single-valued fields
+   (`movement_pattern`, `muscle_group`, `category`) as the exercise
+   classification source via a simple pattern→class map; no new exercise
+   column. The audit gives one value per exercise already.
+3. **Workout-level weighted focus vectors remain in force**: each
+   `BenchmarkWorkout` carries `focus_weights` = `{"upper":30,"lower":60,
+   "cardio":10}` summing to 100 (ADR-048/049), catalogue balance is the equal
+   summed percentage per tag with an advisory coverage display, and the
+   weekly rotation's 3 slots must give each tag ≥100 with graceful fallback
+   for a partial pool (ADR-050).
+4. The two layers are distinct: exercise classification is single-valued and
+   library-derived; workout focus is a weighted, owner-assigned vector. A
+   workout's vector can still express mixed emphasis even though each of its
+   exercises has one class.
+5. Everything else stands: ADR-038's deterministic 3-slot weekly rotation with
+   2:1 Name/Place emphasis and `quarter`, same rotation for all users,
+   incremental curation, no enforcement machinery (ADR-046).
+
+**Consequence:** no exercise-level multi-tag or derived weighting is needed,
+but the `focus_weights` column, additive Alembic revision + SQLite `cols()`
+guard, schema propagation, curation-form percentage inputs with sum-to-100
+validation, coverage totals, and the weighted rotation logic from ADR-049/050
+are still part of the build.
+
+---
+
+## ADR-052 — Four focus classes with a 30/30/30/10 catalogue ratio; rotation deferred
+
+Status: accepted
+Date: 2026-12-29
+Tags: [progression, two-track, hiit, benchmark-taxonomy, rotation, composition, tagging, curation]
+
+**Context:** ADR-047..050 built a 3-class weighted focus system (upper /
+lower / cardio, equal summed percentage, weekly ≥100 per tag). The owner
+pointed out core is important and proposed four classes at 30% upper / 30%
+lower / 30% cardio / 10% core. On clarification, the intent is **catalogue
+level**: "some weeks may be heavier on upper, or lower, or core, or cardio,
+but I think we try to keep it within 10%, but we can build the rotation
+algorithm out later with that. For now, we will just try to build the
+workouts so we have a 30 30 30 10 ratio total amongst all the workouts."
+
+**Decision:**
+1. **Four focus classes**: `upper`, `lower`, `cardio`, `core`. This broadens
+   ADR-047's three-tag set while keeping its catalogue-level balance intent;
+   `focus_weights` becomes a **4-key vector summing to 100** per workout
+   (ADR-049's percentage representation still holds).
+2. The **catalogue balance target is 30% upper / 30% lower / 30% cardio /
+   10% core** of summed `focus_weights` across all curated workouts,
+   replacing ADR-048/049's equal-per-tag target. It stays an **advisory**
+   target with a coverage display the owner watches while inserting workouts
+   incrementally; no enforcement gate (ADR-046).
+3. Individual workouts and individual weeks may vary in emphasis. A **~10%
+   tolerance** on weekly variation is the intent, but the **exact rotation
+   algorithm and weekly threshold are deferred** to the step 9 rotation
+   build. ADR-050's ≥100-per-tag rule (derived for 3 classes, 300 points/week)
+   is **suspended**, not deleted, pending that build; no weekly threshold
+   applies in the meantime.
+4. ADR-051 stays: each exercise has one library-derived classification via a
+   query-time filter (no backfill); workout focus is the separate
+   owner-assigned weighted vector.
+5. Everything else stands: ADR-038's deterministic 3-slot weekly rotation with
+   2:1 Name/Place emphasis and `quarter`, same rotation for all users,
+   incremental curation, graceful fallback on a partial pool.
+
+**Consequence:** the immediate code enabler is the 4-key `focus_weights`
+column (additive Alembic + SQLite `cols()` guard), schema propagation, four
+curation-form inputs with sum-to-100 validation, and a coverage/ratio
+display showing the running 30/30/30/10 totals. No rotation solver or weekly
+threshold is built now — the owner curates against the ratio by hand, with
+the rotation algorithm absorbing the ~10% weekly tolerance later.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -1027,3 +1860,23 @@ implied by this ADR.
 - 2026-12-26 — Added ADR-030 (curated definitions instantiate into per-user doable HIIT templates with bound results; option B)
 - 2026-12-26 — Added ADR-031 (HIIT skill session = practice log with form quality, tags, effort, weight, reps and notes; last-attempt recap on the Ready screen; no progression model)
 - 2026-12-26 — Added ADR-032 (HIIT-specific pre/post summary modules routed by template track; no complete separation; option A)
+- 2026-12-28 — Added ADR-033 (Places/Names are fixed workouts; Season is a quarterly cadence that selects them; option A)
+- 2026-12-28 — Added ADR-034 (Christian purpose split: Names = repeatable measuring stick, Places = commemorative test; every workout carries a summary/verse/passage)
+- 2026-12-28 — Added ADR-035 (Season = owner-built tougher quarterly midterm; supersedes Season-as-cadence-only in ADR-028/033/034)
+- 2026-12-28 — Added ADR-036 (per-attempt weights/reps/time + atmosphere/feel/injury notes + quick tags on `BenchmarkResult`, surfaced on the next pre-workout summary)
+- 2026-12-28 — Added ADR-037 (Names = repeatable HIIT measuring stick, Places = repeatable traditional strength measuring stick, Season = quarterly HIIT/Traditional hybrid tying them together; supersedes commemorative Places in ADR-034 and standalone Season in ADR-035)
+- 2026-12-28 — Added ADR-038 (weekly rotation: 3 benchmarks + skill day, 2:1 Name/Place emphasis alternating weekly; implies ~24-36 workouts for 8-12 week retests)
+- 2026-12-28 — Added ADR-039 (cycle ~24-30 workouts, Names/Places identified first, phased build toward 30-40; owner-curated content only)
+- 2026-12-28 — Added ADR-040 (traditional Place score = total volume Σ weight×reps over sets; Names keep total-reps HIIT score)
+- 2026-12-28 — Added ADR-041 (fixed benchmark prescriptions for Places; standard immutable once named, only results vary; a revised test is a new named workout)
+- 2026-12-28 — Added ADR-042 (simple per-exercise +5 lb suggestion from last attempt on the pre-workout summary, advisory and user-overridable; reverses ADR-041's no-progression rule)
+- 2026-12-28 — Added ADR-043 (+5 applies to compound weighted movements derived from existing tags; ballistic exceptions like kettlebell swings still open)
+- 2026-12-28 — Added ADR-044 (no progression suggestion on program side; last-time summary only; supersedes ADR-042/043 and restores ADR-041's no-progression rule)
+- 2026-12-28 — Added ADR-045 (two tiers Free/Pro; Pro unlocks progression model, pre-workout summary, MCP and program workouts; server-authoritative gating)
+- 2026-12-29 — Added ADR-046 (curation editable during build, locked at paid release; refines ADR-041's immutability to a release state)
+- 2026-12-29 — Added ADR-047 (composition focus tags upper/lower/cardio, equal catalogue counts, weekly coverage alongside ADR-038's 2:1 modality emphasis)
+- 2026-12-29 — Added ADR-048 (focus tags are weighted vectors; catalogue balance = equal summed weight per tag, weekly coverage = weighted threshold; resolves ADR-047's tag-shape question)
+- 2026-12-29 — Added ADR-049 (focus weights are percentages summing to 100; three curation-form inputs with validation; only the weekly coverage threshold remains open)
+- 2026-12-29 — Added ADR-050 (weekly coverage threshold: each focus tag ≥ 100 across the 3 slots, graceful fallback for a partial pool; composition rule fully specified)
+- 2026-12-29 — Added ADR-051 (one classification per exercise — upper/lower/cardio — mapped from existing library fields; workout-level weighted focus vectors and weekly ≥100 threshold stay, two distinct layers)
+- 2026-12-29 — Added ADR-052 (four focus classes upper/lower/cardio/core with a 30/30/30/10 catalogue ratio; ~10% weekly tolerance intent, rotation algorithm and weekly threshold deferred; ADR-050's ≥100 rule suspended)

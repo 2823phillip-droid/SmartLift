@@ -1,7 +1,7 @@
 # Askeo — Index
 
-last_verified: 2026-12-26
-head: master HEAD (see git log -1); last doc checkpoint 2026-12-26 (end-of-night: benchmark curation web form `885a357`, ADR-031/032 settled, ASC build 16 re-verified)
+last_verified: 2026-12-28
+head: master HEAD (see git log -1); last doc checkpoint 2026-12-28 (design conversation: ADR-033..045, standard-document cleanup, release-day vision, HIIT exercise audit; no app code changed)
 release: TestFlight build 1.0 (16), 2026-12-26 (ADR-030 instantiation path, `index-mhZcs7iw.js`, external IN_BETA_TESTING, beta review APPROVED, headless upload+distribution; on-device test pending); previous 1.0 (15) (benchmark taxonomy + retest model, `index-BCG1yjbd.js`, device-tested 2026-12-26), 1.0 (14) (two-track steps 1/2/7, `index-BDmW2wPM.js`, device-tested 2026-12-26), 1.0 (13) (verified re-baseline, `index-DKfCsjDZ.js`), 1.0 (12) (Xcode-side upload, contents unverified, skipped), 1.0 (11) (Home phase-status tile), 1.0 (10) (configurable workout week + phase boundary), 1.0 (9) (optional post-workout notes), 1.0 (8) (volume tile polish), 1.0 (7) (Home volume tile), 1.0 (6) (elapsed calendar weeks + phase transition prompt), 1.0 (5) `index-D-NQtIJH.js` (Quick Setup + Foundation effort gate), 1.0 (4) `index-Bkk8GfC4.js` (AI removal), 1.0 (3) `index-BjjZDs2a.js`; first build 1.0 (2) `index-BBvjcpGP.js`
 deploy: Fly app smartlift-api — verify with curl -s https://smartlift-api.fly.dev/healthz
 stack: FastAPI + SQLAlchemy backend, Vite + React + TypeScript frontend, Capacitor iOS
@@ -25,6 +25,36 @@ Workout logging app: mobile-first web wrapped in Capacitor, with deterministic p
 6. memory/README.md — catalog of domain files, then the specific topic file for the task.
 7. TODO.md for planning, BUGS.md/FEATURE-REQUESTS.md for triage, RELEASE-NOTES.md for shipping.
 
+## Standard documents (maintained going forward)
+
+Settled 2026-12-28: these are the only files updated as the product is built.
+Everything else is reference, history, or archive. Update the matching file
+at the trigger shown; do not create parallel copies of any of them.
+
+| File | Owns | Update when |
+|---|---|---|
+| memory-index.md | Map, current state, bootstrap, sources of truth, standard-doc list | Head/build/release changes, doc-set changes |
+| CONTEXT.md | Live task, completed, next actions | Work changes (volatile, last write wins) |
+| TODO.md | Roadmap, ordered plan, priorities, progression reference notes | Planning, prioritizing, scoping a build |
+| FEATURE-REQUESTS.md | Canonical backlog: one item per idea, status, open questions | A feature is proposed, settled, or shipped |
+| BUGS.md | Active bugs only | Bug found or fixed (remove when shipped) |
+| GYM-NOTES.md | Raw gym observations (inbox) | User feedback arrives; triage into BUGS/TODO, then clear |
+| memory/decisions.md | ADR log (ADR-026..045) | A decision is settled |
+| memory/changelog.md | Knowledge/change log | Knowledge or docs change |
+| memory/session-log.md | Session history | End of each session |
+| memory/README.md + memory/*.md | Durable lessons catalog and topic files | A lesson is learned |
+| RELEASE-NOTES.md | Shipped release entries, newest first | A build ships |
+| BUILD-NOTES.md | Build log: commit, bundle, what changed | Inspecting a build |
+| Askeo.md | Architecture, stack, endpoints, gotchas | Working on code or integrations |
+| PROJECT.md / PERSONA.md / SECRETS-INVENTORY.md / README.md | Stable references (paths/roles/secret names/orientation) | Those facts change |
+| docs/two-track-progression-plan.md | Ordered 9-step two-track plan and its dependency detail | Plan steps are implemented or rescoped |
+| docs/release-day-vision.md | What ships on release day: Free/Pro, three capabilities, in/out of scope | Product scope changes |
+| docs/hiit-exercise-audit.md + .csv | Grounded HIIT-usable exercise inventory and gaps | Exercise library changes |
+
+Rule: one home per idea. ADRs hold decisions, `FEATURE-REQUESTS.md` holds the
+backlog entry, `TODO.md` holds the ordered plan, `docs/` holds design
+reference. Archive, never delete, anything historical.
+
 ## Map
 | Path | Purpose | Authority | Read when |
 |---|---|---|---|
@@ -41,12 +71,12 @@ Workout logging app: mobile-first web wrapped in Capacitor, with deterministic p
 | RELEASE-NOTES.md | Release entries, newest first | Shipped | Testing and release |
 | BUILD-NOTES.md | Build log: commit, bundle, what changed | Build artifacts | Inspecting a build |
 | GYM-NOTES.md | Raw gym observations from the user (inbox) | Raw input | Triaging feedback |
-| docs/archive/PHASE_2_BLUEPRINT.md | Historical schema and questionnaire blueprint | Superseded history | Tracing old work only |
-| docs/archive/AskeoWorking.txt | Scratch diagram and notes | Not a document | Archive only |
+| docs/two-track-progression-plan.md | Ordered 9-step two-track plan | Plan / reference | Implementing or rescoping steps |
+| docs/release-day-vision.md | Release-day product picture (Free/Pro, program side, in/out) | Design reference | Product scope decisions |
+| docs/hiit-exercise-audit.md, docs/hiit-usable-exercises.csv | HIIT-usable exercise inventory (516) and gaps | Reference | Curating workouts |
+| docs/archive/ | Historical blueprints, old design specs, dead HTML artifacts | History | Tracing old work only |
 | scripts/check_run_details.py, scripts/check_run_exercises.py | One-off debug scripts | Tools | Rarely used; delete when done |
 | workout.db | Symlink to backend/workout.db (local convenience) | Not authoritative | Never edit directly; source is backend/workout.db |
-| docs/archive/ReleaseNotes/ | Archive: old docx and progression task list | History | Tracing old work |
-| docs/ | Design specs: questionnaire Miro, workout generation | Design reference | Designing features |
 | scripts/ | deploy.py, sync-check.sh, build-version.py, check_run_*.py | Tooling | Deploy, build, sync |
 | logs/ | Runtime logs | Diagnostics | Debugging |
 | memory/ | Domain knowledge files; catalog in memory/README.md | Lessons | Task touches that domain |
@@ -59,6 +89,7 @@ Workout logging app: mobile-first web wrapped in Capacitor, with deterministic p
 - Releases and shipping: RELEASE-NOTES.md plus commits; build artifacts in BUILD-NOTES.md.
 - Sessions: ~/.hermes/state.db (outside the repo).
 - Knowledge: this file -> memory/README.md -> topic file.
+- Product scope: docs/release-day-vision.md; decisions: memory/decisions.md; backlog: FEATURE-REQUESTS.md; ordered plan: TODO.md.
 
 ## Gotchas
 - backend/workout.db is the local source; root workout.db is a symlink to it. Sync changes to backend/workout.db before deploy.
@@ -67,14 +98,32 @@ Workout logging app: mobile-first web wrapped in Capacitor, with deterministic p
 - Rest timer: global setting versus per-template override; the UI shows the resolved value (see Askeo.md or memory/debugging.md).
 - Recent features such as cardio and AMRAP/HIIT templates may not appear in older notes; check TODO.md, RELEASE-NOTES.md, and memory/changelog.md.
 - TODO.md is a plan, not a changelog; history belongs in memory/session-log.md and memory/changelog.md.
+- Old public HTML pages retired 2026-12-28 (`/`, `/home`, `/dashboard`,
+  `/flowchart`, `/roadmap`, `/architecture`, `/todo`): routes removed from
+  `backend/main.py`, files in `docs/archive/legacy/`. Production serves the
+  old build until next deploy; `/healthz`, `/readyz`, `/api/version` remain
+  (Fly health check uses `/healthz`). Real public web pages are a deferred
+  future item in FEATURE-REQUESTS.md.
 
 ## Process
 - Session lifecycle: memory/session-lifecycle.md (mandatory envelope).
 - Release: validate, add the RELEASE-NOTES.md entry, remove the item from BUGS.md or FEATURE-REQUESTS.md, update memory/changelog.md, and update this index if HEAD changed.
 - Knowledge changes: update memory/changelog.md; record decisions in memory/decisions.md.
 - GYM-NOTES.md is an inbox: triage items into BUGS.md or TODO.md, then clear or archive the file.
+- Doc hygiene: keep the Standard documents list above current; archive superseded material into docs/archive/ rather than leaving it in active folders.
 
 ## Archive / not for active use
+Everything here is history only. Archived 2026-12-28 because the product
+vision changed and the old surfaces were misleading; kept for reference.
 - docs/archive/PHASE_2_BLUEPRINT.md — historical blueprint; superseded.
-- docs/archive/ReleaseNotes/ — old docx and progression task list; history only.
+- docs/archive/ReleaseNotes/ — old docx and progression task list.
 - docs/archive/AskeoWorking.txt — scratch; not a document.
+- docs/archive/legacy/ — old design specs (`questionnaire-miro-spec.md`,
+  `workout-generation-design.md`, `WORKOUT_STRUCTURES.md`) and unused HTML
+  pages/artifacts (`home.html`, `dashboard.html`, `roadmap.html`,
+  `home.html.bak`, `todo.html.bak`). Nothing serves these; their routes were
+  removed 2026-12-28.
+- `CODE-REVIEW.md` **stays in place** rather than being archived: test
+  docstrings and the changelog/session-log reference it by path. It carries a
+  completed-status header; its only remaining item (MCP integration) is
+  tracked canonically in FEATURE-REQUESTS.md → "AI / Integrations".

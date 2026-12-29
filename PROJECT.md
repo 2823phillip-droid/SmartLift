@@ -15,8 +15,7 @@
 - AAAA record: @ → 2a09:8280:1::158:fa7:0 (Fly IPv6)
 - Nameservers: Namecheap default (dns1/dns2.registrar-servers.com)
 - SSL cert: managed by Fly (check with `fly certs list -a smartlift-api`)
-- Roadmap: https://askeo.fit/roadmap
-- Todo: https://askeo.fit/todo
+- Public web pages (roadmap, architecture, dashboard): retired 2026-12-28, deferred future item in FEATURE-REQUESTS.md
 - Health endpoint is `/healthz` (not `/api/healthz`). Production URL: `https://askeo.fit/healthz`.
 - NOTE: Fly internal app name is `smartlift-api` — do NOT rename. Users only see askeo.fit.
 

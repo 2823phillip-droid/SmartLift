@@ -149,14 +149,19 @@ Short-term (dev/testing done):
 - [x] Safe area / notch handling
 
 Next (business build-out):
-- [ ] User authentication (JWT)
-- [ ] Multi-tenant backend (SQLite → Postgres)
-- [ ] Stripe subscriptions
-- [ ] AI coaching endpoint (currently a UI stub)
-- [ ] Mac Studio: local AI model for coaching
-- [ ] Meal prep tracking / nutrition logging
-- [ ] TestFlight / App Store launch
-- [ ] Git remote for easier Mac syncing
+- [x] User authentication (JWT)
+- [x] Multi-tenant backend (SQLite → Postgres)
+- [x] AI coaching endpoint — bundled AI removed instead (ADR-016/017); MCP deferred
+- [x] TestFlight / App Store launch — TestFlight build 1.0 (16) IN_BETA_TESTING
+- [x] Git remote for easier Mac syncing
+- [ ] Stripe subscriptions — payment mechanics deferred (ADR-045); entitlement seam only
+- [ ] Meal prep tracking / nutrition logging — separate project
+- [ ] Mac Studio: local AI model for coaching — not in Askeo scope
+
+**Authority:** this file is orientation only. The maintained doc set is in
+`memory-index.md` → "Standard documents"; the ordered build plan is
+`TODO.md`, the release-day product picture is
+`docs/release-day-vision.md`, and decisions are in `memory/decisions.md`.
 
 ---
 
