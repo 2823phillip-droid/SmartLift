@@ -17,16 +17,21 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
   **App code has changed since 1.0 (16)** (ADR-032 HIIT summary modules and
   App.tsx track routing), so a new archive/upload is needed for device testing;
   none has been pushed. Local `frontend/ios/App/App/public` was synced by
-  `deploy.py` with `index-DSuu0OUF.js` (gitignored, not shipped).
+  `deploy.py` with `index-DZI6hpP3.js` (gitignored, not shipped).
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
-  `/api/version` = `493d0e8` (deployed 2026-12-29T21:34:41Z UTC). Production
+  `/api/version` = `c2edd8e` (deployed 2026-12-29T22:06:04Z UTC). Production
   Postgres verified with `significance`, `commentary`, `focus_weights`,
   `conditions`, `atmosphere`, `tags` and 1 curated workout (John);
   `/openapi.json` exposes `commentary` and `focus_class`. Alembic
-  head `0006_commentary` (idempotent on local SQLite). `scripts/deploy.py`
+  head `0007_auth_tokens` (idempotent on local SQLite). `scripts/deploy.py`
   owns the pipeline (clean tree, pytest, `npm run test:units`,
   `npm run build`, Node 22 for cap sync); CI green on master. Latest verified
-  gates: 187 backend tests, 44 frontend tests, `tsc --noEmit` clean.
+  gates: 191 backend tests, 48 frontend tests, `tsc --noEmit` clean.
+- **Auth:** the intermittent "401 Invalid token" after Google sign-in is fixed
+  by the `auth_tokens` session table (migration `0007_auth_tokens`, backfills
+  existing tokens) and the `/auth/` `isAuthPath` correction in `api.ts`.
+  Backend deployed; the frontend fix needs a new TestFlight build to reach the
+  device.
 - **Two-track plan:** steps 1, 2, 3 and 7 implemented and shipped
   (1.0 (14)/(15)), ADR-030 instantiation path in 1.0 (16). ADR-031 (skill
   session) and ADR-032 (HIIT pre/post summary modules) settled 2026-12-26,

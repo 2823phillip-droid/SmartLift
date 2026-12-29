@@ -20,12 +20,12 @@ curation-form inputs and an advisory 30/30/30/10 coverage display, plus the
 ADR-053 verse/passage + commentary split, the 12-format definitions reference
 and the live three-view App preview on the curation page, plus the 4-class
 exercise filters, the distance-only movement fix and ADR-054. Full
-`scripts/deploy.py` pipeline completed: `/api/version` = `493d0e8`
-(2026-12-29T21:34:41Z), health/smoke OK, production Postgres confirmed with
-significance/commentary/focus_weights/conditions/atmosphere/tags and **1
-curated workout (John)**, `/openapi.json` exposing `commentary` and
-`focus_class`. Local iOS `public/` synced with `index-DSuu0OUF.js`
-(gitignored, not shipped).
+`scripts/deploy.py` pipeline completed: `/api/version` = `c2edd8e`
+(2026-12-29T22:06:04Z), health/smoke OK, production Postgres confirmed with
+significance/commentary/focus_weights/conditions/atmosphere/tags + the new
+`auth_tokens` session table and **1 curated workout (John)**, `/openapi.json`
+exposing `commentary` and `focus_class`. Local iOS `public/` synced with the
+latest `index-*.js` bundle by the deploy pipeline (gitignored, not shipped).
 
 **TestFlight:** no new build pushed. ASC verified 2026-12-29: newest build is
 still 1.0 (16), `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`, `VALID`, internal +
@@ -34,9 +34,9 @@ external `IN_BETA_TESTING`, `betaReviewState=APPROVED`, `autoNotifyEnabled=true`
 modules are not in any installable build yet; a new archive/upload is needed
 before device testing.
 
-**Gates verified:** 187 backend tests, 44 frontend tests, `tsc --noEmit` clean,
-`npm run build` OK, Alembic head `0006_commentary`. `/api/version` =
-`493d0e8` (2026-12-29T21:34:41Z). Production catalogue has **1 curated
+**Gates verified:** 191 backend tests, 48 frontend tests, `tsc --noEmit` clean,
+`npm run build` OK, Alembic head `0007_auth_tokens`. `/api/version` =
+`c2edd8e` (2026-12-29T22:06:04Z). Production catalogue has **1 curated
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions
