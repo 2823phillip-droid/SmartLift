@@ -1,6 +1,6 @@
 # Session Log — Askeo / Workout-Logger
 
-last_updated: 2026-12-26 (updated at end of each session)
+last_updated: 2026-12-29 (updated at end of each session)
 purpose: chronological record of Hermes sessions that changed project state. Read this to catch up on recent work before starting a new session.
 
 This file is the curated index. Full session transcripts are in the Hermes session DB and can be searched via `session_search(query="...")`. Individual session notes for debugging sessions are in `../.hermes/skills/software-development/smartlift-deploy-debug/references/` (97 session reference files as of 2026-09-18).
@@ -8,6 +8,45 @@ This file is the curated index. Full session transcripts are in the Hermes sessi
 ## Format
 
 Each entry: DATE — goal (one line) → outcome, HEAD at end of session, key files touched, known issues left for next session.
+
+---
+
+## 2026-12-29 — Program-side design (ADR-033..052), foundation + focus weights, full deploy, docs checkpoint
+
+**Goal:** Design the Christian benchmark program side, build the framework so
+workouts can be inserted incrementally, and leave docs/git/deploy current.
+
+**Outcome:** Two-track program design settled through ADR-052 (Names = HIIT,
+Places = traditional, Season = quarterly midterm; fixed standards editable
+during build, shared lock rule at paid release; Free/Pro with payment deferred;
+incremental curation; weighted 4-key focus tags `upper/lower/cardio/core` at a
+30/30/30/10 advisory catalogue ratio; rotation algorithm deferred). Built the
+program foundation slice (`0004`), ADR-032 HIIT pre/post summary modules, and
+the focus-weight slice (`0005`) with curation-form inputs and coverage display.
+`scripts/deploy.py` completed end-to-end; production has the columns and 0
+curated workouts. **No new TestFlight build** — ASC newest remains 1.0 (16).
+Git clean, local == origin/master. User picks up tomorrow to curate workouts.
+
+**What happened:**
+- Doc standardization: one home per idea, stale artifacts `git mv`'d to
+  `docs/archive/legacy/`, added `docs/release-day-vision.md` and
+  `docs/hiit-exercise-audit.md` (+ usable-exercises CSV).
+- Simulation only: placeholder "John AMRAP exercise 1/2/3" and "Bible
+  passage / verse here" workouts run through the real curation payload builder
+  and endpoints in-memory; no rows written to local or production DBs.
+- Code: `focus_weights` column + Alembic `0005` + SQLite guard, server
+  validation (4 keys, non-negative, sum 100), four form inputs, `/api/coverage`,
+  frontend typing; 11 new backend tests and 1 frontend contract test.
+- Deploy: fixed cap sync to use Node 22 on PATH (Capacitor CLI requires ≥22);
+  `/api/version` = `c7e9967`, health/smoke OK, local iOS `public/` synced with
+  `index-CRBepMo5.js`. Curation server restarted with `/api/coverage` working.
+- Verification: 182 backend tests, 42 frontend tests, `tsc --noEmit` clean,
+  build OK, production Postgres columns + 0 workouts, `/openapi.json` exposes
+  `focus_weights`, ASC re-queried for newest build.
+
+**Known issues left:** catalogue empty (tomorrow's curation); no installable
+build containing the new HIIT modules; rotation/weekly threshold deferred;
+ADR-031 skill session and plan steps 4-6/8/9 unbuilt.
 
 ---
 

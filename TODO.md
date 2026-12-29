@@ -1,17 +1,19 @@
 # TODO
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 
 Purpose: roadmap and phase plan. Architecture detail belongs in memory/progression-glossary.md; decisions belong in memory/decisions.md; session history belongs in memory/session-log.md. The "What We Just Learned" and "Architecture Decision" sections are reference notes, not plan items.
 
 ## Current State (as of this update)
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
-  origin/master. Doc checkpoint 2026-12-26 (end of night).
+  origin/master. Doc checkpoint 2026-12-29 (end of night; ASC re-verified).
 - **Build / TestFlight:** build 1.0 (16) is the current and newest external
   build: `Askeo-1.0-16.xcarchive`, `index-mhZcs7iw.js`, ASC
   `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`. ASC re-verified 2026-12-26: `VALID`,
   external and internal `IN_BETA_TESTING`, `betaReviewState=APPROVED`,
-  `autoNotifyEnabled=true`, in the Askeo External group. No newer build exists.
+  `autoNotifyEnabled=true`, in the Askeo External group. ASC re-verified
+  2026-12-29: still the newest build, no newer upload; `VALID`, internal and
+  external `IN_BETA_TESTING`, `APPROVED`.
   **App code has changed since 1.0 (16)** (ADR-032 HIIT summary modules and
   App.tsx track routing), so a new archive/upload is needed for device testing;
   none has been pushed. Local `frontend/ios/App/App/public` was synced by
