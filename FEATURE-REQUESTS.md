@@ -965,8 +965,9 @@ definitions, score axes and status badges) and the live three-view App preview
 on the curation page; the extra HIIT formats remain open scoping, not built.
 183 backend tests, 43 frontend tests, `tsc --noEmit` clean, build OK. No
 rotation solver or weekly threshold (ADR-052 deferred). Production Postgres
-needs the next deploy for the `commentary` column; a fresh iOS bundle is
-needed before the app-side verse/commentary labels reach a device. Still
+has the `commentary` column after the 2026-12-29 deploy (`/api/version`
+`0d01936`); a fresh iOS bundle is still needed before the app-side
+verse/commentary labels reach a device. Still
 unbuilt: ADR-031 skill format and the deferred step 9 rotation/weekly
 threshold.
 

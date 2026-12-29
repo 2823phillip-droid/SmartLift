@@ -16,11 +16,14 @@ live in `docs/archive/legacy/`. No code work is in flight.
 Places, `type=strength` instantiation with fixed prescriptions, entitlement
 seam), the ADR-032 HIIT pre/post summary modules routed by template track, and
 the ADR-049/052 4-key `focus_weights` tag system with server validation,
-curation-form inputs and an advisory 30/30/30/10 coverage display. Full
-`scripts/deploy.py` pipeline completed: `/api/version` = `c7e9967`
-(2026-12-29T04:35:14Z), health/smoke OK, production Postgres confirmed with
-all five new columns and **0 curated workouts**, `/openapi.json` exposing
-`focus_weights`. Local iOS `public/` synced with `index-CRBepMo5.js`.
+curation-form inputs and an advisory 30/30/30/10 coverage display, plus the
+ADR-053 verse/passage + commentary split, the 12-format definitions reference
+and the live three-view App preview on the curation page. Full
+`scripts/deploy.py` pipeline completed: `/api/version` = `0d01936`
+(2026-12-29T20:17:55Z), health/smoke OK, production Postgres confirmed with
+significance/commentary/focus_weights/conditions/atmosphere/tags and **0
+curated workouts**, `/openapi.json` exposing `commentary`. Local iOS
+`public/` synced with `index-CDT2bfTn.js`.
 
 **TestFlight:** no new build pushed. ASC verified 2026-12-29: newest build is
 still 1.0 (16), `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`, `VALID`, internal +
@@ -29,8 +32,8 @@ external `IN_BETA_TESTING`, `betaReviewState=APPROVED`, `autoNotifyEnabled=true`
 modules are not in any installable build yet; a new archive/upload is needed
 before device testing.
 
-**Gates verified:** 182 backend tests, 42 frontend tests, `tsc --noEmit` clean,
-`npm run build` OK, Alembic head `0005_focus_weights` (idempotent on local
+**Gates verified:** 183 backend tests, 43 frontend tests, `tsc --noEmit` clean,
+`npm run build` OK, Alembic head `0006_commentary` (idempotent on local
 SQLite). Git clean, local == origin/master.
 
 ## Next Actions
@@ -40,7 +43,9 @@ SQLite). Git clean, local == origin/master.
   percentage inputs (upper/lower/cardio/core, sum 100), a Focus coverage
   card showing the running ratio vs 30/30/30/10, and a live **App preview**
   with three views (Benchmarks list, Ready / pre-workout, Result entry) that
-  renders what has been typed as it will appear in the app. Insert workouts one at a time
+  renders what has been typed as it will appear in the app. The Verse / passage
+  and Commentary textareas (ADR-053) show up as two blocks on the Ready view.
+  Insert workouts one at a time
   as they are ready — insertion is an admin data write, not an app build.
   Hermes can insert content sent over Slack. Do NOT curate the placeholder
   "John AMRAP exercise 1/2/3" simulation rows into production.

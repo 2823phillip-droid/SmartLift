@@ -17,15 +17,16 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
   **App code has changed since 1.0 (16)** (ADR-032 HIIT summary modules and
   App.tsx track routing), so a new archive/upload is needed for device testing;
   none has been pushed. Local `frontend/ios/App/App/public` was synced by
-  `deploy.py` with `index-CRBepMo5.js` (gitignored, not shipped).
+  `deploy.py` with `index-CDT2bfTn.js` (gitignored, not shipped).
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
-  `/api/version` = `c7e9967` (deployed 2026-12-29T04:35:14Z UTC). Production
-  Postgres verified with `significance`, `focus_weights`, `conditions`,
-  `atmosphere`, `tags` and 0 curated workouts; `/openapi.json` exposes
-  `focus_weights` on both benchmark schemas. `scripts/deploy.py` owns the
-  pipeline (clean tree, pytest, `npm run test:units`, `npm run build`, Node 22
-  for cap sync); CI green on master. Latest verified
-  gates: 182 backend tests, 42 frontend tests, `tsc --noEmit` clean.
+  `/api/version` = `0d01936` (deployed 2026-12-29T20:17:55Z UTC). Production
+  Postgres verified with `significance`, `commentary`, `focus_weights`,
+  `conditions`, `atmosphere`, `tags` and 0 curated workouts; `/openapi.json`
+  exposes `commentary` and `focus_weights` on both benchmark schemas. Alembic
+  head `0006_commentary` (idempotent on local SQLite). `scripts/deploy.py`
+  owns the pipeline (clean tree, pytest, `npm run test:units`,
+  `npm run build`, Node 22 for cap sync); CI green on master. Latest verified
+  gates: 183 backend tests, 43 frontend tests, `tsc --noEmit` clean.
 - **Two-track plan:** steps 1, 2, 3 and 7 implemented and shipped
   (1.0 (14)/(15)), ADR-030 instantiation path in 1.0 (16). ADR-031 (skill
   session) and ADR-032 (HIIT pre/post summary modules) settled 2026-12-26,
