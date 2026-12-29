@@ -2,6 +2,8 @@ import { captureError } from "./utils/logger";
 
 let apiBase: string | null = null;
 let authToken: string | null = null;
+// One refresh at a time: concurrent 401s used to each rotate the token.
+let refreshInFlight: Promise<string> | null = null;
 
 export function getApiBase(): string {
   return apiBase || "";
@@ -75,7 +77,21 @@ async function request<T = any>(path: string, options: RequestInit = {}): Promis
     }
   };
 
-  const isAuthPath = path.startsWith("/api/auth/");
+  // Auth paths are "/auth/..." here — apiBase already includes "/api". A 401
+  // from an auth endpoint must fail cleanly; refreshing there recursed and
+  // rotated the token out from under other requests.
+  const isAuthPath = path.startsWith("/auth/");
+  const refreshAuthToken = async (): Promise<string> => {
+    if (refreshInFlight) return refreshInFlight;
+    refreshInFlight = (async () => {
+      const refreshed = await api.refreshToken();
+      if (!refreshed || !refreshed.token) throw new Error("no_token");
+      setAuthToken(refreshed.token);
+      if (typeof window !== "undefined") localStorage.setItem("askeo_token", refreshed.token);
+      return refreshed.token as string;
+    })().finally(() => { refreshInFlight = null; });
+    return refreshInFlight;
+  };
   const refreshAndRetry = async (err: any) => {
     const status = err?.status;
     if (isAuthPath || typeof status !== "number" || (status !== 401 && status !== 403)) {
@@ -92,11 +108,8 @@ async function request<T = any>(path: string, options: RequestInit = {}): Promis
     }
     if (!authToken) throw err;
     try {
-      const refreshed = await api.refreshToken();
-      if (!refreshed || !refreshed.token) throw new Error("no_token");
-      setAuthToken(refreshed.token);
-      if (typeof window !== "undefined") localStorage.setItem("askeo_token", refreshed.token);
-      headers["Authorization"] = `Bearer ${refreshed.token}`;
+      const refreshed = await refreshAuthToken();
+      headers["Authorization"] = `Bearer ${refreshed}`;
       return await makeRequest(base);
     } catch (err: any) {
       const status = err?.status;

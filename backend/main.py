@@ -26,6 +26,7 @@ from models import (
     ExerciseLibrary,
     BenchmarkWorkout,
     BenchmarkResult,
+    AuthToken,
 )
 from progression import model_picker, advance_block, is_block_complete, build_set_target_message, normalize_phase
 import secrets
@@ -934,22 +935,12 @@ def _find_or_create_user_by_email(db: Session, email: str, preferred_role: str =
     db.refresh(user)
     return user
 
-def _issue_token_for_user(user: User) -> TokenOut:
-    token = _make_token()
-    user.token_hash = _token_hash(token)
-    user.token_expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+def _issue_token_for_user(user: User, db: Session) -> TokenOut:
+    """Issue a new session token without disturbing other sessions."""
     if not user.hashed_password:
         user.hashed_password = ""
-    return TokenOut(
-        token=token,
-        user=UserOut(
-            id=user.id,
-            email=user.email,
-            role=user.role.value,
-            first_name=user.first_name,
-            last_name=user.last_name,
-        ),
-    )
+    token = _new_auth_token(db, user)
+    return _token_out(user, token)
 
 def _verify_password(password: str, hashed: str) -> bool:
     # OAuth-created accounts have no password hash; passlib raises on an empty
@@ -965,8 +956,52 @@ def _make_token() -> str:
     raw = secrets.token_urlsafe(32)
     return raw
 
+
 def _token_hash(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _token_out(user: User, token: str) -> TokenOut:
+    return TokenOut(
+        token=token,
+        user=UserOut(
+            id=user.id,
+            email=user.email,
+            role=user.role.value,
+            first_name=user.first_name,
+            last_name=user.last_name,
+        ),
+    )
+
+
+def _new_auth_token(db: Session, user: User, rotate: Optional[AuthToken] = None) -> str:
+    """Create one AuthToken row for this session. `rotate` removes only that
+    exact token (used by /auth/refresh), never another device's token."""
+    token = _make_token()
+    db.add(AuthToken(
+        user_id=user.id,
+        token_hash=_token_hash(token),
+        expires_at=datetime.now(timezone.utc) + timedelta(days=7),
+    ))
+    if rotate is not None:
+        db.delete(rotate)
+    return token
+
+
+def _auth_token_from_token(token: str, db: Session) -> Optional[AuthToken]:
+    row = db.query(AuthToken).filter(AuthToken.token_hash == _token_hash(token)).first()
+    if not row:
+        return None
+    if row.expires_at:
+        expires = row.expires_at
+        now = datetime.now(timezone.utc)
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=timezone.utc)
+        if now > expires:
+            db.delete(row)
+            db.commit()
+            return None
+    return row
 
 @app.post("/api/auth/signup", response_model=TokenOut)
 def signup(payload: UserCreate, request: Request, db: Session = Depends(get_db)):
@@ -985,16 +1020,9 @@ def signup(payload: UserCreate, request: Request, db: Session = Depends(get_db))
     db.add(user)
     db.commit()
     db.refresh(user)
-    token = _make_token()
-    user.token_hash = _token_hash(token)
-    user.token_expires_at = datetime.now(timezone.utc) + timedelta(days=7)
-    db.add(user)
+    token = _new_auth_token(db, user)
     db.commit()
-    db.refresh(user)
-    return TokenOut(
-        token=token,
-        user=UserOut(id=user.id, email=user.email, role=user.role.value, first_name=user.first_name, last_name=user.last_name),
-    )
+    return _token_out(user, token)
 
 @app.post("/api/auth/login", response_model=TokenOut)
 def login(payload: LoginIn, request: Request, db: Session = Depends(get_db)):
@@ -1014,18 +1042,11 @@ def login(payload: LoginIn, request: Request, db: Session = Depends(get_db)):
             db.commit()
             db.refresh(user)
         raise HTTPException(status_code=401, detail="Invalid email or password")
-    token = _make_token()
-    user.token_hash = _token_hash(token)
-    user.token_expires_at = now + timedelta(days=7)
+    token = _new_auth_token(db, user)
     user.failed_login_count = 0
     user.locked_until = None
-    db.add(user)
     db.commit()
-    db.refresh(user)
-    return TokenOut(
-        token=token,
-        user=UserOut(id=user.id, email=user.email, role=user.role.value, first_name=user.first_name, last_name=user.last_name),
-    )
+    return _token_out(user, token)
 
 @app.post("/api/auth/google", response_model=TokenOut)
 async def google_login(payload: GoogleLoginIn, db: Session = Depends(get_db)):
@@ -1050,10 +1071,8 @@ async def google_login(payload: GoogleLoginIn, db: Session = Depends(get_db)):
     given_name = data.get("given_name")
     family_name = data.get("family_name")
     user = _find_or_create_user_by_email(db, email, preferred_role="user", first_name=given_name, last_name=family_name)
-    token_out = _issue_token_for_user(user)
-    db.add(user)
+    token_out = _issue_token_for_user(user, db)
     db.commit()
-    db.refresh(user)
     return token_out
 
 @app.post("/api/auth/apple", response_model=TokenOut)
@@ -1068,51 +1087,27 @@ class LogoutResponse(BaseModel):
 
 @app.post("/api/auth/refresh", response_model=TokenOut)
 def refresh_token(payload: RefreshIn, db: Session = Depends(get_db)):
-    user = _user_from_token(payload.token, db)
-    if not user:
+    row = _auth_token_from_token(payload.token, db)
+    if not row:
         raise HTTPException(status_code=401, detail="Token expired or invalid")
-    token = _make_token()
-    user.token_hash = _token_hash(token)
-    user.token_expires_at = datetime.now(timezone.utc) + timedelta(days=7)
-    db.add(user)
+    user = row.user
+    token = _new_auth_token(db, user, rotate=row)
     db.commit()
-    db.refresh(user)
-    return TokenOut(
-        token=token,
-        user=UserOut(id=user.id, email=user.email, role=user.role.value, first_name=user.first_name, last_name=user.last_name),
-    )
+    return _token_out(user, token)
 
 @app.post("/api/auth/logout", response_model=LogoutResponse)
 def logout(authorization: Optional[str] = Header(None), db: Session = Depends(get_db)):
     if authorization and authorization.startswith("Bearer "):
         token = authorization.split(" ", 1)[1]
-        user = _user_from_token(token, db)
-        if user:
-            user.token_hash = None
-            user.token_expires_at = None
-            db.add(user)
+        row = _auth_token_from_token(token, db)
+        if row:
+            db.delete(row)
             db.commit()
-            db.refresh(user)
     return {"ok": True}
 
 def _user_from_token(token: str, db: Session) -> Optional[User]:
-    token_hash = _token_hash(token)
-    user = db.query(User).filter(User.token_hash == token_hash).first()
-    if not user:
-        return None
-    if user.token_expires_at:
-        expires = user.token_expires_at
-        now = datetime.now(timezone.utc)
-        if expires.tzinfo is None:
-            expires = expires.replace(tzinfo=timezone.utc)
-        if now > expires:
-            user.token_hash = None
-            user.token_expires_at = None
-            db.add(user)
-            db.commit()
-            db.refresh(user)
-            return None
-    return user
+    row = _auth_token_from_token(token, db)
+    return row.user if row else None
 
 @app.get("/api/auth/me", response_model=UserOut)
 def get_current_user(authorization: Optional[str] = Header(None), db: Session = Depends(get_db)):

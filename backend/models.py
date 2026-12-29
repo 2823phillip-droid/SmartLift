@@ -39,6 +39,20 @@ class User(Base):
     workout_library_exercises = relationship("WorkoutLibraryExercise", back_populates="user", cascade="all, delete-orphan")
     reminders = relationship("Reminder", back_populates="user")
     block_states = relationship("BlockState", back_populates="user", cascade="all, delete-orphan")
+    # Multiple concurrent sessions/devices: one row per issued token, so a
+    # login or refresh never invalidates another session's token.
+    auth_tokens = relationship("AuthToken", back_populates="user", cascade="all, delete-orphan")
+
+
+class AuthToken(Base):
+    """One issued auth token = one session (replaces the single User.token_hash)."""
+    __tablename__ = "auth_tokens"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    token_hash = Column(String, nullable=False, unique=True, index=True)
+    expires_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    user = relationship("User", back_populates="auth_tokens")
 
 class RoutineType(str, enum.Enum):
     strength = "strength"
