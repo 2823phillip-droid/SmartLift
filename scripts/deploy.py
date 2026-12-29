@@ -20,6 +20,8 @@ REPO = Path("/Users/phillipwalters/Projects/askeo/repo")
 APP = "smartlift-api"
 FLY_BIN = "/Users/phillipwalters/.local/bin/fly"  # wrapper that injects FLY_ACCESS_TOKEN
 NVM_NODE = "/Users/phillipwalters/.nvm/versions/node/v20.20.2/bin"
+# Capacitor CLI >=7 requires Node 22; npm test/build gates stay on Node 20.
+CAP_NODE = "/Users/phillipwalters/.nvm/versions/node/v22.23.2/bin"
 PYTHON = str(REPO / "backend" / ".venv" / "bin" / "python")
 FRONTEND_DIR = REPO / "frontend"
 BACKEND_DIR = REPO / "backend"
@@ -173,7 +175,7 @@ def main():
         label="    npm run build",
     )
     run(
-        f"{NVM_NODE}/npx cap sync ios",
+        f"{CAP_NODE}/npx cap sync ios",
         cwd=FRONTEND_DIR,
         label="    npx cap sync ios",
     )
