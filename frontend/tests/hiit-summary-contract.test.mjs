@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+
+const app = readFileSync("src/App.tsx", "utf8");
+const pre = readFileSync("src/pages/HIITPreWorkoutScreen.tsx", "utf8");
+const post = readFileSync("src/pages/HIITPostWorkoutScreen.tsx", "utf8");
+const api = readFileSync("src/api.ts", "utf8");
+const types = readFileSync("src/types.ts", "utf8");
+const main = readFileSync("../backend/main.py", "utf8");
+
+test("ADR-032: App.tsx routes pre/post summary modules by template track", () => {
+  assert.match(app, /import HIITPreWorkoutScreen/);
+  assert.match(app, /import HIITPostWorkoutScreen/);
+  assert.match(app, /selectedTemplateType === "hiit"/);
+  assert.match(app, /api\.getTemplate\(selectedTemplateId\)/);
+  // Shared screens, tab bar and the single View union stay.
+  assert.match(app, /import PreWorkoutScreen/);
+  assert.match(app, /import PostWorkoutScreen/);
+  assert.match(app, /type View =/);
+});
+
+test("ADR-032/044: HIIT pre-workout shows the last-time summary only", () => {
+  assert.match(pre, /getBenchmarkResults/);
+  assert.match(pre, /Significance/);
+  assert.match(pre, /Last time/);
+  assert.match(pre, /last\.atmosphere/);
+  assert.match(pre, /resultTags/);
+  assert.match(pre, /conditions\.movements/);
+  assert.match(pre, /First time doing this workout/);
+  // The app offers no +5 suggestion (ADR-044 supersedes ADR-042/043).
+  assert.doesNotMatch(pre, /\+5/);
+  assert.doesNotMatch(pre, /model_picker/);
+});
+
+test("ADR-036: HIIT post-workout owns result + atmosphere/tags capture", () => {
+  assert.match(post, /updateSessionAmrapResult/);
+  assert.match(post, /atmosphere: atmosphere\.trim\(\)/);
+  assert.match(post, /tags: tags\.length/);
+  assert.match(post, /api\.endSession/);
+  assert.match(main, /atmosphere: Optional\[str\] = None/);
+  assert.match(main, /tags: Optional\[List\[str\]\] = None/);
+  assert.match(api, /atmosphere\?: string; tags\?: string\[\]/);
+});
+
+test("ADR-034/036 result fields are typed on the frontend", () => {
+  assert.match(types, /significance: string \| null/);
+  assert.match(types, /conditions: string \| null/);
+  assert.match(types, /atmosphere: string \| null/);
+  assert.match(types, /tags: string \| null/);
+});
+
+test("ADR-052: 4-key focus weights, validation and coverage display", () => {
+  assert.match(main, /FOCUS_CLASSES = \("upper", "lower", "cardio", "core"\)/);
+  assert.match(main, /FOCUS_RATIO_TARGET = \{"upper": 30, "lower": 30, "cardio": 30, "core": 10\}/);
+  assert.match(main, /focus_weights must sum to 100/);
+  assert.match(types, /focus_weights: string \| null/);
+  const curator = readFileSync("../scripts/benchmark_curator.py", "utf8");
+  const html = readFileSync("../scripts/benchmark_curator.html", "utf8");
+  assert.match(curator, /def focus_totals\(rows\)/);
+  assert.match(curator, /"focus_weights": focus_weights_json\(form\)/);
+  assert.match(html, /id="focus_core"/);
+  assert.match(html, /loadCoverage\(\)/);
+});

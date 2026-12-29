@@ -302,6 +302,10 @@ export interface BenchmarkWorkout {
   rx_standards: string | null;
   scaling_options: string | null;
   definition: string | null;
+  /** ADR-034: summary, verse or passage about this person/place. */
+  significance: string | null;
+  /** ADR-052: JSON of upper/lower/cardio/core percentages summing to 100. */
+  focus_weights: string | null;
 }
 
 /** GET /api/benchmark-workouts/{id}/results — per-user retest history. */
@@ -312,6 +316,10 @@ export interface BenchmarkResult {
   score: string | null;
   score_value: number | null;
   notes: string | null;
+  /** ADR-036: JSON of actual weights/reps/time, free-text atmosphere, quick tags. */
+  conditions: string | null;
+  atmosphere: string | null;
+  tags: string | null;
   session_id: number | null;
   completed_at: string;
   /** Delta vs the previous result with the SAME scaling (ADR-029). */

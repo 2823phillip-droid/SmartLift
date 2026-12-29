@@ -12,7 +12,9 @@ const post = readFileSync("src/pages/PostWorkoutScreen.tsx", "utf8");
 test("ADR-030: definitions instantiate into doable per-user templates", () => {
   assert.match(main, /@app\.post\("\/api\/benchmark-workouts\/\{workout_id\}\/instantiate"/);
   assert.match(main, /def instantiate_benchmark_workout/);
-  assert.match(main, /type=RoutineType\.hiit/);
+  assert.match(main, /RoutineType\.hiit/);
+  // ADR-037/041: Places are traditional strength benchmarks with fixed prescriptions.
+  assert.match(main, /type=RoutineType\.strength if is_place else RoutineType\.hiit/);
   assert.match(main, /benchmark_workout_id=workout_id/);
   assert.match(main, /ExerciseEntry\(/);
   assert.match(main, /def _benchmark_definition/);

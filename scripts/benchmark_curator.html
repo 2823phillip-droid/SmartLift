@@ -74,6 +74,17 @@
       </div>
       <label>Rx standards (loads, reps, movement standards)</label>
       <textarea id="rx_standards" placeholder="21-15-9 thrusters 95lb / pull-ups, chest-to-bar"></textarea>
+      <label>Significance (summary, verse, or passage about this name/place)</label>
+      <textarea id="significance" placeholder="e.g. Joshua 6 — the walls of Jericho…"></textarea>
+      <label>Focus weights (% — must sum to 100)</label>
+      <div class="row" style="grid-template-columns:repeat(4,1fr)">
+        <div><label>Upper</label><input id="focus_upper" type="number" step="any" min="0" value="30"></div>
+        <div><label>Lower</label><input id="focus_lower" type="number" step="any" min="0" value="30"></div>
+        <div><label>Cardio</label><input id="focus_cardio" type="number" step="any" min="0" value="30"></div>
+        <div><label>Core</label><input id="focus_core" type="number" step="any" min="0" value="10"></div>
+      </div>
+      <div class="hint">ADR-052: each workout carries a 4-key weighted vector; the catalogue targets
+        30/30/30/10 overall. Sum: <span id="focus_sum">100</span>%</div>
     </div>
 
     <div class="card" style="margin-top:14px">
@@ -94,6 +105,11 @@
       <h2 style="margin-top:18px">JSON preview</h2>
       <pre id="preview">{}</pre>
       <div class="hint">This is the exact payload sent to POST /api/benchmark-workouts.</div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Focus coverage (30 / 30 / 30 / 10)</h2>
+      <div class="existing" id="coverage">Loading…</div>
+      <div class="hint">Advisory only — no gate. Build workouts toward the target ratio as they are ready.</div>
     </div>
     <div class="card" style="margin-top:14px">
       <h2>Already curated</h2>
@@ -118,9 +134,15 @@ function collect() {
     season_label: $("season_label").value,
     event_label: $("event_label").value,
     rx_standards: $("rx_standards").value,
+    significance: $("significance").value,
+    focus_upper: $("focus_upper").value,
+    focus_lower: $("focus_lower").value,
+    focus_cardio: $("focus_cardio").value,
+    focus_core: $("focus_core").value,
     movements: movements.map(m => ({
       exercise_library_id: m.id, name: m.name,
       reps: Number(m.reps), weight: Number(m.weight || 0),
+      sets: m.sets === "" || m.sets == null ? undefined : Number(m.sets),
       distance: m.distance === "" ? undefined : Number(m.distance),
     })),
   };
@@ -156,7 +178,7 @@ function renderMovements() {
     el.appendChild(head);
     const nums = document.createElement("div");
     nums.className = "row";
-    [["reps", "Reps", m.reps], ["weight", "Weight (lbs)", m.weight], ["distance", "Distance (m)", m.distance]].forEach(([key, label, val]) => {
+    [["reps", "Reps", m.reps], ["sets", "Sets (Places)", m.sets], ["weight", "Weight (lbs)", m.weight], ["distance", "Distance (m)", m.distance]].forEach(([key, label, val]) => {
       const wrap = document.createElement("div");
       const l = document.createElement("label"); l.textContent = label;
       const inp = document.createElement("input");
@@ -188,7 +210,7 @@ $("exercise_q").addEventListener("input", () => {
         item.textContent = ex.name;
         item.appendChild(meta);
         item.onclick = () => {
-          movements.push({ id: ex.id, name: ex.name, reps: 10, weight: 0, distance: "" });
+          movements.push({ id: ex.id, name: ex.name, reps: 10, sets: "", weight: 0, distance: "" });
           $("exercise_results").innerHTML = "";
           $("exercise_q").value = "";
           renderMovements(); refreshPreview();
@@ -218,7 +240,7 @@ $("save").onclick = async () => {
   try {
     const r = await fetch("/api/benchmarks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(collect()) });
     const d = await r.json();
-    if (r.ok) { msg.className = "msg ok"; msg.textContent = `Saved "${d.name}" (id ${d.id}, ${d.group_type}). Live in the app now.`; loadExisting(); }
+    if (r.ok) { msg.className = "msg ok"; msg.textContent = `Saved "${d.name}" (id ${d.id}, ${d.group_type}). Live in the app now.`; loadExisting(); loadCoverage(); }
     else { msg.className = "msg err"; msg.textContent = "Error " + r.status + ": " + (d.detail || JSON.stringify(d)); }
   } catch (e) { msg.className = "msg err"; msg.textContent = "Save failed: " + e.message; }
 };
@@ -237,7 +259,44 @@ async function loadExisting() {
   } catch (e) { $("existing").textContent = "Could not load: " + e.message; }
 }
 
-renderMovements(); refreshPreview(); loadExisting();
+async function loadCoverage() {
+  try {
+    const r = await fetch("/api/coverage");
+    const d = await r.json();
+    const box = $("coverage");
+    if (!r.ok || !d.totals) { box.textContent = "Could not load: " + (d.detail || r.status); return; }
+    box.innerHTML = "";
+    const keys = ["upper", "lower", "cardio", "core"];
+    const head = document.createElement("div");
+    head.className = "hint";
+    head.textContent = `${d.workouts} curated workout(s) · ${(d.totals.upper + d.totals.lower + d.totals.cardio + d.totals.core).toFixed(0)} total points`;
+    box.appendChild(head);
+    keys.forEach(k => {
+      const row = document.createElement("div");
+      row.style.margin = "7px 0";
+      const share = d.share[k], target = d.target[k], delta = share - target;
+      const label = document.createElement("div");
+      label.style.fontSize = "12px";
+      label.textContent = `${k}: ${share.toFixed(1)}% (target ${target}%) · ${d.totals[k].toFixed(0)} pts · ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pts off`;
+      const bar = document.createElement("div");
+      bar.style.cssText = "height:6px;background:#1e293b;border-radius:99px;margin-top:4px;overflow:hidden";
+      const fill = document.createElement("div");
+      fill.style.cssText = `height:100%;width:${Math.min(100, share)}%;background:${Math.abs(delta) <= 10 ? "#34d399" : "#fb7185"}`;
+      bar.appendChild(fill); row.appendChild(label); row.appendChild(bar); box.appendChild(row);
+    });
+  } catch (e) { $("coverage").textContent = "Could not load: " + e.message; }
+}
+
+function refreshFocusSum() {
+  const keys = ["focus_upper", "focus_lower", "focus_cardio", "focus_core"];
+  const sum = keys.reduce((a, id) => a + (Number($(id).value) || 0), 0);
+  const el = $("focus_sum");
+  el.textContent = sum;
+  el.style.color = Math.abs(sum - 100) > 0.01 ? "#fb7185" : "#34d399";
+}
+document.querySelectorAll("input, select, textarea").forEach(el => el.addEventListener("input", refreshFocusSum));
+
+renderMovements(); refreshPreview(); refreshFocusSum(); loadExisting(); loadCoverage();
 </script>
 </body>
 </html>

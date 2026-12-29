@@ -348,7 +348,7 @@ export const api = {
     request(`/sessions/${id}`, { method: "DELETE" }),
   deleteSetLog: (sessionId: number, logId: number) =>
     request(`/sessions/${sessionId}/set-logs/${logId}`, { method: "DELETE" }),
-  updateSessionAmrapResult: (sessionId: number, data: { amrap_result?: string; scaling?: string }) =>
+  updateSessionAmrapResult: (sessionId: number, data: { amrap_result?: string; scaling?: string; atmosphere?: string; tags?: string[] }) =>
     request(`/sessions/${sessionId}/amrap-result`, {
       method: "PATCH",
       body: JSON.stringify(data),

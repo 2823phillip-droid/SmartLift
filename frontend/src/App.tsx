@@ -27,6 +27,8 @@ import CustomExerciseCreateScreen from "./pages/CustomExerciseCreateScreen";
 import ExerciseLibraryScreen from "./pages/ExerciseLibraryScreen";
 import CardioScreen from "./pages/CardioScreen";
 import BenchmarkScreen from "./pages/BenchmarkScreen";
+import HIITPreWorkoutScreen from "./pages/HIITPreWorkoutScreen";
+import HIITPostWorkoutScreen from "./pages/HIITPostWorkoutScreen";
 
 type View =
   | "home"
@@ -95,6 +97,8 @@ export default function App() {
   const [surveyState, setSurveyState] = useState<string | null>(null);
   const [selectedContextId, setSelectedContextId] = useState<number | null>(null);
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
+  // ADR-032: App.tsx resolves the template's track before choosing pre/post views.
+  const [selectedTemplateType, setSelectedTemplateType] = useState<string | null>(null);
   const ACTIVE_SESSION_KEY = "askeo_active_session";
   const ACTIVE_TEMPLATE_KEY = "askeo_active_template";
   const [sessionId, setSessionId] = useState<number | null>(() => {
@@ -129,6 +133,19 @@ export default function App() {
 
   const [user, setUser] = useState<{ id: number; email: string; role: string } | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
+
+  // ADR-032: the loaded template's track picks the pre/post summary module.
+  useEffect(() => {
+    if (selectedTemplateId === null) {
+      setSelectedTemplateType(null);
+      return;
+    }
+    let cancelled = false;
+    api.getTemplate(selectedTemplateId)
+      .then((tpl) => { if (!cancelled) setSelectedTemplateType(tpl.type); })
+      .catch(() => { if (!cancelled) setSelectedTemplateType(null); });
+    return () => { cancelled = true; };
+  }, [selectedTemplateId]);
 
   useEffect(() => {
     const ACTIVE_SESSION_KEY = "askeo_active_session";
@@ -474,14 +491,25 @@ export default function App() {
                 />
               )}
               {view === "pre_workout" && selectedTemplateId !== null && (
-                <PreWorkoutScreen
-                  templateId={selectedTemplateId}
-                  onStart={(sid) => {
-                    setSessionId(sid);
-                    navigate("active_workout");
-                  }}
-                  onBack={() => navigate("workouts")}
-                />
+                selectedTemplateType === "hiit" ? (
+                  <HIITPreWorkoutScreen
+                    templateId={selectedTemplateId}
+                    onStart={(sid) => {
+                      setSessionId(sid);
+                      navigate("active_workout");
+                    }}
+                    onBack={() => navigate("workouts")}
+                  />
+                ) : (
+                  <PreWorkoutScreen
+                    templateId={selectedTemplateId}
+                    onStart={(sid) => {
+                      setSessionId(sid);
+                      navigate("active_workout");
+                    }}
+                    onBack={() => navigate("workouts")}
+                  />
+                )
               )}
               {view === "active_workout" && sessionId !== null && selectedTemplateId !== null && (
                 <ActiveWorkoutScreen
@@ -501,17 +529,30 @@ export default function App() {
                 />
               )}
               {view === "post_workout" && sessionId !== null && (
-                <PostWorkoutScreen
-                  sessionId={sessionId}
-                  templateId={selectedTemplateId}
-                  workoutEndSummary={workoutEndSummary}
-                  onDone={() => {
-                    setSessionId(null);
-                    setSelectedTemplateId(null);
-                    setWorkoutEndSummary(null);
-                    navigate("home");
-                  }}
-                />
+                selectedTemplateType === "hiit" ? (
+                  <HIITPostWorkoutScreen
+                    sessionId={sessionId}
+                    templateId={selectedTemplateId}
+                    onDone={() => {
+                      setSessionId(null);
+                      setSelectedTemplateId(null);
+                      setWorkoutEndSummary(null);
+                      navigate("home");
+                    }}
+                  />
+                ) : (
+                  <PostWorkoutScreen
+                    sessionId={sessionId}
+                    templateId={selectedTemplateId}
+                    workoutEndSummary={workoutEndSummary}
+                    onDone={() => {
+                      setSessionId(null);
+                      setSelectedTemplateId(null);
+                      setWorkoutEndSummary(null);
+                      navigate("home");
+                    }}
+                  />
+                )
               )}
               {view === "history" && (
                 <HistoryScreen onBack={goBack} />

@@ -394,6 +394,9 @@ class BenchmarkWorkout(Base):
     rx_standards = Column(Text, nullable=True)  # loads, reps, movement standards
     scaling_options = Column(Text, nullable=True)  # JSON array of option names
     definition = Column(Text, nullable=True)  # JSON: movements, loads, reps, rounds, time_cap_seconds, standards
+    significance = Column(Text, nullable=True)  # ADR-034: summary, verse or passage about this person/place
+    # ADR-049/052: JSON of {"upper","lower","cardio","core"} percentages summing to 100.
+    focus_weights = Column(Text, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
@@ -411,6 +414,12 @@ class BenchmarkResult(Base):
     score = Column(String, nullable=True)  # display string: time, rounds+reps, max load
     score_value = Column(Float, nullable=True)  # numeric value used for the delta
     notes = Column(Text, nullable=True)
+    # ADR-036: what the user actually did, how it felt, and quick tags.
+    # `conditions` is JSON (actual weights/reps/time per attempt), `atmosphere`
+    # is free text (atmosphere, how they felt, injuries), `tags` is a JSON array.
+    conditions = Column(Text, nullable=True)
+    atmosphere = Column(Text, nullable=True)
+    tags = Column(Text, nullable=True)
     completed_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
 
     benchmark_workout = relationship("BenchmarkWorkout", back_populates="results")

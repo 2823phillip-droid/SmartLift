@@ -21,6 +21,47 @@ BASE = "https://askeo.fit"
 FORM = Path(__file__).with_name("benchmark_curator.html")
 GROUP_TYPES = ("place", "name", "season")
 HIIT_FORMATS = ("amrap", "for_rounds")
+# ADR-052: four focus classes; catalogue ratio target is 30/30/30/10.
+FOCUS_CLASSES = ("upper", "lower", "cardio", "core")
+FOCUS_RATIO_TARGET = {"upper": 30, "lower": 30, "cardio": 30, "core": 10}
+
+
+def focus_weights_json(form):
+    """ADR-049/052: validated 4-key percentage vector, or None if untouched."""
+    values = {}
+    for key in FOCUS_CLASSES:
+        raw = form.get("focus_" + key)
+        if raw in (None, ""):
+            return None  # optional until the owner assigns a focus
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            raise ValueError(f"focus_{key} must be a number")
+        if value < 0:
+            raise ValueError(f"focus_{key} must be non-negative")
+        values[key] = value
+    if abs(sum(values.values()) - 100) > 0.01:
+        raise ValueError("Focus weights must sum to 100")
+    return json.dumps(values)
+
+
+def focus_totals(rows):
+    """Advisory coverage display: summed focus weights and share vs the 30/30/30/10 target."""
+    totals = {key: 0.0 for key in FOCUS_CLASSES}
+    for row in rows:
+        try:
+            weights = json.loads(row.get("focus_weights") or "null")
+        except (ValueError, TypeError):
+            continue
+        if isinstance(weights, dict):
+            for key in FOCUS_CLASSES:
+                try:
+                    totals[key] += float(weights.get(key) or 0)
+                except (TypeError, ValueError):
+                    pass
+    grand = sum(totals.values())
+    share = {key: (100 * totals[key] / grand if grand else 0.0) for key in FOCUS_CLASSES}
+    return {"totals": totals, "share": share, "target": dict(FOCUS_RATIO_TARGET), "workouts": len(rows)}
 
 
 def admin_token():
@@ -83,6 +124,13 @@ def build_payload(form):
         movement = {"exercise_library_id": lib_id, "reps": reps, "weight": weight}
         if raw.get("name"):
             movement["name"] = str(raw["name"])
+        if raw.get("sets") not in (None, ""):
+            try:
+                sets = int(raw["sets"])
+            except (TypeError, ValueError):
+                raise ValueError(f"Movement {i + 1}: sets must be a number")
+            if sets > 0:
+                movement["sets"] = sets
         if raw.get("distance") not in (None, ""):
             try:
                 movement["distance"] = float(raw["distance"])
@@ -112,6 +160,8 @@ def build_payload(form):
         "event_label": str(form.get("event_label") or "").strip() or None,
         "quarter": str(form.get("quarter") or "").strip() or None,
         "rx_standards": str(form.get("rx_standards") or "").strip() or None,
+        "significance": str(form.get("significance") or "").strip() or None,
+        "focus_weights": focus_weights_json(form),  # ADR-052
         "scaling_options": json.dumps(scalings) if scalings else None,
         "definition": json.dumps(definition),
     }
@@ -152,6 +202,10 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/benchmarks":
             status, data = api("GET", "/api/benchmark-workouts")
             self._send(status, data)
+            return
+        if parsed.path == "/api/coverage":
+            status, data = api("GET", "/api/benchmark-workouts")
+            self._send(status, focus_totals(data) if status == 200 and isinstance(data, list) else data)
             return
         self._send(404, {"detail": "not found"})
 

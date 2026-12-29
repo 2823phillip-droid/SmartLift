@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException, Header, Request, Query, UploadFile, File
-from fastapi.responses import JSONResponse, FileResponse, HTMLResponse
+from fastapi.responses import JSONResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from sqlalchemy.orm import Session
@@ -241,10 +241,6 @@ async def timeout_middleware(request: Request, call_next):
         return response
 
 
-@app.get("/")
-async def root():
-    from fastapi.responses import RedirectResponse
-    return RedirectResponse(url="/home")
 @app.get("/healthz")
 async def healthz():
     return {"status": "ok"}
@@ -268,17 +264,6 @@ async def version():
 @app.get("/readyz")
 async def readyz():
     return {"status": "ready"}
-
-@app.get("/home")
-async def home():
-    with open("home.html", "r") as f:
-        html = f.read()
-    served_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    html = html.replace(
-        '<div class="deploy-ts" id="deploy-ts"></div>',
-        f'<div class="deploy-ts" id="deploy-ts">Served: {served_at}</div>',
-    )
-    return HTMLResponse(content=html, media_type="text/html")
 
 # Dependency
 def get_db():
@@ -416,6 +401,21 @@ def _run_migrations():
             if "amrap_result" not in scols:
                 conn.execute(_text("ALTER TABLE workout_sessions ADD COLUMN amrap_result TEXT"))
                 conn.commit()
+
+            # ADR-034/036 program-side foundation columns.
+            bwcols = cols("benchmark_workouts")
+            if "significance" not in bwcols:
+                conn.execute(_text("ALTER TABLE benchmark_workouts ADD COLUMN significance TEXT"))
+                conn.commit()
+            # ADR-049/052: 4-key weighted composition vector.
+            if "focus_weights" not in bwcols:
+                conn.execute(_text("ALTER TABLE benchmark_workouts ADD COLUMN focus_weights TEXT"))
+                conn.commit()
+            brcols = cols("benchmark_results")
+            for _name in ("conditions", "atmosphere", "tags"):
+                if _name not in brcols:
+                    conn.execute(_text(f"ALTER TABLE benchmark_results ADD COLUMN {_name} TEXT"))
+                    conn.commit()
 
             # Exercise library classification columns (Phase 2)
             elcols = cols("exercise_library")
@@ -1995,6 +1995,8 @@ class SessionNotesUpdate(BaseModel):
 class SessionAmrapResultUpdate(BaseModel):
     amrap_result: Optional[str] = None  # JSON: {exercise_id: {rounds, actual_weight, actual_reps}}
     scaling: str = "rx"  # ADR-029/030: chosen when a benchmark result is bound
+    atmosphere: Optional[str] = None  # ADR-036: feel / atmosphere / injuries text
+    tags: Optional[List[str]] = None  # ADR-036: quick tags for the attempt
 
 
 @app.patch("/api/sessions/{session_id}/notes", response_model=SessionOut)
@@ -2040,7 +2042,11 @@ def update_session_amrap_result(session_id: int, payload: SessionAmrapResultUpda
         if workout:
             if payload.scaling not in _benchmark_scaling_options(workout):
                 raise HTTPException(status_code=400, detail="Unknown scaling option for this workout")
-            score_value, score = _score_from_amrap_result(s.amrap_result)
+            score_value, score = _score_from_amrap_result(
+                s.amrap_result, mode="volume" if workout.group_type == "place" else "reps"
+            )
+            conditions = _conditions_from_amrap_result(s.amrap_result, session=s)
+            tags_json = json.dumps(payload.tags) if payload.tags is not None else None
             when = s.ended_at or datetime.now(timezone.utc)
             bound = db.query(BenchmarkResult).filter(
                 BenchmarkResult.user_id == current_user.id,
@@ -2050,6 +2056,9 @@ def update_session_amrap_result(session_id: int, payload: SessionAmrapResultUpda
                 bound.scaling = payload.scaling
                 bound.score_value = score_value
                 bound.score = score
+                bound.conditions = conditions
+                bound.atmosphere = payload.atmosphere
+                bound.tags = tags_json
                 bound.completed_at = when
             else:
                 db.add(BenchmarkResult(
@@ -2060,6 +2069,9 @@ def update_session_amrap_result(session_id: int, payload: SessionAmrapResultUpda
                     score=score,
                     score_value=score_value,
                     notes=f"Auto-logged from session {s.id}",
+                    conditions=conditions,
+                    atmosphere=payload.atmosphere,
+                    tags=tags_json,
                     completed_at=when,
                 ))
             db.commit()
@@ -2156,6 +2168,25 @@ def end_session(session_id: int, db: Session = Depends(get_db), current_user: Us
     if _session_progression_enabled(db, current_user.id, s):
         anchor_phase_at_first_workout(db, current_user.id, s.ended_at)
         apply_pending_phase_change(db, current_user.id)
+    # ADR-037/040/041: a Place (traditional strength benchmark) logs SetLogs,
+    # so bind its volume-scored BenchmarkResult when the session ends. Names
+    # bind through the amrap-result PATCH instead (ADR-030).
+    tpl = db.query(WorkoutTemplate).filter(WorkoutTemplate.id == s.template_id).first() if s.template_id else None
+    bw_id = getattr(tpl, "benchmark_workout_id", None) if tpl else None
+    if bw_id and tpl is not None and tpl.type == RoutineType.strength:
+        workout = db.query(BenchmarkWorkout).filter(BenchmarkWorkout.id == bw_id).first()
+        if workout and workout.group_type == "place":
+            _bind_place_result(db, current_user.id, s, workout)
+    elif bw_id and tpl is not None and tpl.type == RoutineType.hiit and s.amrap_result:
+        # ADR-036: the HIIT result was bound on the amrap-result PATCH, before
+        # the session ended, so its conditions lack duration. Refresh them now.
+        bound = db.query(BenchmarkResult).filter(
+            BenchmarkResult.user_id == current_user.id,
+            BenchmarkResult.session_id == s.id,
+        ).first()
+        if bound:
+            bound.conditions = _conditions_from_amrap_result(s.amrap_result, session=s)
+            bound.completed_at = s.ended_at or bound.completed_at
     db.commit()
     db.refresh(s)
     logger.info(json.dumps({
@@ -2674,6 +2705,7 @@ class ProgressionTrackOut(BaseModel):
     training_style: str
     progression_enabled: bool
     template_track: Optional[str] = None
+    pro: bool = True  # ADR-045 entitlement seam, exposed read-only
 
     class Config:
         from_attributes = True
@@ -2697,8 +2729,9 @@ def progression_track(
     track = template_track(template.type) if template is not None else None
     return ProgressionTrackOut(
         training_style=style,
-        progression_enabled=strength_progression_enabled(style, track),
+        progression_enabled=_progression_enabled(db, uid, template),
         template_track=track,
+        pro=_is_pro(db, uid),
     )
 
 
@@ -3194,10 +3227,31 @@ def _training_style(db: Session, user_id: int) -> str:
     return normalize_training_style(_get_setting_value(db, user_id, "training_style"))
 
 
+def _is_pro(db: Session, user_id: int) -> bool:
+    """ADR-045: the server-authoritative entitlement seam.
+
+    Payment mechanics are deferred — no tier column, purchase code or receipt
+    validation exists yet. This single function is where a real entitlement
+    check gets wired in later; it currently allows everything so feature work
+    is not blocked. Every gated surface calls this, never the UI.
+    """
+    return True
+
+
+def requires_pro(db: Session, user_id: int) -> None:
+    """Raise 403 when the entitlement seam says the user is not Pro."""
+    if not _is_pro(db, user_id):
+        raise HTTPException(status_code=403, detail="Pro subscription required")
+
+
 def _progression_enabled(db: Session, user_id: int, template=None) -> bool:
     """One server-authoritative flag for every strength surface (plan step 2)."""
+    # ADR-041: program-side benchmark templates use fixed prescriptions, so
+    # they never get the phase engine, +5 lb prescriptions or phase anchoring.
+    if template is not None and getattr(template, "benchmark_workout_id", None) is not None:
+        return False
     track = template_track(template.type) if template is not None else None
-    return strength_progression_enabled(_training_style(db, user_id), track)
+    return strength_progression_enabled(_training_style(db, user_id), track) and _is_pro(db, user_id)
 
 
 def _session_progression_enabled(db: Session, user_id: int, session) -> bool:
@@ -4306,16 +4360,6 @@ def debug_delete_set_log(session_id: int, log_id: int, db: Session = Depends(get
     return {"ok": True, "deleted": {"log_id": log_id, "session_id": session_id, "exercise_name": exercise_name}}
 
 
-@app.get("/dashboard")
-def dashboard():
-    dashboard_path = os.path.join(os.path.dirname(__file__), "dashboard.html")
-    if not os.path.exists(dashboard_path):
-        return HTMLResponse(content="<h1>Dashboard not found</h1>", media_type="text/html")
-    with open(dashboard_path, "r") as f:
-        html = f.read()
-    return HTMLResponse(content=html, media_type="text/html")
-
-
 class AdminLogItem(BaseModel):
     timestamp: Optional[str] = None
     level: str
@@ -4883,6 +4927,33 @@ def delete_cardio_log(log_id: int, db: Session = Depends(get_db), current_user: 
 # --- Benchmark taxonomy (ADR-027/028/029, two-track plan step 3) ---
 
 BENCHMARK_GROUP_TYPES = ("place", "name", "season")
+# ADR-052: four focus classes for the weighted composition vector.
+FOCUS_CLASSES = ("upper", "lower", "cardio", "core")
+FOCUS_RATIO_TARGET = {"upper": 30, "lower": 30, "cardio": 30, "core": 10}
+
+
+def _validate_focus_weights(raw: Optional[str]) -> Optional[str]:
+    """ADR-049/052: JSON of exactly the 4 focus percentages, non-negative, summing to 100."""
+    if raw is None:
+        return None
+    try:
+        parsed = json.loads(raw)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=400, detail="focus_weights must be valid JSON")
+    if not isinstance(parsed, dict) or set(parsed) != set(FOCUS_CLASSES):
+        raise HTTPException(status_code=400, detail="focus_weights must have exactly upper, lower, cardio, core")
+    values = {}
+    for key in FOCUS_CLASSES:
+        try:
+            value = float(parsed[key])
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail=f"focus_weights.{key} must be a number")
+        if value < 0:
+            raise HTTPException(status_code=400, detail=f"focus_weights.{key} must be non-negative")
+        values[key] = value
+    if abs(sum(values.values()) - 100) > 0.01:
+        raise HTTPException(status_code=400, detail="focus_weights must sum to 100")
+    return json.dumps(values)
 
 
 class BenchmarkWorkoutOut(BaseModel):
@@ -4895,6 +4966,8 @@ class BenchmarkWorkoutOut(BaseModel):
     rx_standards: Optional[str] = None
     scaling_options: Optional[str] = None
     definition: Optional[str] = None
+    significance: Optional[str] = None  # ADR-034
+    focus_weights: Optional[str] = None  # ADR-052: JSON of 4 percentages summing to 100
 
     class Config:
         from_attributes = True
@@ -4909,6 +4982,8 @@ class BenchmarkWorkoutCreate(BaseModel):
     rx_standards: Optional[str] = None
     scaling_options: Optional[str] = None  # JSON array of option names
     definition: Optional[str] = None       # JSON: movements, loads, reps, rounds, time cap, standards
+    significance: Optional[str] = None    # ADR-034: summary, verse or passage
+    focus_weights: Optional[str] = None   # ADR-052: JSON of 4 percentages summing to 100
 
 
 class BenchmarkResultCreate(BaseModel):
@@ -4916,6 +4991,9 @@ class BenchmarkResultCreate(BaseModel):
     score: Optional[str] = None
     score_value: Optional[float] = None
     notes: Optional[str] = None
+    conditions: Optional[str] = None      # ADR-036: JSON of actual weights/reps/time
+    atmosphere: Optional[str] = None     # ADR-036: feel / atmosphere / injuries text
+    tags: Optional[str] = None           # ADR-036: JSON array of quick tags
     session_id: Optional[int] = None
     completed_at: Optional[datetime] = None
 
@@ -4927,6 +5005,9 @@ class BenchmarkResultOut(BaseModel):
     score: Optional[str] = None
     score_value: Optional[float] = None
     notes: Optional[str] = None
+    conditions: Optional[str] = None      # ADR-036
+    atmosphere: Optional[str] = None     # ADR-036
+    tags: Optional[str] = None           # ADR-036
     session_id: Optional[int] = None
     completed_at: datetime
     delta: Optional[float] = None  # vs previous result with the SAME scaling
@@ -4961,6 +5042,7 @@ def list_benchmark_workouts(
     current_user: User = Depends(get_current_user_dep),
 ):
     """Read-only catalogue. Definitions are owner-curated in a separate session."""
+    requires_pro(db, current_user.id)
     q = db.query(BenchmarkWorkout)
     if group_type:
         q = q.filter(BenchmarkWorkout.group_type == group_type)
@@ -4980,6 +5062,7 @@ def create_benchmark_workout(
         raise HTTPException(status_code=403, detail="Admin only")
     if payload.group_type not in BENCHMARK_GROUP_TYPES:
         raise HTTPException(status_code=400, detail="group_type must be place, name or season")
+    payload.focus_weights = _validate_focus_weights(payload.focus_weights)
     existing = db.query(BenchmarkWorkout).filter(BenchmarkWorkout.name == payload.name).first()
     if existing:
         raise HTTPException(status_code=409, detail="Benchmark workout name already exists")
@@ -4998,6 +5081,7 @@ def create_benchmark_result(
     current_user: User = Depends(get_current_user_dep),
 ):
     """Log a per-user result bound to a canonical definition and a scaling option."""
+    requires_pro(db, current_user.id)
     workout = db.query(BenchmarkWorkout).filter(BenchmarkWorkout.id == workout_id).first()
     if not workout:
         raise HTTPException(status_code=404, detail="Benchmark workout not found")
@@ -5010,6 +5094,9 @@ def create_benchmark_result(
         score=payload.score,
         score_value=payload.score_value,
         notes=payload.notes,
+        conditions=payload.conditions,
+        atmosphere=payload.atmosphere,
+        tags=payload.tags,
         session_id=payload.session_id,
         completed_at=payload.completed_at or datetime.now(timezone.utc),
     )
@@ -5027,6 +5114,7 @@ def list_benchmark_results(
     current_user: User = Depends(get_current_user_dep),
 ):
     """Retest history for one user. Deltas NEVER cross scaling options (ADR-029)."""
+    requires_pro(db, current_user.id)
     workout = db.query(BenchmarkWorkout).filter(BenchmarkWorkout.id == workout_id).first()
     if not workout:
         raise HTTPException(status_code=404, detail="Benchmark workout not found")
@@ -5069,11 +5157,12 @@ def _benchmark_definition(workout) -> dict:
     return data
 
 
-def _score_from_amrap_result(raw: str):
-    """Deterministic score: total logged reps across all rounds_data.
+def _score_from_amrap_result(raw: str, mode: str = "reps"):
+    """Deterministic score from what the user actually logged.
 
-    No auto-prescription and no model calls — this is just a comparable number
-    derived from what the user actually logged.
+    ADR-040: `reps` (Names / HIIT) = total logged reps; `volume` (Places /
+    traditional strength) = Σ weight × reps over every logged set/round.
+    No auto-prescription and no model calls — just a comparable number.
     """
     try:
         data = json.loads(raw)
@@ -5088,12 +5177,123 @@ def _score_from_amrap_result(raw: str):
         for row in payload.get("rounds_data") or []:
             if isinstance(row, dict):
                 try:
-                    total += float(row.get("actual_reps") or 0)
+                    reps = float(row.get("actual_reps") or 0)
+                    if mode == "volume":
+                        weight = float(row.get("actual_weight") or 0)
+                        total += weight * reps
+                    else:
+                        total += reps
                 except (TypeError, ValueError):
                     pass
     if total <= 0:
         return None, None
-    return total, f"{int(total)} reps"
+    return total, f"{int(total)} volume" if mode == "volume" else f"{int(total)} reps"
+
+
+def _duration_seconds(started, ended):
+    """Elapsed seconds, tolerating naive vs aware datetimes (SQLite vs Postgres)."""
+    if started is None or ended is None:
+        return None
+    a, b = started, ended
+    if (a.tzinfo is None) != (b.tzinfo is None):
+        if a.tzinfo is not None:
+            a = a.replace(tzinfo=None)
+        else:
+            b = b.replace(tzinfo=None)
+    try:
+        return max(0, int((b - a).total_seconds()))
+    except (TypeError, ValueError):
+        return None
+
+
+def _bind_place_result(db, user_id, session, workout):
+    """ADR-040/041: bind a volume-scored result from a Place session's SetLogs.
+
+    Idempotent on session_id. Places instantiate as `type="strength"` templates,
+    so the app writes SetLogs rather than `amrap_result`; volume is
+    Σ actual_weight × actual_reps over working (non-warmup) sets.
+    """
+    logs = db.query(SetLog).filter(
+        SetLog.session_id == session.id,
+        SetLog.user_id == user_id,
+    ).order_by(SetLog.exercise_entry_id, SetLog.set_index).all()
+    total = 0.0
+    movements = {}
+    for log in logs:
+        if getattr(log, "is_warmup", False):
+            continue
+        weight = float(log.actual_weight or 0)
+        reps = float(log.actual_reps or 0)
+        total += weight * reps
+        key = str(log.exercise_entry_id)
+        movements.setdefault(key, {"sets": []})["sets"].append({
+            "weight": log.actual_weight,
+            "reps": log.actual_reps,
+            "set_index": log.set_index,
+        })
+    if total <= 0:
+        return
+    out = {"movements": movements}
+    duration = _duration_seconds(getattr(session, "started_at", None), getattr(session, "ended_at", None))
+    if duration is not None:
+        out["duration_seconds"] = duration
+    conditions = json.dumps(out)
+    when = session.ended_at or datetime.now(timezone.utc)
+    bound = db.query(BenchmarkResult).filter(
+        BenchmarkResult.user_id == user_id,
+        BenchmarkResult.session_id == session.id,
+    ).first()
+    if bound:
+        bound.score_value = total
+        bound.score = f"{int(total)} volume"
+        bound.conditions = conditions
+        bound.completed_at = when
+    else:
+        db.add(BenchmarkResult(
+            user_id=user_id,
+            benchmark_workout_id=workout.id,
+            session_id=session.id,
+            scaling="rx",
+            score=f"{int(total)} volume",
+            score_value=total,
+            notes=f"Auto-logged from session {session.id}",
+            conditions=conditions,
+            atmosphere=getattr(session, "post_workout_notes", None),
+            completed_at=when,
+        ))
+
+
+def _conditions_from_amrap_result(raw: str, session=None):
+    """ADR-036: normalized JSON of the attempt's actual conditions.
+
+    Carries per-exercise weights/reps/distance and the session duration, so
+    the pre-workout summary can show what the user actually did without
+    depending on `SetLog` (which HIIT sessions do not write).
+    """
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    movements = {}
+    for ex_id, payload in data.items():
+        if not isinstance(payload, dict):
+            continue
+        sets = []
+        for row in payload.get("rounds_data") or []:
+            if isinstance(row, dict):
+                sets.append({
+                    "weight": row.get("actual_weight"),
+                    "reps": row.get("actual_reps"),
+                    "distance": row.get("actual_distance"),
+                })
+        movements[str(ex_id)] = {"rounds": payload.get("rounds"), "sets": sets}
+    out = {"movements": movements}
+    duration = _duration_seconds(getattr(session, "started_at", None), getattr(session, "ended_at", None))
+    if duration is not None:
+        out["duration_seconds"] = duration
+    return json.dumps(out)
 
 
 @app.post("/api/benchmark-workouts/{workout_id}/instantiate", response_model=WorkoutTemplateOut)
@@ -5107,6 +5307,7 @@ def instantiate_benchmark_workout(
     Idempotent per user. Users write their own templates here, never the
     owner-only `benchmark_workouts` catalogue.
     """
+    requires_pro(db, current_user.id)
     workout = db.query(BenchmarkWorkout).filter(BenchmarkWorkout.id == workout_id).first()
     if not workout:
         raise HTTPException(status_code=404, detail="Benchmark workout not found")
@@ -5150,14 +5351,18 @@ def instantiate_benchmark_workout(
 
     name = _next_unique_template_name(db, cast(int, current_user.id), context.id, workout.name)
     rounds = int(definition.get("round_count") or 1)
+    # ADR-037/041: Places are traditional strength benchmarks with fixed
+    # prescriptions; Names stay HIIT. Season midterms keep the HIIT shape for
+    # now (their hybrid composition is owner-curated content).
+    is_place = workout.group_type == "place"
     tpl = WorkoutTemplate(
         context_id=context.id,
         user_id=current_user.id,
         name=name,
-        type=RoutineType.hiit,
-        hiit_format=definition.get("hiit_format") or "amrap",
-        time_limit_seconds=definition.get("time_limit_seconds"),
-        round_count=definition.get("round_count"),
+        type=RoutineType.strength if is_place else RoutineType.hiit,
+        hiit_format=None if is_place else (definition.get("hiit_format") or "amrap"),
+        time_limit_seconds=None if is_place else definition.get("time_limit_seconds"),
+        round_count=None if is_place else definition.get("round_count"),
         benchmark_workout_id=workout_id,
     )
     db.add(tpl)
@@ -5167,19 +5372,20 @@ def instantiate_benchmark_workout(
         reps = int(movement.get("reps") or 10)
         weight = float(movement.get("weight") or 0)
         distance = movement.get("distance")
-        per_round = [{"weight": weight, "reps": reps, "distance": distance} for _ in range(max(1, rounds))]
+        set_count = max(1, int(movement.get("sets") or rounds))
+        per_set = [{"weight": weight, "reps": reps, "distance": distance} for _ in range(set_count)]
         db.add(ExerciseEntry(
             user_id=current_user.id,
             template_id=tpl.id,
             exercise_library_id=lib.id,
             name=lib.name,
-            sets_target=max(1, rounds),
+            sets_target=set_count,
             reps_target=reps,
             start_weight=weight,
             rest_seconds=90,
             is_overridden=False,
             order=index,
-            per_set_data=json.dumps(per_round),
+            per_set_data=json.dumps(per_set),
         ))
     db.commit()
     db.refresh(tpl)
