@@ -78,6 +78,18 @@ test("ADR-052: 4-key focus weights, validation and coverage display", () => {
   assert.match(html, /loadCoverage\(\)/);
 });
 
+test("ADR-029/041: Ready screen shows Rx standards and offers a warmup", () => {
+  assert.match(pre, /recap\?\.workout\?\.rx_standards/);
+  assert.match(pre, /Rx standards/);
+  assert.match(pre, /import WarmupScreen from "\.\/WarmupScreen"/);
+  assert.match(pre, /showWarmup/);
+  assert.match(pre, /Start Warmup/);
+  assert.match(types, /rx_standards: string \| null/);
+  const html = readFileSync("../scripts/benchmark_curator.html", "utf8");
+  assert.match(html, /pv-kicker indigo">Rx standards/);
+  assert.match(html, /pv-btn indigo">Start Warmup/);
+});
+
 test("ADR-051/052: curation page filters exercises by the 4 focus classes", () => {
   assert.match(main, /def _exercise_focus_class/);
   assert.match(main, /focus_class: str = ""/);

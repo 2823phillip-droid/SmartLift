@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { BenchmarkResults, WorkoutTemplate } from "../types";
+import WarmupScreen from "./WarmupScreen";
 
 /**
  * ADR-032: HIIT-only pre-workout summary module.
  *
  * Routed by the loaded template's track (App.tsx). Owns the ADR-031
- * last-attempt recap and shows the ADR-034/053 significance (verse/passage
- * plus the owner's commentary) and the ADR-036 per-attempt conditions,
- * atmosphere/feel/injury text and quick tags.
+ * last-attempt recap and shows the ADR-029/041 Rx standards, the
+ * ADR-034/053 significance (verse/passage plus the owner's commentary) and
+ * the ADR-036 per-attempt conditions, atmosphere/feel/injury text and quick
+ * tags. Offers the shared WarmupScreen before starting the session.
  * Shared Home, History, tab bar, auth and the single View union stay.
  */
 export default function HIITPreWorkoutScreen({
@@ -24,6 +26,7 @@ export default function HIITPreWorkoutScreen({
   const [recap, setRecap] = useState<BenchmarkResults | null>(null);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
+  const [showWarmup, setShowWarmup] = useState(false);
   const [mood, setMood] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const quickTags = ["tired", "good", "sore", "strong", "off day"];
@@ -72,8 +75,10 @@ export default function HIITPreWorkoutScreen({
   };
 
   if (loading) return <div className="text-center text-slate-500 py-10">Loading...</div>;
+  if (showWarmup) return <WarmupScreen onComplete={() => setShowWarmup(false)} />;
 
   const last = recap?.results?.[0] ?? null;
+  const rx = recap?.workout?.rx_standards ?? null;
   const verse = recap?.workout?.significance ?? null;
   const commentary = recap?.workout?.commentary ?? null;
   let conditions: { movements?: Record<string, { sets?: Array<{ weight?: number | null; reps?: number | null; distance?: number | null }> }>; duration_seconds?: number } = {};
@@ -112,6 +117,14 @@ export default function HIITPreWorkoutScreen({
               : "HIIT session"}
         </p>
       </div>
+
+      {/* ADR-029/041: the Rx standard is part of the fixed definition. */}
+      {rx && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+          <div className="text-[10px] font-semibold text-indigo-400 uppercase tracking-widest">Rx standards</div>
+          <div className="text-sm text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap">{rx}</div>
+        </div>
+      )}
 
       {/* ADR-034/053: verse/passage + commentary are attached content, not part of the standard. */}
       {verse && (
@@ -213,6 +226,13 @@ export default function HIITPreWorkoutScreen({
           ))}
         </div>
       </div>
+
+      <button
+        onClick={() => setShowWarmup(true)}
+        className="w-full rounded-2xl bg-indigo-600 px-5 py-4 text-base font-semibold hover:bg-indigo-500 active:scale-[0.98] transition-all"
+      >
+        Start Warmup
+      </button>
 
       <button
         onClick={start}

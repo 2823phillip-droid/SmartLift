@@ -972,13 +972,18 @@ longer produces "Failed to fetch". **Settled 2026-12-29 (ADR-054):** no
 prescribed attempt weight in the Rx standard — users lift what's comfortable,
 captured per attempt — and the competitive metric is **most-improved delta**,
 not absolute load; the Season social board stays deferred, and the
-Places/ADR-040 volume-score tension is open. **First real workout curated:**
-John (id 1, `name`, AMRAP 20:00, 1 John 4:18 NLT + commentary); focus weights
-still the default 30/30/30/10. 187 backend tests, 44 frontend tests,
-`tsc --noEmit` clean. No rotation solver or weekly threshold (ADR-052
-deferred); a fresh iOS bundle is still needed before the app-side labels
-reach a device. Still unbuilt: ADR-031 skill format and the deferred step 9
-rotation/weekly threshold.
+Places/ADR-040 volume-score tension is open. **Built 2026-12-29 (later,
+shipped in TestFlight 1.0 (18)):** the HIIT Ready screen now shows the curated
+**Rx standards** block alongside the verse/passage and commentary, and offers
+**Start Warmup** using the shared `WarmupScreen` before starting the session;
+the curation page's Ready preview mirrors both. Frontend-only change;
+`rx_standards` was already on `BenchmarkWorkoutOut`/`BenchmarkResultsOut`.
+**First real workout curated:** John (id 1, `name`, AMRAP 20:00, 1 John 4:18
+NLT + commentary), later corrected to `Farmers Walk 15m` Rx, `reps: 0` and
+focus `5/70/20/5`. 191 backend tests, 49 frontend tests, `tsc --noEmit`
+clean. No rotation solver or weekly threshold (ADR-052 deferred). Still
+unbuilt: ADR-031 skill format and the deferred step 9 rotation/weekly
+threshold.
 
 **Product model recap (user, 2026-12-28 — consolidation, no new decision):**
 one app, three capabilities plus a product split:

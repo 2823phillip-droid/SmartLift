@@ -363,6 +363,8 @@ function renderAppPreview() {
       <div class="pv-row"><div class="pv-title">Ready?</div><div class="pv-sub">Back</div></div>
       <div style="text-align:center;margin-top:14px">
         <div style="font-size:17px;font-weight:600">${name}</div><div class="pv-sub">${fmt}</div></div>
+      ${rx ? `<div class="pv-box"><div class="pv-kicker indigo">Rx standards</div>
+        <div class="pv-text" style="margin-top:8px">${rx}</div></div>` : ""}
       ${sig ? `<div class="pv-box indigo"><div class="pv-kicker indigo">Verse / Passage</div>
         <div class="pv-text" style="margin-top:8px">${sig}</div></div>` : ""}
       ${commentary ? `<div class="pv-box"><div class="pv-kicker indigo">Commentary</div>
@@ -372,8 +374,9 @@ function renderAppPreview() {
       <div class="pv-input">Tired but ready, sore from yesterday, feeling strong...</div>
       <div class="pv-label">Quick Tags</div>
       <div>${["tired", "good", "sore", "strong", "off day"].map(chip).join("")}</div>
+      <div class="pv-btn indigo">Start Warmup</div>
       <div class="pv-btn">Start Workout</div>`;
-    note = "On a retest this baseline block becomes the Last time summary: score, delta vs previous, scaling, per-movement rounds/reps, atmosphere and tags. No +5 suggestion (ADR-044).";
+    note = "On a retest this baseline block becomes the Last time summary: score, delta vs previous, scaling, per-movement rounds/reps, atmosphere and tags. No +5 suggestion (ADR-044). Start Warmup opens the shared warmup flow and returns here.";
   } else {
     const cards = moves.length ? moves.map(m => {
       const dist = Number(m.distance || 0), wt = Number(m.weight || 0), reps = Number(m.reps || 0);
