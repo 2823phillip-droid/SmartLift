@@ -27,12 +27,13 @@ significance/commentary/focus_weights/conditions/atmosphere/tags + the new
 exposing `commentary` and `focus_class`. Local iOS `public/` synced with the
 latest `index-*.js` bundle by the deploy pipeline (gitignored, not shipped).
 
-**TestFlight:** no new build pushed. ASC verified 2026-12-29: newest build is
-still 1.0 (16), `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`, `VALID`, internal +
-external `IN_BETA_TESTING`, `betaReviewState=APPROVED`, `autoNotifyEnabled=true`
-(uploaded 2026-12-26). App code HAS changed since 1.0 (16), so the new HIIT
-modules are not in any installable build yet; a new archive/upload is needed
-before device testing.
+**TestFlight:** build 1.0 (17) shipped 2026-12-29 with the auth fix —
+`Askeo-1.0-17.xcarchive`, `index-DZI6hpP3.js`, ASC
+`c294a268-22a8-4210-be47-a77e3916ed41`, internal + external
+`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`.
+On-device test pending. Build 1.0 (16) (`index-mhZcs7iw.js`) was the previous
+external build. App code has changed since then (ADR-032 HIIT summary modules,
+App.tsx track routing, ADR-053 content split and the auth fix), all now in 17.
 
 **Gates verified:** 191 backend tests, 48 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0007_auth_tokens`. `/api/version` =
@@ -52,17 +53,16 @@ workout: John** (id 1). Git clean, local == origin/master.
   as they are ready — insertion is an admin data write, not an app build.
   Hermes can insert content sent over Slack. Do NOT curate the placeholder
   "John AMRAP exercise 1/2/3" simulation rows into production.
-- **Open decisions:** John's `focus_weights` are still the default
-  30/30/30/10 despite being legs-heavy — proposed `5/70/20/5` (no edit
-  endpoint, so a backed-up production correction or recreate is needed);
-  clarification that `focus_weights.cardio` includes HIIT-format conditioning
+- **Open decisions:** John's `focus_weights` are `5/70/20/5` and its Rx
+  standards end with `Farmers Walk 15m` (both corrected with a production
+  backup). Still open: the clarification that `focus_weights.cardio` includes
   (not just cardio-classed exercises) is not yet recorded as an ADR; and
   ADR-054 left the Places/ADR-040 volume-score tension open. Auto-deriving
   focus weights from movement classes is rejected (it zeroes cardio for
   Names).
-- **Before on-device testing:** bump `CURRENT_PROJECT_VERSION`, archive, upload
-  and distribute a new TestFlight build (Xcode clean build folder first). No
-  such build exists yet.
+- **Before on-device testing:** install TestFlight build 1.0 (17) — already
+  shipped (see Current Task) — then do Product → Clean Build Folder (Shift+Cmd+K)
+  and Run in Xcode if testing a local build.
 - **Deferred by ADR-052:** the deterministic rotation algorithm, weekly
   coverage threshold (~10% tolerance) and ADR-050's suspended ≥100 rule — build
   with step 9 when the pool is larger.

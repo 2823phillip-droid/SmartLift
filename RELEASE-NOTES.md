@@ -7,6 +7,35 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (17) — 2026-12-29 (TestFlight)
+Fixes the intermittent `401 {"detail":"Invalid token"}` after Google sign-in.
+`Askeo-1.0-17.xcarchive`, ASC `c294a268-22a8-4210-be47-a77e3916ed41`,
+`index-DZI6hpP3.js`, external `IN_BETA_TESTING`, beta review `APPROVED`,
+`autoNotifyEnabled=true` in the Askeo External group.
+
+- **Backend:** one token per session. The old `users.token_hash` held a single
+  token per user, so every login, Google login and `/auth/refresh` rotated it
+  and invalidated other in-flight requests and devices. New `auth_tokens` table
+  (Alembic `0007_auth_tokens`) backfills existing tokens; refresh rotates only
+  the presented token, logout deletes only its own row.
+- **Frontend:** restored `isAuthPath` to `path.startsWith("/auth/")` (a
+  `91b6fda` regression had made it `/api/auth/`, which never matches), so auth
+  401s fail cleanly instead of recursing into more rotations; refresh calls are
+  deduped behind one in-flight promise.
+- Also in this build since 1.0 (16): ADR-032 HIIT pre/post summary modules,
+  the verse/passage + commentary split (ADR-053), and the 4-key focus-weight
+  typing. These were backend/bundle changes with no prior TestFlight ship.
+- **Catalogue:** John is the first curated workout (1 row). The curation tool's
+  format reference, 4-class exercise filters and App preview are local tooling,
+  not app UI.
+
+**What to test:** open the app, sign in with Google, then close and reopen it a
+few times. Login should stick without the 401 or a second login. Log in on the
+web app (or the curation tool) while the phone is signed in — the phone session
+should stay valid. Then check Home → Benchmarks shows John.
+
+---
+
 ## Build 1.0 (16) — 2026-12-26 (TestFlight)
 Curated benchmark workouts become real, doable HIIT workouts (ADR-030, option
 B). `Askeo-1.0-16.xcarchive`, ASC `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`,

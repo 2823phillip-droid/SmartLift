@@ -7,17 +7,14 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
   origin/master. Doc checkpoint 2026-12-29 (end of night; ASC re-verified).
-- **Build / TestFlight:** build 1.0 (16) is the current and newest external
-  build: `Askeo-1.0-16.xcarchive`, `index-mhZcs7iw.js`, ASC
-  `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`. ASC re-verified 2026-12-26: `VALID`,
-  external and internal `IN_BETA_TESTING`, `betaReviewState=APPROVED`,
-  `autoNotifyEnabled=true`, in the Askeo External group. ASC re-verified
-  2026-12-29: still the newest build, no newer upload; `VALID`, internal and
-  external `IN_BETA_TESTING`, `APPROVED`.
-  **App code has changed since 1.0 (16)** (ADR-032 HIIT summary modules and
-  App.tsx track routing), so a new archive/upload is needed for device testing;
-  none has been pushed. Local `frontend/ios/App/App/public` was synced by
-  `deploy.py` with `index-DZI6hpP3.js` (gitignored, not shipped).
+- **Build / TestFlight:** build 1.0 (17) is the current and newest external
+  build: `Askeo-1.0-17.xcarchive`, `index-DZI6hpP3.js`, ASC
+  `c294a268-22a8-4210-be47-a77e3916ed41`. ASC verified 2026-12-29: `VALID`,
+  internal + external `IN_BETA_TESTING`, beta review `APPROVED`,
+  `autoNotifyEnabled=true`, first in the Askeo External group's build list.
+  Previous external build was 1.0 (16) (`index-mhZcs7iw.js`). 1.0 (17) carries
+  the ADR-032 HIIT summary modules, App.tsx track routing, the ADR-053
+  verse/commentary split and the auth fixes; on-device test pending.
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
   `/api/version` = `c2edd8e` (deployed 2026-12-29T22:06:04Z UTC). Production
   Postgres verified with `significance`, `commentary`, `focus_weights`,
@@ -30,8 +27,8 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 - **Auth:** the intermittent "401 Invalid token" after Google sign-in is fixed
   by the `auth_tokens` session table (migration `0007_auth_tokens`, backfills
   existing tokens) and the `/auth/` `isAuthPath` correction in `api.ts`.
-  Backend deployed; the frontend fix needs a new TestFlight build to reach the
-  device.
+  Backend deployed at `c2edd8e`; the frontend fix shipped in TestFlight build
+  1.0 (17) on 2026-12-29. On-device validation pending.
 - **Two-track plan:** steps 1, 2, 3 and 7 implemented and shipped
   (1.0 (14)/(15)), ADR-030 instantiation path in 1.0 (16). ADR-031 (skill
   session) and ADR-032 (HIIT pre/post summary modules) settled 2026-12-26,

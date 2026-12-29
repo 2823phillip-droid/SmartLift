@@ -331,3 +331,24 @@ Each entry records what a build did, so we know what each one contains without d
   betaReview=APPROVED`. Full pipeline in one command, no Xcode Organizer step.
 - **Note:** 1.0 (12)'s contents were left unverified and skipped on user
   direction; 13 re-establishes a known baseline.
+
+### Build `DZI6hpP3` — 2026-12-29
+- **Commit:** `0823827` (version bump 16 -> 17) on top of `c2edd8e`
+  (auth token-session fix).
+- **Minified:** YES (942.05 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 16 -> 17; TestFlight build 1.0 (17),
+  ASC `c294a268-22a8-4210-be47-a77e3916ed41`.
+- **Archive:** `Askeo-1.0-17.xcarchive`; `CFBundleVersion=17`,
+  `index-DZI6hpP3.js` in `Products/Applications/App.app/public/assets/`,
+  `ITSAppUsesNonExemptEncryption=false`.
+- **What changed:** restores `isAuthPath` to `/auth/` and dedupes refreshes in
+  `api.ts`; backend `auth_tokens` session table (Alembic `0007_auth_tokens`)
+  deployed separately at `c2edd8e`. Fixes the intermittent 401 Invalid token
+  after Google sign-in; see RELEASE-NOTES.md build 1.0 (17).
+- **Verified:** `npm run build` + `npx cap sync ios` green (bundle in both
+  `dist/assets` and `ios/App/App/public/assets`); bundle contains
+  `startsWith("/auth/")` and no `startsWith("/api/auth/")`; headless
+  `xcodebuild ... archive` **ARCHIVE SUCCEEDED**; `scripts/upload-testflight.sh`
+  -> `Upload succeeded`, 6 polls until VALID, beta submission, final
+  `external=IN_BETA_TESTING betaReview=APPROVED`; ASC newest build is 17 and
+  the Askeo External group lists it first.
