@@ -18,12 +18,14 @@ seam), the ADR-032 HIIT pre/post summary modules routed by template track, and
 the ADR-049/052 4-key `focus_weights` tag system with server validation,
 curation-form inputs and an advisory 30/30/30/10 coverage display, plus the
 ADR-053 verse/passage + commentary split, the 12-format definitions reference
-and the live three-view App preview on the curation page. Full
-`scripts/deploy.py` pipeline completed: `/api/version` = `0d01936`
-(2026-12-29T20:17:55Z), health/smoke OK, production Postgres confirmed with
-significance/commentary/focus_weights/conditions/atmosphere/tags and **0
-curated workouts**, `/openapi.json` exposing `commentary`. Local iOS
-`public/` synced with `index-CDT2bfTn.js`.
+and the live three-view App preview on the curation page, plus the 4-class
+exercise filters, the distance-only movement fix and ADR-054. Full
+`scripts/deploy.py` pipeline completed: `/api/version` = `493d0e8`
+(2026-12-29T21:34:41Z), health/smoke OK, production Postgres confirmed with
+significance/commentary/focus_weights/conditions/atmosphere/tags and **1
+curated workout (John)**, `/openapi.json` exposing `commentary` and
+`focus_class`. Local iOS `public/` synced with `index-DSuu0OUF.js`
+(gitignored, not shipped).
 
 **TestFlight:** no new build pushed. ASC verified 2026-12-29: newest build is
 still 1.0 (16), `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`, `VALID`, internal +
@@ -32,12 +34,13 @@ external `IN_BETA_TESTING`, `betaReviewState=APPROVED`, `autoNotifyEnabled=true`
 modules are not in any installable build yet; a new archive/upload is needed
 before device testing.
 
-**Gates verified:** 183 backend tests, 43 frontend tests, `tsc --noEmit` clean,
-`npm run build` OK, Alembic head `0006_commentary` (idempotent on local
-SQLite). Git clean, local == origin/master.
+**Gates verified:** 187 backend tests, 44 frontend tests, `tsc --noEmit` clean,
+`npm run build` OK, Alembic head `0006_commentary`. `/api/version` =
+`493d0e8` (2026-12-29T21:34:41Z). Production catalogue has **1 curated
+workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions
-- **Tomorrow (user-owned):** curate the first few real workouts in the local
+- **Next (user-owned):** curate the next workouts in the local
   owner-only curation form (`http://localhost:8787`, started with
   `python3 scripts/benchmark_curator.py 8787`). The form has four focus
   percentage inputs (upper/lower/cardio/core, sum 100), a Focus coverage
@@ -49,6 +52,14 @@ SQLite). Git clean, local == origin/master.
   as they are ready — insertion is an admin data write, not an app build.
   Hermes can insert content sent over Slack. Do NOT curate the placeholder
   "John AMRAP exercise 1/2/3" simulation rows into production.
+- **Open decisions:** John's `focus_weights` are still the default
+  30/30/30/10 despite being legs-heavy — proposed `5/70/20/5` (no edit
+  endpoint, so a backed-up production correction or recreate is needed);
+  clarification that `focus_weights.cardio` includes HIIT-format conditioning
+  (not just cardio-classed exercises) is not yet recorded as an ADR; and
+  ADR-054 left the Places/ADR-040 volume-score tension open. Auto-deriving
+  focus weights from movement classes is rejected (it zeroes cardio for
+  Names).
 - **Before on-device testing:** bump `CURRENT_PROJECT_VERSION`, archive, upload
   and distribute a new TestFlight build (Xcode clean build folder first). No
   such build exists yet.

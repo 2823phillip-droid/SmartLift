@@ -1875,6 +1875,48 @@ no change to any standard, and no effect on scoring or deltas.
 
 ---
 
+## ADR-054 — No prescribed attempt weight; the leaderboard is most improved
+
+Status: accepted
+Date: 2026-12-29
+Tags: [two-track, hiit, benchmark-taxonomy, scoring, curation, social]
+
+**Context:** While curating John with a Farmers Walk carry, the owner said:
+"Im not going to specify weight in the standard because this isnt a
+competition of weight. Everyone should do whats comfortable to them, and the
+real leaderboard will be the most improved delta." ADR-036 already separates
+the canonical standard from the user's actual per-attempt conditions, and
+ADR-029 already computes retest deltas only within the same scaling option.
+The Season social board / cross-user competition remains deferred (ADR-028).
+
+**Decision:**
+1. **Weight is not a prescribed attempt requirement.** The owner does not
+   specify a load in the Rx standard for the user's attempt; each person uses
+   what is comfortable, and the actual weight lands in ADR-036 `conditions`
+   and `amrap_result.rounds_data.actual_weight` (or distance + time for
+   `measurement_type="distance"` movements such as Farmers Walk). The
+   `weight` field in a curated `definition` stays 0/absent for those rows.
+   ADR-041's immutability of `definition` and `rx_standards` is unchanged.
+2. **The competitive metric is most-improved delta**, not absolute load or
+   absolute score: rank by improvement across like-for-like retests, so a
+   heavier comfortable weight is not a competitive advantage by itself.
+   This is the intended rule for the deferred Season social board; no
+   leaderboard is built now.
+3. Deltas remain grouped by scaling (ADR-029); cross-scaling ranking still
+   needs its own explicit rule before any board exists.
+
+**Open:** ADR-040 scores Places as total volume Σ weight×reps and ADR-041
+keeps fixed Rx loads for Places (e.g. Jericho 135/185/225). Whether "no
+prescribed weight" applies to Names only or to all program workouts, and how
+a most-improved ranking treats a volume-based score, is still unsettled.
+Record the answer before building any ranking surface.
+
+**Consequence:** no leaderboard code now. The immediate code change is the
+separate distance-only movement fix (reps optional when a distance is given,
+`reps_target=0` on instantiate).
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -1915,3 +1957,4 @@ no change to any standard, and no effect on scoring or deltas.
 - 2026-12-29 — Added ADR-051 (one classification per exercise — upper/lower/cardio — mapped from existing library fields; workout-level weighted focus vectors and weekly ≥100 threshold stay, two distinct layers)
 - 2026-12-29 — Added ADR-052 (four focus classes upper/lower/cardio/core with a 30/30/30/10 catalogue ratio; ~10% weekly tolerance intent, rotation algorithm and weekly threshold deferred; ADR-050's ≥100 rule suspended)
 - 2026-12-29 — Added ADR-053 (significance splits into verse/passage + commentary; both attached content, not part of the immutable standard)
+- 2026-12-29 — Added ADR-054 (no prescribed attempt weight; most-improved delta is the leaderboard metric; Places/ADR-040 volume-score tension left open)

@@ -963,13 +963,22 @@ and the frontend typing. Both are attached content, never in scoring/deltas.
 **Built 2026-12-29:** the "HIIT format reference" (12 formats with
 definitions, score axes and status badges) and the live three-view App preview
 on the curation page; the extra HIIT formats remain open scoping, not built.
-183 backend tests, 43 frontend tests, `tsc --noEmit` clean, build OK. No
-rotation solver or weekly threshold (ADR-052 deferred). Production Postgres
-has the `commentary` column after the 2026-12-29 deploy (`/api/version`
-`0d01936`); a fresh iOS bundle is still needed before the app-side
-verse/commentary labels reach a device. Still
-unbuilt: ADR-031 skill format and the deferred step 9 rotation/weekly
-threshold.
+**Built 2026-12-29 (later):** a query-time 4-class exercise filter
+(`_exercise_focus_class`, `focus_class` on GET /api/exercise-library) with
+All/Upper/Lower/Cardio/Core buttons and class badges on the curation page;
+distance-only movements (reps=0 with a distance) now curate and instantiate
+correctly; the curator caches its admin token so the 10/60s auth rate limit no
+longer produces "Failed to fetch". **Settled 2026-12-29 (ADR-054):** no
+prescribed attempt weight in the Rx standard — users lift what's comfortable,
+captured per attempt — and the competitive metric is **most-improved delta**,
+not absolute load; the Season social board stays deferred, and the
+Places/ADR-040 volume-score tension is open. **First real workout curated:**
+John (id 1, `name`, AMRAP 20:00, 1 John 4:18 NLT + commentary); focus weights
+still the default 30/30/30/10. 187 backend tests, 44 frontend tests,
+`tsc --noEmit` clean. No rotation solver or weekly threshold (ADR-052
+deferred); a fresh iOS bundle is still needed before the app-side labels
+reach a device. Still unbuilt: ADR-031 skill format and the deferred step 9
+rotation/weekly threshold.
 
 **Product model recap (user, 2026-12-28 — consolidation, no new decision):**
 one app, three capabilities plus a product split:

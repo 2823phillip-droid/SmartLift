@@ -17,16 +17,16 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
   **App code has changed since 1.0 (16)** (ADR-032 HIIT summary modules and
   App.tsx track routing), so a new archive/upload is needed for device testing;
   none has been pushed. Local `frontend/ios/App/App/public` was synced by
-  `deploy.py` with `index-CDT2bfTn.js` (gitignored, not shipped).
+  `deploy.py` with `index-DSuu0OUF.js` (gitignored, not shipped).
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
-  `/api/version` = `0d01936` (deployed 2026-12-29T20:17:55Z UTC). Production
+  `/api/version` = `493d0e8` (deployed 2026-12-29T21:34:41Z UTC). Production
   Postgres verified with `significance`, `commentary`, `focus_weights`,
-  `conditions`, `atmosphere`, `tags` and 0 curated workouts; `/openapi.json`
-  exposes `commentary` and `focus_weights` on both benchmark schemas. Alembic
+  `conditions`, `atmosphere`, `tags` and 1 curated workout (John);
+  `/openapi.json` exposes `commentary` and `focus_class`. Alembic
   head `0006_commentary` (idempotent on local SQLite). `scripts/deploy.py`
   owns the pipeline (clean tree, pytest, `npm run test:units`,
   `npm run build`, Node 22 for cap sync); CI green on master. Latest verified
-  gates: 183 backend tests, 43 frontend tests, `tsc --noEmit` clean.
+  gates: 187 backend tests, 44 frontend tests, `tsc --noEmit` clean.
 - **Two-track plan:** steps 1, 2, 3 and 7 implemented and shipped
   (1.0 (14)/(15)), ADR-030 instantiation path in 1.0 (16). ADR-031 (skill
   session) and ADR-032 (HIIT pre/post summary modules) settled 2026-12-26,
@@ -34,8 +34,9 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 - **Curation tool:** `scripts/benchmark_curator.py` + `.html` serve a local
   owner-only form at `http://localhost:8787` that writes definitions through
   the admin API; credentials read from LastPass per request. Verified form 200,
-  exercise ID search, live payload preview and validation. `benchmark_workouts`
-  still ships empty (0 rows) — the user builds the first AMRAP and For Rounds.
+  exercise ID search, live payload preview and validation. The first workout
+  (John, AMRAP 20:00) was curated 2026-12-29; the catalogue now has 1 row,
+  with the 4-class exercise filters and distance-only movement support built.
 - **Code review remediation:** `CODE-REVIEW.md` items 1-5 complete and deployed;
   item 6 batch 1 (ADR-016/017 AI removal) shipped in build 1.0 (4) and confirmed
   on device. Only the MCP integration half of item 6 remains (deferred by the user).
@@ -730,11 +731,12 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       `http://localhost:8787` (`scripts/benchmark_curator.py` + `.html`,
       `885a357`), which writes the admin-only API using LastPass credentials
       per request; there is no in-app admin screen. Verified form/search/
-      preview/validation; catalogue still 0 rows.
+      preview/validation; John is the first curated row (2026-12-29).
       Users see and do these workouts; they cannot add to the database. The
       instantiation path (ADR-030, option B) is shipped, so curated definitions
       become doable per-user HIIT templates automatically; `benchmark_workouts`
-      still ships empty by design. Definition shape: `definition` JSON with
+      still ships effectively empty by design (1 test workout so far).
+      Definition shape: `definition` JSON with
       `hiit_format`, `round_count`, `time_limit_seconds` and `movements`
       (`exercise_library_id` or `name`, `reps`, `weight`, `distance`).
 - [x] HIIT pre/post summary modules (ADR-032) — built 2026-12-28 as
