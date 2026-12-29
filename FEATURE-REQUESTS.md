@@ -1214,6 +1214,28 @@ until scoped; canonical item for this idea is here.
   branch; "For Time" / fixed-workout is also unbuilt.
 - No HIIT progression or scoring; the progression engine is strength-only.
 
+**Format inventory / build requirement (user, 2026-12-29 — open scoping):** the
+owner asked to see the other HIIT formats with definitions on the curation
+tool, and wants the app built to *use them properly*, not just display them. A
+"HIIT format reference" card now ships in `scripts/benchmark_curator.html`
+covering AMRAP and For Rounds (built), EMOM, Tabata, Intervals (reserved
+`intervals`), For Time/RFT, Chipper, Ladder, Max-effort test, Skill/Practice
+(ADR-031 reserved `skill`), Partner/relay and Buy-in/buy-out — each with its
+clock, work/rest structure and score axis. A separate live **App preview**
+card on the same page renders the typed definition as it will appear in the
+app (three switchable views: Benchmarks list, Ready / pre-workout, Result
+entry), mirroring the real screen copy. It is a static mock — nothing is
+executed or saved there. **No new format is selectable or built.** Adding one
+is not a dropdown change: `hiit_format` is a free String
+(no migration), but every format needs curation fields (work/rest seconds,
+interval count, ladder structure or time cap), a timer-driven execution screen,
+a result shape, and a score + retest-delta rule. `_score_from_amrap_result`
+only computes total reps (Names) and Σ weight×reps (Places); an unhandled
+`hiit_format` falls through to strength set logging. **Open, one at a time:**
+which format family to build first, what each one's score axis is, and whether
+`intervals` is one parameterized format or several distinct values. Record each
+settled answer as an ADR before building (no code until scoped).
+
 **Settled 2026-12-26 (user):** the library is **owner-only**. "Us building
 these workouts and adding them to the app and people just being able to see it
 and do the workout. No one will be able to create and add to this database."

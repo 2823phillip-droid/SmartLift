@@ -736,13 +736,25 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
       still ships empty by design. Definition shape: `definition` JSON with
       `hiit_format`, `round_count`, `time_limit_seconds` and `movements`
       (`exercise_library_id` or `name`, `reps`, `weight`, `distance`).
-- [ ] HIIT pre/post summary modules (ADR-032, settled not built): new
-      `HiitPreWorkoutScreen` / `HiitPostWorkoutScreen` routed by the loaded
-      template's `type === "hiit"`; pre-workout owns the ADR-031 last-attempt
-      recap, post-workout owns amrap/for_rounds/skill result logging and the
-      scaling picker. No HIIT tab, no duplicated Home/History/auth. See
-      FEATURE-REQUESTS.md → HIIT / Conditioning → "Separate HIIT summary
-      side".
+- [x] HIIT pre/post summary modules (ADR-032) — built 2026-12-28 as
+      `HIITPreWorkoutScreen` / `HIITPostWorkoutScreen`, routed by the loaded
+      template's `type === "hiit"`; pre-workout owns the last-attempt recap,
+      post-workout owns AMRAP / For Rounds result logging, atmosphere, quick
+      tags and the scaling picker. No HIIT tab, no duplicated
+      Home/History/auth. See FEATURE-REQUESTS.md → HIIT / Conditioning →
+      "Separate HIIT summary side".
+- [ ] Additional HIIT formats used properly in the app (user, 2026-12-29):
+      the owner asked to see EMOM, Tabata and the rest with definitions and
+      wants the app built to execute them, not merely list them. A definitions
+      reference card now ships in `scripts/benchmark_curator.html`; only
+      `amrap` and `for_rounds` remain selectable/built. Each new format needs
+      curation fields (work/rest seconds, interval count, ladder or time cap),
+      a timer-driven execution screen, a result shape and a score +
+      retest-delta rule — `_score_from_amrap_result` only knows total reps and
+      Σ weight×reps, and unhandled formats fall through to strength set
+      logging. **No code until scoped:** which format family first, what each
+      one's score axis is, and whether `intervals` is one parameterized format
+      or several values. Record each settled answer as an ADR.
 - [ ] HIIT skill-session format (two-track plan step 4, ADR-031):
       `hiit_format="skill"`, no progression model; log sets, form quality,
       tags, effort, weight, reps and free-text notes;      Ready/preview screen shows the

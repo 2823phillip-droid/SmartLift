@@ -37,8 +37,10 @@ SQLite). Git clean, local == origin/master.
 - **Tomorrow (user-owned):** curate the first few real workouts in the local
   owner-only curation form (`http://localhost:8787`, started with
   `python3 scripts/benchmark_curator.py 8787`). The form has four focus
-  percentage inputs (upper/lower/cardio/core, sum 100) and a Focus coverage
-  card showing the running ratio vs 30/30/30/10. Insert workouts one at a time
+  percentage inputs (upper/lower/cardio/core, sum 100), a Focus coverage
+  card showing the running ratio vs 30/30/30/10, and a live **App preview**
+  with three views (Benchmarks list, Ready / pre-workout, Result entry) that
+  renders what has been typed as it will appear in the app. Insert workouts one at a time
   as they are ready — insertion is an admin data write, not an app build.
   Hermes can insert content sent over Slack. Do NOT curate the placeholder
   "John AMRAP exercise 1/2/3" simulation rows into production.

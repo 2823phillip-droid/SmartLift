@@ -11,7 +11,7 @@
          font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
   h1 { font-size: 22px; margin: 0 0 4px; }
   .sub { color: #94a3b8; font-size: 12px; margin-bottom: 24px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 1100px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 1100px; }
   .card { background: #111c2f; border: 1px solid #1e293b; border-radius: 16px; padding: 18px; }
   .card h2 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #818cf8; margin: 0 0 14px; }
   label { display: block; font-size: 11px; color: #94a3b8; margin: 10px 0 4px; }
@@ -19,7 +19,7 @@
     border-radius: 10px; padding: 9px 11px; color: #e2e8f0; font: inherit; }
   textarea { min-height: 68px; resize: vertical; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: #6366f1; }
-  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   button { cursor: pointer; border-radius: 10px; border: 1px solid #334155;
     background: #1e293b; color: #e2e8f0; padding: 9px 14px; font: inherit; }
   button:hover { border-color: #6366f1; }
@@ -41,6 +41,46 @@
   .existing span { display: inline-block; background: #1e293b; border-radius: 999px;
                    padding: 3px 10px; margin: 0 6px 6px 0; }
   .hint { font-size: 11px; color: #64748b; margin-top: 5px; }
+  .formats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .format { border: 1px solid #1e293b; border-radius: 12px; padding: 12px 14px; background: #0e1829; }
+  .format .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .format .fname { font-weight: 600; font-size: 13px; color: #e2e8f0; }
+  .badge { font-size: 10px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .badge.built { background: #064e3b; color: #6ee7b7; }
+  .badge.reserved { background: #78350f; color: #fcd34d; }
+  .badge.future { background: #1e293b; color: #94a3b8; }
+  .format p { margin: 8px 0 0; font-size: 12px; color: #94a3b8; }
+  .format .score { margin-top: 8px; font-size: 11px; color: #a5b4fc; }
+  .wide { max-width: 1100px; margin-top: 14px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tabs button.tab-active { background: #4f46e5; border-color: #6366f1; color: white; }
+  .phone { max-width: 430px; background: #0b1120; border: 1px solid #334155;
+           border-radius: 24px; padding: 20px 18px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+  .pv-title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+  .pv-sub { font-size: 11px; color: #64748b; margin-top: 4px; }
+  .pv-box { border: 1px solid #1e293b; border-radius: 16px; background: rgba(15,23,42,.5);
+            padding: 14px; margin-top: 12px; }
+  .pv-box.indigo { border-color: #3730a3; background: rgba(49,46,129,.22); }
+  .pv-kicker { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  .pv-kicker.indigo { color: #818cf8; } .pv-kicker.amber { color: #fbbf24; }
+  .pv-text { font-size: 13px; color: #cbd5e1; line-height: 1.6; white-space: pre-wrap; }
+  .pv-text.dim { color: #94a3b8; }
+  .pv-label { font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  .pv-chip { display: inline-block; border: 1px solid #334155; border-radius: 999px;
+             padding: 5px 12px; font-size: 11px; color: #94a3b8; margin: 0 6px 6px 0; }
+  .pv-input { background: #0f172a; border: 1px solid #334155; border-radius: 12px;
+              padding: 10px 12px; font-size: 13px; color: #64748b; }
+  .pv-btn { width: 100%; border-radius: 16px; background: #d97706; color: #fff;
+            font-size: 15px; font-weight: 600; padding: 13px; margin-top: 16px; text-align: center; }
+  .pv-btn.indigo { background: #4f46e5; margin-top: 10px; font-size: 13px; padding: 9px; border-radius: 12px; }
+  .pv-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pv-move { border: 1px solid #1e293b; border-radius: 16px; background: rgba(15,23,42,.5);
+             padding: 14px; margin-top: 10px; }
+  .pv-move .n { font-size: 13px; font-weight: 600; }
+  .pv-move .p { font-size: 11px; color: #64748b; }
+  .pv-missing { font-size: 12px; color: #64748b; font-style: italic; }
+  @media (max-width: 900px) { .formats, .grid { grid-template-columns: minmax(0, 1fr); } }
+  .grid > div, .formats > div { min-width: 0; }
 </style>
 </head>
 <body>
@@ -60,7 +100,8 @@
         <div><label>Quarter (seasons)</label><input id="quarter" placeholder="2026-Q1"></div>
         <div><label>Format</label><select id="hiit_format">
           <option value="amrap">AMRAP</option><option value="for_rounds">For Rounds</option>
-        </select></div>
+        </select><div class="hint">Only the two built formats are selectable. See the
+          HIIT format reference below for EMOM, Tabata and the rest.</div></div>
       </div>
       <div class="row">
         <div><label>Time cap (minutes)</label><input id="time_limit_minutes" type="number" step="1" min="1" value="20"></div>
@@ -77,7 +118,7 @@
       <label>Significance (summary, verse, or passage about this name/place)</label>
       <textarea id="significance" placeholder="e.g. Joshua 6 — the walls of Jericho…"></textarea>
       <label>Focus weights (% — must sum to 100)</label>
-      <div class="row" style="grid-template-columns:repeat(4,1fr)">
+      <div class="row" style="grid-template-columns:repeat(4,minmax(0,1fr))">
         <div><label>Upper</label><input id="focus_upper" type="number" step="any" min="0" value="30"></div>
         <div><label>Lower</label><input id="focus_lower" type="number" step="any" min="0" value="30"></div>
         <div><label>Cardio</label><input id="focus_cardio" type="number" step="any" min="0" value="30"></div>
@@ -118,6 +159,107 @@
   </div>
 </div>
 
+<div class="card wide">
+  <h2>HIIT format reference — what each one is and what it scores</h2>
+  <div class="hint" style="margin-bottom:14px">A format defines the clock, the work/rest structure and the
+    score axis. Only the two "Built" formats are selectable above; the rest need app-side work before
+    a definition can use them.</div>
+  <div class="formats">
+    <div class="format">
+      <div class="top"><span class="fname">AMRAP</span><span class="badge built">Built</span></div>
+      <p>As Many Rounds / Reps As Possible inside a fixed time cap. Repeat the circuit until the clock
+        runs out; the time cap is the only limit.</p>
+      <div class="score">Score: rounds + reps completed. This app stores total logged reps.</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">For Rounds (this app)</span><span class="badge built">Built</span></div>
+      <p>A fixed number of rounds through a circuit. Log the weight and reps you actually did in each
+        round. This is NOT classic "rounds for time" — elapsed time is not scored.</p>
+      <div class="score">Score: total reps (Names) or total volume Σ weight×reps (Places).</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">EMOM</span><span class="badge reserved">Reserved · intervals</span></div>
+      <p>Every Minute On the Minute: at the start of each minute do the prescribed work, then rest
+        whatever remains of that minute. Fixed number of minutes, plus E2MOM/E3MOM variants and
+        "Death by" ladders that increase the work each minute until failure.</p>
+      <div class="score">Score: minutes completed / failed minutes, or load lifted.</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">Tabata</span><span class="badge reserved">Reserved · intervals</span></div>
+      <p>20 seconds of work, 10 seconds of rest, repeated 8 times = 4 minutes per movement. Usually
+        one movement per block, often several blocks back to back.</p>
+      <div class="score">Score: total reps, or the lowest-scoring of the 8 rounds (classic Tabata).</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">Intervals (work:rest)</span><span class="badge reserved">Reserved</span></div>
+      <p>Any fixed work:rest ratio — 30/30, 40/20, 1:1, 2:1 — usually on one monostructural movement
+        (rower, bike, ski erg, jump rope, run). EMOM and Tabata are special cases of this structure.</p>
+      <div class="score">Score: distance / calories / reps, or total time.</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">For Time / RFT</span><span class="badge future">Not built</span></div>
+      <p>Rounds For Time: complete a fixed set of work as fast as possible, optionally with a time cap
+        and a tiebreak. The standard CrossFit "Girls" format (Fran, Grace, Helen).</p>
+      <div class="score">Score: elapsed time — lower is better.</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">Chipper</span><span class="badge future">Not built</span></div>
+      <p>One long sequence of movements, each done once for a large rep count, with no rounds. You
+        "chip away" down the list start to finish.</p>
+      <div class="score">Score: time to completion, or reps finished at the cap.</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">Ladder</span><span class="badge future">Not built</span></div>
+      <p>Ascending or descending rep scheme (1-2-3-…10, 10-1, or 1-2-3… then back down), often
+        paired with a fixed load or a second movement.</p>
+      <div class="score">Score: time to finish, or the highest level reached.</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">Max-effort test</span><span class="badge future">Not built</span></div>
+      <p>A single measurable test: max unbroken reps, max load, or max hold time on one movement.
+        This one reuses the existing benchmark-retest model directly.</p>
+      <div class="score">Score: load, reps, or seconds — retest delta works as-is.</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">Skill / Practice</span><span class="badge reserved">ADR-031</span></div>
+      <p>A practice session for one movement, not a scored test: sets, form quality, quick tags,
+        effort, weight, reps and notes, with a last-attempt recap and no progression model.</p>
+      <div class="score">Score: none. Reserved as <code>hiit_format="skill"</code>.</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">Partner / relay</span><span class="badge future">Not built</span></div>
+      <p>Two or more people split the work — alternating rounds, one works while one rests, or a
+        shared rep total. A structural variant of AMRAP or For Time rather than its own clock.</p>
+      <div class="score">Score: same axis as the parent format.</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">Buy-in / buy-out</span><span class="badge future">Not built</span></div>
+      <p>A fixed block of work before (buy-in) and/or after (buy-out) the main AMRAP or For Time
+        piece — e.g. a 1-mile run, then the circuit, then the run back.</p>
+      <div class="score">Score: parent format's axis plus completion of the extras.</div>
+    </div>
+  </div>
+  <div class="hint" style="margin-top:14px"><strong>What "built properly" requires:</strong> each new
+    format needs curation fields (work/rest seconds, interval count, ladder or time cap), a
+    timer-driven execution screen, its own result shape, and a score + retest-delta rule. Today
+    <code>_score_from_amrap_result</code> only knows total reps and Σ weight×reps, and an unhandled
+    <code>hiit_format</code> falls through to strength set logging. Adding the name to the dropdown
+    alone would not make the workout usable.</div>
+</div>
+
+<div class="card wide">
+  <h2>App preview — how this definition will look in the app</h2>
+  <div class="hint" style="margin-bottom:14px">Live as you type. Mirrors the actual app screens:
+    <code>BenchmarkScreen</code>, <code>HIITPreWorkoutScreen</code> and
+    <code>HIITPostWorkoutScreen</code>. This is a static mock — nothing is executed or saved here.</div>
+  <div class="tabs" id="pv_tabs">
+    <button data-view="library" class="tab-active">Benchmarks list</button>
+    <button data-view="ready">Ready / pre-workout</button>
+    <button data-view="result">Result entry</button>
+  </div>
+  <div class="phone" id="pv_phone"></div>
+</div>
+
 <script>
 const $ = (id) => document.getElementById(id);
 let movements = [];
@@ -147,6 +289,94 @@ function collect() {
     })),
   };
 }
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let previewView = "library";
+
+function formatLine() {
+  const f = $("hiit_format").value;
+  if (f === "amrap") return `AMRAP ${Number($("time_limit_minutes").value) || 20}:00`;
+  if (f === "for_rounds") return `For Rounds — ${Number($("round_count").value) || 4} rounds`;
+  return "HIIT session";
+}
+
+function renderAppPreview() {
+  const d = collect();
+  const name = esc(d.name || "Workout name");
+  const fmt = esc(formatLine());
+  const group = esc(d.group_type);
+  const quarter = esc(d.quarter);
+  const rx = esc(d.rx_standards);
+  const sig = esc(d.significance);
+  const scalings = String(d.scaling_options || "").split(",").map(s => s.trim()).filter(Boolean);
+  const chip = (t) => `<span class="pv-chip">${esc(t)}</span>`;
+  const moves = d.movements || [];
+  let html = "", note = "";
+
+  if (previewView === "library") {
+    html = `
+      <div class="pv-row"><div class="pv-kicker indigo">Benchmarks</div><div class="pv-sub">Filter</div></div>
+      <div style="margin-top:12px">${["All", "Names", "Places", "Seasons"].map(chip).join("")}</div>
+      <div class="pv-box" style="border-color:#6366f1;background:rgba(49,46,129,.25);margin-top:12px">
+        <div class="pv-row"><div class="n" style="font-size:14px;font-weight:600">${name}</div>
+          <div class="pv-kicker indigo">${group}</div></div>
+        ${quarter ? `<div class="pv-text dim" style="font-size:11px;margin-top:4px">${quarter}</div>` : ""}
+        ${rx ? `<div class="pv-text dim" style="font-size:11px;margin-top:4px">${rx}</div>` : ""}
+      </div>
+      <div class="pv-box"><div class="pv-kicker indigo">Retest history</div>
+        <div style="font-size:14px;font-weight:700;margin-top:4px">${name}</div>
+        <div class="pv-btn indigo">Start this workout</div></div>`;
+    note = "This is the Benchmarks screen. Significance and focus weights are not shown here — significance appears on the Ready screen, focus weights are curation-only.";
+  } else if (previewView === "ready") {
+    html = `
+      <div class="pv-row"><div class="pv-title">Ready?</div><div class="pv-sub">Back</div></div>
+      <div style="text-align:center;margin-top:14px">
+        <div style="font-size:17px;font-weight:600">${name}</div><div class="pv-sub">${fmt}</div></div>
+      ${sig ? `<div class="pv-box indigo"><div class="pv-kicker indigo">Significance</div>
+        <div class="pv-text" style="margin-top:8px">${sig}</div></div>` : ""}
+      <div class="pv-box"><div class="pv-text dim">First time doing this workout. This result becomes your baseline.</div></div>
+      <div class="pv-label">How are you feeling?</div>
+      <div class="pv-input">Tired but ready, sore from yesterday, feeling strong...</div>
+      <div class="pv-label">Quick Tags</div>
+      <div>${["tired", "good", "sore", "strong", "off day"].map(chip).join("")}</div>
+      <div class="pv-btn">Start Workout</div>`;
+    note = "On a retest this baseline block becomes the Last time summary: score, delta vs previous, scaling, per-movement rounds/reps, atmosphere and tags. No +5 suggestion (ADR-044).";
+  } else {
+    const cards = moves.length ? moves.map(m => {
+      const dist = Number(m.distance || 0), wt = Number(m.weight || 0), reps = Number(m.reps || 0);
+      const planned = dist > 0 ? `Planned: ${dist} m per round`
+        : wt > 0 ? `Planned: ${wt} lbs x ${reps} reps/round`
+        : `Planned: ${reps} reps/round`;
+      return `<div class="pv-move"><div class="pv-row"><div class="n">${esc(m.name || "Exercise #" + m.exercise_library_id)}</div>
+        <div class="p">${esc(planned)}</div></div>
+        <div class="pv-label" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#64748b;margin:10px 0 4px">Rounds</div>
+        <div class="pv-input" style="text-align:center;font-weight:600">0</div></div>`;
+    }).join("") : `<div class="pv-missing" style="margin-top:12px">Add movements in the form to see their result cards.</div>`;
+    html = `
+      <div style="text-align:center"><div class="pv-title" style="font-size:22px">Workout Summary</div>
+        <div class="pv-sub">${name} · ${fmt}</div></div>
+      ${cards}
+      ${scalings.length ? `<div class="pv-box"><div class="pv-kicker indigo">Benchmark scaling</div>
+        <div class="pv-input" style="margin-top:8px">rx${scalings.map(s => " / " + esc(s)).join("")}</div>
+        <div class="pv-text dim" style="font-size:11px;margin-top:4px">Your score is compared only with previous results at the same scaling.</div></div>` : ""}
+      <div class="pv-label">How did it feel? Any injuries or notes about the atmosphere?</div>
+      <div class="pv-input">Felt strong, gym was busy, left shoulder tight...</div>
+      <div class="pv-label">Quick Tags</div>
+      <div>${["energized", "gym busy", "felt strong", "shoulder tight", "off day", "sore"].map(chip).join("")}</div>
+      <div class="pv-btn">Save Result</div>`;
+    note = "Score label: 'N reps' for a Name (HIIT), 'N volume' for a Place (Σ weight×reps). Round inputs are empty until the user logs the attempt.";
+  }
+  $("pv_phone").innerHTML = html + `<div class="hint" style="margin-top:16px;border-top:1px solid #1e293b;padding-top:12px">${esc(note)}</div>`;
+}
+
+$("pv_tabs").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    previewView = b.dataset.view;
+    $("pv_tabs").querySelectorAll("button").forEach(x => x.classList.toggle("tab-active", x === b));
+    renderAppPreview();
+  };
+});
 
 function renderMovements() {
   const box = $("movements");
@@ -189,6 +419,7 @@ function renderMovements() {
     el.appendChild(nums);
     box.appendChild(el);
   });
+  renderAppPreview();
 }
 
 let searchTimer;
@@ -233,7 +464,7 @@ function refreshPreview() {
     } catch (e) { $("preview").textContent = "Preview failed: " + e.message; }
   }, 250);
 }
-document.querySelectorAll("input, select, textarea").forEach(el => el.addEventListener("input", refreshPreview));
+document.querySelectorAll("input, select, textarea").forEach(el => el.addEventListener("input", () => { refreshPreview(); renderAppPreview(); }));
 
 $("save").onclick = async () => {
   const msg = $("msg"); msg.className = "msg"; msg.textContent = "Saving…";
@@ -296,7 +527,7 @@ function refreshFocusSum() {
 }
 document.querySelectorAll("input, select, textarea").forEach(el => el.addEventListener("input", refreshFocusSum));
 
-renderMovements(); refreshPreview(); refreshFocusSum(); loadExisting(); loadCoverage();
+renderMovements(); refreshPreview(); refreshFocusSum(); renderAppPreview(); loadExisting(); loadCoverage();
 </script>
 </body>
 </html>
