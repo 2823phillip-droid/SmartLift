@@ -77,3 +77,16 @@ test("ADR-052: 4-key focus weights, validation and coverage display", () => {
   assert.match(html, /id="focus_core"/);
   assert.match(html, /loadCoverage\(\)/);
 });
+
+test("ADR-051/052: curation page filters exercises by the 4 focus classes", () => {
+  assert.match(main, /def _exercise_focus_class/);
+  assert.match(main, /focus_class: str = ""/);
+  assert.match(main, /focus_class must be upper, lower, cardio or core/);
+  const curator = readFileSync("../scripts/benchmark_curator.py", "utf8");
+  const html = readFileSync("../scripts/benchmark_curator.html", "utf8");
+  assert.match(curator, /&focus_class=" \+ focus/);
+  assert.match(html, /id="focus_filters"/);
+  ["upper", "lower", "cardio", "core"].forEach(k => assert.match(html, new RegExp(`data-focus="${k}"`)));
+  assert.match(html, /runExerciseSearch/);
+  assert.match(html, /ex\.focus_class/);
+});

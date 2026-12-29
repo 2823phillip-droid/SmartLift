@@ -52,6 +52,10 @@
   .format p { margin: 8px 0 0; font-size: 12px; color: #94a3b8; }
   .format .score { margin-top: 8px; font-size: 11px; color: #a5b4fc; }
   .wide { max-width: 1100px; margin-top: 14px; }
+  .focus-filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .focus-filters button.tab-active { background: #4f46e5; border-color: #6366f1; color: white; }
+  .fclass { display: inline-block; border-radius: 999px; padding: 1px 7px; font-size: 10px;
+            margin-right: 6px; background: #1e293b; color: #a5b4fc; }
   .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .tabs button.tab-active { background: #4f46e5; border-color: #6366f1; color: white; }
   .phone { max-width: 430px; background: #0b1120; border: 1px solid #334155;
@@ -134,9 +138,19 @@
 
     <div class="card" style="margin-top:14px">
       <h2>Movements</h2>
+      <label>Focus class (same 4-class filter as the composition audit)</label>
+      <div class="focus-filters" id="focus_filters">
+        <button data-focus="" class="tab-active">All</button>
+        <button data-focus="upper">Upper</button>
+        <button data-focus="lower">Lower</button>
+        <button data-focus="cardio">Cardio</button>
+        <button data-focus="core">Core</button>
+      </div>
       <label>Search the exercise library (1402 exercises)</label>
       <input id="exercise_q" placeholder="Start typing: thruster, pull-up, burpee…">
-      <div class="hint">Click a result to add it. Use the ID shown — some names are duplicated in the library.</div>
+      <div class="hint">Click a result to add it. Use the ID shown — some names are duplicated in the library.
+        Derived from category / muscle_group / movement_pattern at query time, no backfill.
+        Matches: <span id="exercise_count">—</span></div>
       <div class="results" id="exercise_results"></div>
       <div id="movements"></div>
     </div>
@@ -431,34 +445,57 @@ function renderMovements() {
 }
 
 let searchTimer;
+let exerciseFocus = "";
+
+async function runExerciseSearch() {
+  const q = $("exercise_q").value.trim();
+  const box = $("exercise_results");
+  box.innerHTML = "";
+  if (!q && !exerciseFocus) { $("exercise_count").textContent = "—"; return; }
+  const url = "/api/exercises?q=" + encodeURIComponent(q) +
+    (exerciseFocus ? "&focus=" + exerciseFocus : "");
+  try {
+    const r = await fetch(url);
+    const rows = await r.json();
+    if (!r.ok) { box.textContent = "Search failed: " + (rows.detail || r.status); return; }
+    if (!Array.isArray(rows)) { box.textContent = "Search failed: unexpected response"; return; }
+    $("exercise_count").textContent = `${rows.length}${rows.length > 20 ? " (showing 20)" : ""}`;
+    rows.slice(0, 20).forEach(ex => {
+      const item = document.createElement("div");
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = ` #${ex.id} · ${ex.equipment || "—"} · ${ex.measurement_type || "—"}`;
+      if (ex.focus_class) {
+        const badge = document.createElement("span");
+        badge.className = "fclass";
+        badge.textContent = ex.focus_class;
+        item.appendChild(badge);
+      }
+      item.appendChild(document.createTextNode(ex.name));
+      item.appendChild(meta);
+      item.onclick = () => {
+        movements.push({ id: ex.id, name: ex.name, reps: 10, sets: "", weight: 0, distance: "" });
+        $("exercise_results").innerHTML = "";
+        $("exercise_q").value = "";
+        renderMovements(); refreshPreview();
+      };
+      box.appendChild(item);
+    });
+    if (!rows.length) box.textContent = "No matches";
+  } catch (e) { box.textContent = "Search failed: " + e.message; }
+}
+
 $("exercise_q").addEventListener("input", () => {
   clearTimeout(searchTimer);
-  const q = $("exercise_q").value.trim();
-  searchTimer = setTimeout(async () => {
-    const box = $("exercise_results");
-    box.innerHTML = "";
-    if (!q) return;
-    try {
-      const r = await fetch("/api/exercises?q=" + encodeURIComponent(q));
-      const rows = await r.json();
-      rows.slice(0, 20).forEach(ex => {
-        const item = document.createElement("div");
-        const meta = document.createElement("span");
-        meta.className = "meta";
-        meta.textContent = ` #${ex.id} · ${ex.equipment || "—"} · ${ex.measurement_type || "—"}`;
-        item.textContent = ex.name;
-        item.appendChild(meta);
-        item.onclick = () => {
-          movements.push({ id: ex.id, name: ex.name, reps: 10, sets: "", weight: 0, distance: "" });
-          $("exercise_results").innerHTML = "";
-          $("exercise_q").value = "";
-          renderMovements(); refreshPreview();
-        };
-        box.appendChild(item);
-      });
-      if (!rows.length) box.textContent = "No matches";
-    } catch (e) { box.textContent = "Search failed: " + e.message; }
-  }, 200);
+  searchTimer = setTimeout(runExerciseSearch, 200);
+});
+
+$("focus_filters").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    exerciseFocus = b.dataset.focus;
+    $("focus_filters").querySelectorAll("button").forEach(x => x.classList.toggle("tab-active", x === b));
+    runExerciseSearch();
+  };
 });
 
 let previewTimer;

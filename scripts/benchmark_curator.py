@@ -64,7 +64,16 @@ def focus_totals(rows):
     return {"totals": totals, "share": share, "target": dict(FOCUS_RATIO_TARGET), "workouts": len(rows)}
 
 
-def admin_token():
+_admin_token_cache = None
+
+
+def admin_token(force_refresh=False):
+    """Cache the admin token in memory: a login on every request trips the
+    production auth rate limiter (10 logins / 60s per IP) and leaves the page
+    with "Failed to fetch". Credentials still come from LastPass per login."""
+    global _admin_token_cache
+    if _admin_token_cache and not force_refresh:
+        return _admin_token_cache
     user = subprocess.check_output(["lpass", "show", "--username", VAULT_ID]).decode().strip()
     password = subprocess.check_output(["lpass", "show", "--password", VAULT_ID]).decode().strip()
     req = urllib.request.Request(
@@ -76,10 +85,11 @@ def admin_token():
         data = json.load(r)
     if data.get("user", {}).get("role") != "admin":
         raise RuntimeError("vault account is not an admin")
-    return data["token"]
+    _admin_token_cache = data["token"]
+    return _admin_token_cache
 
 
-def api(method, path, body=None):
+def api(method, path, body=None, _retry=True):
     headers = {"Authorization": "Bearer " + admin_token(), "Content-Type": "application/json"}
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
@@ -90,9 +100,14 @@ def api(method, path, body=None):
     except urllib.error.HTTPError as e:
         raw = e.read()
         try:
-            return e.code, json.loads(raw)
+            result = (e.code, json.loads(raw))
         except ValueError:
-            return e.code, raw.decode()[:300]
+            result = (e.code, raw.decode()[:300])
+        # An expired/revoked token: refresh once and retry.
+        if e.code == 401 and _retry:
+            admin_token(force_refresh=True)
+            return api(method, path, body, _retry=False)
+        return result
 
 
 def build_payload(form):
@@ -191,13 +206,26 @@ class Handler(BaseHTTPRequestHandler):
         sys.stderr.write("[curator] " + (fmt % args) + "\n")
 
     def do_GET(self):
+        try:
+            self._get()
+        except Exception as e:
+            # Never close the connection without a response: the browser shows
+            # "Failed to fetch" and gives the owner no clue what happened.
+            self._send(502, {"detail": f"curation service error: {type(e).__name__}: {e}"})
+
+    def _get(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path in ("/", "/index.html"):
             self._send(200, FORM.read_bytes(), "text/html; charset=utf-8")
             return
         if parsed.path == "/api/exercises":
-            q = urllib.parse.parse_qs(parsed.query).get("q", [""])[0]
-            status, data = api("GET", "/api/exercise-library?q=" + urllib.parse.quote(q))
+            params = urllib.parse.parse_qs(parsed.query)
+            q = params.get("q", [""])[0]
+            focus = params.get("focus", [""])[0]
+            path = "/api/exercise-library?q=" + urllib.parse.quote(q)
+            if focus in ("upper", "lower", "cardio", "core"):
+                path += "&focus_class=" + focus
+            status, data = api("GET", path)
             self._send(status, data)
             return
         if parsed.path == "/api/benchmarks":

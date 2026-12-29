@@ -552,6 +552,9 @@ class ExerciseLibraryOut(BaseModel):
     equipment: Optional[str]
     primary_equipment: Optional[str]
     category: Optional[str] = None
+    # ADR-051/052: one class per exercise, derived at query time from the
+    # category / muscle_group / movement_pattern fields. No backfill column.
+    focus_class: Optional[str] = None
     default_rest_seconds: int
     video_url: Optional[str] = None
     image_url: Optional[str] = None
@@ -1694,13 +1697,45 @@ def list_template_exercises(template_id: int, db: Session = Depends(get_db), cur
 
 # --- Exercise Library ---
 
+# ADR-051/052: the 4-class exercise filter used by the curation tool. This is
+# the exact query-time mapping from the 2026-12-29 library audit (0 unmapped
+# across all 1384 rows); it needs no new column or backfill.
+_UPPER_MUSCLES = {"upper arms", "back", "chest", "shoulders", "lower arms", "neck"}
+_LOWER_MUSCLES = {"upper legs", "lower legs"}
+
+
+def _exercise_focus_class(e) -> Optional[str]:
+    m = (getattr(e, "muscle_group", None) or "").lower()
+    p = (getattr(e, "movement_pattern", None) or "").lower()
+    cat = (getattr(e, "category", None) or "").lower()
+    if cat == "cardio" or p in ("cardio_plio", "plyometric", "boxing") or m == "cardio":
+        return "cardio"
+    if m == "waist" or p.startswith("core_"):
+        return "core"
+    if m in _UPPER_MUSCLES:
+        return "upper"
+    if m in _LOWER_MUSCLES:
+        return "lower"
+    if p.startswith(("squat", "lunge", "hinge", "hip", "calf")):
+        return "lower"
+    if p.startswith(("push", "pull", "reverse", "wrist", "scapular", "shoulder")):
+        return "upper"
+    return None
+
+
 @app.get("/api/exercise-library", response_model=List[ExerciseLibraryOut])
-def search_exercise_library(q: str = "", db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
+def search_exercise_library(q: str = "", focus_class: str = "", db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
     query = db.query(ExerciseLibrary)
     if q:
         query = query.filter(ExerciseLibrary.name.ilike(f"%{q}%"))
+    if focus_class and focus_class not in ("upper", "lower", "cardio", "core"):
+        raise HTTPException(status_code=400, detail="focus_class must be upper, lower, cardio or core")
+    rows = query.all()
+    if focus_class:
+        rows = [e for e in rows if _exercise_focus_class(e) == focus_class]
     return [
         ExerciseLibraryOut(
+            focus_class=_exercise_focus_class(e),
             id=e.id,
             name=_canonical_name_for_exercise(e.name, e.exercise_db_id),
             muscle_group=e.muscle_group,
@@ -1718,7 +1753,7 @@ def search_exercise_library(q: str = "", db: Session = Depends(get_db), current_
             program_worthy=getattr(e, "program_worthy", None),
             description=getattr(e, "description", None),
         )
-        for e in query.all()
+        for e in rows
     ]
 
 @app.delete("/api/exercise-library/{exercise_id}")

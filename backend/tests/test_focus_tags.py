@@ -6,6 +6,7 @@ payload construction, and the advisory 30/30/30/10 coverage totals.
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -18,7 +19,7 @@ import benchmark_curator as curator  # noqa: E402
 
 import main as main_module  # noqa: E402
 from main import app, get_db  # noqa: E402
-from models import Base, User, UserRole  # noqa: E402
+from models import Base, ExerciseLibrary, User, UserRole  # noqa: E402
 
 engine = create_engine(
     "sqlite:///:memory:",
@@ -71,6 +72,48 @@ def post(client, headers, **overrides):
 
 
 VALID = json.dumps({"upper": 30, "lower": 30, "cardio": 30, "core": 10})
+
+
+def test_exercise_focus_class_uses_the_audit_mapping():
+    """ADR-051/052: one class per exercise, derived at query time."""
+    fn = main_module._exercise_focus_class
+    def ex(**kw):
+        base = {"category": None, "muscle_group": None, "movement_pattern": None}
+        base.update(kw)
+        return SimpleNamespace(**base)
+    assert fn(ex(category="cardio", muscle_group="cardio", movement_pattern="cardio_plio")) == "cardio"
+    assert fn(ex(muscle_group="waist", movement_pattern="core_flexion")) == "core"
+    assert fn(ex(muscle_group="upper legs", movement_pattern="squat_compound")) == "lower"
+    assert fn(ex(muscle_group="back", movement_pattern="pull_vertical_compound")) == "upper"
+    assert fn(ex(movement_pattern="hinge_compound")) == "lower"
+    assert fn(ex(movement_pattern="push_up")) == "upper"
+    assert fn(ex(category="cardio", muscle_group="waist")) == "cardio"  # cardio wins
+    # jump rope caveat: cardio_plio is cardio only, never also lower
+    assert fn(ex(muscle_group="cardio", movement_pattern="cardio_plio")) == "cardio"
+
+
+def test_exercise_library_endpoint_filters_by_focus_class(client):
+    h = admin_headers(client, "focusfilter@example.com")
+    db = TestSession()
+    rows = [
+        ExerciseLibrary(name="Back Squat", muscle_group="upper legs", movement_pattern="squat_compound", equipment="barbell"),
+        ExerciseLibrary(name="Jump Rope", muscle_group="cardio", movement_pattern="cardio_plio", equipment="rope", category="cardio"),
+        ExerciseLibrary(name="Plank", muscle_group="waist", movement_pattern="core_anti_extension", equipment="body weight"),
+        ExerciseLibrary(name="Bench Press", muscle_group="chest", movement_pattern="push_flat_compound", equipment="barbell"),
+    ]
+    db.add_all(rows)
+    db.commit()
+    db.close()
+    all_rows = client.get("/api/exercise-library", headers=h).json()
+    assert len(all_rows) == 4
+    assert {r["focus_class"] for r in all_rows} == {"upper", "lower", "cardio", "core"}
+    lower = client.get("/api/exercise-library?focus_class=lower", headers=h).json()
+    print("DEBUG_LOWER", lower)
+    assert len(lower) == 1 and lower[0]["focus_class"] == "lower" and "Squat" in lower[0]["name"]
+    assert client.get("/api/exercise-library?focus_class=lower&q=squat", headers=h).json()[0]["name"] == "Back Squat"
+    assert client.get("/api/exercise-library?focus_class=lower&q=plank", headers=h).json() == []
+    bad = client.get("/api/exercise-library?focus_class=legs", headers=h)
+    assert bad.status_code == 400 and "focus_class" in bad.json()["detail"]
 
 
 def test_focus_weights_round_trip(client):
