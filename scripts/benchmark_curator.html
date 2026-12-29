@@ -83,13 +83,17 @@
   .pv-move .n { font-size: 13px; font-weight: 600; }
   .pv-move .p { font-size: 11px; color: #64748b; }
   .pv-missing { font-size: 12px; color: #64748b; font-style: italic; }
+  .pv-status { display: inline-block; margin-top: 8px; padding: 3px 9px; border-radius: 999px;
+               background: #064e3b; color: #6ee7b7; font-size: 11px; }
+  .sub a { color: #818cf8; }
   @media (max-width: 900px) { .formats, .grid { grid-template-columns: minmax(0, 1fr); } }
   .grid > div, .formats > div { min-width: 0; }
 </style>
 </head>
 <body>
 <h1>Benchmark Curation</h1>
-<div class="sub">Owner-only. Definitions written here go live in the app immediately — no TestFlight build needed.</div>
+<div class="sub">Owner-only. Definitions written here go live in the app immediately — no TestFlight build needed.
+  <a href="#app-preview">Jump to app preview ↓</a></div>
 
 <div class="grid">
   <div>
@@ -160,6 +164,9 @@
     <div class="card">
       <h2>Actions</h2>
       <button class="primary" id="save" style="width:100%">Save definition to app</button>
+      <button id="preview_btn" style="width:100%;margin-top:8px">Update preview (no save)</button>
+      <div class="hint">Renders what you've typed in the app layout below — no backend write, no
+        definition created. Scrolls to the preview. The form stays as it is.</div>
       <div class="msg" id="msg"></div>
       <h2 style="margin-top:18px">JSON preview</h2>
       <pre id="preview">{}</pre>
@@ -265,11 +272,14 @@
     alone would not make the workout usable.</div>
 </div>
 
-<div class="card wide">
+<div class="card wide" id="app-preview">
   <h2>App preview — how this definition will look in the app</h2>
-  <div class="hint" style="margin-bottom:14px">Live as you type. Mirrors the actual app screens:
+  <div class="hint" style="margin-bottom:14px">Mirrors the actual app screens:
     <code>BenchmarkScreen</code>, <code>HIITPreWorkoutScreen</code> and
-    <code>HIITPostWorkoutScreen</code>. This is a static mock — nothing is executed or saved here.</div>
+    <code>HIITPostWorkoutScreen</code>. Driven entirely by this page's form
+    values — never by the saved catalogue, and nothing here is written to the
+    backend. Use <strong>Update preview</strong> in Actions to refresh it on
+    demand without saving. <span id="pv_status" class="pv-status">Live from the form · not saved</span></div>
   <div class="tabs" id="pv_tabs">
     <button data-view="library" class="tab-active">Benchmarks list</button>
     <button data-view="ready">Ready / pre-workout</button>
@@ -514,6 +524,17 @@ function refreshPreview() {
   }, 250);
 }
 document.querySelectorAll("input, select, textarea").forEach(el => el.addEventListener("input", () => { refreshPreview(); renderAppPreview(); }));
+
+$("preview_btn").onclick = () => {
+  // Refresh both previews from the current form. refreshPreview calls the
+  // local /api/preview endpoint (build_payload only, no DB write); neither
+  // path creates or updates a curated definition.
+  renderAppPreview();
+  refreshPreview();
+  const name = $("name").value.trim() || "Untitled workout";
+  $("pv_status").textContent = `Updated from the form · ${name} · not saved`;
+  document.getElementById("app-preview").scrollIntoView({ behavior: "smooth", block: "start" });
+};
 
 $("save").onclick = async () => {
   const msg = $("msg"); msg.className = "msg"; msg.textContent = "Saving…";
