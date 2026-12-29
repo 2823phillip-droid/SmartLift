@@ -352,3 +352,22 @@ Each entry records what a build did, so we know what each one contains without d
   -> `Upload succeeded`, 6 polls until VALID, beta submission, final
   `external=IN_BETA_TESTING betaReview=APPROVED`; ASC newest build is 17 and
   the Askeo External group lists it first.
+
+### Build `la41nmy_` — 2026-12-29
+- **Commit:** `646c680` (version bump 17 -> 18) on top of `b5fccd9`
+  (Rx standards + Start Warmup on the HIIT Ready screen).
+- **Minified:** YES (942.68 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 17 -> 18; TestFlight build 1.0 (18),
+  ASC `269f7923-1ce1-457d-9cc3-563d8c35d320`.
+- **Archive:** `Askeo-1.0-18.xcarchive`; `CFBundleVersion=18`,
+  `index-la41nmy_.js` in `Products/Applications/App.app/public/assets/`,
+  `ITSAppUsesNonExemptEncryption=false`.
+- **What changed:** `HIITPreWorkoutScreen` renders `rx_standards` and offers
+  the shared `WarmupScreen`; curation Ready preview mirrors both. Frontend-only,
+  no backend deploy needed. See RELEASE-NOTES.md build 1.0 (18).
+- **Verified:** `npm run build` + `npx cap sync ios` green; bundle and archive
+  contain `Rx standards`, `Start Warmup` and `WarmupScreen`; headless
+  `xcodebuild ... archive` **ARCHIVE SUCCEEDED**; `scripts/upload-testflight.sh`
+  -> `Upload succeeded`, 7 polls until VALID, beta submission, final
+  `external=IN_BETA_TESTING betaReview=APPROVED`; ASC newest build is 18 and
+  the Askeo External group lists it first.

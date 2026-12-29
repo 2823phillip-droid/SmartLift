@@ -7,23 +7,22 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
   origin/master. Doc checkpoint 2026-12-29 (end of night; ASC re-verified).
-- **Build / TestFlight:** build 1.0 (17) is the current and newest external
-  build: `Askeo-1.0-17.xcarchive`, `index-DZI6hpP3.js`, ASC
-  `c294a268-22a8-4210-be47-a77e3916ed41`. ASC verified 2026-12-29: `VALID`,
+- **Build / TestFlight:** build 1.0 (18) is the current and newest external
+  build: `Askeo-1.0-18.xcarchive`, `index-la41nmy_.js`, ASC
+  `269f7923-1ce1-457d-9cc3-563d8c35d320`. ASC verified 2026-12-29: `VALID`,
   internal + external `IN_BETA_TESTING`, beta review `APPROVED`,
   `autoNotifyEnabled=true`, first in the Askeo External group's build list.
-  Previous external build was 1.0 (16) (`index-mhZcs7iw.js`). 1.0 (17) carries
-  the ADR-032 HIIT summary modules, App.tsx track routing, the ADR-053
-  verse/commentary split and the auth fixes; on-device test pending.
+  Carries Rx standards + Start Warmup on the HIIT Ready screen; previous
+  external build was 1.0 (17) (auth fix). On-device test pending.
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
-  `/api/version` = `c2edd8e` (deployed 2026-12-29T22:06:04Z UTC). Production
+  `/api/version` = `b5fccd9` (deployed 2026-12-29T23:06:13Z UTC). Production
   Postgres verified with `significance`, `commentary`, `focus_weights`,
   `conditions`, `atmosphere`, `tags` and 1 curated workout (John);
   `/openapi.json` exposes `commentary` and `focus_class`. Alembic
   head `0007_auth_tokens` (idempotent on local SQLite). `scripts/deploy.py`
   owns the pipeline (clean tree, pytest, `npm run test:units`,
   `npm run build`, Node 22 for cap sync); CI green on master. Latest verified
-  gates: 191 backend tests, 48 frontend tests, `tsc --noEmit` clean.
+  gates: 191 backend tests, 49 frontend tests, `tsc --noEmit` clean.
 - **Auth:** the intermittent "401 Invalid token" after Google sign-in is fixed
   by the `auth_tokens` session table (migration `0007_auth_tokens`, backfills
   existing tokens) and the `/auth/` `isAuthPath` correction in `api.ts`.

@@ -7,6 +7,32 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (18) — 2026-12-29 (TestFlight)
+HIIT Ready screen now shows the workout's Rx standards and offers a warmup
+before the session. `Askeo-1.0-18.xcarchive`, ASC
+`269f7923-1ce1-457d-9cc3-563d8c35d320`, `index-la41nmy_.js`, external
+`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true` in the
+Askeo External group.
+
+- **Rx standards:** the Ready screen renders the curated `rx_standards` text
+  (e.g. John's four movements with `Farmers Walk 15m`) in its own block above
+  the Verse / Passage and Commentary. It was already on the benchmark schemas
+  and the Benchmarks list card — this was a missing read site on the HIIT
+  pre-workout module.
+- **Start Warmup:** a "Start Warmup" button opens the shared `WarmupScreen`
+  (dynamic warmup + stretches) and returns to the Ready screen on completion.
+  Same flow the strength-track `PreWorkoutScreen` already uses; no new
+  warmup data or endpoints.
+- **Curation preview:** the Ready view on the curation page now mirrors both
+  the Rx standards block and the Start Warmup button.
+
+**What to test:** open Home → Benchmarks → John → "Start this workout". The
+Ready screen should show Rx standards, Verse / Passage and Commentary, plus
+both "Start Warmup" and "Start Workout". Tap Start Warmup, complete/skip the
+warmup, and confirm you land back on Ready with Start Workout still available.
+
+---
+
 ## Build 1.0 (17) — 2026-12-29 (TestFlight)
 Fixes the intermittent `401 {"detail":"Invalid token"}` after Google sign-in.
 `Askeo-1.0-17.xcarchive`, ASC `c294a268-22a8-4210-be47-a77e3916ed41`,
