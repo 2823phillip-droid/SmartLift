@@ -11,12 +11,18 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
   build: `Askeo-1.0-16.xcarchive`, `index-mhZcs7iw.js`, ASC
   `bda9b4a8-f60c-4c2f-b8fe-3e6c691b077d`. ASC re-verified 2026-12-26: `VALID`,
   external and internal `IN_BETA_TESTING`, `betaReviewState=APPROVED`,
-  `autoNotifyEnabled=true`, in the Askeo External group. No newer build exists;
-  no new build is needed since no app code changed after 1.0 (16).
+  `autoNotifyEnabled=true`, in the Askeo External group. No newer build exists.
+  **App code has changed since 1.0 (16)** (ADR-032 HIIT summary modules and
+  App.tsx track routing), so a new archive/upload is needed for device testing;
+  none has been pushed. Local `frontend/ios/App/App/public` was synced by
+  `deploy.py` with `index-CRBepMo5.js` (gitignored, not shipped).
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
-  `/api/version` = `4aff700` (deployed 2026-12-27T00:17:13Z UTC).
-  `scripts/deploy.py` owns the pipeline (clean tree, pytest,
-  `npm run test:units`, `npm run build`); CI green on master. Latest verified
+  `/api/version` = `c7e9967` (deployed 2026-12-29T04:35:14Z UTC). Production
+  Postgres verified with `significance`, `focus_weights`, `conditions`,
+  `atmosphere`, `tags` and 0 curated workouts; `/openapi.json` exposes
+  `focus_weights` on both benchmark schemas. `scripts/deploy.py` owns the
+  pipeline (clean tree, pytest, `npm run test:units`, `npm run build`, Node 22
+  for cap sync); CI green on master. Latest verified
   gates: 182 backend tests, 42 frontend tests, `tsc --noEmit` clean.
 - **Two-track plan:** steps 1, 2, 3 and 7 implemented and shipped
   (1.0 (14)/(15)), ADR-030 instantiation path in 1.0 (16). ADR-031 (skill
