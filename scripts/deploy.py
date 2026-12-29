@@ -175,7 +175,7 @@ def main():
         label="    npm run build",
     )
     run(
-        f"{CAP_NODE}/npx cap sync ios",
+        f"PATH={CAP_NODE}:$PATH {CAP_NODE}/npx cap sync ios",
         cwd=FRONTEND_DIR,
         label="    npx cap sync ios",
     )
