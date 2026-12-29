@@ -5410,7 +5410,10 @@ def instantiate_benchmark_workout(
     db.flush()
 
     for index, movement, lib in resolved:
-        reps = int(movement.get("reps") or 10)
+        # A distance-based movement has no rep target: the app logs distance +
+        # time instead (measurement_type="distance"). Keep reps 0 rather than
+        # falling back to the default 10 for those.
+        reps = int(movement.get("reps") or (0 if movement.get("distance") else 10))
         weight = float(movement.get("weight") or 0)
         distance = movement.get("distance")
         set_count = max(1, int(movement.get("sets") or rounds))

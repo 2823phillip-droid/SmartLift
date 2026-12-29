@@ -132,10 +132,14 @@ def build_payload(form):
         try:
             reps = int(raw.get("reps") or 0)
             weight = float(raw.get("weight") or 0)
+            distance_raw = raw.get("distance")
+            distance = float(distance_raw) if distance_raw not in (None, "") else None
         except (TypeError, ValueError):
-            raise ValueError(f"Movement {i + 1}: reps and weight must be numbers")
-        if reps <= 0:
-            raise ValueError(f"Movement {i + 1}: reps must be greater than zero")
+            raise ValueError(f"Movement {i + 1}: reps, weight and distance must be numbers")
+        # Distance-based movements (e.g. Farmers Walk) have no rep target:
+        # the app logs distance + time instead. Reps stay optional for them.
+        if reps <= 0 and (distance is None or distance <= 0):
+            raise ValueError(f"Movement {i + 1}: set reps, or a distance for a distance-based movement")
         movement = {"exercise_library_id": lib_id, "reps": reps, "weight": weight}
         if raw.get("name"):
             movement["name"] = str(raw["name"])
@@ -146,11 +150,8 @@ def build_payload(form):
                 raise ValueError(f"Movement {i + 1}: sets must be a number")
             if sets > 0:
                 movement["sets"] = sets
-        if raw.get("distance") not in (None, ""):
-            try:
-                movement["distance"] = float(raw["distance"])
-            except (TypeError, ValueError):
-                raise ValueError(f"Movement {i + 1}: distance must be a number")
+        if distance is not None and distance > 0:
+            movement["distance"] = distance
         movements.append(movement)
     if not movements:
         raise ValueError("Add at least one movement")

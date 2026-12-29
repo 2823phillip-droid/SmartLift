@@ -170,6 +170,25 @@ def test_curator_payload_includes_focus_weights():
     assert json.loads(payload["focus_weights"]) == {"upper": 10, "lower": 20, "cardio": 60, "core": 10}
 
 
+def test_curator_payload_allows_distance_only_movement():
+    """Farmers Walk: distance + time, no reps, no prescribed weight."""
+    form = {
+        "name": "John", "group_type": "name", "hiit_format": "amrap",
+        "time_limit_minutes": "20",
+        "movements": [
+            {"exercise_library_id": 512, "reps": 10, "weight": 0, "name": "Dumbbell Goblet Squat"},
+            {"exercise_library_id": 794, "reps": 0, "weight": 0, "distance": "15", "name": "Farmers Walk"},
+        ],
+    }
+    payload, definition = curator.build_payload(form)
+    moves = json.loads(payload["definition"])["movements"]
+    assert moves[1] == {"exercise_library_id": 794, "reps": 0, "weight": 0.0,
+                        "name": "Farmers Walk", "distance": 15.0}
+    assert definition["movements"][1]["distance"] == 15.0
+    with pytest.raises(ValueError, match="set reps, or a distance"):
+        curator.build_payload({**form, "movements": [{"exercise_library_id": 1, "reps": 0}]})
+
+
 def test_focus_totals_advisory_ratio():
     rows = [
         {"focus_weights": json.dumps({"upper": 30, "lower": 30, "cardio": 30, "core": 10})},

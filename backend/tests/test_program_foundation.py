@@ -179,6 +179,23 @@ def test_name_still_instantiates_as_hiit(client):
     assert tpl["hiit_format"] == "for_rounds"
 
 
+def test_name_instantiates_distance_movement_without_reps(client):
+    uid, headers = signup(client, "distance@example.com")
+    make_admin(uid)
+    ids = add_exercises(["Thruster", "Farmers Walk"])
+    definition = name_definition(ids)
+    definition["movements"].append({
+        "exercise_library_id": ids["Farmers Walk"], "name": "Farmers Walk",
+        "reps": 0, "weight": 0, "distance": 15,
+    })
+    wid = create_definition(client, headers, definition, group_type="name").json()["id"]
+    tpl = client.post(f"/api/benchmark-workouts/{wid}/instantiate", headers=headers).json()
+    carry = [e for e in tpl["exercises"] if e["name"] == "Farmers Walk"][0]
+    assert carry["reps_target"] == 0
+    assert json.loads(carry["per_set_data"])[0]["distance"] == 15
+    assert tpl["exercises"][0]["reps_target"] == 21  # rep-based default preserved
+
+
 def test_place_session_binds_volume_scored_result_from_set_logs(client):
     uid, headers = signup(client)
     make_admin(uid)
