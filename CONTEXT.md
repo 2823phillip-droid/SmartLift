@@ -60,10 +60,16 @@ fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 
 **Gates verified:** 201 backend tests, 62 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0008_coach_notes`. `/api/version` =
-`c7f34dc` (deployed_at 2026-12-30T07:39:50Z). Production catalogue has **1 curated
-workout: John** (id 1). Git clean, local == origin/master.
+`c7f34dc` (deployed_at 2026-12-30T07:39:50Z). Production catalogue has **2 curated
+workouts: John** (id 1, name) and **Jericho** (id 2, place — 6 strength lifts
+× 3×10 plus a Run with 3 × 1:00 time-only sprint sets, curated 2026-12-31).
+Git clean, local == origin/master.
 
 ## Next Actions
+- **Curated and live (2026-12-31):** Jericho (id 2, place), verified through
+  `GET /api/benchmark-workouts` — `coach_notes`, Rx standards, verse and 2028-char
+  commentary landed; definition flags null, 7 movements, focus 100, sprint sets
+  `{"time_seconds": 60}` ×3 with no curated distance. First owner-curated Place.
 - **Settled (2026-12-31, ADR-060):** the "coach notes box" is built —
   `BenchmarkWorkout.coach_notes` attached content (personal touch + benchmark
   explanation), curated in the curation form and shown on both Ready screens
