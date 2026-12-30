@@ -1809,6 +1809,39 @@ its own benchmark (e.g. max load) is open.
 the ordered plan is approved. The user wants the questionnaire / UI-bug /
 clone / image-upload cleanup first.
 
+## The Exodus vs user-built templates — two separate lanes (ADR-065, shipped 2026-12-31)
+
+**Idea (owner, verbatim):** "I want the exodus program completely separate from a
+user that builds their own templates and workouts. I want the user to be able to
+do both, but I want them separate from each other. This way everyone can
+participate in the exodus and some people will be satisfied with that. Some may
+want to also create their own templates to add additional weight training or
+their own flavor of HIIT, but they need to be completely separate things."
+
+**Reported defect that prompted it:** John and Jericho appeared in the owner's
+"YMCA Nashville" template group. Root cause: `instantiate_benchmark_workout`
+picked `Context` by `.order_by(Context.id).first()` (oldest gym context), so
+program instances landed in a personal context and `GET /api/templates` +
+`WorkoutsScreen`'s context grouping rendered them as editable personal
+templates. No cross-user leak; all queries are `user_id`-scoped.
+
+**Shipped (option A):** a system-managed "The Exodus" context for program
+instances, a startup guard relocating existing instances, personal-lane filters
+on `/api/templates`, `/api/contexts/{id}/templates`, `/api/contexts` and
+`WorkoutsScreen`, 403 write guards on templates/contexts/exercises, and stray
+relocation on personal-context deletion. `GET /api/templates/{id}` stays for the
+start-workout handoff. No schema/migration/ADR vocabulary change.
+
+**Owner's data question:** no deletion needed — John and Jericho are hidden from
+the personal lane, relocated into the system context, and remain available in
+The Exodus. Deleting them through `/api/templates/{id}` is now blocked (403).
+
+**Deferred:** fully separate execution objects (option B/C); real entitlement
+wiring so "everyone can participate" survives `_is_pro` becoming a real check —
+do not Pro-gate the program lane.
+
+---
+
 ## Program-side live-workout follow-ups (device test, 2026-12-31)
 
 Owner tested TestFlight build 1.0 (23) on device: "The ready screen looks good,

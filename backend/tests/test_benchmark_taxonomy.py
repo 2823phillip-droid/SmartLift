@@ -212,8 +212,10 @@ def test_instantiate_creates_a_doable_template_with_real_exercises(client):
     again = client.post(f"/api/benchmark-workouts/{wid}/instantiate", headers=headers)
     assert again.status_code == 200
     assert again.json()["id"] == tpl["id"]
+    # ADR-065: program instances are invisible to the personal template lane.
     listed = client.get("/api/templates", headers=headers).json()
-    assert len([t for t in listed if t["benchmark_workout_id"] == wid]) == 1
+    assert len([t for t in listed if t["benchmark_workout_id"] == wid]) == 0
+    assert client.get(f"/api/templates/{tpl['id']}", headers=headers).status_code == 200
 
     # normal users cannot write to the owner-only catalogue
     _, h2 = signup(client, "viewer@example.com")

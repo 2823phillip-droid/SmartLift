@@ -279,6 +279,12 @@ def on_startup():
     init_db()
     _run_migrations()
     _fix_measurement_types()
+    try:
+        moved = _backfill_exodus_contexts()
+        if moved:
+            print(f"[EXODUS_BACKFILL] moved {moved} program instance(s) into The Exodus context")
+    except Exception as e:
+        print(f"[EXODUS_BACKFILL] {type(e).__name__}: {e}")
 
 
 def _fix_measurement_types():
@@ -1380,6 +1386,8 @@ def create_context(payload: ContextCreate, db: Session = Depends(get_db), curren
 @app.get("/api/contexts", response_model=List[ContextOut])
 def list_contexts(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
     contexts = db.query(Context).filter(Context.user_id == current_user.id).order_by(Context.order).all()
+    # ADR-065: the system-managed Exodus context is not a personal context.
+    contexts = [c for c in contexts if not _is_exodus_context(c)]
     return [
         ContextOut(
             id=c.id,
@@ -1412,6 +1420,16 @@ def delete_context(context_id: int, db: Session = Depends(get_db), current_user:
     c = db.query(Context).filter(Context.id == context_id, Context.user_id == current_user.id).first()
     if not c:
         raise HTTPException(status_code=404, detail="Context not found")
+    if _is_exodus_context(c):
+        raise HTTPException(status_code=403, detail="The Exodus context is system managed")
+    # ADR-065: never cascade-delete program instances with a personal context.
+    stray = db.query(WorkoutTemplate).filter(
+        WorkoutTemplate.context_id == context_id,
+        WorkoutTemplate.benchmark_workout_id.isnot(None),
+    ).count()
+    if stray:
+        _relocate_program_instances(db)
+        db.expire(c)
     db.delete(c)
     db.commit()
     return {"ok": True}
@@ -1421,6 +1439,8 @@ def update_context(context_id: int, payload: ContextUpdate, db: Session = Depend
     c = db.query(Context).filter(Context.id == context_id, Context.user_id == current_user.id).first()
     if not c:
         raise HTTPException(status_code=404, detail="Context not found")
+    if _is_exodus_context(c):
+        raise HTTPException(status_code=403, detail="The Exodus context is system managed")
     if payload.name is not None:
         c.name = payload.name
     if payload.description is not None:
@@ -1485,6 +1505,89 @@ def _template_out(tpl: WorkoutTemplate) -> WorkoutTemplateOut:
 
 # --- Templates ---
 
+# ADR-065: The Exodus is a separate lane from user-built templates/workouts.
+# Program instances still need a WorkoutTemplate row (the live workout engine
+# keys off template_id), but they live in a system-managed context that the
+# personal lane never lists or edits.
+EXODUS_CONTEXT_NAME = "The Exodus"
+EXODUS_CONTEXT_DESCRIPTION = "The Exodus program — system managed; not a personal context"
+
+
+def _is_exodus_context(ctx) -> bool:
+    return (
+        ctx is not None
+        and ctx.name == EXODUS_CONTEXT_NAME
+        and (ctx.description or "") == EXODUS_CONTEXT_DESCRIPTION
+    )
+
+
+def _ensure_exodus_context(db: Session, user_id: int):
+    ctx = db.query(Context).filter(
+        Context.user_id == user_id,
+        Context.name == EXODUS_CONTEXT_NAME,
+        Context.description == EXODUS_CONTEXT_DESCRIPTION,
+    ).first()
+    if ctx:
+        return ctx
+    ctx = Context(
+        user_id=user_id,
+        name=EXODUS_CONTEXT_NAME,
+        description=EXODUS_CONTEXT_DESCRIPTION,
+        equipment_tags="[]",
+        order=999,
+    )
+    db.add(ctx)
+    db.commit()
+    db.refresh(ctx)
+    return ctx
+
+
+def _is_program_template(tpl) -> bool:
+    return tpl is not None and getattr(tpl, "benchmark_workout_id", None) is not None
+
+
+def _guard_personal_template(tpl) -> None:
+    """ADR-065: personal template writes must never touch a program instance."""
+    if _is_program_template(tpl):
+        raise HTTPException(status_code=403, detail="The Exodus workouts are system managed")
+
+
+def _guard_exercise_write(db: Session, template_id, user_id) -> None:
+    """ADR-065: personal exercise writes cannot touch program instances."""
+    tpl = db.query(WorkoutTemplate).filter(
+        WorkoutTemplate.id == template_id,
+        WorkoutTemplate.user_id == user_id,
+    ).first()
+    _guard_personal_template(tpl)
+
+
+def _relocate_program_instances(db: Session) -> int:
+    """ADR-065: move program instances in this session into The Exodus context."""
+    rows = db.query(WorkoutTemplate).filter(
+        WorkoutTemplate.benchmark_workout_id.isnot(None)
+    ).all()
+    by_user: dict = {}
+    for tpl in rows:
+        by_user.setdefault(tpl.user_id, []).append(tpl)
+    changed = 0
+    for user_id, tpls in by_user.items():
+        ctx = _ensure_exodus_context(db, user_id)
+        for tpl in tpls:
+            if tpl.context_id != ctx.id:
+                tpl.context_id = ctx.id
+                changed += 1
+    if changed:
+        db.commit()
+    return changed
+
+
+def _backfill_exodus_contexts() -> int:
+    """ADR-065 startup guard: relocate pre-existing program instances."""
+    from db import SessionLocal
+    with SessionLocal() as db:
+        return _relocate_program_instances(db)
+
+
 def _next_unique_template_name(db: Session, user_id: int, context_id: int, name: str) -> str:
     existing = (
         db.query(WorkoutTemplate)
@@ -1510,6 +1613,9 @@ def _next_unique_template_name(db: Session, user_id: int, context_id: int, name:
 
 @app.post("/api/templates", response_model=WorkoutTemplateOut)
 def create_template(payload: WorkoutTemplateCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
+    ctx = db.query(Context).filter(Context.id == payload.context_id, Context.user_id == current_user.id).first()
+    if _is_exodus_context(ctx):
+        raise HTTPException(status_code=403, detail="The Exodus context is system managed")
     name = _next_unique_template_name(db, cast(int, current_user.id), payload.context_id, payload.name)
     for _ in range(20):
         try:
@@ -1523,7 +1629,8 @@ def create_template(payload: WorkoutTemplateCreate, db: Session = Depends(get_db
                 hiit_format=payload.hiit_format,
                 time_limit_seconds=payload.time_limit_seconds,
                 round_count=payload.round_count,
-                benchmark_workout_id=payload.benchmark_workout_id,
+                # ADR-065: only /instantiate may create a program-side template.
+                benchmark_workout_id=None,
                 user_id=current_user.id,
             )
             db.add(tpl)
@@ -1544,12 +1651,19 @@ def get_template(template_id: int, db: Session = Depends(get_db), current_user: 
 
 @app.get("/api/contexts/{context_id}/templates", response_model=List[WorkoutTemplateOut])
 def list_templates(context_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    tpls = db.query(WorkoutTemplate).filter(WorkoutTemplate.context_id == context_id, WorkoutTemplate.user_id == current_user.id).order_by(WorkoutTemplate.order).all()
+    tpls = db.query(WorkoutTemplate).filter(
+        WorkoutTemplate.context_id == context_id,
+        WorkoutTemplate.user_id == current_user.id,
+        WorkoutTemplate.benchmark_workout_id.is_(None),  # ADR-065 personal lane only
+    ).order_by(WorkoutTemplate.order).all()
     return [_template_out(t) for t in tpls]
 
 @app.get("/api/templates", response_model=List[WorkoutTemplateOut])
 def list_all_templates(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dep)):
-    tpls = db.query(WorkoutTemplate).filter(WorkoutTemplate.user_id == current_user.id).order_by(WorkoutTemplate.context_id, WorkoutTemplate.order).all()
+    tpls = db.query(WorkoutTemplate).filter(
+        WorkoutTemplate.user_id == current_user.id,
+        WorkoutTemplate.benchmark_workout_id.is_(None),  # ADR-065 personal lane only
+    ).order_by(WorkoutTemplate.context_id, WorkoutTemplate.order).all()
     return [_template_out(t) for t in tpls]
 
 @app.put("/api/templates/{template_id}", response_model=WorkoutTemplateOut)
@@ -1557,6 +1671,7 @@ def update_template(template_id: int, payload: WorkoutTemplateUpdate, db: Sessio
     tpl = db.query(WorkoutTemplate).filter(WorkoutTemplate.id == template_id, WorkoutTemplate.user_id == current_user.id).first()
     if not tpl:
         raise HTTPException(status_code=404, detail="Template not found")
+    _guard_personal_template(tpl)
     tpl.name = payload.name
     if payload.type is not None:
         tpl.type = payload.type
@@ -1568,8 +1683,6 @@ def update_template(template_id: int, payload: WorkoutTemplateUpdate, db: Sessio
         tpl.coach_rules = payload.coach_rules
     if payload.hiit_format is not None:
         tpl.hiit_format = payload.hiit_format
-    if payload.benchmark_workout_id is not None:
-        tpl.benchmark_workout_id = payload.benchmark_workout_id
     if payload.time_limit_seconds is not None:
         tpl.time_limit_seconds = payload.time_limit_seconds
     db.commit()
@@ -1581,6 +1694,7 @@ def delete_template(template_id: int, db: Session = Depends(get_db), current_use
     tpl = db.query(WorkoutTemplate).filter(WorkoutTemplate.id == template_id, WorkoutTemplate.user_id == current_user.id).first()
     if not tpl:
         raise HTTPException(status_code=404, detail="Template not found")
+    _guard_personal_template(tpl)
     db.delete(tpl)
     db.commit()
     return {"ok": True}
@@ -1592,6 +1706,7 @@ def create_exercise(payload: ExerciseEntryCreate, db: Session = Depends(get_db),
     allowed = {k: v for k, v in payload.dict(exclude_unset=True).items() if k in {
         "template_id","exercise_library_id","name","sets_target","reps_target","start_weight","rest_seconds","is_overridden","order","notes","per_set_data","group_id"
     }}
+    _guard_exercise_write(db, payload.template_id, current_user.id)
     ex = ExerciseEntry(**allowed, user_id=current_user.id)
     db.add(ex)
     db.commit()
@@ -1603,6 +1718,9 @@ def update_exercise(exercise_id: int, payload: ExerciseEntryCreate, db: Session 
     ex = db.query(ExerciseEntry).filter(ExerciseEntry.id == exercise_id, ExerciseEntry.user_id == current_user.id).first()
     if not ex:
         raise HTTPException(status_code=404, detail="Exercise not found")
+    _guard_exercise_write(db, ex.template_id, current_user.id)
+    if payload.template_id is not None:
+        _guard_exercise_write(db, payload.template_id, current_user.id)
     allowed = {k: v for k, v in payload.dict(exclude_unset=True).items() if k in {
         "template_id","exercise_library_id","name","sets_target","reps_target","start_weight","rest_seconds","is_overridden","order","notes","per_set_data","group_id"
     }}
@@ -1617,6 +1735,7 @@ def delete_exercise(exercise_id: int, db: Session = Depends(get_db), current_use
     ex = db.query(ExerciseEntry).filter(ExerciseEntry.id == exercise_id, ExerciseEntry.user_id == current_user.id).first()
     if not ex:
         raise HTTPException(status_code=404, detail="Exercise not found")
+    _guard_exercise_write(db, ex.template_id, current_user.id)
     db.delete(ex)
     db.commit()
     return {"ok": True}
@@ -5601,12 +5720,9 @@ def instantiate_benchmark_workout(
             )
         resolved.append((index, movement, lib))
 
-    context = db.query(Context).filter(Context.user_id == current_user.id).order_by(Context.id).first()
-    if not context:
-        context = Context(user_id=current_user.id, name="Benchmarks", description="Curated benchmark workouts")
-        db.add(context)
-        db.commit()
-        db.refresh(context)
+    # ADR-065: program instances live in a system-managed "The Exodus" context,
+    # never in the user's oldest gym context (the YMCA Nashville bleed-over).
+    context = _ensure_exodus_context(db, cast(int, current_user.id))
 
     name = _next_unique_template_name(db, cast(int, current_user.id), context.id, workout.name)
     rounds = int(definition.get("round_count") or 1)

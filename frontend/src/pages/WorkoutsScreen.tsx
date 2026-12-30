@@ -86,7 +86,10 @@ export default function WorkoutsScreen({
             console.log("[WorkoutsScreen] templates loaded", templatesRaw.length);
             if (cancelled) return;
             const sorted = (contexts || []).slice().sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0));
-            const items: TemplateItem[] = (templatesRaw || []).map((t: any) => ({
+            // ADR-065: program-side instances belong to The Exodus lane only,
+            // never to a user-built context/template group.
+            const personal = (templatesRaw || []).filter((t: any) => t.benchmark_workout_id == null);
+            const items: TemplateItem[] = personal.map((t: any) => ({
               id: t.id, name: t.name, type: t.type, context_id: t.context_id,
               exercises: (t.exercises || []).map((ex: any) => ({ id: ex.id, name: ex.name })),
               order: t.order ?? 0,

@@ -2572,6 +2572,66 @@ authorized.
 
 ---
 
+## ADR-065 — The Exodus and user-built templates/workouts are separate lanes
+
+Status: accepted
+Date: 2026-12-31
+Tags: [two-track, benchmark-taxonomy, navigation, separation, entitlement]
+
+**Context:** The owner's intent, verbatim: "I want the exodus program completely
+separate from a user that builds their own templates and workouts. I want the
+user to be able to do both, but I want them separate from each other. This way
+everyone can participate in the exodus and some people will be satisfied with
+that. Some may want to also create their own templates to add additional weight
+training or their own flavor of HIIT, but they need to be completely separate
+things." Grounded cause of the reported bleed-over: `instantiate_benchmark_workout`
+(`backend/main.py`) picked `Context` by `.order_by(Context.id).first()`, so program
+instances landed in the user's oldest gym context — id 2 "YMCA Nashville" for
+user 2 (John 230, Jericho 232), id 64 "YMCA" for user 58 (231, 233). `GET
+/api/templates` returns all user templates and `WorkoutsScreen` groups them by
+`context_id`, so the curated workouts appeared as editable personal templates.
+No cross-user data leak: every query is scoped by `user_id`. ADR-064 gave the
+program its own entry point but left instantiation and the shared execution path
+untouched.
+
+**Decision:**
+1. **Two lanes, one user.** The Exodus (owner-curated catalogue, Daily Bread,
+   `benchmark_results`, ADR-062 program-side double progression) and the personal
+   lane (user `contexts` → `workout_templates` → `exercise_entries`, template
+   editor, traditional phase engine) are independent. A user may participate in
+   both; neither lane's data, vocabulary or controls appear in the other.
+2. **Option A only:** keep instantiating a per-user `WorkoutTemplate` (the live
+   workout engine keys off `template_id`, and `onStartWorkout(tpl.id)` needs it),
+   but give it a **system-managed "The Exodus" context** instead of the oldest
+   personal context. Marked by name + description pair; no new column or
+   migration. A startup guard relocates pre-existing program instances into it.
+3. **Personal lane is blind to program instances:** `/api/templates`,
+   `/api/contexts/{id}/templates` and the Exodos context itself are filtered out
+   of `/api/contexts`; `WorkoutsScreen` also filters defensively. `PUT`/`DELETE
+   /api/templates/{id}`, context update/delete, `POST /api/templates` into the
+   Exodus context, and `POST`/`PUT`/`DELETE /api/exercises` on program templates
+   return 403. `POST /api/templates` can never set `benchmark_workout_id`;
+   `PUT` can never flip it. `GET /api/templates/{id}` remains available for the
+   start-workout handoff.
+4. **Deleting a personal context never cascades to program instances:** strays
+   are relocated before deletion. Existing instances are **not deleted** — the
+   owner explicitly does not want deleting John/Jericho from a personal template
+   list to remove them from The Exodus.
+5. **Unchanged:** ADR-041/046 immutable standard, ADR-029 like-for-like deltas,
+   ADR-045 entitlement seam and `_is_pro`, ADR-055 volume score, ADR-062's
+   program-side double progression, ADR-061 hold, ADR-063/064 vocabulary and
+   navigation, and the ~20 existing `benchmark_workout_id` gates that form the
+   lane boundary in the shared live-workout engine.
+
+**Consequence:** Backend + frontend change, no schema/migration/ADR vocabulary
+change. The shared `WorkoutSession`/`SetLog` execution path remains shared, with
+`benchmark_workout_id` as the authoritative lane boundary. **Deferred:** a fully
+separate execution path (option B/C), and wiring real entitlement so "everyone
+can participate in The Exodus" holds once `_is_pro` becomes a real check; do not
+Pro-gate the program lane.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -2623,3 +2683,4 @@ authorized.
 - 2026-12-31 — Added ADR-062 (program-side Places use a dedicated, non-rotating double progression model — no `model_picker`, no `BlockState`, no rotation — with auto-expand, session target and set target logic like the traditional side; +5 lb, separately tunable; supersedes ADR-044 in part, amends ADR-056 decision 1 / ADR-041's no-+5 clause; immutable standard, volume score and ADR-061 hold unchanged)
 - 2026-12-31 — Added ADR-063 (product vocabulary: "The Exodus" is the program, "Daily Bread" is the display name for the WOD with no new entity; Home benchmark tile is a high-level progress graph and never a start-workout entry point — starting workouts belongs in the Workouts tab, History stays a log; graph semantics, Workouts-tab placement and Home leaderboards remain undecided)
 - 2026-12-31 — Added ADR-064 ("The Exodus" ships as a Workouts-tab card, Home benchmark tile removed — supersedes ADR-063's Home graph decision; inside the screen the title says Daily Bread with all workout tiles listed for now; future Daily-Bread-only mode and two rotation-disclosure options deferred, cross-linked to ADR-038/052)
+- 2026-12-31 — Added ADR-065 (The Exodus and user-built templates/workouts are separate lanes; option A: system-managed Exodus context, personal lane filtered and write-guarded, existing instances relocated not deleted)

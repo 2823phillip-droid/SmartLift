@@ -41,6 +41,12 @@ test("ADR-064 refinement: Daily Bread tiles show only the name and Rx standards"
   assert.doesNotMatch(benchmark, /text-slate-500 mt-1 leading-relaxed">\{w\.rx_standards\}/);
 });
 
+test("ADR-065: Workouts tab is the personal lane only", () => {
+  assert.match(workouts, /t\.benchmark_workout_id == null/);
+  assert.match(workouts, /const personal = \(templatesRaw \|\| \[\]\)\.filter/);
+  assert.match(workouts, /The Exodus lane only/);
+});
+
 test("ADR-064 refinement: curation preview matches the bulleted Rx tile", () => {
   assert.match(curatorHtml, /const rxBullets = rx\.split\(\/\\r\?\\n\/\)/);
   assert.match(curatorHtml, /• \$\{s\}<\/div>/);
