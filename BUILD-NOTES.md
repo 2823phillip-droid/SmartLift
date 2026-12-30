@@ -437,3 +437,26 @@ Each entry records what a build did, so we know what each one contains without d
   `scripts/upload-testflight.sh` -> `Upload succeeded`, 8 polls until VALID,
   beta submission, final `external=IN_BETA_TESTING betaReview=APPROVED`;
   ASC newest build is 21 and the Askeo External group lists it first.
+
+### Build `BO0_Bg8k` — 2026-12-30
+- **Commit:** `a810753` (version bump 21 -> 22) on top of `5018187`
+  (canonical meters fix) and `a0f7e37` (deploy version-info).
+- **Minified:** YES (944.18 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 21 -> 22; TestFlight build 1.0 (22),
+  ASC `bc3b7921-b6c0-4fc1-a02f-84322e9dc395`.
+- **Archive:** `Askeo-1.0-22.xcarchive`; `CFBundleVersion=22`,
+  `index-BO0_Bg8k.js` in `Products/Applications/App.app/public/assets/`,
+  `ITSAppUsesNonExemptEncryption=false`.
+- **What changed:** the HIIT result screen and live-workout tile no longer
+  convert fixed prescription distances to miles; canonical meters on load,
+  display and save. See RELEASE-NOTES.md build 1.0 (22).
+- **Verified:** `npm run build` + `npx cap sync ios` green; bundle and archive
+  contain `Distance (m)` and `Meters`; headless `xcodebuild ... archive`
+  **ARCHIVE SUCCEEDED**; `scripts/upload-testflight.sh` -> `Upload succeeded`
+  but build 22 never appeared in ASC after a full 22-poll window (foreground
+  command hit its 600s timeout). Recovery: one re-export with
+  `ASC_SKIP_DISTRIBUTE=1` (`Upload succeeded` / `EXPORT SUCCEEDED`), then build
+  22 showed `VALID` on the 5th manual poll. Distribution done separately:
+  group-add 204, beta review submission 201, final
+  `external=IN_BETA_TESTING betaReview=APPROVED`; ASC group lists build 22
+  first. No release docs were written off the failed first pass.

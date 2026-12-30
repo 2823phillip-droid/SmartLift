@@ -7,6 +7,30 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (22) — 2026-12-30 (TestFlight)
+Fix: short program-side distances no longer get converted to miles.
+`Askeo-1.0-22.xcarchive`, ASC
+`bc3b7921-b6c0-4fc1-a02f-84322e9dc395`, `index-BO0_Bg8k.js`, external
+`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true` in the
+Askeo External group.
+
+- John's `Farmers Walk 15m` was rendered with the imperial units helpers:
+  `15 m → 0.0093 mi → "0.01 mi"`, and the distance input expected miles.
+  Program-side distances are fixed prescriptions (ADR-041), so the HIIT
+  result screen and live-workout tile now display and store **canonical
+  meters** — label `Distance (m)`, placeholder `Meters`, no conversion on
+  load, display or save. This matches the curation page, which already showed
+  "Planned: 15 m per round".
+- Shared units helpers and strength/cardio distance logging are untouched;
+  the unit preference still applies there. Weight fields and volume scoring
+  are unchanged.
+
+**What to test:** open John's live workout and the result screen — the carry
+should read `15 m` (or `15` in the Meters input), not `0.01 mi`, for both
+imperial and metric users.
+
+---
+
 ## Build 1.0 (21) — 2026-12-30 (TestFlight)
 Fix: the required weight field now appears immediately on the result screen.
 `Askeo-1.0-21.xcarchive`, ASC

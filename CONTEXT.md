@@ -20,25 +20,25 @@ curation-form inputs and an advisory 30/30/30/10 coverage display, plus the
 ADR-053 verse/passage + commentary split, the 12-format definitions reference
 and the live three-view App preview on the curation page, plus the 4-class
 exercise filters, the distance-only movement fix and ADR-054. Full
-`scripts/deploy.py` pipeline completed: `/api/version` = `b97bd27`
-(2026-12-30T01:44:36Z), health/smoke OK, production Postgres confirmed with
+`scripts/deploy.py` pipeline completed: `/api/version` = `5018187`
+(2026-12-30T02:02:55Z), health/smoke OK, production Postgres confirmed with
 significance/commentary/focus_weights/conditions/atmosphere/tags + the new
 `auth_tokens` session table and **1 curated workout (John)**, `/openapi.json`
 exposing `commentary` and `focus_class`. Local iOS `public/` synced with the
 latest `index-*.js` bundle by the deploy pipeline (gitignored, not shipped).
 
-**TestFlight:** build 1.0 (21) shipped 2026-12-30 with the always-visible
-weight field — `Askeo-1.0-21.xcarchive`, `index-BypEKQgk.js`, ASC
-`2fc97339-cb31-4122-ba8a-ebb210f30b63`, internal + external
+**TestFlight:** build 1.0 (22) shipped 2026-12-30 with the canonical-meters
+fix — `Askeo-1.0-22.xcarchive`, `index-BO0_Bg8k.js`, ASC
+`bc3b7921-b6c0-4fc1-a02f-84322e9dc395`, internal + external
 `IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`.
-On-device test pending. Build 1.0 (20) carried the ADR-055 volume score +
-required weight, 1.0 (19) GIF tiles + phase-prompt fix, 1.0 (18) Rx standards
-+ Start Warmup, 1.0 (17) the auth fix, 1.0 (16) (`index-mhZcs7iw.js`) the
-ADR-030 instantiation path.
+On-device test pending. Build 1.0 (21) carried the always-visible weight
+field, 1.0 (20) the ADR-055 volume score, 1.0 (19) GIF tiles + phase-prompt
+fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
+(`index-mhZcs7iw.js`) the ADR-030 instantiation path.
 
-**Gates verified:** 197 backend tests, 52 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 197 backend tests, 53 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0007_auth_tokens`. `/api/version` =
-`b97bd27` (2026-12-30T01:44:36Z). Production catalogue has **1 curated
+`5018187` (2026-12-30T02:02:55Z). Production catalogue has **1 curated
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions

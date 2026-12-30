@@ -7,22 +7,22 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
   origin/master. Doc checkpoint 2026-12-29 (end of night; ASC re-verified).
-- **Build / TestFlight:** build 1.0 (21) is the current and newest external
-  build: `Askeo-1.0-21.xcarchive`, `index-BypEKQgk.js`, ASC
-  `2fc97339-cb31-4122-ba8a-ebb210f30b63`. ASC verified 2026-12-30: `VALID`,
+- **Build / TestFlight:** build 1.0 (22) is the current and newest external
+  build: `Askeo-1.0-22.xcarchive`, `index-BO0_Bg8k.js`, ASC
+  `bc3b7921-b6c0-4fc1-a02f-84322e9dc395`. ASC verified 2026-12-30: `VALID`,
   internal + external `IN_BETA_TESTING`, beta review `APPROVED`,
   `autoNotifyEnabled=true`, first in the Askeo External group's build list.
-  Carries the always-visible per-exercise weight field; previous external
-  build was 1.0 (20) (ADR-055 volume score). On-device test pending.
+  Carries the canonical-meters program-side distance fix; previous external
+  build was 1.0 (21) (always-visible weight field). On-device test pending.
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
-  `/api/version` = `b97bd27` (deployed 2026-12-30T01:44:36Z UTC). Production
+  `/api/version` = `5018187` (deployed 2026-12-30T02:02:55Z UTC). Production
   Postgres verified with `significance`, `commentary`, `focus_weights`,
   `conditions`, `atmosphere`, `tags` and 1 curated workout (John);
   `/openapi.json` exposes `commentary` and `focus_class`. Alembic
   head `0007_auth_tokens` (idempotent on local SQLite). `scripts/deploy.py`
   owns the pipeline (clean tree, pytest, `npm run test:units`,
   `npm run build`, Node 22 for cap sync); CI green on master. Latest verified
-  gates: 197 backend tests, 52 frontend tests, `tsc --noEmit` clean.
+  gates: 197 backend tests, 53 frontend tests, `tsc --noEmit` clean.
 - **Auth:** the intermittent "401 Invalid token" after Google sign-in is fixed
   by the `auth_tokens` session table (migration `0007_auth_tokens`, backfills
   existing tokens) and the `/auth/` `isAuthPath` correction in `api.ts`.
