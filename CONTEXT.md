@@ -87,7 +87,8 @@ workout: John** (id 1). Git clean, local == origin/master.
   with three views (Benchmarks list, Ready / pre-workout, Result entry) that
   renders what has been typed as it will appear in the app. The Verse / passage
   and Commentary textareas (ADR-053) show up as two blocks on the Ready view.
-  Selecting **Place** now switches the form to a traditional strength set grid
+  Selecting **Place** in the Group type dropdown now switches the form to a
+  traditional strength set grid
   (per-set weight/reps, Add/Remove Set) with traditional Ready/Result previews;
   Names/Seasons keep AMRAP / For Rounds. Insert workouts one at a time
   as they are ready — insertion is an admin data write, not an app build.

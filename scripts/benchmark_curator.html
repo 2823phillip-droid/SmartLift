@@ -112,12 +112,15 @@
       <div class="row">
         <div><label>Group type</label><select id="group_type">
           <option value="name">Name</option><option value="place">Place</option><option value="season">Season</option>
-        </select></div>
+        </select><div class="hint"><strong>Place = traditional strength template</strong>
+          (per-set weight &amp; reps, no clock). Name / Season = HIIT format below.</div></div>
         <div><label>Quarter (seasons)</label><input id="quarter" placeholder="2026-Q1"></div>
-        <div class="hiit-only"><label>Format</label><select id="hiit_format">
+        <div class="hiit-only"><label>HIIT format (Names / Seasons)</label><select id="hiit_format">
           <option value="amrap">AMRAP</option><option value="for_rounds">For Rounds</option>
-        </select><div class="hint">Only the two built formats are selectable. See the
-          HIIT format reference below for EMOM, Tabata and the rest.</div></div>
+        </select><div class="hint">Only the two built HIIT formats are selectable. A
+          <strong>Place</strong> uses the traditional strength set grid instead,
+          not one of these. See the format reference below for EMOM, Tabata and
+          the rest.</div></div>
       </div>
       <div class="row">
         <div class="hiit-only"><label>Time cap (minutes)</label><input id="time_limit_minutes" type="number" step="1" min="1" value="20"></div>
@@ -202,9 +205,11 @@
 
 <div class="card wide">
   <h2>HIIT format reference — what each one is and what it scores</h2>
-  <div class="hint" style="margin-bottom:14px">A format defines the clock, the work/rest structure and the
-    score axis. Only the two "Built" formats are selectable above; the rest need app-side work before
-    a definition can use them.</div>
+  <div class="hint" style="margin-bottom:14px">A format defines the clock, the work/rest structure and
+    the score axis. Only AMRAP and For Rounds are selectable for Names/Seasons; a
+    <strong>Place</strong> is a traditional strength template (Built · Places card),
+    so its set grid comes from the Group type selector, not this list. The rest
+    need app-side work before a definition can use them.</div>
   <div class="formats">
     <div class="format">
       <div class="top"><span class="fname">AMRAP</span><span class="badge built">Built</span></div>
