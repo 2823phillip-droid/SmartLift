@@ -89,6 +89,7 @@
   .hidden { display: none !important; }
   .set-row { display: grid; grid-template-columns: 22px 1fr 1fr auto; gap: 8px;
              align-items: center; margin-top: 8px; }
+  .set-row.distance { grid-template-columns: 22px 1fr 1fr 1fr auto; }
   .set-row .idx { font-size: 11px; font-weight: 700; color: #64748b; text-align: center; }
   .set-row label { margin: 0 0 3px; }
   .set-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
@@ -132,8 +133,9 @@
         <div class="hint">ADR-057/058: a Place is not time based. No format, time
           cap, rounds or rest timer — users take as much rest as they need. Add
           sets per exercise below; <strong>weight and reps are the only
-          benchmark</strong>. Effort and form quality are logged during the
-          workout for history, not curated here.</div>
+          benchmark</strong>. Distance-based movements (e.g. Run) use Time and
+          Distance instead, and the app derives average speed. Effort and form
+          quality are logged during the workout for history, not curated here.</div>
       </div>
       <div class="row">
         <div><label>Season label</label><input id="season_label"></div>
@@ -325,14 +327,30 @@ const isPlace = () => $("group_type").value === "place";
 
 // ADR-057: a Place movement carries an ordered per-set array, mirroring the
 // traditional template editor's weight/reps set grid. ADR-058: no time or rest.
+// Distance-based movements (measurement_type="distance") carry distance + time
+// instead of weight + reps, so the app can derive average speed.
+function avgSpeedText(distanceMeters, timeSeconds) {
+  if (!(distanceMeters > 0) || !(timeSeconds > 0)) return "avg speed —";
+  const mps = distanceMeters / timeSeconds;
+  return `avg ${(mps * 3.6).toFixed(1)} km/h`;
+}
+function timeText(seconds) {
+  const s = Math.round(Number(seconds) || 0);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
 function placeMovement(m) {
+  const isDistance = m.measurement_type === "distance";
   return {
     exercise_library_id: m.id, name: m.name,
-    sets: (m.perSets || []).map(s => ({
+    measurement_type: m.measurement_type,
+    sets: (m.perSets || []).map(s => isDistance ? {
+      distance: Number(s.distance || 0),
+      time_seconds: Number(s.time_seconds || 0),
+    } : {
       weight: Number(s.weight || 0),
       reps: Number(s.reps || 0),
       distance: s.distance === "" || s.distance == null ? undefined : Number(s.distance),
-    })),
+    }),
   };
 }
 
@@ -405,7 +423,11 @@ function renderAppPreview() {
     // effort/form quality/notes for the last-time picture, no clock or rest.
     const setRows = (m) => (m.sets || []).map((s, i) => {
       const dist = Number(s.distance || 0);
-      const planned = dist > 0 ? `${dist} m` : `${Number(s.weight || 0)} lbs × ${Number(s.reps || 0)} reps`;
+      const isDistance = m.measurement_type === "distance";
+      const planned = isDistance
+        ? `${dist} m · ${timeText(s.time_seconds)} · ${avgSpeedText(dist, s.time_seconds)}`
+        : dist > 0 ? `${dist} m`
+        : `${Number(s.weight || 0)} lbs × ${Number(s.reps || 0)} reps`;
       return `<div class="pv-set"><span>Set ${i + 1}</span><span>${esc(planned)}</span></div>`;
     }).join("");
     const cards = moves.length ? moves.map(m =>
@@ -576,20 +598,56 @@ function renderMovements() {
       if (!m.perSets) m.perSets = [
         { weight: 0, reps: 10 }, { weight: 0, reps: 10 }, { weight: 0, reps: 10 },
       ];
+      const isDistance = m.measurement_type === "distance";
       m.perSets.forEach((s, si) => {
         const row = document.createElement("div");
-        row.className = "set-row";
+        row.className = isDistance ? "set-row distance" : "set-row";
         const idx = document.createElement("div");
         idx.className = "idx"; idx.textContent = si + 1;
         row.appendChild(idx);
-        [["weight", "Weight (lbs)"], ["reps", "Reps"]].forEach(([key, label]) => {
+        const field = (key, label) => {
           const wrap = document.createElement("div");
           const l = document.createElement("label"); l.textContent = label;
           const inp = document.createElement("input");
           inp.type = "number"; inp.step = "any"; inp.value = s[key] ?? "";
-          inp.oninput = () => { s[key] = inp.value; refreshPreview(); renderAppPreview(); };
+          inp.oninput = () => { s[key] = inp.value; refreshPreview(); renderAppPreview(); updateSpeed(); };
           wrap.appendChild(l); wrap.appendChild(inp); row.appendChild(wrap);
-        });
+        };
+        const updateSpeed = () => {
+          const el = row.querySelector("[data-speed]");
+          if (el) el.textContent = avgSpeedText(Number(s.distance) || 0, Number(s.time_seconds) || 0);
+        };
+        if (isDistance) {
+          // Distance + time (min:sec). Canonical time is seconds, matching
+          // TemplateEditorScreen and SetLog.actual_reps for distance sets.
+          if (s.time_seconds == null) s.time_seconds = 0;
+          field("distance", "Distance (m)");
+          const wrap = document.createElement("div");
+          const l = document.createElement("label"); l.textContent = "Time (min:sec)";
+          const time = document.createElement("div");
+          time.style.cssText = "display:flex;gap:4px;align-items:center";
+          const mins = document.createElement("input");
+          mins.type = "number"; mins.step = "1"; mins.placeholder = "Min";
+          mins.value = Math.floor((Number(s.time_seconds) || 0) / 60) || "";
+          const colon = document.createElement("span"); colon.textContent = ":";
+          const secs = document.createElement("input");
+          secs.type = "number"; secs.step = "1"; secs.placeholder = "Sec";
+          secs.value = (Number(s.time_seconds) || 0) % 60 || "";
+          const commit = () => {
+            s.time_seconds = (Number(mins.value) || 0) * 60 + (Number(secs.value) || 0);
+            refreshPreview(); renderAppPreview(); updateSpeed();
+          };
+          mins.oninput = commit; secs.oninput = commit;
+          time.append(mins, colon, secs); wrap.append(l, time); row.appendChild(wrap);
+          const speed = document.createElement("div");
+          speed.className = "hint";
+          speed.textContent = avgSpeedText(Number(s.distance) || 0, Number(s.time_seconds) || 0);
+          speed.dataset.speed = String(si);
+          row.appendChild(speed);
+        } else {
+          field("weight", "Weight (lbs)");
+          field("reps", "Reps");
+        }
         const del = document.createElement("button");
         del.className = "tiny"; del.textContent = "✕";
         del.onclick = () => { m.perSets.splice(si, 1); renderMovements(); refreshPreview(); };
@@ -664,8 +722,11 @@ async function runExerciseSearch() {
       item.appendChild(document.createTextNode(ex.name));
       item.appendChild(meta);
       item.onclick = () => {
+        const isDistance = ex.measurement_type === "distance";
+        const blankSet = () => isDistance ? { distance: 0, time_seconds: 0 } : { weight: 0, reps: 10 };
         movements.push({ id: ex.id, name: ex.name, reps: 10, sets: "", weight: 0, distance: "",
-          perSets: [{ weight: 0, reps: 10 }, { weight: 0, reps: 10 }, { weight: 0, reps: 10 }] });
+          measurement_type: ex.measurement_type,
+          perSets: [blankSet(), blankSet(), blankSet()] });
         $("exercise_results").innerHTML = "";
         $("exercise_q").value = "";
         renderMovements(); refreshPreview();

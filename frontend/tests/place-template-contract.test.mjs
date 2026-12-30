@@ -51,3 +51,25 @@ test("ADR-058: the Place pre-workout summary shows the last-time picture", () =>
   assert.match(pre, /!recap\.isPlace && recap\.duration/);
   assert.match(pre, /volume \(Σ weight × reps\)/);
 });
+
+test("ADR-059: distance-based sets use Time + Distance and derive avg speed", () => {
+  const units = readFileSync("src/utils/units.ts", "utf8");
+  assert.match(units, /export function formatAvgSpeed/);
+  assert.match(units, /export function formatDuration/);
+  assert.match(units, /m\/s -> mph/);
+  assert.match(pre, /formatAvgSpeed, formatDuration/);
+  assert.match(pre, /measurementMap\[ex\.id\] = ex\.measurement_type/);
+  assert.match(pre, /const isDistanceSet = measurementMap\[eid\] === "distance"/);
+  assert.match(pre, /distance sets are time \+ distance/);
+  assert.match(pre, /avg \$\{avgSpeed\}/);
+  assert.match(pre, /ex\.topLine \? ex\.topLine/);
+  assert.match(curatorHtml, /avgSpeedText\(/);
+  assert.match(curatorHtml, /timeText\(/);
+  assert.match(curatorHtml, /Distance \(m\)/);
+  assert.match(curatorHtml, /Time \(min:sec\)/);
+  assert.match(curatorHtml, /set-row distance/);
+  assert.match(curatorPy, /is_distance = str\(raw\.get\("measurement_type"\)/);
+  assert.match(curatorPy, /"time_seconds": int\(time_seconds\)/);
+  assert.match(main, /Distance-based movements \(e\.g\. Run\) log Time \+/);
+  assert.match(main, /"time_seconds": row\.get\("time_seconds"\)/);
+});

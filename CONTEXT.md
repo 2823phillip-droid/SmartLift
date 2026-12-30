@@ -90,7 +90,8 @@ workout: John** (id 1). Git clean, local == origin/master.
   Selecting **Place** in the Group type dropdown now switches the form to a
   traditional strength set grid
   (per-set weight/reps, Add/Remove Set) with traditional Ready/Result previews;
-  Names/Seasons keep AMRAP / For Rounds. Insert workouts one at a time
+  distance-based movements (e.g. Run) get Time + Distance and derived avg speed
+  instead (ADR-059). Names/Seasons keep AMRAP / For Rounds. Insert workouts one at a time
   as they are ready — insertion is an admin data write, not an app build.
   Hermes can insert content sent over Slack. Do NOT curate the placeholder
   "John AMRAP exercise 1/2/3" simulation rows into production.

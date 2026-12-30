@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { SessionHistory, SetLog } from "../types";
-import { lbsToKg, getUnitsPreference } from "../utils/units";
+import { lbsToKg, getUnitsPreference, formatDistance, formatAvgSpeed, formatDuration } from "../utils/units";
 import WarmupScreen from "./WarmupScreen";
 
 interface RecapSet {
@@ -9,6 +9,12 @@ interface RecapSet {
   reps: number;
   effort: number | null;
   formQuality: string | null;
+  /** ADR-059: distance-based sets carry Time + Distance instead. */
+  isDistance?: boolean;
+  distanceMeters?: number;
+  timeSeconds?: number;
+  avgSpeed?: string;
+  line?: string;
 }
 
 interface RecapExercise {
@@ -25,6 +31,8 @@ interface RecapExercise {
   feltEasy: boolean;
   /** ADR-058: worst logged form quality across last time's sets, for history. */
   formQuality: string | null;
+  /** ADR-059: distance-based recap line (distance · time · avg speed). */
+  topLine: string | null;
   sets: RecapSet[];
 }
 
@@ -153,9 +161,11 @@ export default function PreWorkoutScreen({
 
         const nameMap: Record<number, string> = {};
         const targetMap: Record<number, number> = {};
+        const measurementMap: Record<number, string | null> = {};
         for (const ex of exercises) {
           nameMap[ex.id] = ex.name;
           targetMap[ex.id] = ex.reps_target;
+          measurementMap[ex.id] = ex.measurement_type ?? null;
         }
 
         const byExercise: Record<number, SetLog[]> = {};
@@ -176,13 +186,16 @@ export default function PreWorkoutScreen({
 
         for (const [entryId, sets] of Object.entries(byExercise)) {
           const eid = Number(entryId);
+          const isDistanceSet = measurementMap[eid] === "distance";
           sets.sort((a, b) => a.set_index - b.set_index);
           const topSet = sets.reduce((a, b) => (b.actual_weight || 0) > (a.actual_weight || 0) ? b : a, sets[0]);
           const efforts = sets.filter((s) => s.effort != null).map((s) => s.effort as number);
           const rawAvgEffort = efforts.length
             ? efforts.reduce((a, b) => a + b, 0) / efforts.length
             : null;
-          const exVolume = sets.reduce((a, b) => a + (b.actual_weight || 0) * (b.actual_reps || 0), 0);
+          // ADR-059: distance sets are time + distance, so they do not
+          // contribute weight × reps volume; avg speed is their metric.
+          const exVolume = isDistanceSet ? 0 : sets.reduce((a, b) => a + (b.actual_weight || 0) * (b.actual_reps || 0), 0);
           const repsTarget = targetMap[eid] || 8;
           const hitTarget = topSet.actual_reps != null && topSet.actual_reps >= repsTarget;
           const feltHard = (topSet.effort != null && topSet.effort >= 4);
@@ -198,18 +211,32 @@ export default function PreWorkoutScreen({
           const formQuality = formQualities.length
             ? formQualityLabel(Math.max(...formQualities))
             : null;
-          const recapSets: RecapSet[] = sets.map((s) => ({
-            weight: toDisplayWeight(s.actual_weight || 0),
-            reps: s.actual_reps || 0,
-            effort: s.effort ?? null,
-            formQuality: formQualityLabel(s.form_quality ?? null),
-          }));
+          const recapSets: RecapSet[] = sets.map((s) => {
+            const distanceMeters = s.actual_weight || 0;
+            const timeSeconds = s.actual_reps || 0;
+            const base: RecapSet = {
+              weight: isDistanceSet ? 0 : toDisplayWeight(s.actual_weight || 0),
+              reps: isDistanceSet ? 0 : (s.actual_reps || 0),
+              effort: s.effort ?? null,
+              formQuality: formQualityLabel(s.form_quality ?? null),
+            };
+            if (!isDistanceSet) return base;
+            const avgSpeed = formatAvgSpeed(distanceMeters, timeSeconds, units);
+            return {
+              ...base,
+              isDistance: true,
+              distanceMeters,
+              timeSeconds,
+              avgSpeed,
+              line: `${formatDistance(distanceMeters, units)} · ${formatDuration(timeSeconds)} · avg ${avgSpeed}`,
+            };
+          });
 
           exercisesRecap.push({
             name: nameMap[eid] || `Exercise ${eid}`,
             setsDone: sets.length,
             setsTarget: sets.length,
-            topWeight: toDisplayWeight(topSet.actual_weight || 0),
+            topWeight: isDistanceSet ? 0 : toDisplayWeight(topSet.actual_weight || 0),
             topReps: topSet.actual_reps || 0,
             topEffort: topSet.effort ?? null,
             avgEffort: rawAvgEffort != null ? Math.round(rawAvgEffort * 10) / 10 : null,
@@ -218,6 +245,9 @@ export default function PreWorkoutScreen({
             feltHard,
             feltEasy,
             formQuality,
+            topLine: isDistanceSet
+              ? `${formatDistance(topSet.actual_weight || 0, units)} · ${formatDuration(topSet.actual_reps || 0)} · avg ${formatAvgSpeed(topSet.actual_weight || 0, topSet.actual_reps || 0, units)}`
+              : null,
             sets: recapSets,
           });
         }
@@ -372,7 +402,8 @@ export default function PreWorkoutScreen({
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-indigo-200">
-                      {ex.topWeight > 0 ? `${Math.round(ex.topWeight)} lbs × ${ex.topReps}` : "bodyweight"}
+                      {ex.topLine ? ex.topLine
+                        : ex.topWeight > 0 ? `${Math.round(ex.topWeight)} lbs × ${ex.topReps}` : "bodyweight"}
                     </div>
                     <div className="text-indigo-400 mt-0.5">
                       effort {ex.avgEffort != null ? `E${ex.avgEffort}/10` : "not logged"}
@@ -428,7 +459,7 @@ export default function PreWorkoutScreen({
               <div className="mt-2 space-y-1">
                 {ex.sets.map((s, i) => (
                   <div key={i} className="flex items-center justify-between gap-2 text-[11px] text-indigo-300">
-                    <span>Set {i + 1} · {Math.round(s.weight)} × {s.reps} reps</span>
+                    <span>Set {i + 1} · {s.line ? s.line : `${Math.round(s.weight)} × ${s.reps} reps`}</span>
                     <span>
                       {s.effort != null ? `E${s.effort}/10` : "effort not logged"}
                       {s.formQuality ? ` · ${s.formQuality}` : ""}

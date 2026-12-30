@@ -2136,6 +2136,61 @@ production rows needed changing (1 curated workout, John, a Name).
 
 ---
 
+## ADR-059 — Distance-based movements in a Place use Time + Distance; avg speed is derived
+
+Status: accepted
+Date: 2026-12-31
+Tags: [two-track, benchmark-taxonomy, curation, strength, cardio, data-shape]
+
+**Context:** The owner reported the one remaining defect in the new Place
+traditional template: "for 'Run', weights and reps. It needs to be Time and
+distance, and then we will calculate avg speed". `Run` (library id 1106) has
+`measurement_type="distance"`, `category="cardio"`. The app's distance path
+already exists: `ActiveWorkoutScreen.logSet` stores canonical meters in
+`SetLog.actual_weight` and seconds in `SetLog.actual_reps`;
+`SortableExerciseCard` renders a time input for `measurement_type === "distance"`;
+`TemplateEditorScreen` uses `time_seconds` in `per_set_data`;
+`CardioLogOut` derives `pace_min_per_mile`. The gap was that the curation
+form's new Place set grid did not carry `measurement_type`, so every movement
+got the weight/reps fields, and the definition's per-set rows had no
+`time_seconds`.
+
+**Decision:**
+1. **Curation:** the form keeps `measurement_type` from the exercise-library
+   search result. For a distance movement, the Place set row shows
+   **Distance (m)** and **Time (min:sec)** instead of Weight (lbs) / Reps;
+   blank set rows are ignored so the three default rows don't block saving.
+   `build_payload` writes `{distance, time_seconds}` per set and marks the
+   movement `measurement_type="distance"`.
+2. **Instantiation:** `instantiate_benchmark_workout` uses the authoritative
+   `ExerciseLibrary.measurement_type` (resolved from `exercise_library_id`),
+   not the form's copy, to shape `per_set_data` rows. Distance rows carry
+   `distance` + `time_seconds` with `weight=0`, `reps=0`;
+   `ExerciseEntry.reps_target=0` and `start_weight=0`, consistent with the
+   existing distance-only movement behaviour. `definition` stays free-form
+   JSON — no schema change or Alembic revision.
+3. **Average speed is derived, never authored or stored.** Canonical
+   meters ÷ seconds gives m/s; the display-boundary helper `formatAvgSpeed`
+   in `utils/units.ts` renders mph (imperial) or km/h (metric), and
+   `formatDuration` renders `M:SS`. It appears on the curation preview and on
+   the Place pre-workout summary's "Last time — full picture" rows.
+4. **Volume excludes distance sets.** The Place benchmark remains weight ×
+   reps for strength sets; distance sets are time + distance with avg speed
+   as their metric and do not contribute Σ weight × reps to the recap.
+   ADR-058's "not time based" still means no prescribed rest, clock, time cap
+   or rounds — an exercise's own logged duration is history data, not a
+   workout timer.
+
+**Consequence:** Changes are local to `scripts/benchmark_curator.py` /
+`.html`, `instantiate_benchmark_workout`, `PreWorkoutScreen`,
+`utils/units.ts`, a backend instantiation test and the frontend contract gate.
+No migration, no new columns. The Place score (`_bind_place_result`) still
+sums `actual_weight × actual_reps` over SetLogs, which for distance rows is
+meters × seconds — reconciling distance rows with the volume score is an open
+item, not silently changed here.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -2181,3 +2236,4 @@ production rows needed changing (1 curated workout, John, a Name).
 - 2026-12-31 — Added ADR-056 (option A for Places: fixed standard/no phase engine stays, curated Ready/Result surfaces move onto the strength path; the curation form's missing traditional template option is the gap, its shape still under discussion)
 - 2026-12-31 — Added ADR-057 (Place curation derives from `group_type` and mirrors the traditional strength template's per-set grid; per-set array in free-form `definition`, effort/form quality/rest stay execution-time `SetLog`/`ExerciseEntry` fields, no migration; implementation not yet authorized)
 - 2026-12-31 — Added ADR-058 (Places are not time based: `hiit_format`/rounds/time cap null, `rest_seconds=0`, supersedes ADR-057's rest override; the only benchmark is weight and reps; the Place pre-workout summary must carry the full last-attempt picture — effort, form quality, pre/post notes — plus curated Rx/verse/commentary; no phase vocabulary)
+- 2026-12-31 — Added ADR-059 (distance-based movements in a Place use Time + Distance instead of weight/reps; form, definition and instantiate shape keyed off `ExerciseLibrary.measurement_type`; avg speed derived at the display boundary as mph/km·h⁻¹; volume excludes distance sets; no schema change)

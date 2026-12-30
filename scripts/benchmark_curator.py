@@ -140,6 +140,7 @@ def build_payload(form):
             if not isinstance(raw_sets, list) or not raw_sets:
                 raise ValueError(f"Movement {i + 1}: add at least one set")
             sets = []
+            is_distance = str(raw.get("measurement_type") or "") == "distance"
             for j, row in enumerate(raw_sets):
                 if not isinstance(row, dict):
                     raise ValueError(f"Movement {i + 1}, set {j + 1}: invalid set")
@@ -148,9 +149,20 @@ def build_payload(form):
                     reps = int(row.get("reps") or 0)
                     distance_raw = row.get("distance")
                     distance = float(distance_raw) if distance_raw not in (None, "") else None
+                    time_raw = row.get("time_seconds")
+                    time_seconds = float(time_raw) if time_raw not in (None, "") else None
                 except (TypeError, ValueError):
-                    raise ValueError(f"Movement {i + 1}, set {j + 1}: weight, reps and distance must be numbers")
-                # Distance-based movements (e.g. Farmers Walk) have no rep target:
+                    raise ValueError(f"Movement {i + 1}, set {j + 1}: weight, reps, distance and time must be numbers")
+                if is_distance:
+                    # ADR-059: distance-based movements log Time + Distance;
+                    # average speed is derived from them, not authored.
+                    # Blank set rows are ignored, so the three defaults don't
+                    # block saving while the owner fills in the ones they want.
+                    if distance is None or distance <= 0 or time_seconds is None or time_seconds <= 0:
+                        continue
+                    sets.append({"distance": distance, "time_seconds": int(time_seconds)})
+                    continue
+                # Distance-only carries (e.g. Farmers Walk) have no rep target:
                 # the app logs distance + time instead. Reps stay optional for them.
                 if reps <= 0 and (distance is None or distance <= 0):
                     raise ValueError(f"Movement {i + 1}, set {j + 1}: set reps, or a distance for a distance-based movement")
@@ -158,8 +170,11 @@ def build_payload(form):
                 if distance is not None and distance > 0:
                     item["distance"] = distance
                 sets.append(item)
+            if not sets:
+                raise ValueError(f"Movement {i + 1}: enter values for at least one set")
             movement = {"exercise_library_id": lib_id, "sets": sets,
-                        "reps": sets[0]["reps"], "weight": sets[0]["weight"]}
+                        "measurement_type": raw.get("measurement_type"),
+                        "reps": sets[0].get("reps", 0), "weight": sets[0].get("weight", 0)}
             if raw.get("name"):
                 movement["name"] = str(raw["name"])
             movements.append(movement)

@@ -553,7 +553,8 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
-- **Strength template for a Place (slice A built 2026-12-31, ADR-056/057/058):**
+- **Strength template for a Place (slice A + ADR-059 fix, 2026-12-31,
+  ADR-056/057/058/059):**
   canonical entry in `FEATURE-REQUESTS.md` → "Strength template for a Place".
   A Place is a `type="strength"` template instantiated from an owner-curated
   definition; the curation form now derives a **traditional strength template**
@@ -563,8 +564,10 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   long as needed); the only benchmark is weight × reps. `PreWorkoutScreen`'s
   "Last time — full picture" shows per-set weight/reps, effort, form quality
   and all pre/post notes, plus curated Rx / verse / commentary; no phase
-  vocabulary or duration. No migration (`definition` is free-form JSON).
-  198 backend / 57 frontend tests, `tsc`, build. Backend deployed
+  vocabulary or duration. Distance-based movements (e.g. Run) use Time and
+  Distance instead, with derived avg speed (ADR-059). No migration
+  (`definition` is free-form JSON).
+  199 backend / 58 frontend tests, `tsc`, build. Backend deployed
   (`/api/version` `a896d77`); frontend bundle local-only, no TestFlight build.
   **Still unbuilt:** Place result
   scaling → `BenchmarkResult.scaling` (`_bind_place_result` hardcodes `"rx"`)

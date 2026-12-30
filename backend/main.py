@@ -5464,15 +5464,27 @@ def instantiate_benchmark_workout(
             # the user can rest as long as they need (ADR-058).
             raw_sets = movement.get("sets")
             if isinstance(raw_sets, list) and raw_sets:
+                is_distance = getattr(lib, "measurement_type", None) == "distance"
                 per_set = []
                 for row in raw_sets:
                     if not isinstance(row, dict):
                         raise HTTPException(status_code=400, detail="Invalid set in Place definition")
-                    per_set.append({
-                        "weight": float(row.get("weight") or 0),
-                        "reps": int(row.get("reps") or 0),
-                        "distance": row.get("distance"),
-                    })
+                    if is_distance:
+                        # Distance-based movements (e.g. Run) log Time +
+                        # Distance; SetLog.actual_weight carries canonical meters
+                        # and actual_reps carries time_seconds (ADR-059).
+                        per_set.append({
+                            "weight": 0.0,
+                            "reps": 0,
+                            "distance": row.get("distance"),
+                            "time_seconds": row.get("time_seconds"),
+                        })
+                    else:
+                        per_set.append({
+                            "weight": float(row.get("weight") or 0),
+                            "reps": int(row.get("reps") or 0),
+                            "distance": row.get("distance"),
+                        })
             else:
                 # Legacy single-prescription Place definitions stay valid.
                 reps = int(movement.get("reps") or (0 if movement.get("distance") else 10))

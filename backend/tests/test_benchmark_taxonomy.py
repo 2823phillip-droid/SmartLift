@@ -321,3 +321,38 @@ def test_place_instantiates_a_traditional_per_set_strength_template(client):
     assert tpl2["exercises"][0]["sets_target"] == 4
     assert len(json.loads(tpl2["exercises"][0]["per_set_data"])) == 4
     assert tpl2["exercises"][0]["rest_seconds"] == 0
+
+
+def test_place_distance_movement_curates_time_and_distance(client):
+    """ADR-059: distance-based sets carry Time + Distance, not weight/reps."""
+    uid, headers = signup(client)
+    make_admin(uid)
+    ids = add_exercises(["Run"])
+    db = TestSession()
+    db.query(ExerciseLibrary).filter(ExerciseLibrary.name == "Run").first().measurement_type = "distance"
+    db.commit()
+    db.close()
+    definition = {
+        "movements": [{
+            "exercise_library_id": ids["Run"], "measurement_type": "distance",
+            "sets": [
+                {"distance": 1600, "time_seconds": 600},
+                {"distance": 1600, "time_seconds": 540},
+            ],
+        }],
+    }
+    wid = create_definition(client, headers, name="Jericho Run", group_type="place",
+                            definition=json.dumps(definition)).json()["id"]
+    resp = client.post(f"/api/benchmark-workouts/{wid}/instantiate", headers=headers)
+    assert resp.status_code == 200, resp.text
+    tpl = resp.json()
+    assert tpl["type"] == "strength"
+    entry = tpl["exercises"][0]
+    assert entry["reps_target"] == 0
+    assert entry["start_weight"] == 0
+    assert entry["sets_target"] == 2
+    per_set = json.loads(entry["per_set_data"])
+    assert [s["distance"] for s in per_set] == [1600, 1600]
+    assert [s["time_seconds"] for s in per_set] == [600, 540]
+    assert all(s["weight"] == 0 and s["reps"] == 0 for s in per_set)
+    assert entry["rest_seconds"] == 0

@@ -105,6 +105,26 @@ export function formatDistance(valueMeters: number, units: UnitsPreference): str
   return `${toDisplayDistance(valueMeters, units).toFixed(2)} ${distanceUnitLabel(units)}`;
 }
 
+/**
+ * Average speed from canonical meters and seconds (ADR-059). This is a
+ * display-only derivation: nothing is stored, and the unit choice happens
+ * here at the boundary. mph for imperial, km/h for metric.
+ */
+export function formatAvgSpeed(distanceMeters: number, timeSeconds: number, units: UnitsPreference = getUnitsPreference()): string {
+  if (!(distanceMeters > 0) || !(timeSeconds > 0)) return "—";
+  const metersPerSecond = distanceMeters / timeSeconds;
+  const value = units === "imperial"
+    ? metersPerSecond * 2.2369362921  // m/s -> mph
+    : metersPerSecond * 3.6;          // m/s -> km/h
+  return `${value.toFixed(1)} ${units === "imperial" ? "mph" : "km/h"}`;
+}
+
+/** Canonical seconds -> "M:SS" for a logged distance set. */
+export function formatDuration(seconds: number): string {
+  const s = Math.round(seconds || 0);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
 export function heightInputPlaceholder(units: UnitsPreference): string {
   return units === "imperial" ? "inches" : "cm";
 }
