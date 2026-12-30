@@ -946,8 +946,8 @@ Grounded inventory of what exists today:
   bleeding into a Place: `/api/progression/calculate` (`main.py:2991`) omits
   the template, so foundation's no-history estimate (`rep_floor: 8`,
   `_estimate_starting_weight` 45.0) leaks into curated `per_set_data` rows.
-  The fix planned for tomorrow gates the engine off for Places; this idea
-  would deliberately bring a *narrow* form of it back.
+  ADR-062 changed that fix direction: the program-side model supplies the
+  prescriptions instead of the engine being gated off for Places.
 
 **Closed by ADR-062:** scope is program-side Places; the increment is +5 lb
 with a dedicated model's own tuning (not `BLOCK_REP_TARGETS`); the shape is
@@ -997,14 +997,14 @@ ADR-061 hold; (5) calendar-day difference vs elapsed 7×24 h, no-history first
 attempt and the mid-session set-target path (implementation details).
 
 **Under discussion 2026-12-31 — exercise-global history + a 7-day increment
-gate (refines the settled ADR-062 shape; no ADR, no code):** the owner prefers
+gate (settled by the confirmed AND gates above; no new ADR, no code):** the owner prefers
 **exercise-global ("any")** history for individual-exercise progression —
 "I think we want it to be any though right, when it comes to tracking the
 individual exercises progress. Doing it separately, they could get way out of
 sync" — and proposes a **second gate** on time since that exercise was last
-done: `>= 7 calendar days` → increment, `< 7 days` → stay the same. This is a
-preference plus an evaluative question, not a settled decision; the lettered
-place-scoped / exercise-global / hybrid menu is retired. Grounded feasibility:
+done: `>= 7 calendar days` → increment, `< 7 days` → stay the same. The
+lettered place-scoped / exercise-global / hybrid menu was retired and the
+preference plus gates were settled in ADR-062. Grounded feasibility:
 `_do_session_targets` (`main.py:4050-4064`) and `calculate_progression`
 (`:3065-3081`) already gather all `ExerciseEntry.id`s for an
 `exercise_library_id` across all templates and all completed non-warmup
@@ -1019,21 +1019,18 @@ increment gate: the only time gates are a `> 180` day gap forcing foundation
 The recap (`PreWorkoutScreen.tsx:126`) and score/delta
 (`BenchmarkResult.benchmark_workout_id`, `main.py:5182`) stay place-scoped.
 
-**Open questions:** (1) whether the 7-day gate combines with the settled rep-cap
-gate (increment only when both pass) or replaces it; (2) whether an earned but
-skipped increment carries to the next attempt; (3) calendar-day difference vs
-elapsed 7×24 h and UTC normalization of `completed_at`; (4) no-history first
-attempt behavior; (5) distance/sprint rows under the ADR-061 hold; (6) whether
-7 is a tunable constant in the new model (e.g.
-`PROGRAM_MIN_DAYS_BETWEEN_INCREASE`); (7) how the set-target / mid-session path
-avoids bumping weight (weight must not increase mid-session).
+**Closed here:** the 7-day gate combines with the rep-cap gate (AND), and no
+earned-increment flag is stored (recomputed from the most recent attempt).
 
-**Status:** under discussion, 2026-12-31. No ADR or code until the owner
-settles the gate semantics and authorizes implementation.
+**Remaining implementation details:** calendar-day difference vs elapsed
+7×24 h and UTC normalization of `completed_at`; no-history first attempt
+behavior; distance/sprint rows under the ADR-061 hold; whether 7 is a tunable
+constant in the new model (e.g. `PROGRAM_MIN_DAYS_BETWEEN_INCREASE`); how the
+set-target / mid-session path avoids bumping weight.
 
-**Status:** settled (ADR-062), 2026-12-31; design open questions remain above.
-No code until implementation is authorized; canonical entry here, pointer in
-`TODO.md` → "Future work (unbuilt)".
+**Status:** settled (ADR-062), 2026-12-31; design open questions remain in the
+section above. No code until implementation is authorized; canonical entry
+here, pointer in `TODO.md` → "Future work (unbuilt)".
 
 **Settled 2026-12-28 (ADR-041 — fixed standard):** program-side Places
 instantiate as `type="strength"` with **fixed benchmark prescriptions** (no
