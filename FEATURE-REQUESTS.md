@@ -1404,6 +1404,61 @@ Cross-references:
 set-grid shape, the not-time-based / last-attempt-summary rules, and the
 distance/time treatment. Place scaling + post-workout capture remains open.
 
+### Coach notes box for curated workouts (under discussion, 2026-12-31)
+
+**Idea (user):** "Maybe just a coach notes box. Just a little personal touch."
+Sample voice, verbatim: "Today we have a Traditional Strength day that includes 6
+strength exercises and 1 cardio exercise. The benchmark of this workout is
+weight increase for the strength exercises, and avg time for the sprints. The
+benchmark is not based on time of how fast you complete this workout, so take
+the rest as needed and focus on your form. My advice to you is to stick with the
+same weight for all 3 sets of each exercise so you will have a easy progression
+model to base on every time you do Jericho." Applies to curated workouts
+(Names / Places / Seasons), not just Places; "maybe" — not settled intent.
+
+**Grounded inventory (verified 2026-12-31):**
+- `BenchmarkWorkout` has **no notes column**: `name`, `group_type`,
+  `season_label`, `event_label`, `quarter`, `rx_standards`, `scaling_options`,
+  `definition`, `significance`, `commentary`, `focus_weights`, timestamps.
+  `CoachMessage` is a different thing — per-session generated coach messages
+  (`role`, `content`, `session_id` FK), not curated workout content.
+- **Attached-content precedent (ADR-041/046/053):** `significance`
+  (verse/passage) and `commentary` (owner's commentary) are correctable after the
+  release lock, never enter scoring/deltas. Curated in two textareas, sent by
+  `build_payload`, and rendered as separate blocks on `HIITPreWorkoutScreen`
+  (`:131-141`) and `PreWorkoutScreen` (`:427-446`), with the App preview's Ready
+  view mirroring both. A "Coach Notes" box would follow this exact pattern.
+- **Code cost of a new column:** numbered Alembic revision after `0007_auth_tokens`
+  plus the SQLite `cols()` guard in `main._run_migrations()` (the `commentary`
+  guard is at `main.py:412`), `BenchmarkWorkoutOut` / `BenchmarkWorkoutCreate`,
+  a curation-form textarea + `collect()` + `build_payload()`, a preview block,
+  `BenchmarkResultsOut.workout` propagation, and a block on both Ready screens.
+  No code today.
+- **Display surfaces available:** Ready / pre-workout (both tracks), Benchmarks
+  list card (only `rx_standards` renders there today, `BenchmarkScreen.tsx:183`),
+  result screen, curation App preview.
+- **Two tensions in the sample:** (1) ADR-044 says "no progression suggestion on
+  the program side; last-time summary only". Owner-written editorial prose is not
+  a computed +5 suggestion, but "My advice to you is to stick with the same
+  weight..." is prescriptive, so this is either a clarification of ADR-044 (static
+  curated voice) or a revision. (2) The settled score is Σ weight × reps volume
+  (ADR-040/055/058) with avg speed for distance sets (ADR-059); the sample's
+  "weight increase ... and avg time for the sprints" describes a different
+  benchmark. Free prose can say anything, but it may contradict the score the
+  user sees.
+
+**Open questions:** (1) attached content (correctable, like `commentary`) vs part
+of the immutable standard; (2) which screens show it; (3) ADR-044 clarification
+or revision, and whether the note is free prose or validated against the score
+rule; (4) per-workout curated text vs a shared/generated voice; (5) field name
+(`coach_notes` / `coach_note`) and whether it replaces or complements
+`commentary`.
+
+**Status:** under discussion, 2026-12-31. No code, no ADR. Canonical item here;
+one-line pointer in `TODO.md` → "Future work (unbuilt)". Related: "Strength
+template for a Place" (ADR-056..059), "Benchmark workout taxonomy /
+workout-definition foundation" (ADR-041/044/053).
+
 ### Global HIIT workout library + HIIT of the Day (under discussion, 2026-12-25)
 
 **Idea:** a CrossFit-style competitor surface: an owner-curated HIIT workout

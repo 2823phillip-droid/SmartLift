@@ -553,6 +553,14 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
+- **Coach notes box for curated workouts (under discussion, 2026-12-31):**
+  canonical entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated
+  workouts". A short owner-written "personal touch" note per curated workout,
+  following the `significance`/`commentary` attached-content pattern; needs a
+  new column + Alembic revision + SQLite guard, schemas, curation textarea and
+  Ready-screen blocks. Open: ADR-044 progression-suggestion tension, benchmark
+  wording vs the volume/avg-speed score, and which screens show it. No code.
+
 - **Strength template for a Place (slice A + ADR-059 fix, 2026-12-31,
   ADR-056/057/058/059):**
   canonical entry in `FEATURE-REQUESTS.md` → "Strength template for a Place".

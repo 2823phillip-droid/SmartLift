@@ -63,6 +63,12 @@ fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions
+- **Under discussion (2026-12-31):** a "coach notes box" for curated workouts —
+  a short owner-written personal touch, following the `significance`/`commentary`
+  attached-content pattern. Canonical entry in `FEATURE-REQUESTS.md` → "Coach
+  notes box for curated workouts". No code or ADR; open questions include the
+  ADR-044 progression-suggestion tension and the sample's benchmark wording vs
+  the settled volume/avg-speed score.
 - **Current task (2026-12-31):** Place strength-template slice A is shipped —
   backend live (`/api/version` `fe22561`), curation tool usable at
   `localhost:8787`, frontend bundle local-only (no new TestFlight build). To
