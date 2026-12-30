@@ -5,7 +5,9 @@ Purpose: the live task and next actions for the current session. Rewrite this fi
 
 ## Current Task
 **TestFlight build 1.0 (23) device-tested 2026-12-31; four live-workout
-fixes deferred to tomorrow.** ADR-056/057/058/059/060/061 settle the design;
+fixes deferred to tomorrow.** ADR-056..062 settle the design; ADR-062 (a
+dedicated non-rotating program-side double progression model) changes the fix
+direction for the auto-expand and 45/8 items;
 canonical backlog entry is `FEATURE-REQUESTS.md` → "Strength template for a
 Place". Jericho (id 2, place) is curated and live. Ready screen looks good on
 device; the live workout has issues (auto-expand, 45 lbs / 8 reps defaults,
@@ -31,7 +33,7 @@ confirms the column; deployed-code probe confirms the time-only sprint branch.
 `index-nTE_iysE.js` is embedded in `Askeo-1.0-23.xcarchive` and shipped to
 the Askeo External group.
 
-The doc set is standardized and current (ADR-026..061 in
+The doc set is standardized and current (ADR-026..062 in
 `memory/decisions.md`, canonical backlog in `FEATURE-REQUESTS.md`, ordered plan
 in `TODO.md`, release picture in `docs/release-day-vision.md`). Stale artifacts
 live in `docs/archive/legacy/`.
@@ -72,14 +74,16 @@ workouts: John** (id 1, name) and **Jericho** (id 2, place — 6 strength lifts
 Git clean, local == origin/master.
 
 ## Next Actions
-- **Under discussion (2026-12-31, no code/ADR):** double-progression autofill
-  (+5 lb next attempt) for strength models built mainly from compounds.
-  Canonical entry `FEATURE-REQUESTS.md` → "Benchmark workout taxonomy /
-  workout-definition foundation", pointer in `TODO.md` → "Future work
-  (unbuilt)". It would reverse ADR-044 (ADR-042/043's +5 lb compound-only
-  idea, superseded 2026-12-28) if it targets program-side Places; scope
-  question is open. Related to tomorrow's draft-seeding decision and the
-  ADR-061 hold.
+- **Settled (2026-12-31, ADR-062, no code):** program-side Places use a
+  dedicated, non-rotating double progression model — no `model_picker`, no
+  `BlockState`, +5 lb, separately tunable — with auto-expand, session target
+  and set target logic like the traditional side. Supersedes ADR-044 in part,
+  amends ADR-056 decision 1 / ADR-041's no-+5 clause; immutable standard,
+  volume score and ADR-061 hold unchanged. Canonical entry in
+  `FEATURE-REQUESTS.md` → "Benchmark workout taxonomy / workout-definition
+  foundation", pointer in `TODO.md` → "Future work (unbuilt)". Design open
+  questions (rep range / rep-cap trigger, compound-only applicability,
+  distance rows, ADR-045 boundary) remain; implementation is not authorized.
 - **Pick up tomorrow (2026-12-31, owner done for the night):** fix the four
   items in `TODO.md` → "Pick up tomorrow" and `FEATURE-REQUESTS.md` →
   "Program-side live-workout follow-ups (device test, 2026-12-31)":
@@ -102,7 +106,9 @@ Git clean, local == origin/master.
   explanation), curated in the curation form and shown on both Ready screens
   in the order Verse → Commentary → Coach Notes → Rx → history. Canonical
   entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated workouts".
-  ADR-044 clarified: computed advice stays off, curated prose is fine.
+  ADR-044 clarified: computed advice stays off, curated prose is fine;
+  ADR-062 later adds a dedicated program-side double progression model for
+  Places (not the phase engine).
 - **Current task (2026-12-31):** Place strength template + Coach Notes shipped —
   backend live (`/api/version` `9825242`), curation tool usable at
   `localhost:8787`, TestFlight build 1.0 (23) with `index-nTE_iysE.js`

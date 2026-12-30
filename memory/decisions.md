@@ -1993,8 +1993,10 @@ Places in the freestyle template editor and register them as benchmarks.
 **Decision:**
 1. **Option A.** A Place stays a fixed-standard benchmark with no
    `model_picker` / `BlockState` phases, no session targets and no progression
-   suggestion (ADR-041/044 unchanged). Option B's phase engine is rejected —
-   it breaks the fixed-definition comparability retest deltas depend on.
+   suggestion (ADR-041/044 unchanged). **Amended by ADR-062:** a dedicated,
+   non-rotating program-side double progression model now supplies auto-expand,
+   session targets and set targets for Places. Option B's phase engine is still
+   rejected.
 2. The **curated Ready/Result surfaces** move onto the `type="strength"` path
    for Places: verse/passage + commentary, Rx standards, Start Warmup, the
    last-time benchmark recap (ADR-036 conditions, atmosphere, tags, score and
@@ -2110,8 +2112,9 @@ expanding an exercise — so a prescribed rest value does gate the user.
    override**; the rest of ADR-057 (per-set array, group_type-derived form,
    traditional previews, no migration) stands.
 2. **The only benchmark is weight and reps.** Retests compare Σ weight × reps
-   (ADR-040/055 volume), not time, rounds or a clock. ADR-044's no-progression
-   suggestion and ADR-041's fixed standard are unchanged. The Ready screen
+   (ADR-040/055 volume), not time, rounds or a clock. ADR-041's fixed standard
+   is unchanged; ADR-044's no-progression suggestion is superseded in part by
+   ADR-062 for Places. The Ready screen
    drops duration / "lasted X" and the phase vocabulary for Places.
 3. **Effort, form quality and all pre/post notes are history data**, captured
    during the workout (`SetLog`, `WorkoutSession`) and never authored in a
@@ -2220,7 +2223,9 @@ card, then the history", and authorized "build out A". Option A was a new
    free prose, not a generated or computed suggestion. ADR-044's
    "no progression suggestion" remains about *computed* advice (+5 lb);
    static curated coaching prose is a clarification of that boundary, not a
-   revision of it.
+   revision of it. **Amended by ADR-062:** computed progression targets now do
+   appear on the program side for Places, from a dedicated double progression
+   model rather than the phase engine.
 3. **Layout order** on the Ready / pre-workout screens and the curation App
    preview: **Verse / Passage → Commentary → Coach Notes → Rx standards →
    history**. For a Place, "history" means the Coach Recap followed by
@@ -2287,6 +2292,85 @@ in the recap is unchanged. No production row changes.
 
 ---
 
+## ADR-062 — Program-side Places use a dedicated, non-rotating double progression model
+
+Status: accepted
+Date: 2026-12-31
+Tags: [two-track, benchmark-taxonomy, progression, strength, prescriptions, curation]
+
+**Context:** The owner settled the scope of the double-progression idea raised
+during the build 1.0 (23) device test: "I want the program side places to not
+use the model picker, only double progression. It never rotates. I think
+double progression is the correct progression logic for this program. We
+could build a program side double progression model so we can tune that logic
+different than the traditional side, but on the program side, I want places
+to use double progression with auto expand, session target, and set target
+logic, just like we already have on the traditional side." ADR-044 (which
+superseded ADR-042/043's advisory +5 lb suggestion) and ADR-041/056 put no
+progression suggestion and no phase engine on the program side; ADR-058 says
+Places are not time based and carry no phase vocabulary. The device test
+found the traditional engine bleeding into Places (45 lbs / 8 reps defaults),
+no auto-expand because `/api/coach/session-targets` returns `[]` for
+`benchmark_workout_id` templates, and an ungated FOUNDATION banner.
+
+**Decision:**
+1. **Program-side Places use double progression only, and never rotate.**
+   No `model_picker`, no `_get_model_for_block`, no `BLOCK_SEQUENCE`, no
+   `BlockState`, no phase clock / week threshold / advancement prompt, and no
+   phase vocabulary (ADR-058 decision 4 still holds — the FOUNDATION banner
+   stays off). The model is a progression rule, not a phase.
+2. **Build a dedicated program-side double progression model** implementing
+   the same `compute()` prescription contract as the traditional models
+   (`suggested_weight`, `rep_floor`/`rep_cap`, `next_weight`, `next_reps`,
+   `should_increase`, `coaching_message`, `increment`), with its own rep
+   targets and **+5 lb** weight increase so its logic can be tuned
+   independently of `FoundationModel` and `BLOCK_REP_TARGETS`. It is selected
+   by a program-side track flag, never by `block_mode`.
+3. **The three traditional-side execution surfaces work for Places:**
+   auto-expand of the first exercise (`ActiveWorkoutScreen` build effect),
+   session targets (`POST /api/coach/session-targets` / `_do_session_targets`)
+   and set targets (`POST /api/progression/calculate` with `is_set_target`,
+   `build_set_target_message`). `_progression_enabled` /
+   `_session_progression_enabled` gain a program-side branch for
+   `benchmark_workout_id` templates that routes to the dedicated model;
+   the phase-engine path stays excluded. ADR-044's separate read-only path
+   from `BenchmarkResult` conditions is not required for Places, whose recap
+   is `SetLog`-based.
+4. **Unchanged:** the immutable standard (ADR-041/046: `name`, `definition`,
+   `rx_standards`, `scaling_options`, `group_type` never change); the volume
+   score and like-for-like deltas (ADR-040/055, ADR-029); ADR-058's
+   user-controlled rest (`rest_seconds=0`, no timer); ADR-059/061's derived
+   avg speed, time-only sprint standards and the **ADR-061 hold** (no
+   `_bind_place_result` / score / delta / finisher / minutes-only-input
+   change); ADR-060's attached-content and Ready layout order; ADR-045's
+   entitlement seam. ADR-042/043 remain superseded — this is not a return to
+   their flat +5-per-attempt, compound-tag-derived suggestion rule.
+5. **Supersedes ADR-044 in part** (its "no progression suggestion on the
+   program side" rule no longer applies to Places), and **amends ADR-056
+   decision 1** (Option A's "no session targets and no progression
+   suggestion") and ADR-041's "no +5 lb auto-progression" clause. Option B's
+   *phase engine* stays rejected: fixed-definition comparability is preserved by a non-rotating model over
+   `SetLog` history, not by turning on `BlockState` rotation.
+
+**Consequence:** Work lands in `backend/progression.py` (new model + dispatch),
+`backend/main.py` (track gate, `_do_session_targets`, `calculate_progression`,
+`instantiate_benchmark_workout` targets), `ActiveWorkoutScreen.tsx` /
+`SortableExerciseCard.tsx` (auto-expand, session/set target rendering),
+`PreWorkoutScreen.tsx`, a backend instantiation/progression test and the
+registered frontend contract gate. No Alembic revision: `definition` and
+`per_set_data` are free-form JSON. **The device-test fix direction changes:**
+issues 1 and 2 are no longer fixed by gating progression off for Places —
+the 45/8 bleed becomes a wiring gap in the new program-side branch, while the
+FOUNDATION banner (issue 3) and John's coach notes (issue 4) are unaffected.
+**Open questions:** the program-side rep range and rep-cap trigger (curated
+`reps: 10` vs a model constant); whether the model applies to all strength
+movements or compound-only, including ballistic exceptions (ADR-043's
+kettlebell-swing gap); how distance/sprint rows are handled; whether the
+last-attempt source is the `SetLog` recap or `BenchmarkResult` conditions;
+and the ADR-045 entitlement boundary for the new surfaces.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -2335,3 +2419,4 @@ in the recap is unchanged. No production row changes.
 - 2026-12-31 — Added ADR-059 (distance-based movements in a Place use Time + Distance instead of weight/reps; form, definition and instantiate shape keyed off `ExerciseLibrary.measurement_type`; avg speed derived at the display boundary as mph/km·h⁻¹; volume excludes distance sets; no schema change)
 - 2026-12-31 — Added ADR-060 (`coach_notes` attached-content column that is both a personal touch and an explanation of the benchmark; ADR-044 clarified as computed vs curated advice; Ready/preview layout order Verse → Commentary → Coach Notes → Rx → history; no change to the immutable standard or score)
 - 2026-12-31 — Added ADR-061 (a sprint's Time is the curated standard and distance is logged by the user, not authored; relaxes ADR-059's curation requirement; avg speed stays derived from logged SetLog values; volume score, finisher/score design and minutes-only time input unchanged per the hold)
+- 2026-12-31 — Added ADR-062 (program-side Places use a dedicated, non-rotating double progression model — no `model_picker`, no `BlockState`, no rotation — with auto-expand, session target and set target logic like the traditional side; +5 lb, separately tunable; supersedes ADR-044 in part, amends ADR-056 decision 1 / ADR-041's no-+5 clause; immutable standard, volume score and ADR-061 hold unchanged)

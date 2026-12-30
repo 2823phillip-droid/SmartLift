@@ -911,17 +911,21 @@ required, only the recap read (ADR-032 HIIT module for Names, `SetLog`
 recap for `type="strength"` Places). The ballistic-exception question is
 retired.
 
-**Under discussion 2026-12-31 — double-progression autofill for strength
-models:** "For the strength models. Since I'm building these with mainly
-compound exercises, this is a great opportunity to use a double progression
-model to autofill the next time you do this by 5 pounds." Raised during the
-build 1.0 (23) device-test triage, alongside the open question of what a
-Place's first-set draft should show (see "Program-side live-workout follow-ups").
-**This is the same idea ADR-042/043 settled and ADR-044 superseded** — an
-advisory per-exercise +5 lb from the last attempt, narrowed to compound
-weighted movements — so applying it to program-side Places would reverse
-ADR-044 and restore a progression suggestion on the program side, requiring a
-new ADR that names ADR-044 as superseded. No ADR or code from this discussion.
+**Settled 2026-12-31 (ADR-062 — dedicated, non-rotating program-side double
+progression):** "I want the program side places to not use the model picker,
+only double progression. It never rotates. I think double progression is the
+correct progression logic for this program. We could build a program side
+double progression model so we can tune that logic different than the
+traditional side, but on the program side, I want places to use double
+progression with auto expand, session target, and set target logic, just like
+we already have on the traditional side." Places get a **separate double
+progression model** (+5 lb, own rep targets, tunable independently of
+`FoundationModel` / `BLOCK_REP_TARGETS`), never `model_picker`, `BlockState`
+or phase rotation, and gain auto-expand, session targets and set targets from
+the traditional-side surfaces. The immutable standard, volume score and
+ADR-061 hold stay. **Supersedes ADR-044 in part**, amends ADR-056 decision 1
+and ADR-041's no-+5 clause; ADR-042/043's flat +5 compound-tag suggestion
+stays superseded. No code until implementation is authorized.
 
 Grounded inventory of what exists today:
 - `BLOCK_REP_TARGETS` (`backend/progression.py:2431-2438`) sets
@@ -945,19 +949,22 @@ Grounded inventory of what exists today:
   The fix planned for tomorrow gates the engine off for Places; this idea
   would deliberately bring a *narrow* form of it back.
 
-**Open questions:** (1) scope — program-side Places (a reversal of ADR-044)
-or freestyle strength templates (where double progression and next-session
-autofill already exist); (2) flat +5 lb or `BLOCK_REP_TARGETS` increments;
-(3) compound-only applicability and the ballistic exception gap ADR-043 left
-(kettlebell swing id 904 is `hinge_compound`, `is_compound=1`);
-(4) advisory last-time suggestion vs autofilling the next attempt's drafts /
-`per_set_data`, user-overridable or not; (5) interaction with the tomorrow
-fixes' draft-seeding decision, the ADR-055 volume score and the ADR-061 hold;
-(6) whether the source is `BenchmarkResult` conditions (a separate read-only
-path, as ADR-042 required) or `SetLog` recap.
+**Closed by ADR-062:** scope is program-side Places; the increment is +5 lb
+with a dedicated model's own tuning (not `BLOCK_REP_TARGETS`); the shape is
+double progression via auto-expand / session target / set target logic (not a
+flat advisory suggestion); the last-attempt source is the `SetLog` recap, not
+`BenchmarkResult` conditions.
 
-**Status:** under discussion, 2026-12-31. No code until the scope question is
-settled and implementation is authorized; canonical entry here, pointer in
+**Open questions:** (1) the program-side rep range and rep-cap trigger (curated
+`reps: 10` vs a model constant); (2) whether the model applies to all
+strength movements or compound-only, including ballistic exceptions (ADR-043's
+kettlebell swing id 904 is `hinge_compound`, `is_compound=1`); (3) how
+distance/sprint rows are handled; (4) the ADR-045 entitlement boundary for the
+new surfaces; (5) interaction with the device-test fixes' draft-seeding
+decision and the ADR-061 hold.
+
+**Status:** settled (ADR-062), 2026-12-31; design open questions remain above.
+No code until implementation is authorized; canonical entry here, pointer in
 `TODO.md` → "Future work (unbuilt)".
 
 **Settled 2026-12-28 (ADR-041 — fixed standard):** program-side Places
@@ -1722,8 +1729,13 @@ clone / image-upload cleanup first.
 
 Owner tested TestFlight build 1.0 (23) on device: "The ready screen looks good,
 but the live workout has some issues." Four items to pick up tomorrow (user:
-"we will fix it tomorrow"). Investigated 2026-12-31; **no code, no ADR, no
-deploy**. Cross-references: "Strength template for a Place" (ADR-056..059/061),
+"we will fix it tomorrow"). Investigated 2026-12-31; **no code, no deploy**.
+**Fix direction changed later the same night by ADR-062:** a dedicated,
+non-rotating program-side double progression model supplies auto-expand,
+session targets and set targets for Places. Items 1 and 2 are therefore no
+longer fixed by gating progression off; items 3 (FOUNDATION banner) and 4
+(John's coach notes) are unaffected. The grounded root causes below remain
+accurate. Cross-references: "Strength template for a Place" (ADR-056..059/061),
 "Coach notes box for curated workouts" (ADR-060), ADR-041 fixed standard and
 ADR-044 no progression suggestion on the program side.
 
@@ -1756,8 +1768,9 @@ frontend, a session-targets branch for Places, or a change to
 `_session_progression_enabled`; and what draft values the expanded card should
 show (curated `weight: 0, reps: 10` for Jericho).
 
-**Status:** reported 2026-12-31, fix deferred. Canonical item here; pointer in
-`TODO.md` → "Pick up tomorrow".
+**Status:** reported 2026-12-31, fix deferred. ADR-062 supplies the session /
+set target path this item needs. Canonical item here; pointer in `TODO.md` →
+"Pick up tomorrow".
 
 ### Live workout shows 45 lbs / 8 reps on every set of every exercise
 
@@ -1791,7 +1804,9 @@ need separate handling (`main.py` already skips them in session-targets at
 `rep_floor: 8, rep_cap: 10, next_reps: 10, suggested_weight: 0` distance
 branch at `:3046-3061`).
 
-**Status:** reported 2026-12-31, fix deferred. Canonical item here; pointer in
+**Status:** reported 2026-12-31, fix deferred. ADR-062's program-side model
+replaces the foundation no-history estimate, but the model's rep/increment
+tuning and distance-row handling remain open. Canonical item here; pointer in
 `TODO.md` → "Pick up tomorrow".
 
 ### FOUNDATION banner at the top of the live workout

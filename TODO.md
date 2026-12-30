@@ -8,7 +8,10 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 Owner is done for the night. Evidence and open questions for each are in
 `FEATURE-REQUESTS.md` → "Program-side live-workout follow-ups (device test,
 2026-12-31)" (canonical). Investigated, **not fixed** — "we will fix it
-tomorrow".
+tomorrow". **ADR-062 (settled later that night)** changes the fix direction
+for items 1 and 2: build the program-side double progression model and route
+the session/set target + auto-expand surfaces to it, instead of gating
+progression off for Places. Items 3 and 4 are unaffected.
 
 1. **Auto-expand the first exercise** in a Place live workout —
    `ActiveWorkoutScreen` auto-expand depends on `/api/coach/session-targets`,
@@ -576,15 +579,17 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
-- [ ] **Double-progression autofill for strength models (under discussion,
-  2026-12-31):** canonical entry in `FEATURE-REQUESTS.md` → "Benchmark workout
-  taxonomy / workout-definition foundation", under-discussion paragraph. User:
-  "Since I'm building these with mainly compound exercises, this is a great
-  opportunity to use a double progression model to autofill the next time you
-  do this by 5 pounds." Would reverse ADR-044 (which superseded ADR-042/043's
-  +5 lb compound-only suggestion) if applied to program-side Places; scope,
-  increment source, applicability, advisory vs autofill and ADR-061 hold are
-  open. No code until scoped and authorized.
+- [ ] **Program-side double progression for Places (settled 2026-12-31,
+  ADR-062):** canonical entry in `FEATURE-REQUESTS.md` → "Benchmark workout
+  taxonomy / workout-definition foundation", settled ADR-062 paragraph. A
+  dedicated, **non-rotating** double progression model (+5 lb, tunable
+  separately from `FoundationModel` / `BLOCK_REP_TARGETS`) replaces
+  `model_picker` for Places; auto-expand, session target and set target logic
+  match the traditional side. Supersedes ADR-044 in part, amends ADR-056
+  decision 1 / ADR-041's no-+5 clause. Immutable standard, volume score and
+  ADR-061 hold unchanged. Design open questions (rep range / rep-cap trigger,
+  compound-only applicability, distance rows, ADR-045 boundary) remain in the
+  canonical entry; no code until implementation is authorized.
 
 - **Coach notes box for curated workouts (settled 2026-12-31, ADR-060):**
   canonical entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated
