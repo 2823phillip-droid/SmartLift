@@ -1986,6 +1986,46 @@ that navigates to `"benchmarks"`, relabel the screen and Home tile; optional
 removal of the Home tile. No new endpoint, view, type or migration is needed —
 the view, tab mapping and navigation types already exist.
 
+**Refinement 2026-12-31 (under discussion): the Home tile could become a
+"benchmark" tile showing the user's progression through The Exodus**, rather
+than a plain navigation shortcut. Owner: "Should the home screen tile be more
+of a benchmark tile that shows the users progression through the exodus?"
+Grounded inventory of what such a tile could read today:
+- `GET /api/benchmark-workouts` returns the catalogue (John, Jericho today;
+  ADR-039 plans ~24-30 curated workouts); `GET /api/benchmark-workouts/{id}/results`
+  returns per-user `BenchmarkResult` rows with `score`, `score_value`, `delta`
+  (never across scaling options, ADR-029), `scaling` and `completed_at`.
+- `BenchmarkScreen.tsx:186-225` already renders that retest history per
+  selected workout; `HomeScreen.tsx` has a phase-status tile (read-only,
+  `progression_enabled` gated) and a volume tile (`/api/volume-stats`) with
+  weekly/previous/average/total plus a delta — precedent for a computed Home
+  tile backed by a **read-only summary endpoint**.
+- **No ordered journey exists in the data.** `BenchmarkWorkout`
+  (`backend/models.py:394-419`) has no order, stage, sequence or completion
+  column; only `name`, `group_type`, `season_label`, `event_label`, `quarter`,
+  `rx_standards`, `scaling_options`, `definition`, attached content and
+  `focus_weights`. ADR-038's weekly rotation (3 benchmarks + skill day, 2:1
+  Name/Place) and ADR-052's rotation algorithm are deferred, so there is no
+  "position in the program" to display. Coverage (attempted / retested /
+  delta) is derivable; an ordered Exodus journey would need a new concept.
+- "Progression" here means journey/coverage and score-over-time, **not** the
+  ADR-062 +5 lb double-progression model; the two vocabularies must not be
+  conflated in the tile copy.
+- N+1 concern: a Home tile reading results per workout would fan out over the
+  whole catalogue; a single read-only summary endpoint is the established
+  pattern (see the volume tile) and keeps the Home load from a render path
+  that does not write state.
+
+**Open questions for the refinement:** what "progression" means concretely
+(workouts attempted / retested, best or latest delta, coverage of Places vs
+Names, a score-over-time sparkline); whether an ordered journey/stage concept
+is actually wanted (new column + migration + owner curation) or just coverage;
+whether the tile replaces the plain navigation shortcut or stays tappable into
+The Exodus; where the summary endpoint lives and what it returns; interaction
+with ADR-045 entitlement (`requires_pro`) and the empty catalogue state; and
+whether the phase-status tile (gated off for program-side users) is the natural
+slot to reuse.
+
 **Open questions:** (1) where on the Workouts tab — a top card, a section above
 the context groups, or an inline catalogue replacing the separate screen;
 (2) whether the Home tile stays as a shortcut, is relabeled, or is removed;
