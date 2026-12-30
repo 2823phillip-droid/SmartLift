@@ -171,7 +171,11 @@ def build_payload(form):
                     item["distance"] = distance
                 sets.append(item)
             if not sets:
-                raise ValueError(f"Movement {i + 1}: enter values for at least one set")
+                label = f"Movement {i + 1}"
+                if raw.get("name"):
+                    label += f" ({raw['name']})"
+                needed = "a Distance and Time" if is_distance else "Weight and Reps"
+                raise ValueError(f"{label}: enter {needed} for at least one set to include it")
             movement = {"exercise_library_id": lib_id, "sets": sets,
                         "measurement_type": raw.get("measurement_type"),
                         "reps": sets[0].get("reps", 0), "weight": sets[0].get("weight", 0)}

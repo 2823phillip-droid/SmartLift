@@ -26,6 +26,8 @@
   button.primary { background: #4f46e5; border-color: #6366f1; color: white; font-weight: 600; }
   button.tiny { padding: 4px 9px; font-size: 11px; }
   .movement { border: 1px solid #1e293b; border-radius: 12px; padding: 10px; margin-top: 10px; background: #0e1829; }
+  .movement.needs-values { border-color: #fb7185; background: rgba(159,18,57,.12); }
+  .movement .needs-hint { color: #fb7185; font-size: 11px; margin-top: 8px; }
   .movement .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .movement .name { font-weight: 600; font-size: 13px; }
   .movement .id { color: #64748b; font-size: 11px; }
@@ -768,6 +770,21 @@ function refreshPreview() {
       const r = await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(collect()) });
       const d = await r.json();
       $("preview").textContent = JSON.stringify(d.payload || d, null, 2);
+      // Point the owner at the movement that needs values instead of showing
+      // only a bare validation error in the JSON box.
+      const cards = [...document.querySelectorAll("#movements .movement")];
+      cards.forEach(c => { c.classList.remove("needs-values"); c.querySelector(".needs-hint")?.remove(); });
+      const bad = typeof d.detail === "string" && d.detail.match(/Movement (\d+)/);
+      if (bad) {
+        const card = cards[Number(bad[1]) - 1];
+        if (card) {
+          card.classList.add("needs-values");
+          const hint = document.createElement("div");
+          hint.className = "needs-hint";
+          hint.textContent = d.detail;
+          card.appendChild(hint);
+        }
+      }
     } catch (e) { $("preview").textContent = "Preview failed: " + e.message; }
   }, 250);
 }

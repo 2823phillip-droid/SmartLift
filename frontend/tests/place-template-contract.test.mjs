@@ -72,4 +72,6 @@ test("ADR-059: distance-based sets use Time + Distance and derive avg speed", ()
   assert.match(curatorPy, /"time_seconds": int\(time_seconds\)/);
   assert.match(main, /Distance-based movements \(e\.g\. Run\) log Time \+/);
   assert.match(main, /"time_seconds": row\.get\("time_seconds"\)/);
+  assert.match(curatorPy, /"a Distance and Time" if is_distance/);
+  assert.match(curatorHtml, /needs-values/);
 });
