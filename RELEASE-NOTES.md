@@ -7,6 +7,40 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (25) — 2026-12-31 (TestFlight)
+ADR-062 program-side double progression + the four live-workout follow-ups.
+ASC `cd62438b-e524-44ab-984f-770d5a8b24cd`; archive
+`Askeo-1.0-26.xcarchive` (`CFBundleVersion=26`, ASC version label 25),
+`index-D6DA0JGk.js`, external `IN_BETA_TESTING`, beta review `APPROVED`,
+`autoNotifyEnabled=true`, first in the Askeo External group.
+
+- **Places now have their own progression logic:** a dedicated, non-rotating
+  double progression model (+5 lb, tunable separately from `FoundationModel`),
+  never `model_picker`, `BlockState` or a rotating phase (ADR-062). +5 lb needs
+  all three gates on the last attempt of that exercise: every set hit the
+  curated `per_set_data` reps (10 x 3 for Jericho), at least 7 calendar days
+  since the last completed set, and clean form (`form_quality == 0`) on every
+  set. History is exercise-global; weight never increases mid-session.
+- **First exercise auto-expands** and the live workout shows **session and set
+  targets** for Places, from the traditional-side surfaces routed to the new
+  model. No more **45 lbs / 8 reps** defaults: Places no longer inherit the
+  foundation no-history estimate. Place targets carry no `block_mode`, no
+  phase vocabulary and `rest_seconds=0`.
+- **FOUNDATION banner removed** from Place live workouts.
+- **Attached content is now editable:** admin-only PATCH plus an edit mode in
+  the owner curation form (verse / commentary / coach notes). The immutable
+  standard never changes; John's coach notes prose is still owner-curated.
+- `scripts/upload-testflight.sh` now matches the uploaded build by upload time
+  rather than `CFBundleVersion`, so the right build reaches external testers.
+
+**What to test:** open Jericho's live workout — the first exercise should be
+expanded, targets should read 10 reps (no 45 lbs / 8 reps), no FOUNDATION
+banner, no rest timer. Log three clean 10-rep sets with the same weight, wait 7
+days, retest and expect +5 lb. For John, use the curation form's "Edit attached
+content" to add coach notes, then check the Ready screen order.
+
+---
+
 ## Build 1.0 (24) — 2026-12-31 (TestFlight)
 Place strength template, Coach Notes, Ready-screen layout order, and time-only sprint standards.
 ASC `3dc79625-9068-45fa-80ad-1656dfd1fc9d`, inferred bundle

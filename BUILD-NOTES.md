@@ -495,3 +495,12 @@ Each entry records what a build did, so we know what each one contains without d
   24 first in the group's builds. The bundle hash `index-nTE_iysE.js` is
   **inferred from the local archive by upload timing**, not read from the ASC
   binary; the ASC-side version label is unverified against the archive.
+
+### Build `D6DA0JGk` — 2026-12-31
+- **Commits:** `b4d8844` (ADR-062 batch 1), `78df689` (batch 2), `0a8b8af` (deploy version-info), `db7b058` (CFBundleVersion 25), plus the 26 bump.
+- **Minified:** YES (949.57 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 23 -> 25 -> **26**. ASC reports this upload as **TestFlight build 1.0 (25)**, `cd62438b-e524-44ab-984f-770d5a8b24cd`; the archive's `CFBundleVersion=26` (ASC label off by one again).
+- **Archive:** `Askeo-1.0-26.xcarchive`; `index-D6DA0JGk.js` in `Products/Applications/App.app/public/assets/`, `ITSAppUsesNonExemptEncryption=false`.
+- **What changed:** ADR-062 program-side double progression model + gates, program-side session/set target wiring, auto-expand fix, 45/8 default fix, FOUNDATION banner gate, attached-content PATCH + curation edit mode, upload-script version-filter fix. See RELEASE-NOTES.md build 1.0 (25).
+- **Verified:** `scripts/deploy.py` full pipeline twice (213 backend / 69 frontend tests, `tsc -b`, build, `cap sync ios`); `/api/version` `78df689`, `/healthz` 200, `/openapi.json` exposes the PATCH; deployed-code probe found the model and branches; live probe of `_do_session_targets` on Place session 647 returned 7 targets with curated reps 10, no `block_mode`, `rest_seconds=0`. Archive bundle matches local synced `index.html`; shipped bundle contains the `benchmark_workout_id` gate on the block-state fetch. Headless `xcodebuild ... archive` **ARCHIVE SUCCEEDED**; `scripts/upload-testflight.sh` -> `EXPORT SUCCEEDED`, build `VALID`, beta submission, final `external=IN_BETA_TESTING betaReview=APPROVED`, first in the Askeo External group.
+- **ASC quirk:** the first `Askeo-1.0-25.xcarchive` upload succeeded locally but produced no ASC build row after a full poll window; a re-export was rejected as a redundant binary (build 25 already uploaded). Bumped to `CFBundleVersion=26` and uploaded once more; the fixed upload-time matching selected the correct new build with no re-run.
