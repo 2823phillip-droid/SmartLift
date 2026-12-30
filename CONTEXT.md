@@ -72,6 +72,14 @@ workouts: John** (id 1, name) and **Jericho** (id 2, place — 6 strength lifts
 Git clean, local == origin/master.
 
 ## Next Actions
+- **Under discussion (2026-12-31, no code/ADR):** double-progression autofill
+  (+5 lb next attempt) for strength models built mainly from compounds.
+  Canonical entry `FEATURE-REQUESTS.md` → "Benchmark workout taxonomy /
+  workout-definition foundation", pointer in `TODO.md` → "Future work
+  (unbuilt)". It would reverse ADR-044 (ADR-042/043's +5 lb compound-only
+  idea, superseded 2026-12-28) if it targets program-side Places; scope
+  question is open. Related to tomorrow's draft-seeding decision and the
+  ADR-061 hold.
 - **Pick up tomorrow (2026-12-31, owner done for the night):** fix the four
   items in `TODO.md` → "Pick up tomorrow" and `FEATURE-REQUESTS.md` →
   "Program-side live-workout follow-ups (device test, 2026-12-31)":

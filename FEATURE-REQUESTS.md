@@ -911,6 +911,55 @@ required, only the recap read (ADR-032 HIIT module for Names, `SetLog`
 recap for `type="strength"` Places). The ballistic-exception question is
 retired.
 
+**Under discussion 2026-12-31 — double-progression autofill for strength
+models:** "For the strength models. Since I'm building these with mainly
+compound exercises, this is a great opportunity to use a double progression
+model to autofill the next time you do this by 5 pounds." Raised during the
+build 1.0 (23) device-test triage, alongside the open question of what a
+Place's first-set draft should show (see "Program-side live-workout follow-ups").
+**This is the same idea ADR-042/043 settled and ADR-044 superseded** — an
+advisory per-exercise +5 lb from the last attempt, narrowed to compound
+weighted movements — so applying it to program-side Places would reverse
+ADR-044 and restore a progression suggestion on the program side, requiring a
+new ADR that names ADR-044 as superseded. No ADR or code from this discussion.
+
+Grounded inventory of what exists today:
+- `BLOCK_REP_TARGETS` (`backend/progression.py:2431-2438`) sets
+  `increment: 5` for foundation, strength_a, strength_b and strength_peak,
+  `3` for hypertrophy and `0` for maintenance. Increments are **per block
+  mode**, not a flat +5 everywhere.
+- `FoundationModel.compute()` (`:3041-3114`) is double progression: 8-10 reps,
+  `next_weight = weight + inc` only when `reps >= rep_cap`, gated by effort
+  (`is_hard`, ADR-020's ≤7 tuning), form quality and `should_increase`.
+  Session-targets autofills the next session's weight through `model_picker`.
+- `_progression_enabled` (`backend/main.py:3287-3304`) gates
+  `calculate_progression`, `_do_session_targets`, `check_advancement`,
+  `phase_status` and end-session anchoring to the strength track; templates
+  with `benchmark_workout_id` are explicitly excluded (`:3291-3292`, ADR-041).
+  ADR-044 adds no progression suggestion on the program side; ADR-061 holds
+  the score/delta and finisher design unchanged.
+- The 45 lbs / 8 reps defaults reported 2026-12-31 are exactly this engine
+  bleeding into a Place: `/api/progression/calculate` (`main.py:2991`) omits
+  the template, so foundation's no-history estimate (`rep_floor: 8`,
+  `_estimate_starting_weight` 45.0) leaks into curated `per_set_data` rows.
+  The fix planned for tomorrow gates the engine off for Places; this idea
+  would deliberately bring a *narrow* form of it back.
+
+**Open questions:** (1) scope — program-side Places (a reversal of ADR-044)
+or freestyle strength templates (where double progression and next-session
+autofill already exist); (2) flat +5 lb or `BLOCK_REP_TARGETS` increments;
+(3) compound-only applicability and the ballistic exception gap ADR-043 left
+(kettlebell swing id 904 is `hinge_compound`, `is_compound=1`);
+(4) advisory last-time suggestion vs autofilling the next attempt's drafts /
+`per_set_data`, user-overridable or not; (5) interaction with the tomorrow
+fixes' draft-seeding decision, the ADR-055 volume score and the ADR-061 hold;
+(6) whether the source is `BenchmarkResult` conditions (a separate read-only
+path, as ADR-042 required) or `SetLog` recap.
+
+**Status:** under discussion, 2026-12-31. No code until the scope question is
+settled and implementation is authorized; canonical entry here, pointer in
+`TODO.md` → "Future work (unbuilt)".
+
 **Settled 2026-12-28 (ADR-041 — fixed standard):** program-side Places
 instantiate as `type="strength"` with **fixed benchmark prescriptions** (no
 `model_picker` / `BlockState` phases or +5 lb auto-progression), and a

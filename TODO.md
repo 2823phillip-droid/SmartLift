@@ -576,6 +576,16 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
+- [ ] **Double-progression autofill for strength models (under discussion,
+  2026-12-31):** canonical entry in `FEATURE-REQUESTS.md` → "Benchmark workout
+  taxonomy / workout-definition foundation", under-discussion paragraph. User:
+  "Since I'm building these with mainly compound exercises, this is a great
+  opportunity to use a double progression model to autofill the next time you
+  do this by 5 pounds." Would reverse ADR-044 (which superseded ADR-042/043's
+  +5 lb compound-only suggestion) if applied to program-side Places; scope,
+  increment source, applicability, advisory vs autofill and ADR-061 hold are
+  open. No code until scoped and authorized.
+
 - **Coach notes box for curated workouts (settled 2026-12-31, ADR-060):**
   canonical entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated
   workouts". `coach_notes` is an attached-content column (Alembic
