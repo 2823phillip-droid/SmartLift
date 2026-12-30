@@ -20,24 +20,25 @@ curation-form inputs and an advisory 30/30/30/10 coverage display, plus the
 ADR-053 verse/passage + commentary split, the 12-format definitions reference
 and the live three-view App preview on the curation page, plus the 4-class
 exercise filters, the distance-only movement fix and ADR-054. Full
-`scripts/deploy.py` pipeline completed: `/api/version` = `ed1e5dd`
-(2026-12-30T01:12:14Z), health/smoke OK, production Postgres confirmed with
+`scripts/deploy.py` pipeline completed: `/api/version` = `b97bd27`
+(2026-12-30T01:44:36Z), health/smoke OK, production Postgres confirmed with
 significance/commentary/focus_weights/conditions/atmosphere/tags + the new
 `auth_tokens` session table and **1 curated workout (John)**, `/openapi.json`
 exposing `commentary` and `focus_class`. Local iOS `public/` synced with the
 latest `index-*.js` bundle by the deploy pipeline (gitignored, not shipped).
 
-**TestFlight:** build 1.0 (20) shipped 2026-12-30 with the ADR-055 volume
-score and required weight — `Askeo-1.0-20.xcarchive`, `index-p9z8nqxQ.js`,
-ASC `3636bd68-604c-4764-9eb6-cb7b3b1736ab`, internal + external
+**TestFlight:** build 1.0 (21) shipped 2026-12-30 with the always-visible
+weight field — `Askeo-1.0-21.xcarchive`, `index-BypEKQgk.js`, ASC
+`2fc97339-cb31-4122-ba8a-ebb210f30b63`, internal + external
 `IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`.
-On-device test pending. Build 1.0 (19) carried the GIF tiles and phase-prompt
-fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
-(`index-mhZcs7iw.js`) the ADR-030 instantiation path.
+On-device test pending. Build 1.0 (20) carried the ADR-055 volume score +
+required weight, 1.0 (19) GIF tiles + phase-prompt fix, 1.0 (18) Rx standards
++ Start Warmup, 1.0 (17) the auth fix, 1.0 (16) (`index-mhZcs7iw.js`) the
+ADR-030 instantiation path.
 
 **Gates verified:** 197 backend tests, 52 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0007_auth_tokens`. `/api/version` =
-`ed1e5dd` (2026-12-30T01:12:14Z). Production catalogue has **1 curated
+`b97bd27` (2026-12-30T01:44:36Z). Production catalogue has **1 curated
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions

@@ -415,3 +415,25 @@ Each entry records what a build did, so we know what each one contains without d
   `scripts/upload-testflight.sh` -> `Upload succeeded`, 7 polls until VALID,
   beta submission, final `external=IN_BETA_TESTING betaReview=APPROVED`;
   ASC newest build is 20 and the Askeo External group lists it first.
+
+### Build `BypEKQgk` — 2026-12-30
+- **Commit:** `7bc1634` (version bump 20 -> 21) on top of `b97bd27`
+  (always-visible weight field) and `d9d56f4` (deploy version-info).
+- **Minified:** YES (944.13 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 20 -> 21; TestFlight build 1.0 (21),
+  ASC `2fc97339-cb31-4122-ba8a-ebb210f30b63`.
+- **Archive:** `Askeo-1.0-21.xcarchive`; `CFBundleVersion=21`,
+  `index-BypEKQgk.js` in `Products/Applications/App.app/public/assets/`,
+  `ITSAppUsesNonExemptEncryption=false`.
+- **What changed:** the ADR-055 weight input was hidden inside the
+  `count > 0` per-round expansion; it is now a required per-exercise "Weight
+  used" field beside Rounds, written onto each round row on save. Curation
+  Result preview mirrors it. See RELEASE-NOTES.md build 1.0 (21).
+- **Verified:** `npm run build` + `npx cap sync ios` green; bundle and archive
+  contain `Weight used`, `Weight is required` and
+  `Enter a weight for every exercise`; curation Result preview browser-checked
+  with a movement added (Rounds + Weight used visible before any rounds entry);
+  headless `xcodebuild ... archive` **ARCHIVE SUCCEEDED**;
+  `scripts/upload-testflight.sh` -> `Upload succeeded`, 8 polls until VALID,
+  beta submission, final `external=IN_BETA_TESTING betaReview=APPROVED`;
+  ASC newest build is 21 and the Askeo External group lists it first.

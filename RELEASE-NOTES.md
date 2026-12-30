@@ -7,6 +7,31 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (21) — 2026-12-30 (TestFlight)
+Fix: the required weight field now appears immediately on the result screen.
+`Askeo-1.0-21.xcarchive`, ASC
+`2fc97339-cb31-4122-ba8a-ebb210f30b63`, `index-BypEKQgk.js`, external
+`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true` in the
+Askeo External group.
+
+- In build 20 the ADR-055 weight input lived inside the per-round expansion,
+  which only renders once a Rounds count is entered — so after tapping Complete
+  the result screen showed only "Rounds" fields. Weight is now a **per-exercise
+  "Weight used"** field shown beside Rounds from the start, with the hint
+  "Weight is required · 0 = bodyweight / no added load".
+- Its value is written onto every round row on save; the per-round rows now
+  capture only reps (or distance). Scoring is unchanged: volume with 0 → 1 lb
+  nominal, delta derived.
+- The curation page's Result preview mirrors the two-column layout and its
+  score note now says "N volume" for every program workout.
+
+**What to test:** complete John and look at the Workout Summary — each exercise
+should show Rounds and Weight used side by side with no typing required. Save
+with a weight blank to see the block, then enter 0 on one exercise and a real
+load on another and save.
+
+---
+
 ## Build 1.0 (20) — 2026-12-30 (TestFlight)
 Program-side score is now volume-based and weight is required. ADR-055.
 `Askeo-1.0-20.xcarchive`, ASC

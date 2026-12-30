@@ -7,15 +7,15 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
   origin/master. Doc checkpoint 2026-12-29 (end of night; ASC re-verified).
-- **Build / TestFlight:** build 1.0 (20) is the current and newest external
-  build: `Askeo-1.0-20.xcarchive`, `index-p9z8nqxQ.js`, ASC
-  `3636bd68-604c-4764-9eb6-cb7b3b1736ab`. ASC verified 2026-12-30: `VALID`,
+- **Build / TestFlight:** build 1.0 (21) is the current and newest external
+  build: `Askeo-1.0-21.xcarchive`, `index-BypEKQgk.js`, ASC
+  `2fc97339-cb31-4122-ba8a-ebb210f30b63`. ASC verified 2026-12-30: `VALID`,
   internal + external `IN_BETA_TESTING`, beta review `APPROVED`,
   `autoNotifyEnabled=true`, first in the Askeo External group's build list.
-  Carries the ADR-055 volume score + required weight; previous external
-  build was 1.0 (19) (GIF tiles + phase-prompt fix). On-device test pending.
+  Carries the always-visible per-exercise weight field; previous external
+  build was 1.0 (20) (ADR-055 volume score). On-device test pending.
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
-  `/api/version` = `ed1e5dd` (deployed 2026-12-30T01:12:14Z UTC). Production
+  `/api/version` = `b97bd27` (deployed 2026-12-30T01:44:36Z UTC). Production
   Postgres verified with `significance`, `commentary`, `focus_weights`,
   `conditions`, `atmosphere`, `tags` and 1 curated workout (John);
   `/openapi.json` exposes `commentary` and `focus_class`. Alembic
