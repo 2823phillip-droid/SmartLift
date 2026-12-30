@@ -8,7 +8,9 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 Owner is done for the night. Evidence and open questions for each are in
 `FEATURE-REQUESTS.md` → "Program-side live-workout follow-ups (device test,
 2026-12-31)" (canonical). Investigated, **not fixed** — "we will fix it
-tomorrow". **ADR-062 (settled later that night)** changes the fix direction
+tomorrow". **Batch 1 landed 2026-12-31:** the ADR-062 program-side double
+progression model and its session-target / set-target wiring; items 1 and 2 now
+route through it. **ADR-062 (settled later that night)** changes the fix direction
 for items 1 and 2: build the program-side double progression model and route
 the session/set target + auto-expand surfaces to it, instead of gating
 progression off for Places. Items 3 and 4 are unaffected.

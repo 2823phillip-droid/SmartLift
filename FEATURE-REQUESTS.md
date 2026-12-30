@@ -925,7 +925,10 @@ or phase rotation, and gain auto-expand, session targets and set targets from
 the traditional-side surfaces. The immutable standard, volume score and
 ADR-061 hold stay. **Supersedes ADR-044 in part**, amends ADR-056 decision 1
 and ADR-041's no-+5 clause; ADR-042/043's flat +5 compound-tag suggestion
-stays superseded. No code until implementation is authorized.
+stays superseded. **Batch 1 implemented 2026-12-31** (backend
+`program_place_prescription` + `_program_place_targets` /
+`_program_place_calculate` wiring in `_do_session_targets` and
+`calculate_progression`); batch 2 (device-test follow-ups) is next.
 
 Grounded inventory of what exists today:
 - `BLOCK_REP_TARGETS` (`backend/progression.py:2431-2438`) sets

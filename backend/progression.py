@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 from exercise_whitelist import _canonical_name, canonical_display_name
@@ -2428,6 +2428,12 @@ def get_effort_target(block_mode: str) -> int:
     return BLOCK_EFFORT_TARGETS.get(block_mode, 6)
 
 
+# ADR-062: program-side Places use a dedicated, non-rotating double
+# progression model. These are its only tuning constants; BLOCK_REP_TARGETS,
+# BlockState, model_picker and the phase clock are never consulted for a Place.
+PROGRAM_INCREMENT_LBS = 5
+PROGRAM_MIN_DAYS_BETWEEN_INCREASE = 7
+
 BLOCK_REP_TARGETS = {
     "foundation": {"rep_floor": 8, "rep_cap": 10, "increment": 5},
     "hypertrophy": {"rep_floor": 10, "rep_cap": 12, "increment": 3},
@@ -3939,4 +3945,118 @@ def get_phase_description_for_ready_screen(block_mode: str, phase: str, is_reent
         return "Deload / Maintenance phase — recovery and structural flushing. Weights are reduced by ~20% from your recent work. Keep reps in the 10-12 range, RPE capped at 5. Focus on mobility, joint health, and active recovery. This is not about progression — it's about coming back stronger next cycle."
     else:
         return "Starting a new block. Focus on form, control, and building the foundation. We'll adjust as you progress."
+
+
+# ---------------------------------------------------------------------------
+# ADR-062 — program-side Place double progression
+# ---------------------------------------------------------------------------
+
+def _as_utc(value):
+    """Normalize a completed_at value (ISO string or datetime) to aware UTC."""
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if value is None:
+        return None
+    if getattr(value, "tzinfo", None) is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
+def program_place_prescription(
+    history: list,
+    reps_target: int | None = None,
+    increment: float | None = None,
+    now: datetime | None = None,
+    is_set_target: bool = False,
+) -> dict:
+    """ADR-062: dedicated, non-rotating double progression for program-side Places.
+
+    +5 lb fires only when ALL three gates pass on the most recent prior
+    attempt of this exercise (exercise-global history):
+      1. every set hit the curated per_set_data reps (reps_target),
+      2. every set has form_quality == 0 (Clean; 1/2/null hold),
+      3. at least 7 calendar days since that exercise's last completed set.
+    Otherwise hold. is_set_target=True (mid-session Set 2+) never increases.
+    """
+    inc = increment if increment is not None else PROGRAM_INCREMENT_LBS
+    cap = int(reps_target or 0)
+    now = now or datetime.now(timezone.utc)
+    sets = [h for h in (history or []) if isinstance(h, dict)]
+
+    last_dt = None
+    for h in sets:
+        d = _as_utc(h.get("completed_at"))
+        if d is not None and (last_dt is None or d > last_dt):
+            last_dt = d
+
+    # Last attempt = all sets of the most recent session in this exercise's
+    # history, not the single _get_top_set() entry the traditional models use.
+    last_attempt: list = []
+    if sets:
+        sid = sets[0].get("session_id")
+        if sid is not None:
+            last_attempt = [h for h in sets if h.get("session_id") == sid]
+        elif last_dt is not None:
+            last_attempt = [
+                h for h in sets
+                if _as_utc(h.get("completed_at")) is not None
+                and _as_utc(h.get("completed_at")).date() == last_dt.date()
+            ]
+        if not last_attempt:
+            last_attempt = [sets[0]]
+
+    weight = 0.0
+    for h in sets:
+        if h.get("actual_weight"):
+            weight = float(h["actual_weight"])
+            break
+
+    cap_met = bool(last_attempt) and cap > 0 and all(
+        int(h.get("actual_reps") or 0) >= cap for h in last_attempt
+    )
+    form_ok = bool(last_attempt) and all(
+        h.get("form_quality") == 0 for h in last_attempt
+    )
+    elapsed_days = (now.date() - last_dt.date()).days if last_dt is not None else None
+    days_ok = elapsed_days is not None and elapsed_days >= PROGRAM_MIN_DAYS_BETWEEN_INCREASE
+
+    should_increase = bool(cap_met and form_ok and days_ok and not is_set_target)
+    next_weight = round(weight + inc, 1) if should_increase else weight
+
+    if is_set_target:
+        message = f"Stay at {weight:.0f} lbs — weight never changes mid-session."
+    elif should_increase:
+        message = (f"All {len(last_attempt)} sets hit {cap} reps with clean form "
+                   f"and {elapsed_days} days have passed. Next attempt: {next_weight:.0f} lbs.")
+    elif not last_attempt:
+        message = "First time doing this exercise. Pick a weight and hit every set's rep target."
+    else:
+        reasons = []
+        if not cap_met:
+            reasons.append("not every set hit the rep target")
+        if not form_ok:
+            reasons.append("form quality was not clean on every set")
+        if not days_ok:
+            reasons.append("fewer than 7 days since the last attempt")
+        message = f"Hold at {weight:.0f} lbs — " + ", ".join(reasons) + "."
+
+    return {
+        "suggested_weight": next_weight,
+        "rep_floor": cap,
+        "rep_cap": cap,
+        "increment": inc,
+        "coaching_message": message,
+        "block_name": "Program Place",
+        "should_increase": should_increase,
+        "next_weight": next_weight,
+        "next_reps": cap,
+        "next_sets": len(last_attempt),
+        "rest_seconds": 0,
+        "workload_status": "moderate",
+        "prescription_type": "program_place_double",
+        "is_deload": False,
+    }
 

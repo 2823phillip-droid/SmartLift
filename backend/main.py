@@ -2957,6 +2957,9 @@ class ProgressionCalculateRequest(BaseModel):
     week_number: Optional[int] = None
     previous_phase: Optional[str] = None
     is_set_target: bool = True  # True for Set 2+ (current session), False for next session
+    # ADR-062: lets /api/progression/calculate resolve a program-side Place
+    # template and use the dedicated double progression model.
+    session_id: Optional[int] = None
 
 
 class ProgressionCalculateResponse(BaseModel):
@@ -2987,6 +2990,17 @@ def calculate_progression(
     If block_mode is not provided, fetches from user's block_state.
     If history is not provided, uses exercise entry logs from DB.
     """
+    # ADR-062: a program-side Place uses its own double progression model,
+    # never model_picker / BlockState / the phase clock.
+    if payload.session_id is not None:
+        psession = db.query(WorkoutSession).filter(
+            WorkoutSession.id == payload.session_id,
+            WorkoutSession.user_id == current_user.id,
+        ).first()
+        ptpl = psession.template if psession is not None else None
+        if ptpl is not None and getattr(ptpl, "benchmark_workout_id", None) is not None:
+            return _program_place_calculate(payload, db, current_user, ptpl)
+
     # ADR-026: a hiit-only style gets no weight/reps prescriptions.
     if not _progression_enabled(db, current_user.id):
         return ProgressionCalculateResponse(
@@ -3941,6 +3955,118 @@ def get_session_targets(payload: SessionTargetRequest, db: Session = Depends(get
         raise
 
 
+# ---------------------------------------------------------------------------
+# ADR-062 — program-side Place double progression wiring
+# ---------------------------------------------------------------------------
+
+def _program_place_history(db, user_id, exercise_library_id, limit=20):
+    """Exercise-global completed set logs for one library exercise, newest first."""
+    from models import ExerciseEntry
+    entry_ids = [e[0] for e in db.query(ExerciseEntry.id).filter(
+        ExerciseEntry.exercise_library_id == exercise_library_id
+    ).all()]
+    if not entry_ids:
+        return []
+    logs = db.query(SetLog).filter(
+        SetLog.user_id == user_id,
+        SetLog.exercise_entry_id.in_(entry_ids),
+        SetLog.completed_at.isnot(None),
+        SetLog.is_warmup.is_not(True),
+    ).order_by(SetLog.completed_at.desc()).limit(limit).all()
+    return [{
+        "session_id": log.session_id,
+        "actual_weight": log.actual_weight or 0.0,
+        "actual_reps": log.actual_reps or 0,
+        "effort": log.effort,
+        "form_quality": log.form_quality,
+        "completed_at": log.completed_at.isoformat() if log.completed_at else None,
+    } for log in logs]
+
+
+def _program_place_reps_target(entry):
+    """Curated per_set_data reps are the rep cap (ADR-062, option A)."""
+    return int(getattr(entry, "reps_target", 0) or 0)
+
+
+def _program_place_targets(session, tpl, db, current_user):
+    """Session targets for a Place from the dedicated double progression model."""
+    from progression import program_place_prescription, PROGRAM_INCREMENT_LBS
+    out = []
+    for entry in (tpl.exercises or []):
+        lib = db.query(ExerciseLibrary).filter(
+            ExerciseLibrary.id == entry.exercise_library_id
+        ).first()
+        if lib is None:
+            continue
+        if getattr(lib, "measurement_type", None) == "distance":
+            # ADR-059/061: Time is the standard, distance is logged by the user.
+            out.append(SessionTargetResponse(
+                exercise_id=entry.id, exercise_name=entry.name,
+                suggested_weight=0, rep_floor=0, rep_cap=0, next_reps=0,
+                coaching_message="", block_mode="", session_target="",
+                sets_target=entry.sets_target or 3, rest_seconds=0,
+            ))
+            continue
+        history = _program_place_history(db, current_user.id, lib.id)
+        p = program_place_prescription(
+            history,
+            reps_target=_program_place_reps_target(entry),
+            increment=PROGRAM_INCREMENT_LBS,
+        )
+        if history:
+            latest = history[0]
+            recap = f"Last time: {float(latest['actual_weight'] or 0):.0f} lbs x {int(latest['actual_reps'] or 0)} reps. "
+        else:
+            recap = "First attempt. "
+        target = (
+            recap + f"Today: {p['suggested_weight']:.0f} lbs x {p['next_reps']} reps. "
+            + p["coaching_message"]
+        )
+        out.append(SessionTargetResponse(
+            exercise_id=entry.id, exercise_name=entry.name,
+            suggested_weight=p["suggested_weight"],
+            rep_floor=p["rep_floor"], rep_cap=p["rep_cap"],
+            next_reps=p["next_reps"],
+            coaching_message=p["coaching_message"],
+            block_mode="", session_target=target,
+            sets_target=entry.sets_target or 3,
+            rest_seconds=0,  # ADR-058: rest is user-controlled on a Place.
+        ))
+    return out
+
+
+def _program_place_calculate(payload, db, current_user, tpl):
+    """Set targets for a Place; weight never increases mid-session."""
+    from progression import program_place_prescription, PROGRAM_INCREMENT_LBS
+    lib = None
+    if payload.exercise_library_id:
+        lib = db.query(ExerciseLibrary).filter(
+            ExerciseLibrary.id == payload.exercise_library_id
+        ).first()
+    if lib is None or getattr(lib, "measurement_type", None) == "distance":
+        return ProgressionCalculateResponse(
+            rep_floor=0, rep_cap=0, increment=0, suggested_weight=0,
+            should_increase=False, block_mode="", block_phase="",
+            is_block_complete=False, next_reps=0, coaching_message="",
+        )
+    entry = next(
+        (e for e in (tpl.exercises or []) if e.exercise_library_id == lib.id), None
+    )
+    reps_target = _program_place_reps_target(entry) if entry is not None else 0
+    history = _program_place_history(db, current_user.id, lib.id)
+    p = program_place_prescription(
+        history, reps_target=reps_target, increment=PROGRAM_INCREMENT_LBS,
+        is_set_target=payload.is_set_target,
+    )
+    return ProgressionCalculateResponse(
+        rep_floor=p["rep_floor"], rep_cap=p["rep_cap"],
+        increment=p["increment"], suggested_weight=p["suggested_weight"],
+        should_increase=p["should_increase"],
+        block_mode="", block_phase="", is_block_complete=False,
+        next_reps=p["next_reps"], coaching_message=p["coaching_message"],
+    )
+
+
 def _do_session_targets(payload: SessionTargetRequest, db: Session, current_user: User) -> list[SessionTargetResponse]:
     """Inner implementation of get_session_targets — extracted for try/except wrapping."""
     # Get session
@@ -3951,6 +4077,12 @@ def _do_session_targets(payload: SessionTargetRequest, db: Session, current_user
     ).first()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
+
+    # ADR-062: a program-side Place gets session targets from its own
+    # double progression model instead of the phase engine.
+    ptpl = session.template if session is not None else None
+    if ptpl is not None and getattr(ptpl, "benchmark_workout_id", None) is not None:
+        return _program_place_targets(session, ptpl, db, current_user)
 
     # ADR-026 / plan step 2: no strength coaching on non-strength templates.
     if not _session_progression_enabled(db, current_user.id, session):
