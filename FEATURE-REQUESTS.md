@@ -1378,11 +1378,11 @@ traditional Ready/Result App previews, `build_payload` per-set definition shape
 array + `rest_seconds=0`, `PreWorkoutScreen` "Last time — full picture" with
 per-set weight/reps, effort, form quality and all pre/post notes, curated
 content block, `SessionHistory` type propagation, a backend instantiation test
-and a registered frontend contract gate. 198 backend / 57 frontend tests,
+and a registered frontend contract gate. 199 backend / 58 frontend tests,
 `tsc --noEmit` clean, build OK. **Deployed 2026-12-31:** `scripts/deploy.py`
-full pipeline, `/api/version` `a896d77` on both domains, health/smoke OK,
-deployed-code probe confirmed the per-set array and `rest_seconds=0`. The
-frontend bundle (`index-BdI3rRgS.js`) is local-only — no new TestFlight build,
+full pipeline, `/api/version` `fe22561` on both domains, health/smoke OK,
+deployed-code probe confirmed the distance branch and `time_seconds`. The
+frontend bundle (`index-DwvHUYo7.js`) is local-only — no new TestFlight build,
 so the new pre-workout summary needs an archive/upload to reach the phone.
 
 **Open questions:** (1) whether a Place result's scaling picker feeds

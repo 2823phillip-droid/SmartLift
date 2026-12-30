@@ -5,7 +5,7 @@ Purpose: the live task and next actions for the current session. Rewrite this fi
 
 ## Current Task
 **Place strength-template slice A shipped 2026-12-31 (backend deploy; frontend
-bundle local-only, no TestFlight build).** ADR-056/057/058 settle the design;
+bundle local-only, no TestFlight build).** ADR-056/057/058/059 settle the design;
 canonical backlog entry is `FEATURE-REQUESTS.md` → "Strength template for a
 Place". No code work in flight.
 
@@ -20,14 +20,14 @@ notes, curated Rx/verse/commentary; no phase vocabulary or duration).
 `SessionHistory` type propagation, a backend instantiation test and a
 registered frontend contract gate. No schema/migration.
 
-**Gates verified:** 198 backend tests, 57 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 199 backend tests, 58 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, `scripts/deploy.py` full pipeline (health + smoke OK),
-`/api/version` = `a896d77` on both `smartlift-api.fly.dev` and `askeo.fit`,
-deployed-code probe confirmed the per-set array and `rest_seconds=0` in the
-live container. Local iOS `public/` synced by the deploy pipeline
-(`index-BdI3rRgS.js`, gitignored — not a shipped TestFlight build).
+`/api/version` = `fe22561` on both `smartlift-api.fly.dev` and `askeo.fit`,
+deployed-code probe confirmed the place distance branch and `time_seconds` in
+the live container. Local iOS `public/` synced by the deploy pipeline
+(`index-DwvHUYo7.js`, gitignored — not a shipped TestFlight build).
 
-The doc set is standardized and current (ADR-026..058 in
+The doc set is standardized and current (ADR-026..059 in
 `memory/decisions.md`, canonical backlog in `FEATURE-REQUESTS.md`, ordered plan
 in `TODO.md`, release picture in `docs/release-day-vision.md`). Stale artifacts
 live in `docs/archive/legacy/`.
@@ -57,19 +57,20 @@ field, 1.0 (20) the ADR-055 volume score, 1.0 (19) GIF tiles + phase-prompt
 fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 (`index-mhZcs7iw.js`) the ADR-030 instantiation path.
 
-**Gates verified:** 198 backend tests, 57 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 199 backend tests, 58 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0007_auth_tokens`. `/api/version` =
-`a896d77` (deployed_at 2026-12-30T05:34:11Z). Production catalogue has **1 curated
+`fe22561` (deployed_at 2026-12-30T06:19:13Z). Production catalogue has **1 curated
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions
 - **Current task (2026-12-31):** Place strength-template slice A is shipped —
-  backend live (`/api/version` `a896d77`), curation tool usable at
+  backend live (`/api/version` `fe22561`), curation tool usable at
   `localhost:8787`, frontend bundle local-only (no new TestFlight build). To
   see the new pre-workout summary on the phone, a TestFlight build is still
-  needed. ADR-056/057/058 settled the direction (fixed standard/no phase
+  needed. ADR-056/057/058/059 settled the direction (fixed standard/no phase
   engine, `group_type`-derived traditional set grid, not time based, weight &
-  reps only, full last-attempt pre-workout summary). Canonical backlog entry in
+  reps only, distance sets use time + distance, full last-attempt pre-workout
+  summary). Canonical backlog entry in
   `FEATURE-REQUESTS.md` → "Strength template for a Place". **Still unbuilt:**
   Place result scaling → `BenchmarkResult.scaling` and Place post-workout
   atmosphere / quick-tag capture.

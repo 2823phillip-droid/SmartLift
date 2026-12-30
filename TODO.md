@@ -568,7 +568,7 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   Distance instead, with derived avg speed (ADR-059). No migration
   (`definition` is free-form JSON).
   199 backend / 58 frontend tests, `tsc`, build. Backend deployed
-  (`/api/version` `a896d77`); frontend bundle local-only, no TestFlight build.
+  (`/api/version` `fe22561`); frontend bundle local-only, no TestFlight build.
   **Still unbuilt:** Place result
   scaling → `BenchmarkResult.scaling` (`_bind_place_result` hardcodes `"rx"`)
   and Place post-workout atmosphere / quick-tag capture.
