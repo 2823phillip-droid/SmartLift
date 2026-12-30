@@ -75,6 +75,17 @@ test("ADR-059: distance-based sets use Time + Distance and derive avg speed", ()
   assert.match(curatorPy, /"time_seconds": int\(time_seconds\)/);
   assert.match(main, /Distance-based movements \(e\.g\. Run\) log Time \+/);
   assert.match(main, /"time_seconds": row\.get\("time_seconds"\)/);
-  assert.match(curatorPy, /"a Distance and Time" if is_distance/);
+  assert.match(curatorPy, /"a Time" if is_distance/);
   assert.match(curatorHtml, /needs-values/);
+});
+
+test("ADR-061: a sprint's Time is the standard; distance is logged, not curated", () => {
+  assert.match(curatorPy, /if time_seconds is None or time_seconds <= 0:/);
+  assert.match(curatorPy, /item = \{"time_seconds": int\(time_seconds\)\}/);
+  assert.match(curatorPy, /if distance is not None and distance > 0:/);
+  assert.match(main, /if float\(row\.get\("distance"\) or 0\) > 0:/);
+  assert.match(curatorHtml, /Distance \(m\) — optional, user logs it/);
+  assert.match(curatorHtml, /Time \$\{timeText\(s\.time_seconds\)\} · distance logged by user/);
+  assert.match(curatorHtml, /distance is logged by the user, avg speed derived/);
+  assert.doesNotMatch(curatorPy, /if distance is None or distance <= 0 or time_seconds is None/);
 });

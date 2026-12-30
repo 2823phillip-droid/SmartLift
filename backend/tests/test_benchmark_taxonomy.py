@@ -358,6 +358,36 @@ def test_place_distance_movement_curates_time_and_distance(client):
     assert entry["rest_seconds"] == 0
 
 
+def test_place_sprint_sets_curate_time_only(client):
+    """ADR-061: distance is logged by the user, so curation needs Time only."""
+    uid, headers = signup(client)
+    make_admin(uid)
+    ids = add_exercises(["Run"])
+    db = TestSession()
+    db.query(ExerciseLibrary).filter(ExerciseLibrary.name == "Run").first().measurement_type = "distance"
+    db.commit()
+    db.close()
+    definition = {
+        "movements": [{
+            "exercise_library_id": ids["Run"], "measurement_type": "distance",
+            "sets": [{"time_seconds": 60}, {"time_seconds": 60}, {"time_seconds": 60}],
+        }],
+    }
+    wid = create_definition(client, headers, name="Jericho Sprints", group_type="place",
+                            definition=json.dumps(definition)).json()["id"]
+    resp = client.post(f"/api/benchmark-workouts/{wid}/instantiate", headers=headers)
+    assert resp.status_code == 200, resp.text
+    entry = resp.json()["exercises"][0]
+    assert entry["sets_target"] == 3
+    assert entry["reps_target"] == 0
+    assert entry["start_weight"] == 0
+    per_set = json.loads(entry["per_set_data"])
+    assert [s["time_seconds"] for s in per_set] == [60, 60, 60]
+    # No curated distance: the user logs it, and avg speed derives from that.
+    assert all("distance" not in s for s in per_set)
+    assert all(s["weight"] == 0 and s["reps"] == 0 for s in per_set)
+
+
 def test_coach_notes_round_trip_as_attached_content(client):
     """ADR-060: coach_notes is curated attached content on the workout row."""
     uid, headers = signup(client)

@@ -575,10 +575,11 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   "Last time — full picture" shows per-set weight/reps, effort, form quality
   and all pre/post notes, plus curated Rx / verse / commentary; no phase
   vocabulary or duration. Distance-based movements (e.g. Run) use Time and
-  Distance instead, with derived avg speed (ADR-059). No migration
+  Distance instead, with derived avg speed (ADR-059); sprint sets need only a
+  Time standard, distance is logged by the user (ADR-061). No migration
   (`definition` is free-form JSON).
-  200 backend / 61 frontend tests, `tsc`, build. Backend deployed
-  (`/api/version` `013aee4`); frontend bundle local-only, no TestFlight build.
+  201 backend / 62 frontend tests, `tsc`, build. Backend deployed; frontend
+  bundle local-only, no TestFlight build.
   **Still unbuilt:** Place result
   scaling → `BenchmarkResult.scaling` (`_bind_place_result` hardcodes `"rx"`)
   and Place post-workout atmosphere / quick-tag capture.

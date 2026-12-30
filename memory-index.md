@@ -39,7 +39,7 @@ at the trigger shown; do not create parallel copies of any of them.
 | FEATURE-REQUESTS.md | Canonical backlog: one item per idea, status, open questions | A feature is proposed, settled, or shipped |
 | BUGS.md | Active bugs only | Bug found or fixed (remove when shipped) |
 | GYM-NOTES.md | Raw gym observations (inbox) | User feedback arrives; triage into BUGS/TODO, then clear |
-| memory/decisions.md | ADR log (ADR-026..060) | A decision is settled |
+| memory/decisions.md | ADR log (ADR-026..061) | A decision is settled |
 | memory/changelog.md | Knowledge/change log | Knowledge or docs change |
 | memory/session-log.md | Session history | End of each session |
 | memory/README.md + memory/*.md | Durable lessons catalog and topic files | A lesson is learned |

@@ -2240,6 +2240,53 @@ benchmark description to match the score rule, that is a content edit
 
 ---
 
+## ADR-061 — A sprint's Time is the standard; distance is logged, not curated
+
+Status: accepted
+Date: 2026-12-31
+Tags: [two-track, benchmark-taxonomy, curation, strength, cardio, data-shape]
+
+**Context:** The owner is curating the "Jericho" Place with three 1-minute
+sprints and says "the distance they log will give us the avg speed". ADR-059
+required both a Distance and a Time on every curated distance set, so
+`build_payload` skipped time-only rows and blocked saving with "enter a
+Distance and Time for at least one set". The owner asked for the form to be
+updated "so I dont have to put anything for distance", while explicitly
+holding the scoring/finisher design questions ("lets just leave it how it
+is … I need to stop trying to account for everyones scenario"). Most users
+have a smartwatch or treadmill to log distance.
+
+**Decision:**
+1. For a distance-based movement in a Place, **Time is the curated standard;
+   distance is not authored**. `build_payload` accepts a set with
+   `time_seconds > 0` and no distance, writing `{"time_seconds": N}`. An
+   optional `distance` is still allowed as a target on that set. A row with
+   no time is ignored as before; a movement needs at least one timed set.
+2. `instantiate_benchmark_workout` omits `distance` from `per_set_data` when
+   none was curated, keeping `weight=0`, `reps=0`, `time_seconds=N`, and
+   `ExerciseEntry` targets (`sets_target`, `reps_target=0`,
+   `start_weight=0`, `rest_seconds=0`). No schema/migration — `definition`
+   and `per_set_data` are free-form JSON.
+3. **Avg speed stays derived from logged data at the display boundary**
+   (ADR-059): `ActiveWorkoutScreen.logSet` requires the user to log both
+   distance and time for a distance set; `formatAvgSpeed` in the last-time
+   summary reads canonical meters ÷ seconds from the SetLog. The curation
+   preview shows "Time 1:00 · distance logged by user" instead of a fake
+   `0 m` / `avg 0.0 km/h` line.
+4. **The hold stands:** no change to `_bind_place_result` (volume still sums
+   meters × seconds for distance rows), no finisher flag, no score or delta
+   change, no change to ADR-055's fixed volume standard. The active workout's
+   minutes-only time input is unchanged; three 1:00 sprints fit it.
+
+**Consequence:** Changes are local to `scripts/benchmark_curator.py` /
+`.html`, `instantiate_benchmark_workout`, a backend instantiation test and
+the frontend contract gate. Named effect on ADR-059: its curation
+requirement of "Distance (m) + Time" is relaxed to "Time", but its rule that
+avg speed is derived (never authored) and that volume excludes distance sets
+in the recap is unchanged. No production row changes.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -2287,3 +2334,4 @@ benchmark description to match the score rule, that is a content edit
 - 2026-12-31 — Added ADR-058 (Places are not time based: `hiit_format`/rounds/time cap null, `rest_seconds=0`, supersedes ADR-057's rest override; the only benchmark is weight and reps; the Place pre-workout summary must carry the full last-attempt picture — effort, form quality, pre/post notes — plus curated Rx/verse/commentary; no phase vocabulary)
 - 2026-12-31 — Added ADR-059 (distance-based movements in a Place use Time + Distance instead of weight/reps; form, definition and instantiate shape keyed off `ExerciseLibrary.measurement_type`; avg speed derived at the display boundary as mph/km·h⁻¹; volume excludes distance sets; no schema change)
 - 2026-12-31 — Added ADR-060 (`coach_notes` attached-content column that is both a personal touch and an explanation of the benchmark; ADR-044 clarified as computed vs curated advice; Ready/preview layout order Verse → Commentary → Coach Notes → Rx → history; no change to the immutable standard or score)
+- 2026-12-31 — Added ADR-061 (a sprint's Time is the curated standard and distance is logged by the user, not authored; relaxes ADR-059's curation requirement; avg speed stays derived from logged SetLog values; volume score, finisher/score design and minutes-only time input unchanged per the hold)

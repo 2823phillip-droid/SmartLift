@@ -5479,12 +5479,14 @@ def instantiate_benchmark_workout(
                         # Distance-based movements (e.g. Run) log Time +
                         # Distance; SetLog.actual_weight carries canonical meters
                         # and actual_reps carries time_seconds (ADR-059).
-                        per_set.append({
-                            "weight": 0.0,
-                            "reps": 0,
-                            "distance": row.get("distance"),
-                            "time_seconds": row.get("time_seconds"),
-                        })
+                        # ADR-061: Time is the standard; distance is logged by
+                        # the user, so it is absent from a time-only set. Keep
+                        # an optional curated target when one was supplied.
+                        item = {"weight": 0.0, "reps": 0,
+                                "time_seconds": row.get("time_seconds")}
+                        if float(row.get("distance") or 0) > 0:
+                            item["distance"] = row.get("distance")
+                        per_set.append(item)
                     else:
                         per_set.append({
                             "weight": float(row.get("weight") or 0),

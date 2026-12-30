@@ -27,7 +27,7 @@ registered frontend contract gate. No schema/migration.
 confirms the column. Local iOS `public/` synced by the deploy pipeline
 (`index-C6_XT5ZT.js`, gitignored — not a shipped TestFlight build).
 
-The doc set is standardized and current (ADR-026..060 in
+The doc set is standardized and current (ADR-026..061 in
 `memory/decisions.md`, canonical backlog in `FEATURE-REQUESTS.md`, ordered plan
 in `TODO.md`, release picture in `docs/release-day-vision.md`). Stale artifacts
 live in `docs/archive/legacy/`.

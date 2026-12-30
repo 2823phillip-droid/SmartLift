@@ -333,8 +333,9 @@ const isPlace = () => $("group_type").value === "place";
 
 // ADR-057: a Place movement carries an ordered per-set array, mirroring the
 // traditional template editor's weight/reps set grid. ADR-058: no time or rest.
-// Distance-based movements (measurement_type="distance") carry distance + time
-// instead of weight + reps, so the app can derive average speed.
+// ADR-061: distance movements carry a Time standard instead of weight/reps;
+// distance is logged by the user (watch / treadmill), and avg speed derives
+// from the logged distance and time (ADR-059).
 function avgSpeedText(distanceMeters, timeSeconds) {
   if (!(distanceMeters > 0) || !(timeSeconds > 0)) return "avg speed —";
   const mps = distanceMeters / timeSeconds;
@@ -445,7 +446,9 @@ function renderAppPreview() {
       const dist = Number(s.distance || 0);
       const isDistance = m.measurement_type === "distance";
       const planned = isDistance
-        ? `${dist} m · ${timeText(s.time_seconds)} · ${avgSpeedText(dist, s.time_seconds)}`
+        ? (dist > 0
+            ? `${dist} m · ${timeText(s.time_seconds)} · ${avgSpeedText(dist, s.time_seconds)}`
+            : `Time ${timeText(s.time_seconds)} · distance logged by user`)
         : dist > 0 ? `${dist} m`
         : `${Number(s.weight || 0)} lbs × ${Number(s.reps || 0)} reps`;
       return `<div class="pv-set"><span>Set ${i + 1}</span><span>${esc(planned)}</span></div>`;
@@ -646,7 +649,7 @@ function renderMovements() {
           // TemplateEditorScreen and SetLog.actual_reps for distance sets.
           // ADR-059: one box accepts "0:30" (min:sec) or plain seconds ("30").
           if (s.time_seconds == null) s.time_seconds = 0;
-          field("distance", "Distance (m)");
+          field("distance", "Distance (m) — optional, user logs it");
           const wrap = document.createElement("div");
           const l = document.createElement("label"); l.textContent = "Time (min:sec)";
           const time = document.createElement("input");
@@ -686,7 +689,7 @@ function renderMovements() {
       const hint = document.createElement("div");
       hint.className = "hint";
       hint.textContent = isDistance
-        ? "Time (min:sec or seconds) + Distance — avg speed derived, no rest timer (ADR-059)."
+        ? "Time (min:sec or seconds) is the standard — distance is logged by the user, avg speed derived (ADR-059/061)."
         : "Weight & reps only — no rest timer or time cap (ADR-058).";
       actions.appendChild(hint);
       el.appendChild(actions);

@@ -154,13 +154,17 @@ def build_payload(form):
                 except (TypeError, ValueError):
                     raise ValueError(f"Movement {i + 1}, set {j + 1}: weight, reps, distance and time must be numbers")
                 if is_distance:
-                    # ADR-059: distance-based movements log Time + Distance;
-                    # average speed is derived from them, not authored.
-                    # Blank set rows are ignored, so the three defaults don't
-                    # block saving while the owner fills in the ones they want.
-                    if distance is None or distance <= 0 or time_seconds is None or time_seconds <= 0:
+                    # ADR-061: the curated standard is the sprint's Time.
+                    # Distance is a result the user logs (watch / treadmill),
+                    # not a value the owner authors; avg speed derives from the
+                    # logged distance and time (ADR-059). A distance, if given,
+                    # is just an optional target on that set.
+                    if time_seconds is None or time_seconds <= 0:
                         continue
-                    sets.append({"distance": distance, "time_seconds": int(time_seconds)})
+                    item = {"time_seconds": int(time_seconds)}
+                    if distance is not None and distance > 0:
+                        item["distance"] = distance
+                    sets.append(item)
                     continue
                 # Distance-only carries (e.g. Farmers Walk) have no rep target:
                 # the app logs distance + time instead. Reps stay optional for them.
@@ -174,7 +178,7 @@ def build_payload(form):
                 label = f"Movement {i + 1}"
                 if raw.get("name"):
                     label += f" ({raw['name']})"
-                needed = "a Distance and Time" if is_distance else "Weight and Reps"
+                needed = "a Time" if is_distance else "Weight and Reps"
                 raise ValueError(f"{label}: enter {needed} for at least one set to include it")
             movement = {"exercise_library_id": lib_id, "sets": sets,
                         "measurement_type": raw.get("measurement_type"),
