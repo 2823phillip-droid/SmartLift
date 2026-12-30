@@ -41,6 +41,12 @@ instantiation path.
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions
+- **Settled (2026-12-30, ADR-055):** the scoring hold is lifted. Volume score
+  with required weight (0 = bodyweight, 1 lb nominal) is implemented; the
+  version-isolation shape is option A (separate curated rows, same
+  verse/commentary, different exercises, per-version history, profile flag
+  selects which version — flag and version-aware selection are a later build).
+  Owner will curate the John body-weight and geriatric versions.
 - **Next (user-owned):** curate the next workouts in the local
   owner-only curation form (`http://localhost:8787`, started with
   `python3 scripts/benchmark_curator.py 8787`). The form has four focus

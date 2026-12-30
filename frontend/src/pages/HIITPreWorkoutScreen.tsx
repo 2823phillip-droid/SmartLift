@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { BenchmarkResults, WorkoutTemplate } from "../types";
+import { formatWeight, getUnitsPreference } from "../utils/units";
 import WarmupScreen from "./WarmupScreen";
 
 /**
@@ -90,6 +91,7 @@ export default function HIITPreWorkoutScreen({
 
   const nameMap: Record<string, string> = {};
   for (const ex of template?.exercises ?? []) nameMap[String(ex.id)] = ex.name;
+  const units = getUnitsPreference();
 
   const daysAgo = last
     ? Math.floor((Date.now() - new Date(last.completed_at).getTime()) / 86400000)
@@ -166,10 +168,13 @@ export default function HIITPreWorkoutScreen({
                 const sets = data.sets ?? [];
                 const totalReps = sets.reduce((a, s) => a + (s.reps || 0), 0);
                 const topWeight = sets.reduce((a, s) => Math.max(a, s.weight || 0), 0);
+                // ADR-055: 0 was entered deliberately as bodyweight, so never
+                // render it as a lifted load; otherwise format in user units.
+                const bodyweight = sets.length > 0 && sets.every((s) => !s.weight);
                 return (
                   <div key={id} className="flex items-center justify-between text-xs text-slate-400">
                     <span>{nameMap[id] || `Exercise ${id}`}</span>
-                    <span>{sets.length} rounds · {totalReps} reps{topWeight ? ` · ${topWeight} lbs` : ""}</span>
+                    <span>{sets.length} rounds · {totalReps} reps{bodyweight ? " · bodyweight" : topWeight ? ` · ${formatWeight(topWeight, units)}` : ""}</span>
                   </div>
                 );
               })}

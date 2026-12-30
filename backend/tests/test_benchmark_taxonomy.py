@@ -261,7 +261,7 @@ def test_completed_session_binds_a_benchmark_result_with_scaling(client):
     row = results["results"][0]
     assert row["session_id"] == sid
     assert row["scaling"] == "scaled"
-    assert row["score_value"] == 45  # 21 + 15 + 9, deterministic
+    assert row["score_value"] == 4275  # ADR-055: 95 x 45 reps of volume, deterministic
     assert row["delta"] is None
 
     # re-saving is idempotent and validates the scaling option

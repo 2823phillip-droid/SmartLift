@@ -2076,9 +2076,11 @@ def update_session_amrap_result(session_id: int, payload: SessionAmrapResultUpda
         if workout:
             if payload.scaling not in _benchmark_scaling_options(workout):
                 raise HTTPException(status_code=400, detail="Unknown scaling option for this workout")
-            score_value, score = _score_from_amrap_result(
-                s.amrap_result, mode="volume" if workout.group_type == "place" else "reps"
-            )
+            # ADR-055: weight is required on every round row (0 = bodyweight).
+            err = _amrap_weight_requirements(s.amrap_result)
+            if err:
+                raise HTTPException(status_code=400, detail=err)
+            score_value, score = _score_from_amrap_result(s.amrap_result)
             conditions = _conditions_from_amrap_result(s.amrap_result, session=s)
             tags_json = json.dumps(payload.tags) if payload.tags is not None else None
             when = s.ended_at or datetime.now(timezone.utc)
@@ -5208,12 +5210,16 @@ def _benchmark_definition(workout) -> dict:
     return data
 
 
-def _score_from_amrap_result(raw: str, mode: str = "reps"):
-    """Deterministic score from what the user actually logged.
+def _score_from_amrap_result(raw: str):
+    """Deterministic volume score from what the user actually logged.
 
-    ADR-040: `reps` (Names / HIIT) = total logged reps; `volume` (Places /
-    traditional strength) = Σ weight × reps over every logged set/round.
-    No auto-prescription and no model calls — just a comparable number.
+    ADR-055 (amends ADR-040/054): one volume rule for every program workout.
+    `actual_weight=0` is the bodyweight / no-added-load sentinel and scores as
+    1 lb nominal, which cannot collide with any real load. Rep rows contribute
+    effective_weight × actual_reps; distance rows contribute
+    effective_weight × actual_distance (canonical meters). ADR-029: deltas only
+    compare this within one workout and one scaling, so mixed work units stay
+    like-for-like on retest. No model calls.
     """
     try:
         data = json.loads(raw)
@@ -5228,17 +5234,46 @@ def _score_from_amrap_result(raw: str, mode: str = "reps"):
         for row in payload.get("rounds_data") or []:
             if isinstance(row, dict):
                 try:
+                    weight = float(row.get("actual_weight") or 0)
+                    effective = weight if weight > 0 else 1.0
                     reps = float(row.get("actual_reps") or 0)
-                    if mode == "volume":
-                        weight = float(row.get("actual_weight") or 0)
-                        total += weight * reps
-                    else:
-                        total += reps
+                    distance = float(row.get("actual_distance") or 0)
+                    total += effective * (distance if distance > 0 else reps)
                 except (TypeError, ValueError):
                     pass
     if total <= 0:
         return None, None
-    return total, f"{int(total)} volume" if mode == "volume" else f"{int(total)} reps"
+    return total, f"{int(total)} volume"
+
+
+def _amrap_weight_requirements(raw: str):
+    """ADR-055: validate that weight is present on every round row.
+
+    Returns an error detail string, or None. Weight is required; 0 means
+    "bodyweight / no added load" and is scored as 1 lb nominal.
+    """
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    for payload in data.values():
+        if not isinstance(payload, dict):
+            continue
+        for row in payload.get("rounds_data") or []:
+            if not isinstance(row, dict):
+                continue
+            value = row.get("actual_weight")
+            if value is None:
+                return "Movement round: enter a weight (0 = bodyweight)"
+            try:
+                weight = float(value)
+            except (TypeError, ValueError):
+                return "Movement round: weight must be a number"
+            if weight < 0:
+                return "Movement round: weight cannot be negative"
+    return None
 
 
 def _duration_seconds(started, ended):

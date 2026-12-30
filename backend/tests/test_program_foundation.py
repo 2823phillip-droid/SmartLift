@@ -144,7 +144,7 @@ def test_commentary_round_trips_and_never_enters_scoring(client):
     assert out["workout"]["commentary"] == commentary
     # The score derives from logged reps/weight only — attached content cannot move it.
     raw = json.dumps({"1": {"rounds_data": [{"actual_reps": 10, "actual_weight": 95}]}})
-    assert main_module._score_from_amrap_result(raw) == (10.0, "10 reps")
+    assert main_module._score_from_amrap_result(raw) == (950.0, "950 volume")
     import inspect
     score_src = inspect.getsource(main_module._score_from_amrap_result)
     assert "commentary" not in score_src and "significance" not in score_src
@@ -248,8 +248,8 @@ def test_name_attempt_captures_conditions_atmosphere_and_tags(client):
     }, headers=headers)
     assert saved.status_code == 200, saved.text
     row = client.get(f"/api/benchmark-workouts/{wid}/results", headers=headers).json()["results"][0]
-    assert row["score_value"] == 45  # Names keep total reps
-    assert row["score"] == "45 reps"
+    assert row["score_value"] == 4275  # ADR-055: 95 x 21 + 95 x 15 + 95 x 9 volume
+    assert row["score"] == "4275 volume"
     assert row["atmosphere"] == "Felt strong, left shoulder tight"
     assert json.loads(row["tags"]) == ["energized", "gym busy"]
     assert json.loads(row["conditions"])["movements"]

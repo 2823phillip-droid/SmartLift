@@ -1192,6 +1192,59 @@ per-user results.
 
 **Status:** under discussion, 2026-12-26. Deferred future feature; no code.
 
+### Program-side volume score, required attempt weight and workout variants (settled 2026-12-30, ADR-055; scoring implemented)
+
+**Idea (user):** weight is a required value for every exercise/round on the
+program-side result screen; entering 0 (bodyweight / no added load) is scored
+as **1 lb nominal** — nobody lifts a 1 lb weight, so 0 can never collide with
+a real load. A weight increase must be visible in the retest delta, and the
+weight used must be visible in the user's history.
+
+**Settled direction in discussion (not yet coded):**
+- One volume score for every program workout, amending ADR-040 ("Names keep
+  total reps") and ADR-054: `Σ (effective_weight × actual_reps)` for rep rows
+  and `Σ (effective_weight × actual_distance_m)` for distance rows, with
+  `effective_weight = actual_weight if > 0 else 1`.
+- Delta stays derived: `score_value − previous score_value` within the same
+  workout and scaling (ADR-029). Do not fold delta into the score — that makes
+  a score depend on history and breaks like-for-like retests and idempotent
+  re-saves.
+- No `BodyWeightLog` lookup, no blocked save, no bodyweight snapshot. 0 is a
+  label ("Bodyweight" / "no added load") in capture and history only. Reason:
+  substituting ~200 lb would display as a 200 lb lift and drop a score when a
+  user loses bodyweight without changing their workout.
+- `conditions` keeps the raw 0 plus reps/distance so the Last time recap shows
+  "Bodyweight" rather than a fake lb figure.
+
+**Settled 2026-12-30 (option A):** a body-weight version and a geriatric
+version of each workout are **separate curated `BenchmarkWorkout` rows**, each
+with its own fixed `definition` (ADR-041 stays clean). They share the same
+verse/passage (`significance`) and `commentary`, but use different exercises.
+A **flag in the user's profile** decides which version they get. Owner will
+curate `John (body weight)` for people without equipment and a geriatric
+`John` version. The 0→1 lb rule stays necessary: someone can still do 0 on a
+last round or on one exercise.
+
+**What exists today:** `_score_from_amrap_result` uses `mode="reps"` for Names
+and `mode="volume"` for Places; `HIITPostWorkoutScreen` renders a per-round
+weight input only when `ex.start_weight` is non-zero, so John (no prescribed
+weight, ADR-054) never shows one; `_conditions_from_amrap_result` stores
+per-round weight/reps/distance and the Last time recap shows `topWeight` in
+hardcoded `lbs`. `BodyWeightLog` (`weight_lbs`, `logged_at`) is a Settings
+body-composition tracker, unrelated to scoring. ADR-041/046 keep standards
+fixed once released.
+
+**Implementation details (technical, no product decision pending):** the
+profile flag's storage (new AppSetting vs user column) and who can change it;
+version-aware rotation/selection; whether the 1 lb nominal applies to distance
+rows too; how the recap labels a 0-weight row for metric users. Version rows
+themselves are owner curation writes, not an app build.
+
+**Status:** scoring half implemented 2026-12-30 (ADR-055, hold lifted);
+version rows are owner curation writes and the profile flag + version-aware
+selection remain a later build. The earlier A/B/C/D bodyweight-substitution
+menu is retired. The 0→1 lb rule and per-version history are settled, not open.
+
 ### Global HIIT workout library + HIIT of the Day (under discussion, 2026-12-25)
 
 **Idea:** a CrossFit-style competitor surface: an owner-curated HIIT workout

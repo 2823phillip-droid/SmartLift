@@ -1913,7 +1913,60 @@ Record the answer before building any ranking surface.
 
 **Consequence:** no leaderboard code now. The immediate code change is the
 separate distance-only movement fix (reps optional when a distance is given,
-`reps_target=0` on instantiate).
+`reps_target=0` on instantiate). Superseded in part by ADR-055.
+
+---
+
+## ADR-055 — Volume score for every program workout; weight required, 0 = 1 lb
+
+Status: accepted
+Date: 2026-12-30
+Tags: [two-track, hiit, benchmark-taxonomy, scoring, curation, profile, versions]
+
+**Context:** ADR-040 gives Places a volume score (Σ weight×reps) but lets
+Names keep total reps; ADR-054 removes prescribed attempt weights, makes
+most-improved delta the competitive metric and leaves the Places/volume tension
+open. The owner requires that an increase in the weight a user actually used
+be captured in the retest delta and visible in their history. On the result
+screen the weight input is hidden whenever `ex.start_weight` is 0 — which is
+every John movement — so weight is never captured at all. Substituting the
+user's real body weight for a 0 entry was considered and rejected: it displays
+as a ~200 lb lift for 10 bodyweight reps and makes a score drop when the user
+loses bodyweight without changing the workout.
+
+**Decision:**
+1. **One volume rule for all program workouts** (amends ADR-040's "Names keep
+   total reps" and closes ADR-054's open tension). For each `rounds_data` row,
+   `effective_weight = actual_weight if > 0 else 1`; rep rows contribute
+   `effective_weight × actual_reps`, distance rows contribute
+   `effective_weight × actual_distance` (canonical meters). `score` displays
+   "N volume".
+2. **Weight is required on every round row.** 0 means "bodyweight / no added
+   load" and is scored as **1 lb nominal** — no exercise uses a 1 lb load, so
+   the sentinel cannot collide with a real weight. No `BodyWeightLog` lookup,
+   no blocked save, no bodyweight snapshot. `conditions` keeps the raw 0 plus
+   reps/distance; the Last time recap labels it "Bodyweight" instead of a
+   fabricated lb figure and formats real weights in the user's units.
+3. **Delta stays derived**: `score_value − previous score_value` within the
+   same workout and scaling (ADR-029). Delta is never folded into the score —
+   a score must be a pure function of one attempt so re-saves stay idempotent
+   and retests stay like-for-like (ADR-041).
+4. **Workout versions are separate curated `BenchmarkWorkout` rows** (option
+   A). A body-weight version (no equipment) and a geriatric version share the
+   same `significance` / `commentary` but use different exercises; each row
+   has its own fixed `definition`. A profile flag selects which version the
+   user gets. Deltas and history belong to one row only: versions are tested
+   only against themselves, the user sees only the workout they're in, and
+   switching versions starts a new baseline with no history. ADR-041/046
+   immutability is unchanged.
+
+**Consequence:** No schema or migration needed — weight already lives in the
+`amrap_result` JSON and `conditions`. Changes are `_score_from_amrap_result`,
+required-weight validation on `/api/sessions/{id}/amrap-result`, the HIIT
+post-workout form, and the recap labels. Version rows are owner curation
+writes, not an app build; the profile flag and version-aware selection are a
+later build. Results stored under the old reps mode must be recomputed before
+the first volume retest or their delta mixes units.
 
 ---
 
@@ -1958,3 +2011,4 @@ separate distance-only movement fix (reps optional when a distance is given,
 - 2026-12-29 — Added ADR-052 (four focus classes upper/lower/cardio/core with a 30/30/30/10 catalogue ratio; ~10% weekly tolerance intent, rotation algorithm and weekly threshold deferred; ADR-050's ≥100 rule suspended)
 - 2026-12-29 — Added ADR-053 (significance splits into verse/passage + commentary; both attached content, not part of the immutable standard)
 - 2026-12-29 — Added ADR-054 (no prescribed attempt weight; most-improved delta is the leaderboard metric; Places/ADR-040 volume-score tension left open)
+- 2026-12-30 — Added ADR-055 (volume score for all program workouts, required weight with 0 = 1 lb nominal, delta stays derived, separate version rows with per-version history; amends ADR-040, closes ADR-054's open tension)

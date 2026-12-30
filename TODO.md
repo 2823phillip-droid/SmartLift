@@ -554,6 +554,14 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
+- **ADR-055 (2026-12-30):** program-side volume score, required attempt weight
+  (0 = bodyweight, scored as 1 lb nominal), delta stays derived, bodyweight
+  recap labels; shipped in the scoring build. **Option A settled** for workout
+  versions: separate curated `BenchmarkWorkout` rows, same verse/commentary,
+  different exercises, per-version history, profile flag selects which one.
+  **Still to build:** the profile flag + version-aware selection; owner is
+  curating the John body-weight and geriatric versions.
+
 - **Doc standardization (done 2026-12-28):** the maintained doc set is
   defined in `memory-index.md` → "Standard documents" (one home per idea:
   ADRs in `memory/decisions.md`, backlog in `FEATURE-REQUESTS.md`, ordered

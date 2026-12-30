@@ -79,6 +79,21 @@ test("ADR-052: 4-key focus weights, validation and coverage display", () => {
   assert.match(html, /loadCoverage\(\)/);
 });
 
+test("ADR-055: required weight, 0 = 1 lb nominal, volume score, bodyweight recap", () => {
+  assert.match(post, /actual_weight: number \| undefined/);
+  assert.match(post, /fromDisplayWeight\(r\.actual_weight \?\? 0\)/);
+  assert.match(post, /toDisplayWeight\(ex\.start_weight\)/);
+  assert.match(post, /Enter a weight for every round/);
+  assert.match(post, /0 = bodyweight \/ no added load/);
+  assert.match(post, /weightInputPlaceholder\(units\)/);
+  assert.match(pre, /formatWeight\(topWeight, units\)/);
+  assert.match(pre, /· bodyweight/);
+  assert.match(main, /effective = weight if weight > 0 else 1\.0/);
+  assert.match(main, /def _amrap_weight_requirements/);
+  assert.match(main, /f"\{int\(total\)\} volume"/);
+  assert.doesNotMatch(main.slice(main.indexOf("def _score_from_amrap_result")), /BodyWeightLog/); // no real bodyweight enters the score
+});
+
 test("ADR-026/041: HIIT completion never opens the strength-phase prompt", () => {
   assert.match(active, /template\?\.type === "hiit" \? false : await checkAdvancement\(\)/);
   assert.match(active, /\?session_id=\$\{sessionId\}/);
