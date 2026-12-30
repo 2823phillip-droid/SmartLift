@@ -2403,11 +2403,12 @@ intervening <7-day attempt that itself hit the cap lets +5 fire at the next
 >=7-day attempt, while an intervening attempt that missed the cap does not.
 Elapsed calendar days are measured from `completed_at` (UTC-normalized); this
 is NOT the `workout_week_start` / `weeks_in_phase` week boundary (ADR-023/024).
-Closes the gate-combination and carry-forward open questions. Still open:
-whether a **missing** `form_quality` on a set counts as "not good" (conservative
-hold) or is ignored (FoundationModel's current behavior), and whether the
-form-quality gate is exercise-wide (worst set) or per-set. Implementation is
-still not authorized.
+Closes the gate-combination and carry-forward open questions.
+**Settled (user, 2026-12-31, option A): form quality is exercise-wide and
+strict** — every set of the last attempt must be `form_quality == 0` (Clean);
+any `1`, `2` **or missing** value holds the weight. Matches "anything but
+good" and the recap's worst-set (`Math.max`) pattern; no per-set top-set scope
+and no FoundationModel-style null skip. Implementation is still not authorized.
 
 ---
 

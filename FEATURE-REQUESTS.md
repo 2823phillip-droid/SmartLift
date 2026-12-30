@@ -978,8 +978,10 @@ anything but good, no go up in weight"); otherwise hold. `SetLog.form_quality`
 is 0=Clean / 1=Struggled / 2=Broke, nullable (`backend/models.py:218`);
 `FoundationModel` already holds at 1 and 2 (`progression.py:3085-3093`) and
 the recap uses `Math.max` over an attempt's sets
-(`PreWorkoutScreen.tsx:214-216`). Open: whether a missing value counts as not
-good, and exercise-wide (worst set) vs per-set scope. History is exercise-global
+(`PreWorkoutScreen.tsx:214-216`). **Settled (user, 2026-12-31, option A):
+exercise-wide, strict** — every set of the last attempt must be
+`form_quality == 0` (Clean); any `1`, `2` or missing value holds. No per-set
+top-set scope, no null skip. History is exercise-global
 ("any"), read from the full `SetLog` set list of the most recent prior attempt,
 not `_get_top_set`. No stored earned-increment flag — recomputed each attempt,
 so a <7-day attempt that hit the cap lets +5 fire at the next >=7-day attempt,
