@@ -176,11 +176,8 @@ export default function BenchmarkScreen({ onBack, onStartWorkout }: {
                 : "border-slate-800 bg-slate-900/50 hover:border-slate-600"
             }`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <div className="text-sm font-semibold text-slate-100">{w.name}</div>
-              <div className="text-[10px] uppercase tracking-widest text-indigo-400">{w.group_type}</div>
-            </div>
-            {w.quarter && <div className="text-[11px] text-slate-400 mt-1">{w.quarter}</div>}
+            {/* ADR-064 refinement: the Daily Bread tile shows only the name and Rx standards. */}
+            <div className="text-sm font-semibold text-slate-100">{w.name}</div>
             {w.rx_standards && <div className="text-[11px] text-slate-500 mt-1 leading-relaxed">{w.rx_standards}</div>}
           </button>
         ))}

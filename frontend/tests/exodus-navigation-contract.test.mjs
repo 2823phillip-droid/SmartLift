@@ -30,3 +30,9 @@ test("ADR-064: the program screen is branded Daily Bread", () => {
   assert.match(benchmark, /\["all", "place", "name", "season"\]/);
   assert.match(benchmark, /visible\.map\(\(w\) =>/);
 });
+
+test("ADR-064 refinement: Daily Bread tiles show only the name and Rx standards", () => {
+  assert.match(benchmark, /\{w\.rx_standards && <div className="text-\[11px\] text-slate-500 mt-1 leading-relaxed">\{w\.rx_standards\}<\/div>\}/);
+  assert.doesNotMatch(benchmark, /uppercase tracking-widest text-indigo-400">\{w\.group_type\}/);
+  assert.doesNotMatch(benchmark, /\{w\.quarter &&/);
+});

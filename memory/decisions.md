@@ -2526,7 +2526,9 @@ Workouts", filter chips and catalogue cards with `rx_standards`.
    actual workout tiles below it. **List all curated workouts for now** (the
    existing All / Places / Names / Seasons filter chips stay); a later mode will
    show only the Daily Bread. Screen-level branding is "The Exodus"; the list
-   heading is "Daily Bread".
+   heading is "Daily Bread". **Refinement 2026-12-31:** the tile itself shows
+   only the workout name and the **Rx standards** — no `group_type` badge and
+   no quarter line, matching the curation preview's Rx-only card intent.
 4. **Vocabulary extension:** ADR-063 defined "Daily Bread" as the display name
    for the WOD (John today, Jericho tomorrow). It now also serves as the
    section title for the workout list. This is a label, not a new entity,
