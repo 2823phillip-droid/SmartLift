@@ -7,6 +7,30 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (34) — 2026-12-31 (TestFlight)
+ADR-066: Daily Bread tiles go straight to the Ready screen.
+ASC `26b57682-7f8b-4584-83b3-105b0c2248b9`, `Askeo-1.0-34.xcarchive`
+(`CFBundleVersion=34`), `index-DWoQxqjs.js`, external `IN_BETA_TESTING`, beta
+review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
+
+- Tapping John or Jericho now instantiates the workout and opens the Ready
+  screen (verse, commentary, coach notes, Rx, last time) directly — no bottom
+  panel, no second tap.
+- Removed the legacy "Log a result" form, "Save result" button, "Retest
+  history" panel and "Start this workout" button, plus the stale "log a result,
+  then retest" copy. Results are still captured automatically from the finished
+  workout (ADR-030/036/055); `POST .../results` stays an admin/backfill-only
+  path with no app UI.
+- Owner curation preview matches: "Daily Bread" header, no history panel, note
+  explains the tap-to-Ready flow and automatic capture.
+- No backend, schema, migration, scoring or ADR-029 delta-rule change.
+
+**What to test:** Workouts → The Exodus → Daily Bread; one tap on John or
+Jericho should open the Ready screen with the curated content, and finishing
+the workout should still add a result to the "Last time" block next time.
+
+---
+
 ## Build 1.0 (33) — 2026-12-31 (TestFlight)
 ADR-065: The Exodus and user-built templates/workouts are separate lanes.
 ASC `c57c9fab-59eb-456b-bb0b-784184db6109`, `Askeo-1.0-33.xcarchive`
