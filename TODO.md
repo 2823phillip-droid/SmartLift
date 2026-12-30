@@ -553,12 +553,16 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
-- **Strength template for a Place (under discussion, 2026-12-31):** canonical
-  entry in `FEATURE-REQUESTS.md` → "Strength template for a Place". A Place
-  already instantiates as `type="strength"` with real `ExerciseEntry` rows and
-  uses the traditional set-logging path; open question is how far "works just
-  like my traditional templates" goes (coach/phase engine, curated Ready/Result
-  content, authoring path). No code until scoped.
+- **Strength template for a Place (under discussion, 2026-12-31, ADR-056):**
+  canonical entry in `FEATURE-REQUESTS.md` → "Strength template for a Place".
+  A Place already instantiates as `type="strength"` with real `ExerciseEntry`
+  rows and uses the traditional set-logging path. **Settled option A:** fixed
+  standard + no phase engine stays, curated Ready/Result surfaces move onto the
+  strength path; the template-editor authoring path is rejected. "This program"
+  scoped to the local owner-only curation form, whose Format dropdown has only
+  AMRAP / For Rounds — no traditional template. **Open, one at a time:** how the
+  form expresses the traditional shape (derive from `group_type`, third format
+  value, or a `template_type` field). No code until scoped and authorized.
 
 - **ADR-055 (2026-12-30):** program-side volume score, required attempt weight
   (0 = bodyweight, scored as 1 lb nominal), delta stays derived, bodyweight

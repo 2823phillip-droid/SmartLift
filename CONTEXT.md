@@ -42,6 +42,14 @@ fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions
+- **Current design discussion (2026-12-31):** how the owner-only curation form
+  expresses a **traditional strength template for a Place**. ADR-056 settled
+  option A (fixed standard/no phase engine stays, curated Ready/Result surfaces
+  move onto the strength path, template-editor authoring rejected); "this
+  program" is scoped to `scripts/benchmark_curator.html` at localhost:8787,
+  whose Format dropdown has only AMRAP / For Rounds. Canonical backlog entry in
+  `FEATURE-REQUESTS.md` → "Strength template for a Place". **Hold:** no code
+  until the form-shape question is settled and implementation is authorized.
 - **Settled (2026-12-30, ADR-055):** the scoring hold is lifted. Volume score
   with required weight (0 = bodyweight, 1 lb nominal) is implemented; the
   version-isolation shape is option A (separate curated rows, same

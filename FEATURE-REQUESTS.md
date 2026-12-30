@@ -1258,9 +1258,14 @@ traditional templates already do". A Place is the program side's **traditional
 strength measuring stick** (ADR-037, e.g. Jericho 7×7 bench/deadlift/back
 squat). The user wants its strength template to behave like the freestyle
 `type="strength"` templates built in `TemplateEditorScreen` /
-`CustomWorkoutBuilderScreen`. Which layer "works just like" refers to is open.
-"This program" has no matching named source in `session_search` or the repo;
-scoping note to record on the user's answer.
+`CustomWorkoutBuilderScreen`. Which layer "works just like" refers to was open;
+**closed 2026-12-31** (see Settled below).
+**Scoping note (user, 2026-12-31):** "in this program" means the **local
+owner-only curation form** (`scripts/benchmark_curator.html` at
+`http://localhost:8787`, served by `scripts/benchmark_curator.py`) used to
+build the exercises. Its Format dropdown offers only AMRAP and For Rounds —
+there is no traditional template option. No matching named source existed in
+`session_search` or the repo.
 
 **Grounded inventory (verified 2026-12-31 against live code):**
 - **Instantiation already produces a traditional-shaped template.**
@@ -1308,25 +1313,55 @@ scoping note to record on the user's answer.
   `hiit_format="for_rounds"` and `round_count: 7` if that default is wanted.
   `POST /api/benchmark-workouts` is admin-only; there is no edit/delete
   endpoint (ADR-046 phased lock, fresh rows during the build).
+- **Narrowed to the form (verified 2026-12-31):** `HIIT_FORMATS =
+  ("amrap", "for_rounds")` in `benchmark_curator.py:23` and
+  `build_payload()` rejects anything else at line 122; the `<select
+  id="hiit_format">` in `benchmark_curator.html:109` has exactly those two
+  options. `collect()` sends `hiit_format` regardless of `group_type`, and
+  `formatLine()` renders only "AMRAP N:00" / "For Rounds — N rounds" into the
+  live App preview; the preview's Ready and Result views are HIIT-shaped
+  (Rounds, "Weight used (lbs)", Start Warmup, "N volume" score note). The
+  movement row already has a **"Sets (Places)"** input (`html:453`), so a Place
+  can carry `sets` per movement today, but nothing in the form surfaces a
+  traditional template shape. `BenchmarkWorkoutCreate` / `create_benchmark_workout`
+  (`main.py:5028,5107`) validate only `group_type` and `focus_weights` —
+  `definition` is free-form JSON, so no backend schema change or Alembic
+  revision is implied by a new format value.
 - **Live state:** `/healthz` 200, `/api/version` `5018187`
   (2026-12-30T02:02:55Z), clean tree. Production catalogue has 1 curated
   workout (John, a **Name**); zero Place rows exist to test against.
 
-**Open questions:** (1) what "works just like my traditional templates" means —
-logging/editor only, the full coach/progression engine, or how the template is
-authored and registered as a benchmark; (2) whether Places should get the
-curated Ready/Result surfaces (significance, Rx, warmup, last-time benchmark
-recap) added to the strength path or routed to the HIIT modules; (3) whether
-the scaling picker on a Place result should feed `BenchmarkResult.scaling`
-(ADR-029 like-for-like deltas); (4) how a Place definition gets its fixed
-sets/reps/loads — curation form `sets` per movement today, or a strength-style
-template editor path; (5) which program "this program" refers to.
+**Settled (user, 2026-12-31, option A → ADR-056):** the earlier A/B/C menu is
+retired. A Place keeps the fixed standard and no phase engine (ADR-041/044;
+option B rejected), the curated Ready/Result surfaces move onto the
+`type="strength"` path, and **option C's template-editor authoring path is not
+the direction** — definitions stay owner-curated through the admin-only API
+(ADR-027/030/046). The gap is specifically that the curation form cannot
+express a traditional strength template. **Closed open questions:** (1) what
+"works just like" means and (5) what "this program" refers to. ADR-056 records
+the settled decision; the form's shape is still under discussion.
 
-**Status:** under discussion, 2026-12-31. No code. Canonical item here;
-one-line pointer in `TODO.md` → "Future work (unbuilt)". Cross-references:
+**Open questions (narrowed, one at a time):** (1) how the form expresses the
+traditional template — derive it from `group_type="place"`, add a third format
+value, or add an explicit `template_type` the instantiate path reads; (2)
+whether `sets` becomes required for Place movements and whether time cap /
+rounds / scaling inputs hide for Places; (3) whether the live App preview gets
+traditional Ready/Result views (set grid with per-set weight/reps instead of
+Rounds / "Weight used"); (4) whether the curated surfaces on the strength path
+are a Place-specific module or branches inside `PreWorkoutScreen` /
+`PostWorkoutScreen`; (5) whether a Place result's scaling picker feeds
+`BenchmarkResult.scaling` (ADR-029 like-for-like deltas) — ADR-056 assumes
+yes, implementation shape open.
+
+**Status:** under discussion, 2026-12-31, narrowed to the curation form's
+traditional-template shape. ADR-056 accepted for the settled direction; no
+code until the form question is settled and implementation is authorized.
+Canonical item here; one-line pointer in `TODO.md` → "Future work (unbuilt)".
+Cross-references:
 "Benchmark workout taxonomy / workout-definition foundation" (ADR-037..041),
 "Program-side volume score" (ADR-055), "Separate HIIT summary side"
-(ADR-032). No ADR written — this is an evaluative discussion.
+(ADR-032). ADR-056 holds the settled direction; the remaining form shape is
+under discussion.
 
 ### Global HIIT workout library + HIIT of the Day (under discussion, 2026-12-25)
 

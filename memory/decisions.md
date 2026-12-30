@@ -1970,6 +1970,54 @@ the first volume retest or their delta mixes units.
 
 ---
 
+## ADR-056 — Places keep the fixed standard; curated surfaces move to the strength path
+
+Status: accepted
+Date: 2026-12-31
+Tags: [two-track, benchmark-taxonomy, curation, strength, ui]
+
+**Context:** A Place (ADR-037) already instantiates as `type="strength"` with
+real `ExerciseEntry` rows and uses the traditional `SetLog` path
+(`instantiate_benchmark_workout`, `App.tsx` track routing), but
+`_progression_enabled` short-circuits it (ADR-041/044) and all curated
+Ready/Result content lives on the HIIT screens (ADR-032/034/036/053). The
+owner wants "a strength template ... that works just like my traditional
+templates already do", and clarified that the reference is the **local
+owner-only curation form** (`scripts/benchmark_curator.html` on
+`http://localhost:8787`), whose Format dropdown offers only AMRAP and For
+Rounds — there is no traditional template option. Offered options were: A)
+keep the fixed standard/no phase engine and bring the curated surfaces onto
+the strength path; B) turn the coach/phase engine on for Places; C) author
+Places in the freestyle template editor and register them as benchmarks.
+
+**Decision:**
+1. **Option A.** A Place stays a fixed-standard benchmark with no
+   `model_picker` / `BlockState` phases, no session targets and no progression
+   suggestion (ADR-041/044 unchanged). Option B's phase engine is rejected —
+   it breaks the fixed-definition comparability retest deltas depend on.
+2. The **curated Ready/Result surfaces** move onto the `type="strength"` path
+   for Places: verse/passage + commentary, Rx standards, Start Warmup, the
+   last-time benchmark recap (ADR-036 conditions, atmosphere, tags, score and
+   like-for-like delta), and a working scaling choice (ADR-029). The Place
+   keeps the ordinary traditional set grid, effort/form quality and History.
+3. Option C's template-editor authoring path is **not** the direction:
+   definitions remain owner-curated through the admin-only
+   `POST /api/benchmark-workouts` path (ADR-027/030/046). The concrete gap to
+   fix is that the curation form cannot express a traditional strength
+   template; **how** the form expresses it remains under discussion in the
+   canonical backlog entry and is not decided here.
+
+**Consequence:** Frontend work in `PreWorkoutScreen` / `PostWorkoutScreen` (or
+a Place-specific module), the curation form and its live App preview; the
+Place result binder must consume the chosen `scaling` instead of the current
+hardcoded `"rx"`. No schema or Alembic revision is implied: `definition` is
+free-form JSON, `group_type` already selects `type="strength"` at instantiate,
+and `BenchmarkWorkoutCreate` validates only `group_type` and `focus_weights`.
+No code until the narrowed form question is settled and implementation is
+authorized; ADR-045's entitlement seam and ADR-055's volume score stay as-is.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -2012,3 +2060,4 @@ the first volume retest or their delta mixes units.
 - 2026-12-29 — Added ADR-053 (significance splits into verse/passage + commentary; both attached content, not part of the immutable standard)
 - 2026-12-29 — Added ADR-054 (no prescribed attempt weight; most-improved delta is the leaderboard metric; Places/ADR-040 volume-score tension left open)
 - 2026-12-30 — Added ADR-055 (volume score for all program workouts, required weight with 0 = 1 lb nominal, delta stays derived, separate version rows with per-version history; amends ADR-040, closes ADR-054's open tension)
+- 2026-12-31 — Added ADR-056 (option A for Places: fixed standard/no phase engine stays, curated Ready/Result surfaces move onto the strength path; the curation form's missing traditional template option is the gap, its shape still under discussion)
