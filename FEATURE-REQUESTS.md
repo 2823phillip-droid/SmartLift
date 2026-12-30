@@ -1381,9 +1381,10 @@ content block, `SessionHistory` type propagation, a backend instantiation test
 and a registered frontend contract gate. 200 backend / 61 frontend tests,
 `tsc --noEmit` clean, build OK. **Deployed 2026-12-31:** `scripts/deploy.py`
 full pipeline, `/api/version` `013aee4` on both domains, health/smoke OK,
-Alembic `0008_coach_notes` applied in production. The frontend bundle
-(`index-C6_XT5ZT.js`) is local-only — no new TestFlight build,
-so the new pre-workout summary needs an archive/upload to reach the phone.
+Alembic `0008_coach_notes` applied in production. **Shipped to TestFlight
+2026-12-31:** build 1.0 (23), `Askeo-1.0-23.xcarchive`, `index-nTE_iysE.js`,
+ASC `fb8ab3fb-d349-48e1-805a-c22c3e048161`, external `IN_BETA_TESTING`,
+beta review `APPROVED`. On-device test of the Ready screen pending.
 
 **Open questions:** (1) whether a Place result's scaling picker feeds
 `BenchmarkResult.scaling` (ADR-029 like-for-like deltas; ADR-056 assumes yes,
@@ -1394,8 +1395,8 @@ Place-specific module.
 
 **Status:** design settled (ADR-056/057/058/059/061); slice A implemented, tested and
 deployed to the backend 2026-12-31, with the ADR-059 distance/time fix and the
-ADR-061 time-only sprint standard following.
-Frontend bundle local-only until a TestFlight build ships. Canonical item here;
+ADR-061 time-only sprint standard following, and build 1.0 (23) shipped the
+web bundle to TestFlight 2026-12-31. Canonical item here;
 one-line pointer in `TODO.md` →
 "Future work (unbuilt)".
 Cross-references:

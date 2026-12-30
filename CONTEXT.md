@@ -1,13 +1,14 @@
 # Active Context
-last_updated: 2026-12-29
+last_updated: 2026-12-31
 
 Purpose: the live task and next actions for the current session. Rewrite this file when the task changes; if the Current Task below does not match what you are doing right now, the latest user message wins.
 
 ## Current Task
-**Place strength-template slice A shipped 2026-12-31 (backend deploy; frontend
-bundle local-only, no TestFlight build).** ADR-056/057/058/059 settle the design;
+**Place strength template + Coach Notes shipped 2026-12-31, including
+TestFlight build 1.0 (23).** ADR-056/057/058/059/060/061 settle the design;
 canonical backlog entry is `FEATURE-REQUESTS.md` → "Strength template for a
-Place". No code work in flight.
+Place". Jericho (id 2, place) is curated and live; its first device test is
+pending. No code work in flight.
 
 **Built and deployed 2026-12-31:** the curation form's `group_type`-derived
 traditional set grid (per-set weight/reps, Add/Remove Set, traditional
@@ -20,13 +21,13 @@ notes, curated Rx/verse/commentary; no phase vocabulary or duration).
 `SessionHistory` type propagation, a backend instantiation test and a
 registered frontend contract gate. No schema/migration.
 
-**Gates verified:** 200 backend tests, 61 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 201 backend tests, 62 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, `scripts/deploy.py` full pipeline (health + smoke OK),
-`/api/version` = `c7f34dc` on both `smartlift-api.fly.dev` and `askeo.fit`,
+`/api/version` = `9825242` on both `smartlift-api.fly.dev` and `askeo.fit`,
 `/openapi.json` exposes `coach_notes` and production `information_schema`
 confirms the column; deployed-code probe confirms the time-only sprint branch.
-Local iOS `public/` synced by the deploy pipeline (`index-CfjiiFSU.js`,
-gitignored — not a shipped TestFlight build).
+`index-nTE_iysE.js` is embedded in `Askeo-1.0-23.xcarchive` and shipped to
+the Askeo External group.
 
 The doc set is standardized and current (ADR-026..061 in
 `memory/decisions.md`, canonical backlog in `FEATURE-REQUESTS.md`, ordered plan
@@ -49,18 +50,20 @@ significance/commentary/focus_weights/conditions/atmosphere/tags + the new
 exposing `commentary` and `focus_class`. Local iOS `public/` synced with the
 latest `index-*.js` bundle by the deploy pipeline (gitignored, not shipped).
 
-**TestFlight:** build 1.0 (22) shipped 2026-12-30 with the canonical-meters
-fix — `Askeo-1.0-22.xcarchive`, `index-BO0_Bg8k.js`, ASC
-`bc3b7921-b6c0-4fc1-a02f-84322e9dc395`, internal + external
-`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`.
-On-device test pending. Build 1.0 (21) carried the always-visible weight
+**TestFlight:** build 1.0 (23) shipped 2026-12-31 with the Place strength
+template, Coach Notes, the Ready-screen layout order and time-only sprint
+standards — `Askeo-1.0-23.xcarchive`, `index-nTE_iysE.js`, ASC
+`fb8ab3fb-d349-48e1-805a-c22c3e048161`, internal + external
+`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`, first in
+the Askeo External group. On-device test pending. Build 1.0 (22) carried the
+canonical-meters fix (`index-BO0_Bg8k.js`), 1.0 (21) the always-visible weight
 field, 1.0 (20) the ADR-055 volume score, 1.0 (19) GIF tiles + phase-prompt
 fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 (`index-mhZcs7iw.js`) the ADR-030 instantiation path.
 
 **Gates verified:** 201 backend tests, 62 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0008_coach_notes`. `/api/version` =
-`c7f34dc` (deployed_at 2026-12-30T07:39:50Z). Production catalogue has **2 curated
+`9825242` (deployed_at 2026-12-30T07:53:01Z). Production catalogue has **2 curated
 workouts: John** (id 1, name) and **Jericho** (id 2, place — 6 strength lifts
 × 3×10 plus a Run with 3 × 1:00 time-only sprint sets, curated 2026-12-31).
 Git clean, local == origin/master.
@@ -76,11 +79,11 @@ Git clean, local == origin/master.
   in the order Verse → Commentary → Coach Notes → Rx → history. Canonical
   entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated workouts".
   ADR-044 clarified: computed advice stays off, curated prose is fine.
-- **Current task (2026-12-31):** Place strength-template slice A is shipped —
-  backend live (`/api/version` `c7f34dc`), curation tool usable at
-  `localhost:8787`, frontend bundle local-only (no new TestFlight build). To
-  see the new pre-workout summary on the phone, a TestFlight build is still
-  needed. ADR-056/057/058/059 settled the direction (fixed standard/no phase
+- **Current task (2026-12-31):** Place strength template + Coach Notes shipped —
+  backend live (`/api/version` `9825242`), curation tool usable at
+  `localhost:8787`, TestFlight build 1.0 (23) with `index-nTE_iysE.js`
+  distributed to the Askeo External group; first device test pending.
+  ADR-056/057/058/059/060/061 settled the direction (fixed standard/no phase
   engine, `group_type`-derived traditional set grid, not time based, weight &
   reps only, distance sets use time + distance, full last-attempt pre-workout
   summary). Canonical backlog entry in

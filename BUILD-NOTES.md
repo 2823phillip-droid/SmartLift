@@ -460,3 +460,26 @@ Each entry records what a build did, so we know what each one contains without d
   group-add 204, beta review submission 201, final
   `external=IN_BETA_TESTING betaReview=APPROVED`; ASC group lists build 22
   first. No release docs were written off the failed first pass.
+
+### Build `nTE_iysE` — 2026-12-31
+- **Commit:** `f2781cd` (version bump 22 -> 23) on top of `eb94e58` (deploy
+  version-info) and `9825242` (Jericho catalogue verification).
+- **Minified:** YES (949.51 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 22 -> 23; TestFlight build 1.0 (23),
+  ASC `fb8ab3fb-d349-48e1-805a-c22c3e048161`.
+- **Archive:** `Askeo-1.0-23.xcarchive`; `CFBundleVersion=23`,
+  `index-nTE_iysE.js` in `Products/Applications/App.app/public/assets/`,
+  `ITSAppUsesNonExemptEncryption=false`.
+- **What changed:** Place traditional strength template (ADR-056/057/058),
+  `coach_notes` attached content + Ready layout order (ADR-060), distance/time
+  sets with derived avg speed (ADR-059), time-only sprint standards (ADR-061).
+  See RELEASE-NOTES.md build 1.0 (23).
+- **Verified:** `scripts/deploy.py` full pipeline (201 backend / 62 frontend
+  tests, `tsc`, build, `cap sync ios`); archive bundle hash matches local
+  `frontend/ios/App/App/public/index.html`; bundled JS contains `Coach Notes`
+  and `coach_notes`; headless `xcodebuild ... archive` **ARCHIVE SUCCEEDED**;
+  `scripts/upload-testflight.sh` -> `Upload succeeded`, build 23 `VALID`,
+  beta submission, final `external=IN_BETA_TESTING betaReview=APPROVED`.
+  Independent read-only ASC probe: newest build 23 `VALID`, internal + external
+  `IN_BETA_TESTING`, `autoNotifyEnabled=true`, `betaReviewState=APPROVED`,
+  and 23 first in the Askeo External group's builds.

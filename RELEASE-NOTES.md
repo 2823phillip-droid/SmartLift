@@ -7,6 +7,35 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (23) — 2026-12-31 (TestFlight)
+Place strength template, Coach Notes, Ready-screen layout order, and time-only sprint standards.
+`Askeo-1.0-23.xcarchive`, ASC
+`fb8ab3fb-d349-48e1-805a-c22c3e048161`, `index-nTE_iysE.js`, external
+`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true` in the
+Askeo External group.
+
+- Places now curate as a **traditional strength template** (ADR-056/057/058):
+  a per-set weight/reps grid, no time cap, rounds or rest timer, and a
+  "Last time — full picture" pre-workout summary carrying effort, form quality
+  and all pre/post notes.
+- **Coach Notes** — a personal touch that also explains what the benchmark
+  measures — is curated per workout and shown on both Ready screens in the
+  order Verse → Commentary → Coach Notes → Rx standards → history (ADR-060).
+- Distance-based movements log Time + Distance with derived avg speed
+  (ADR-059); sprint sets curate only a **Time** standard, with distance logged
+  by the user (ADR-061).
+- Backend: `coach_notes` column (Alembic `0008_coach_notes`), time-only
+  `per_set_data`, and curation-validator relaxations. The production catalogue
+  now has 2 workouts: John (id 1) and **Jericho** (id 2, place).
+
+**What to test:** open Jericho from Places — the Ready screen should show verse,
+commentary, Coach Notes, Rx standards, then the last-time history, in that
+order. Start it and confirm 6 lifts × 3 sets of 10 with no clock or rest timer,
+plus 3 × 1:00 sprints where you log the distance; avg speed should appear in
+the next pre-workout summary.
+
+---
+
 ## Build 1.0 (22) — 2026-12-30 (TestFlight)
 Fix: short program-side distances no longer get converted to miles.
 `Askeo-1.0-22.xcarchive`, ASC
