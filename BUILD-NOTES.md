@@ -465,8 +465,10 @@ Each entry records what a build did, so we know what each one contains without d
 - **Commit:** `f2781cd` (version bump 22 -> 23) on top of `eb94e58` (deploy
   version-info) and `9825242` (Jericho catalogue verification).
 - **Minified:** YES (949.51 kB)
-- **iOS build:** `CURRENT_PROJECT_VERSION` 22 -> 23; TestFlight build 1.0 (23),
-  ASC `fb8ab3fb-d349-48e1-805a-c22c3e048161`.
+- **iOS build:** `CURRENT_PROJECT_VERSION` 22 -> 23; ASC reports this upload
+  as **TestFlight build 1.0 (24)**, `3dc79625-9068-45fa-80ad-1656dfd1fc9d`.
+  The archive's `CFBundleVersion` is 23, so the ASC version label and the
+  archive label differ by one.
 - **Archive:** `Askeo-1.0-23.xcarchive`; `CFBundleVersion=23`,
   `index-nTE_iysE.js` in `Products/Applications/App.app/public/assets/`,
   `ITSAppUsesNonExemptEncryption=false`.
@@ -478,8 +480,18 @@ Each entry records what a build did, so we know what each one contains without d
   tests, `tsc`, build, `cap sync ios`); archive bundle hash matches local
   `frontend/ios/App/App/public/index.html`; bundled JS contains `Coach Notes`
   and `coach_notes`; headless `xcodebuild ... archive` **ARCHIVE SUCCEEDED**;
-  `scripts/upload-testflight.sh` -> `Upload succeeded`, build 23 `VALID`,
-  beta submission, final `external=IN_BETA_TESTING betaReview=APPROVED`.
-  Independent read-only ASC probe: newest build 23 `VALID`, internal + external
-  `IN_BETA_TESTING`, `autoNotifyEnabled=true`, `betaReviewState=APPROVED`,
-  and 23 first in the Askeo External group's builds.
+  `scripts/upload-testflight.sh` -> `Upload succeeded`; archive mtime
+  2026-12-30T07:57:32Z, ASC build 24 `uploadedDate` 07:58:09Z (37s later).
+  **Correction (2026-12-31):** that script distributed the WRONG build. Its
+  poll uses `filter%5Bversion%5D=$version` with the archive's
+  `CFBundleVersion` (23), so it found the older `VALID` build 23
+  (`fb8ab3fb-d349-48e1-805a-c22c3e048161`) and group-added / submitted that
+  one; external testers therefore got the older bundle and saw a FOUNDATION
+  block on the Place Ready screen. Build 24 stayed
+  `READY_FOR_BETA_SUBMISSION`. A distribution-only run on 2026-12-31 added 24
+  to the Askeo External group (204) and submitted beta review (201);
+  independent read-only ASC probe then confirmed build 24 internal + external
+  `IN_BETA_TESTING`, `autoNotifyEnabled=true`, `betaReviewState=APPROVED`, and
+  24 first in the group's builds. The bundle hash `index-nTE_iysE.js` is
+  **inferred from the local archive by upload timing**, not read from the ASC
+  binary; the ASC-side version label is unverified against the archive.

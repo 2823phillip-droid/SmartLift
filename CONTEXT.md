@@ -54,14 +54,19 @@ significance/commentary/focus_weights/conditions/atmosphere/tags + the new
 exposing `commentary` and `focus_class`. Local iOS `public/` synced with the
 latest `index-*.js` bundle by the deploy pipeline (gitignored, not shipped).
 
-**TestFlight:** build 1.0 (23) shipped 2026-12-31 with the Place strength
-template, Coach Notes, the Ready-screen layout order and time-only sprint
-standards — `Askeo-1.0-23.xcarchive`, `index-nTE_iysE.js`, ASC
-`fb8ab3fb-d349-48e1-805a-c22c3e048161`, internal + external
-`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`, first in
-the Askeo External group. Device-tested 2026-12-31: Ready screen good;
-live-workout follow-ups logged for tomorrow. Build 1.0 (22) carried the
-canonical-meters fix (`index-BO0_Bg8k.js`), 1.0 (21) the always-visible weight
+**TestFlight:** build 1.0 (24) is the newest external build as of 2026-12-31 —
+ASC `3dc79625-9068-45fa-80ad-1656dfd1fc9d`, external `IN_BETA_TESTING`, beta
+review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
+It carries the Place strength template, Coach Notes, the Ready-screen layout
+order and time-only sprint standards; inferred bundle `index-nTE_iysE.js` from
+`Askeo-1.0-23.xcarchive` (archive `CFBundleVersion=23`, ASC version label 24).
+**Correction:** the earlier "build 23" ship note was wrong — `fb8ab3fb` is an
+older build distributed by a version-filter bug in
+`scripts/upload-testflight.sh`; external testers on it saw a FOUNDATION block on
+the Place Ready screen. 24 was distributed 2026-12-31 with a distribution-only
+group-add + beta review submission. Device-tested 2026-12-31 on 24: Ready
+screen good; live-workout follow-ups logged for tomorrow. Build 1.0 (22) carried
+the canonical-meters fix (`index-BO0_Bg8k.js`), 1.0 (21) the always-visible weight
 field, 1.0 (20) the ADR-055 volume score, 1.0 (19) GIF tiles + phase-prompt
 fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 (`index-mhZcs7iw.js`) the ADR-030 instantiation path.

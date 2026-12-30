@@ -2,7 +2,30 @@
 
 Purpose: active bugs only. Fixed bugs move to RELEASE-NOTES.md.
 
-Last updated: 2026-12-25
+Last updated: 2026-12-31
+
+## TestFlight Distribution
+
+### upload-testflight.sh can distribute the wrong VALID build (found 2026-12-31)
+- `scripts/upload-testflight.sh:64` sets `version` from the archive's
+  `CFBundleVersion`, and `:71` polls
+  `filter%5Bversion%5D=$version` to find the uploaded build. ASC can register
+  the upload under a different build version (an off-by-one here: the local
+  `Askeo-1.0-23.xcarchive` has `CFBundleVersion=23` but ASC reported the
+  upload as version 24, `3dc79625-9068-45fa-80ad-1656dfd1fc9d`).
+- The poll then matched an older `VALID` build 23
+  (`fb8ab3fb-d349-48e1-805a-c22c3e048161`), group-added it and submitted it for
+  beta review. External testers on 23 saw a FOUNDATION block on the Place Ready
+  screen instead of verse/commentary, while the owner on internal build 24 saw
+  the correct curated screen.
+- **Recovered** with a distribution-only run (group-add + beta review
+  submission for 24); verified `external=IN_BETA_TESTING`, review `APPROVED`,
+  24 first in the Askeo External group. See BUILD-NOTES.md / RELEASE-NOTES.md.
+- **Fix not applied** (owner deferred code work to tomorrow): match the
+  uploaded build by a stable identity instead of `CFBundleVersion` — e.g.
+  newest `VALID` build by `uploadedDate` within a short window after export, or
+  the ASC build id returned by the upload — and assert the chosen build's
+  `uploadedDate` is newer than the export timestamp before group-adding.
 
 ## UI Bugs
 

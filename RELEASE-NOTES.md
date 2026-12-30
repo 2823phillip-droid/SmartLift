@@ -7,12 +7,22 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
-## Build 1.0 (23) — 2026-12-31 (TestFlight)
+## Build 1.0 (24) — 2026-12-31 (TestFlight)
 Place strength template, Coach Notes, Ready-screen layout order, and time-only sprint standards.
-`Askeo-1.0-23.xcarchive`, ASC
-`fb8ab3fb-d349-48e1-805a-c22c3e048161`, `index-nTE_iysE.js`, external
-`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true` in the
-Askeo External group.
+ASC `3dc79625-9068-45fa-80ad-1656dfd1fc9d`, inferred bundle
+`index-nTE_iysE.js` (see BUILD-NOTES.md), external `IN_BETA_TESTING`, beta
+review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External
+group. Distributed 2026-12-31 by a **distribution-only** run: group-add +
+`POST /betaAppReviewSubmissions`, no second binary upload.
+
+**Correction (2026-12-31):** the earlier note called this "Build 1.0 (23)" with
+ASC `fb8ab3fb-d349-48e1-805a-c22c3e048161`. That ASC id is an **older** build —
+external testers on it saw a FOUNDATION block on the Place Ready screen instead
+of the verse and commentary. `scripts/upload-testflight.sh` polled
+`filter[version]=` with the archive's `CFBundleVersion` (23) and distributed
+that older `VALID` build, while the freshly uploaded build registered in ASC as
+version 24. Testers on 23 should now see an update to 24; build 24's curated
+Ready screen is the one that was device-tested and reported good.
 
 - Places now curate as a **traditional strength template** (ADR-056/057/058):
   a per-set weight/reps grid, no time cap, rounds or rest timer, and a
