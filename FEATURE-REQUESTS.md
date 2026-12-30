@@ -1341,27 +1341,39 @@ express a traditional strength template. **Closed open questions:** (1) what
 "works just like" means and (5) what "this program" refers to. ADR-056 records
 the settled decision; the form's shape is still under discussion.
 
-**Open questions (narrowed, one at a time):** (1) how the form expresses the
-traditional template — derive it from `group_type="place"`, add a third format
-value, or add an explicit `template_type` the instantiate path reads; (2)
-whether `sets` becomes required for Place movements and whether time cap /
-rounds / scaling inputs hide for Places; (3) whether the live App preview gets
-traditional Ready/Result views (set grid with per-set weight/reps instead of
-Rounds / "Weight used"); (4) whether the curated surfaces on the strength path
-are a Place-specific module or branches inside `PreWorkoutScreen` /
-`PostWorkoutScreen`; (5) whether a Place result's scaling picker feeds
-`BenchmarkResult.scaling` (ADR-029 like-for-like deltas) — ADR-056 assumes
-yes, implementation shape open.
+**Settled (user, 2026-12-31, option A → ADR-057):** the form-shape menu is
+retired too — derive the traditional template from `group_type="place"`,
+"just like in the traditional template I already have": named exercises, each
+with `Set 1/2/3` rows of `[weight] [reps] [effort] [form quality]` and rest
+timers between sets (example given: Dumbbell Goblet Squat, Dumbbell Deadlift,
+3 sets each). **Field mapping (grounded, no code):** `TemplateEditorScreen`'s
+set rows are weight + reps with Add/Remove Set and an exercise-level rest
+override (`TemplateEditorScreen.tsx:1146-1189`, `:833-853`); effort (1-10)
+and `form_quality` are `SetLog` columns captured by `SortableExerciseCard`
+during execution, and the rest timer reads `ExerciseEntry.rest_seconds` /
+`global_rest_seconds` — none of these are authored in a definition, so the
+Place gets them for free via the traditional path it already uses. ADR-057
+settles the per-set array in `definition`, the App preview's traditional
+views, and that no migration is needed. **Closed narrowed questions:** (1)
+form expression, (2) required `sets` / hidden HIIT inputs, (3) traditional
+preview views, and (4) module vs branches (deferred to the implementation
+sequence).
 
-**Status:** under discussion, 2026-12-31, narrowed to the curation form's
-traditional-template shape. ADR-056 accepted for the settled direction; no
-code until the form question is settled and implementation is authorized.
+**Open questions:** (1) size of the first deployable slice (implementation
+authorization, the final lettered question); (2) whether a Place result's
+scaling picker feeds `BenchmarkResult.scaling` (ADR-029 like-for-like deltas;
+ADR-056 assumes yes, implementation shape open); (3) whether the in-app
+curated surfaces are a Place-specific module or branches inside
+`PreWorkoutScreen` / `PostWorkoutScreen`.
+
+**Status:** design settled 2026-12-31 (ADR-056 + ADR-057); **implementation not
+authorized** — the hold remains until the final lettered question is answered.
 Canonical item here; one-line pointer in `TODO.md` → "Future work (unbuilt)".
 Cross-references:
 "Benchmark workout taxonomy / workout-definition foundation" (ADR-037..041),
 "Program-side volume score" (ADR-055), "Separate HIIT summary side"
-(ADR-032). ADR-056 holds the settled direction; the remaining form shape is
-under discussion.
+(ADR-032). ADR-056 + ADR-057 hold the settled direction and the traditional
+set-grid shape; only the first deployable slice remains open.
 
 ### Global HIIT workout library + HIIT of the Day (under discussion, 2026-12-25)
 

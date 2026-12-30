@@ -2018,6 +2018,65 @@ authorized; ADR-045's entitlement seam and ADR-055's volume score stay as-is.
 
 ---
 
+## ADR-057 — Place curation mirrors the traditional strength template's set grid
+
+Status: accepted
+Date: 2026-12-31
+Tags: [two-track, benchmark-taxonomy, curation, strength, data-shape]
+
+**Context:** ADR-056 settled option A for Places and left "how the form
+expresses the traditional template" open. The owner chose **derive it from
+`group_type`** and supplied the exact shape: "just like in the traditional
+template I already have" — named exercises, each with `Set 1/2/3` rows of
+`[weight] [reps] [effort] [form quality]` and rest timers between sets
+(e.g. Dumbbell Goblet Squat, Dumbbell Deadlift). Grounded facts:
+`TemplateEditorScreen` renders per-set rows of **weight + reps** with
+"Add Set" / remove
+(`frontend/src/pages/TemplateEditorScreen.tsx:1146-1189`), and an
+exercise-level rest override against `global_rest_seconds`.
+`ExerciseEntry.per_set_data` is a JSON string of per-set rows;
+`ExerciseEntry.rest_seconds` stores the rest, and
+`WorkoutTemplate.default_rest_seconds` the template-wide value. Effort
+(1-10) and `form_quality` (0 clean / 1 struggled / 2 broke) are **`SetLog`
+columns**, captured at execution by `SortableExerciseCard`, not authored in
+a template. `instantiate_benchmark_workout` currently writes identical
+`per_set` rows from one movement-level `weight`/`reps` pair.
+
+**Decision:**
+1. **Form, derived from `group_type="place"`:** hide Format, time cap and
+   round count; show a traditional per-exercise set editor with N set rows,
+   each with weight and reps (distance/time for distance movements), add /
+   remove set controls, and a per-exercise rest-seconds override.
+   `HIIT_FORMATS` validation applies to Names/Seasons only.
+2. **Definition shape:** a Place `movement` carries an ordered array of
+   per-set prescriptions plus optional `rest_seconds`; `instantiate_benchmark_workout`
+   writes them into `ExerciseEntry.per_set_data`, `sets_target`,
+   `reps_target`, `start_weight` and `rest_seconds`. Non-Place definitions
+   keep the current integer `sets` shape, so John and the test fixtures do
+   not change. `definition` stays free-form JSON; **no Alembic revision or
+   SQLite guard** is needed, and no production rows need migration (only
+   John, a Name, exists).
+3. **Effort, form quality and rest timers are not curated.** They come from
+   the traditional execution path the Place already uses: `SortableExerciseCard`
+   captures effort/form quality into `SetLog`, and the rest timer reads
+   `ExerciseEntry.rest_seconds` / `global_rest_seconds`. This is the field
+   mapping behind the owner's sketch — no new definition fields for them.
+4. The curation form's live **App preview gets traditional Ready/Result
+   views** when `group_type="place"` (set grid instead of Rounds / "Weight
+   used"), consistent with ADR-056's curated-surface direction. ADR-056's
+   in-app Ready/Result surfaces remain a separate sequence step.
+
+**Consequence:** Changes are local to `scripts/benchmark_curator.py` /
+`.html` (`collect`, `build_payload`, `formatLine`, `renderMovements`,
+preview), `instantiate_benchmark_workout` in `backend/main.py`, and new
+tests for Place per-set instantiation; no production migration, no frontend
+app build needed to unblock curation. ADR-041's fixed standard now includes
+the per-set array, so changing it means a new named workout (ADR-046 phased
+lock still applies during the build). Implementation is **not yet
+authorized** — the open question is the size of the first deployable slice.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -2061,3 +2120,4 @@ authorized; ADR-045's entitlement seam and ADR-055's volume score stay as-is.
 - 2026-12-29 — Added ADR-054 (no prescribed attempt weight; most-improved delta is the leaderboard metric; Places/ADR-040 volume-score tension left open)
 - 2026-12-30 — Added ADR-055 (volume score for all program workouts, required weight with 0 = 1 lb nominal, delta stays derived, separate version rows with per-version history; amends ADR-040, closes ADR-054's open tension)
 - 2026-12-31 — Added ADR-056 (option A for Places: fixed standard/no phase engine stays, curated Ready/Result surfaces move onto the strength path; the curation form's missing traditional template option is the gap, its shape still under discussion)
+- 2026-12-31 — Added ADR-057 (Place curation derives from `group_type` and mirrors the traditional strength template's per-set grid; per-set array in free-form `definition`, effort/form quality/rest stay execution-time `SetLog`/`ExerciseEntry` fields, no migration; implementation not yet authorized)
