@@ -2191,6 +2191,55 @@ item, not silently changed here.
 
 ---
 
+## ADR-060 — Coach Notes: attached content that also explains the benchmark; layout order
+
+Status: accepted
+Date: 2026-12-31
+Tags: [two-track, benchmark-taxonomy, curation, ui, attached-content, layout]
+
+**Context:** The owner proposed a "coach notes box" as "a little personal
+touch", then corrected the purpose: "Its not just a personal touch, its also
+explaining the benchmark". Sample text describes the workout's composition,
+what the benchmark is, that it is not time based, rest guidance and an
+approach tip. The owner then settled the layout: "verse at the top, then the
+commentary, then the coach notes (add this block to the form), then the RX
+card, then the history", and authorized "build out A". Option A was a new
+`coach_notes` attached-content column following the `commentary` pattern.
+
+**Decision:**
+1. `BenchmarkWorkout.coach_notes` is a **new attached-content column**
+   (Alembic `0008_coach_notes` + SQLite `cols()` guard,
+   `BenchmarkWorkoutOut`/`Create` schemas, curation textarea + `build_payload`,
+   `types.ts`, curation App preview, both Ready screens). It follows
+   `significance`/`commentary` (ADR-053): correctable after the release lock,
+   **not** part of the immutable standard (ADR-041/046) and never entering
+   scoring or retest deltas. Explaining the benchmark does not make it
+   comparability-bearing — prose never enters the score.
+2. **Purpose is both voice and explanation.** The form label is "Coach Notes
+   (personal touch + what this benchmark measures)"; the box is owner-curated
+   free prose, not a generated or computed suggestion. ADR-044's
+   "no progression suggestion" remains about *computed* advice (+5 lb);
+   static curated coaching prose is a clarification of that boundary, not a
+   revision of it.
+3. **Layout order** on the Ready / pre-workout screens and the curation App
+   preview: **Verse / Passage → Commentary → Coach Notes → Rx standards →
+   history**. For a Place, "history" means the Coach Recap followed by
+   "Last time — full picture"; for a Name/Season it is the "Last time" summary.
+   The curation form's textareas follow the same order. The benchmarks list
+   card still shows only `rx_standards` (ADR-041 standard), unchanged.
+4. The sample copy's "weight increase … and avg time for the sprints" is
+   owner-authored prose and is stored verbatim; the settled score stays
+   Σ weight × reps (ADR-040/055/058) with avg speed for distance sets
+   (ADR-059). No validation of the prose against the score rule is added.
+
+**Consequence:** One additive column and a UI reorder; no production rows need
+migration (1 curated workout, John). No change to ADR-041's standard or
+ADR-044's no-progression-suggestion rule. If the owner later wants the note's
+benchmark description to match the score rule, that is a content edit
+(attached content is correctable), not a schema change.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -2237,3 +2286,4 @@ item, not silently changed here.
 - 2026-12-31 — Added ADR-057 (Place curation derives from `group_type` and mirrors the traditional strength template's per-set grid; per-set array in free-form `definition`, effort/form quality/rest stay execution-time `SetLog`/`ExerciseEntry` fields, no migration; implementation not yet authorized)
 - 2026-12-31 — Added ADR-058 (Places are not time based: `hiit_format`/rounds/time cap null, `rest_seconds=0`, supersedes ADR-057's rest override; the only benchmark is weight and reps; the Place pre-workout summary must carry the full last-attempt picture — effort, form quality, pre/post notes — plus curated Rx/verse/commentary; no phase vocabulary)
 - 2026-12-31 — Added ADR-059 (distance-based movements in a Place use Time + Distance instead of weight/reps; form, definition and instantiate shape keyed off `ExerciseLibrary.measurement_type`; avg speed derived at the display boundary as mph/km·h⁻¹; volume excludes distance sets; no schema change)
+- 2026-12-31 — Added ADR-060 (`coach_notes` attached-content column that is both a personal touch and an explanation of the benchmark; ADR-044 clarified as computed vs curated advice; Ready/preview layout order Verse → Commentary → Coach Notes → Rx → history; no change to the immutable standard or score)

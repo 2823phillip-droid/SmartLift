@@ -553,13 +553,15 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
-- **Coach notes box for curated workouts (under discussion, 2026-12-31):**
+- **Coach notes box for curated workouts (settled 2026-12-31, ADR-060):**
   canonical entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated
-  workouts". A short owner-written "personal touch" note per curated workout,
-  following the `significance`/`commentary` attached-content pattern; needs a
-  new column + Alembic revision + SQLite guard, schemas, curation textarea and
-  Ready-screen blocks. Open: ADR-044 progression-suggestion tension, benchmark
-  wording vs the volume/avg-speed score, and which screens show it. No code.
+  workouts". `coach_notes` is an attached-content column (Alembic
+  `0008_coach_notes` + SQLite guard, schemas, types, curation textarea,
+  App preview, both Ready screens) — a personal touch that also explains what
+  the benchmark measures. Correctable, never in the score/delta. Ready and
+  preview order: Verse → Commentary → Coach Notes → Rx → history. ADR-044
+  stays about computed advice, not curated prose. Implemented, no open
+  questions.
 
 - **Strength template for a Place (slice A + ADR-059 fix, 2026-12-31,
   ADR-056/057/058/059):**

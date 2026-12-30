@@ -356,3 +356,19 @@ def test_place_distance_movement_curates_time_and_distance(client):
     assert [s["time_seconds"] for s in per_set] == [600, 540]
     assert all(s["weight"] == 0 and s["reps"] == 0 for s in per_set)
     assert entry["rest_seconds"] == 0
+
+
+def test_coach_notes_round_trip_as_attached_content(client):
+    """ADR-060: coach_notes is curated attached content on the workout row."""
+    uid, headers = signup(client)
+    make_admin(uid)
+    note = ("Today we have a Traditional Strength day. The benchmark of this "
+            "workout is weight and reps, not how fast you complete it.")
+    wid = create_definition(client, headers, name="Jericho Notes", coach_notes=note).json()["id"]
+    listed = client.get("/api/benchmark-workouts", headers=headers).json()
+    row = next(w for w in listed if w["id"] == wid)
+    assert row["coach_notes"] == note
+    results = client.get(f"/api/benchmark-workouts/{wid}/results", headers=headers).json()
+    assert results["workout"]["coach_notes"] == note
+    # No result rows were created and no score changed.
+    assert results["results"] == []

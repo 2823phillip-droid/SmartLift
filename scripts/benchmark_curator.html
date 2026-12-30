@@ -142,14 +142,18 @@
         <div><label>Event label</label><input id="event_label"></div>
         <div></div>
       </div>
-      <label>Rx standards (loads, reps, movement standards)</label>
-      <textarea id="rx_standards" placeholder="21-15-9 thrusters 95lb / pull-ups, chest-to-bar"></textarea>
       <label>Verse / passage (scripture text or reference)</label>
       <textarea id="significance" placeholder="e.g. Joshua 6:1-20 — the walls of Jericho…"></textarea>
       <label>Commentary (why this passage fits the workout)</label>
       <textarea id="commentary" placeholder="e.g. Seven days of marching, seven trumpets, seven circuits — obedience and persistence before the walls fall…"></textarea>
-      <div class="hint">ADR-053: both are attached content, not part of the fixed standard.
-        They never enter scoring or retest deltas and stay correctable after release.</div>
+      <label>Coach Notes (personal touch + what this benchmark measures)</label>
+      <textarea id="coach_notes" placeholder="Today we have a Traditional Strength day… The benchmark of this workout is…"></textarea>
+      <label>Rx standards (loads, reps, movement standards)</label>
+      <textarea id="rx_standards" placeholder="21-15-9 thrusters 95lb / pull-ups, chest-to-bar"></textarea>
+      <div class="hint">ADR-053/060: verse, commentary and coach notes are
+        attached content, not part of the fixed standard. They never enter
+        scoring or retest deltas and stay correctable after release. The App
+        preview shows them in order: Verse, Commentary, Coach Notes, Rx, History.</div>
       <label>Focus weights (% — must sum to 100)</label>
       <div class="row" style="grid-template-columns:repeat(4,minmax(0,1fr))">
         <div><label>Upper</label><input id="focus_upper" type="number" step="any" min="0" value="30"></div>
@@ -375,9 +379,10 @@ function collect() {
     scaling_options: $("scaling_options").value,
     season_label: $("season_label").value,
     event_label: $("event_label").value,
-    rx_standards: $("rx_standards").value,
     significance: $("significance").value,
     commentary: $("commentary").value,
+    coach_notes: $("coach_notes").value,
+    rx_standards: $("rx_standards").value,
     focus_upper: $("focus_upper").value,
     focus_lower: $("focus_lower").value,
     focus_cardio: $("focus_cardio").value,
@@ -413,6 +418,7 @@ function renderAppPreview() {
   const rx = esc(d.rx_standards);
   const sig = esc(d.significance);
   const commentary = esc(d.commentary);
+  const coachNotes = esc(d.coach_notes);
   const scalings = String(d.scaling_options || "").split(",").map(s => s.trim()).filter(Boolean);
   const chip = (t) => `<span class="pv-chip">${esc(t)}</span>`;
   const moves = d.movements || [];
@@ -453,12 +459,14 @@ function renderAppPreview() {
         <div class="pv-row"><div class="pv-title">Ready?</div><div class="pv-sub">Back</div></div>
         <div style="text-align:center;margin-top:14px">
           <div style="font-size:17px;font-weight:600">${name}</div><div class="pv-sub">${fmt}</div></div>
-        ${rx ? `<div class="pv-box"><div class="pv-kicker indigo">Rx standards</div>
-          <div class="pv-text" style="margin-top:8px">${rx}</div></div>` : ""}
         ${sig ? `<div class="pv-box indigo"><div class="pv-kicker indigo">Verse / Passage</div>
           <div class="pv-text" style="margin-top:8px">${sig}</div></div>` : ""}
         ${commentary ? `<div class="pv-box"><div class="pv-kicker indigo">Commentary</div>
           <div class="pv-text" style="margin-top:8px">${commentary}</div></div>` : ""}
+        ${coachNotes ? `<div class="pv-box"><div class="pv-kicker indigo">Coach Notes</div>
+          <div class="pv-text" style="margin-top:8px">${coachNotes}</div></div>` : ""}
+        ${rx ? `<div class="pv-box"><div class="pv-kicker indigo">Rx standards</div>
+          <div class="pv-text" style="margin-top:8px">${rx}</div></div>` : ""}
         <div class="pv-box"><div class="pv-kicker indigo">Last time · ${name}</div>
           ${cards}
           <div class="pv-text dim" style="margin-top:8px">Effort and form quality from last time's sets · pre-workout notes · post-workout notes · quick tags</div></div>
@@ -507,12 +515,14 @@ function renderAppPreview() {
       <div class="pv-row"><div class="pv-title">Ready?</div><div class="pv-sub">Back</div></div>
       <div style="text-align:center;margin-top:14px">
         <div style="font-size:17px;font-weight:600">${name}</div><div class="pv-sub">${fmt}</div></div>
-      ${rx ? `<div class="pv-box"><div class="pv-kicker indigo">Rx standards</div>
-        <div class="pv-text" style="margin-top:8px">${rx}</div></div>` : ""}
       ${sig ? `<div class="pv-box indigo"><div class="pv-kicker indigo">Verse / Passage</div>
         <div class="pv-text" style="margin-top:8px">${sig}</div></div>` : ""}
       ${commentary ? `<div class="pv-box"><div class="pv-kicker indigo">Commentary</div>
         <div class="pv-text" style="margin-top:8px">${commentary}</div></div>` : ""}
+      ${coachNotes ? `<div class="pv-box"><div class="pv-kicker indigo">Coach Notes</div>
+        <div class="pv-text" style="margin-top:8px">${coachNotes}</div></div>` : ""}
+      ${rx ? `<div class="pv-box"><div class="pv-kicker indigo">Rx standards</div>
+        <div class="pv-text" style="margin-top:8px">${rx}</div></div>` : ""}
       <div class="pv-box"><div class="pv-text dim">First time doing this workout. This result becomes your baseline.</div></div>
       <div class="pv-label">How are you feeling?</div>
       <div class="pv-input">Tired but ready, sore from yesterday, feeling strong...</div>

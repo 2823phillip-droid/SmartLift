@@ -309,6 +309,8 @@ export interface BenchmarkWorkout {
   significance: string | null;
   /** ADR-053: owner's commentary on why that verse/passage fits the workout. */
   commentary: string | null;
+  /** ADR-060: personal touch + explanation of what this benchmark measures. */
+  coach_notes: string | null;
   /** ADR-052: JSON of upper/lower/cardio/core percentages summing to 100. */
   focus_weights: string | null;
 }

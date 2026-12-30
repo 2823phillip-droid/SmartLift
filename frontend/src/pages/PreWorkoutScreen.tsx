@@ -72,6 +72,7 @@ export default function PreWorkoutScreen({
     postNotes: string | null;
     significance: string | null;
     commentary: string | null;
+    coachNotes: string | null;
     rxStandards: string | null;
   } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -90,6 +91,7 @@ export default function PreWorkoutScreen({
         let isPlace = false;
         let significance: string | null = null;
         let commentary: string | null = null;
+        let coachNotes: string | null = null;
         let rxStandards: string | null = null;
         try {
           const tpl = await api.getTemplate(templateId);
@@ -100,6 +102,7 @@ export default function PreWorkoutScreen({
             const info = await api.getBenchmarkResults(tpl.benchmark_workout_id);
             significance = info.workout.significance;
             commentary = info.workout.commentary;
+            coachNotes = info.workout.coach_notes;
             rxStandards = info.workout.rx_standards;
           }
         } catch (e) {
@@ -147,6 +150,7 @@ export default function PreWorkoutScreen({
             postNotes: null,
             significance,
             commentary,
+            coachNotes,
             rxStandards,
           });
           setLoading(false);
@@ -290,6 +294,7 @@ export default function PreWorkoutScreen({
           postNotes: last.post_workout_notes ?? null,
           significance,
           commentary,
+          coachNotes,
           rxStandards,
         });
       } catch (err) {
@@ -309,6 +314,7 @@ export default function PreWorkoutScreen({
           postNotes: null,
           significance: null,
           commentary: null,
+          coachNotes: null,
           rxStandards: null,
         });
         console.error("[PreWorkoutScreen] recap failed", err);
@@ -370,6 +376,38 @@ export default function PreWorkoutScreen({
         </div>
       )}
 
+      {/* ADR-060 layout: Verse, Commentary, Coach Notes, Rx, then history. */}
+      {/* ADR-056/060: curated content on the strength Ready screen for Places. */}
+      {recap?.isPlace && (recap.rxStandards || recap.significance || recap.commentary || recap.coachNotes) && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
+          {recap.significance && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Verse / Passage</div>
+              <p className="text-sm text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap">{recap.significance}</p>
+            </div>
+          )}
+          {recap.commentary && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Commentary</div>
+              <p className="text-sm text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap">{recap.commentary}</p>
+            </div>
+          )}
+          {recap.coachNotes && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Coach Notes</div>
+              <p className="text-sm text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap">{recap.coachNotes}</p>
+            </div>
+          )}
+          {recap.rxStandards && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Rx standards</div>
+              <p className="text-sm text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap">{recap.rxStandards}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ADR-058: history below the curated content (ADR-060 layout order). */}
       <div className="rounded-2xl border border-indigo-800/60 bg-indigo-950/30 p-4 space-y-3">
         <div className="flex items-center gap-2">
           <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -422,30 +460,6 @@ export default function PreWorkoutScreen({
           </div>
         )}
       </div>
-
-      {/* ADR-056: curated content on the strength Ready screen for Places. */}
-      {recap?.isPlace && (recap.rxStandards || recap.significance || recap.commentary) && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
-          {recap.rxStandards && (
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Rx standards</div>
-              <p className="text-sm text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap">{recap.rxStandards}</p>
-            </div>
-          )}
-          {recap.significance && (
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Verse / Passage</div>
-              <p className="text-sm text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap">{recap.significance}</p>
-            </div>
-          )}
-          {recap.commentary && (
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Commentary</div>
-              <p className="text-sm text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap">{recap.commentary}</p>
-            </div>
-          )}
-        </div>
-      )}
 
       {/* ADR-058: the Place's pre-workout summary gives a clear picture of how
           the last attempt went — weight & reps per set, effort, form quality,

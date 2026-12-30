@@ -412,6 +412,9 @@ class BenchmarkWorkout(Base):
     significance = Column(Text, nullable=True)
     # ADR-053: owner's commentary on why that verse/passage fits this workout.
     commentary = Column(Text, nullable=True)
+    # ADR-060: owner's coach notes — personal touch plus an explanation of what
+    # this workout measures. Attached content (correctable), never in the score.
+    coach_notes = Column(Text, nullable=True)
     # ADR-049/052: JSON of {"upper","lower","cardio","core"} percentages summing to 100.
     focus_weights = Column(Text, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

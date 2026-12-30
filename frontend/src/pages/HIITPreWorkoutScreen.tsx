@@ -82,6 +82,7 @@ export default function HIITPreWorkoutScreen({
   const rx = recap?.workout?.rx_standards ?? null;
   const verse = recap?.workout?.significance ?? null;
   const commentary = recap?.workout?.commentary ?? null;
+  const coachNotes = recap?.workout?.coach_notes ?? null;
   let conditions: { movements?: Record<string, { sets?: Array<{ weight?: number | null; reps?: number | null; distance?: number | null }> }>; duration_seconds?: number } = {};
   let resultTags: string[] = [];
   try {
@@ -120,14 +121,7 @@ export default function HIITPreWorkoutScreen({
         </p>
       </div>
 
-      {/* ADR-029/041: the Rx standard is part of the fixed definition. */}
-      {rx && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-          <div className="text-[10px] font-semibold text-indigo-400 uppercase tracking-widest">Rx standards</div>
-          <div className="text-sm text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap">{rx}</div>
-        </div>
-      )}
-
+      {/* ADR-060 layout: Verse, Commentary, Coach Notes, Rx, then history. */}
       {/* ADR-034/053: verse/passage + commentary are attached content, not part of the standard. */}
       {verse && (
         <div className="rounded-2xl border border-indigo-800/60 bg-indigo-950/30 p-4">
@@ -139,6 +133,21 @@ export default function HIITPreWorkoutScreen({
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
           <div className="text-[10px] font-semibold text-indigo-400 uppercase tracking-widest">Commentary</div>
           <div className="text-sm text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap">{commentary}</div>
+        </div>
+      )}
+      {/* ADR-060: personal touch + what this workout measures. Attached content. */}
+      {coachNotes && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+          <div className="text-[10px] font-semibold text-indigo-400 uppercase tracking-widest">Coach Notes</div>
+          <div className="text-sm text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap">{coachNotes}</div>
+        </div>
+      )}
+
+      {/* ADR-029/041: the Rx standard is part of the fixed definition. */}
+      {rx && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+          <div className="text-[10px] font-semibold text-indigo-400 uppercase tracking-widest">Rx standards</div>
+          <div className="text-sm text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap">{rx}</div>
         </div>
       )}
 

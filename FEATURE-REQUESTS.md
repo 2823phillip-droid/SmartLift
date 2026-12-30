@@ -1447,15 +1447,23 @@ model to base on every time you do Jericho." Applies to curated workouts
   benchmark. Free prose can say anything, but it may contradict the score the
   user sees.
 
-**Open questions:** (1) attached content (correctable, like `commentary`) vs part
-of the immutable standard; (2) which screens show it; (3) ADR-044 clarification
-or revision, and whether the note is free prose or validated against the score
-rule; (4) per-workout curated text vs a shared/generated voice; (5) field name
-(`coach_notes` / `coach_note`) and whether it replaces or complements
-`commentary`.
+**Open questions (closed 2026-12-31 by ADR-060):** attached content (not the
+immutable standard); shown on both Ready screens and the curation preview, not
+the Benchmarks card; ADR-044 clarified as *computed* advice vs static curated
+prose, note is free prose with no score validation; per-workout curated text;
+field name `coach_notes`, complementing (not replacing) `commentary`. The
+sample's "weight increase … avg time for the sprints" wording is stored
+verbatim; aligning it with the settled volume/avg-speed score is a content
+edit, not a code change.
 
-**Status:** under discussion, 2026-12-31. No code, no ADR. Canonical item here;
-one-line pointer in `TODO.md` → "Future work (unbuilt)". Related: "Strength
+**Status:** settled (ADR-060) and implemented 2026-12-31. `coach_notes` is an
+attached-content column (Alembic `0008_coach_notes` + SQLite guard), curated in
+the form as "Coach Notes (personal touch + what this benchmark measures)" and
+shown in the settled order on both Ready screens and the App preview:
+Verse → Commentary → Coach Notes → Rx → history. No change to the immutable
+standard, score or ADR-044's no-computed-suggestion rule. No open questions
+left on this item. Canonical item here; one-line pointer in `TODO.md` →
+"Future work (unbuilt)". Related: "Strength
 template for a Place" (ADR-056..059), "Benchmark workout taxonomy /
 workout-definition foundation" (ADR-041/044/053).
 
