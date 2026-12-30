@@ -589,9 +589,11 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   decision 1 / ADR-041's no-+5 clause. Immutable standard, volume score and
   ADR-061 hold unchanged. **Settled (user, 2026-12-31, option A):** curated
   `per_set_data` reps are the rep cap — hold until all sets hit them, then
-  +5 lb next attempt; the gate reads the full `SetLog` set list. Design open
-  questions (compound-only applicability, distance rows, ADR-045 boundary)
-  remain in the canonical entry; no code until implementation is authorized.
+  +5 lb next attempt; the gate reads the full  `SetLog` set list. Applicability settled (option A): all strength movements,
+  no tag-derived rule or exception list. Design open questions (per-exercise
+  increment for isolations, distance rows, ADR-045 boundary, place-scoped vs
+  exercise-global history) remain in the canonical entry; no code until
+  implementation is authorized.
 
 - **Coach notes box for curated workouts (settled 2026-12-31, ADR-060):**
   canonical entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated

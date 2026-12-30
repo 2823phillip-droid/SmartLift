@@ -961,12 +961,22 @@ model-defined rep range and no per-workout `progression` block. The gate must
 read the full last-attempt `SetLog` set list for that exercise, not
 `_get_top_set`.
 
-**Open questions:** (1) whether the model applies to all strength movements
-or compound-only, including ballistic exceptions (ADR-043's kettlebell swing
-id 904 is `hinge_compound`, `is_compound=1`); (2) how distance/sprint rows are
+**Settled (user, 2026-12-31, option A): applicability is all strength
+movements in a Place** — no tag-derived applicability rule and no exception
+list; distance/sprint rows are excluded and handled by ADR-059/061. The owner
+added a caveat: "there may be certain exercises that 5 lb progression doesn't
+make sense like certain isolation exercises" — that is an open **per-exercise
+increment** question (e.g. 2.5 lb for some movements), not a return to
+ADR-043's compound-only applicability machinery.
+
+**Open questions:** (1) per-exercise increment for movements where +5 lb is
+too coarse (certain isolation exercises); (2) how distance/sprint rows are
 handled; (3) the ADR-045 entitlement boundary for the new surfaces;
 (4) interaction with the device-test fixes' draft-seeding decision and the
-ADR-061 hold.
+ADR-061 hold; (5) whether the program-side model's history is place-scoped or
+exercise-global (owner's question 2026-12-31: "if the same exercise shows up
+in a different place, is the history looking at that exercise in any place or
+just the history of that place?").
 
 **Status:** settled (ADR-062), 2026-12-31; design open questions remain above.
 No code until implementation is authorized; canonical entry here, pointer in

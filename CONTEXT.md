@@ -82,8 +82,10 @@ Git clean, local == origin/master.
   volume score and ADR-061 hold unchanged. Canonical entry in
   `FEATURE-REQUESTS.md` → "Benchmark workout taxonomy / workout-definition
   foundation", pointer in `TODO.md` → "Future work (unbuilt)". Design open
-  questions (compound-only applicability, distance rows, ADR-045 boundary)
-  remain; implementation is not authorized. **Settled (user, 2026-12-31,
+  questions (per-exercise increment for isolations, distance rows, ADR-045
+  boundary, place-scoped vs exercise-global history) remain; implementation is
+  not authorized. Applicability settled (user, option A): all strength
+  movements, no tag-derived rule. **Settled (user, 2026-12-31,
   option A):** curated `per_set_data` reps are the rep cap — hold the weight
   until all sets hit them, then +5 lb next attempt.
 - **Pick up tomorrow (2026-12-31, owner done for the night):** fix the four

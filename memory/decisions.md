@@ -2370,11 +2370,16 @@ registered frontend contract gate. No Alembic revision: `definition` and
 issues 1 and 2 are no longer fixed by gating progression off for Places —
 the 45/8 bleed becomes a wiring gap in the new program-side branch, while the
 FOUNDATION banner (issue 3) and John's coach notes (issue 4) are unaffected.
-**Open questions:** whether the model applies to all strength movements or
-compound-only, including ballistic exceptions (ADR-043's kettlebell-swing
-gap); how distance/sprint rows are handled; and the ADR-045 entitlement
-boundary for the new surfaces. The rep-cap trigger, increment, shape and
-last-attempt source are settled above.
+**Open questions:** how distance/sprint rows are handled; the ADR-045
+entitlement boundary for the new surfaces; and **per-exercise increments** —
+the owner noted "there may be certain exercises that 5 lb progression doesn't
+make sense like certain isolation exercises", so a smaller increment (e.g.
+2.5 lb) for some movements is still under discussion, without reviving
+ADR-043's tag-derived applicability/exception machinery. The rep-cap trigger,
+increment, shape and last-attempt source are settled above.
+**Settled (user, 2026-12-31, option A): applicability is all strength
+movements in a Place** — no tag-derived applicability rule and no exception
+list; distance/sprint rows are excluded and handled by ADR-059/061.
 
 ---
 
