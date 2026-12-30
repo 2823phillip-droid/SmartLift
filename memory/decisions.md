@@ -2381,12 +2381,19 @@ increment, shape and last-attempt source are settled above.
 movements in a Place** — no tag-derived applicability rule and no exception
 list; distance/sprint rows are excluded and handled by ADR-059/061.
 
-**Settled (user, 2026-12-31, option A confirmed): increment gate is two AND
+**Settled (user, 2026-12-31, option A confirmed): increment gates are AND
 conditions.** To get +5 lb on the next attempt: (1) on the *last time this
 exercise was done*, **all sets hit the curated `per_set_data` reps** (10 for
-Jericho, but the cap is per-exercise from the definition, not a global 10), and
+Jericho, but the cap is per-exercise from the definition, not a global 10),
 (2) **>= 7 calendar days** have elapsed since that exercise's last completed
-set. If either fails, hold (`should_increase=False`,
+set, and (3) **form quality is good on that attempt** — the owner: "Also form
+quality. If the form is anything but good, no go up in weight".
+`SetLog.form_quality` is `0=Clean` (good), `1=Struggled`, `2=Broke`, nullable
+(`backend/models.py:218`; `PreWorkoutScreen.tsx:39-44`). `FoundationModel`
+already holds weight at `form_quality >= 2` and `== 1`
+(`progression.py:3085-3093`), and the Place recap collapses an attempt's
+per-set values with `Math.max` (`PreWorkoutScreen.tsx:214-216`), so the worst
+set is the natural scope. If any gate fails, hold (`should_increase=False`,
 `next_weight = last_weight`). History is **exercise-global** (the owner's
 "any" preference): the last completed attempt of that `exercise_library_id`
 in any workout, read from the full `SetLog` set list of that attempt, not
@@ -2396,8 +2403,11 @@ intervening <7-day attempt that itself hit the cap lets +5 fire at the next
 >=7-day attempt, while an intervening attempt that missed the cap does not.
 Elapsed calendar days are measured from `completed_at` (UTC-normalized); this
 is NOT the `workout_week_start` / `weeks_in_phase` week boundary (ADR-023/024).
-Closes the gate-combination and carry-forward open questions; implementation
-is still not authorized.
+Closes the gate-combination and carry-forward open questions. Still open:
+whether a **missing** `form_quality` on a set counts as "not good" (conservative
+hold) or is ignored (FoundationModel's current behavior), and whether the
+form-quality gate is exercise-wide (worst set) or per-set. Implementation is
+still not authorized.
 
 ---
 

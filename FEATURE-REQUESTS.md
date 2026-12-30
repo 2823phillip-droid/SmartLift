@@ -969,11 +969,17 @@ make sense like certain isolation exercises" — that is an open **per-exercise
 increment** question (e.g. 2.5 lb for some movements), not a return to
 ADR-043's compound-only applicability machinery.
 
-**Settled (user, 2026-12-31, option A confirmed): two AND gates for +5 lb** —
+**Settled (user, 2026-12-31, option A confirmed): AND gates for +5 lb** —
 on the *last time this exercise was done*, all sets hit the curated
 `per_set_data` reps (10 for Jericho; the cap is per-exercise from the
 definition, not a global 10), AND >= 7 calendar days have elapsed since that
-exercise's last completed set; otherwise hold. History is exercise-global
+exercise's last completed set, AND **form quality is good** ("If the form is
+anything but good, no go up in weight"); otherwise hold. `SetLog.form_quality`
+is 0=Clean / 1=Struggled / 2=Broke, nullable (`backend/models.py:218`);
+`FoundationModel` already holds at 1 and 2 (`progression.py:3085-3093`) and
+the recap uses `Math.max` over an attempt's sets
+(`PreWorkoutScreen.tsx:214-216`). Open: whether a missing value counts as not
+good, and exercise-wide (worst set) vs per-set scope. History is exercise-global
 ("any"), read from the full `SetLog` set list of the most recent prior attempt,
 not `_get_top_set`. No stored earned-increment flag — recomputed each attempt,
 so a <7-day attempt that hit the cap lets +5 fire at the next >=7-day attempt,
