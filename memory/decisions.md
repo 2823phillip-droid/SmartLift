@@ -2404,6 +2404,13 @@ intervening <7-day attempt that itself hit the cap lets +5 fire at the next
 Elapsed calendar days are measured from `completed_at` (UTC-normalized); this
 is NOT the `workout_week_start` / `weeks_in_phase` week boundary (ADR-023/024).
 Closes the gate-combination and carry-forward open questions.
+**Settled (user, 2026-12-31, option A): the increment stays +5 lb for all
+strength movements.** The dedicated model owns it as one tunable constant
+(e.g. `PROGRAM_INCREMENT_LBS = 5`); per-exercise overrides are a later tuning
+item, not a tag-derived rule and not a new curation field. ADR-043's
+compound/exception machinery stays superseded; the isolation-exercise caveat
+is recorded as future tuning, deferred rather than built now.
+
 **Settled (user, 2026-12-31, option A): form quality is exercise-wide and
 strict** — every set of the last attempt must be `form_quality == 0` (Clean);
 any `1`, `2` **or missing** value holds the weight. Matches "anything but

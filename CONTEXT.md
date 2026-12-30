@@ -87,10 +87,11 @@ Git clean, local == origin/master.
   volume score and ADR-061 hold unchanged. Canonical entry in
   `FEATURE-REQUESTS.md` → "Benchmark workout taxonomy / workout-definition
   foundation", pointer in `TODO.md` → "Future work (unbuilt)". Design open
-  questions (per-exercise increment for isolations, distance rows, ADR-045
-  boundary, exercise-global history + 7-day increment gate) remain;
-  implementation is not authorized. Applicability settled (user, option A): all strength
-  movements, no tag-derived rule. **Settled (user, 2026-12-31,
+  questions (distance rows, ADR-045 boundary, implementation details of the
+  exercise-global history + 7-day increment gate) remain; implementation is not
+  authorized. Applicability settled (user, option A): all strength movements,
+  no tag-derived rule. Increment settled (user, option A): +5 lb for all, one
+  tunable constant in the new model, per-exercise overrides deferred. **Settled (user, 2026-12-31,
   option A):** curated `per_set_data` reps are the rep cap — hold the weight
   until all sets hit them, then +5 lb next attempt.
 - **Pick up tomorrow (2026-12-31, owner done for the night):** fix the four

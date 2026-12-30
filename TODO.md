@@ -590,10 +590,12 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   ADR-061 hold unchanged. **Settled (user, 2026-12-31, option A):** curated
   `per_set_data` reps are the rep cap — hold until all sets hit them, then
   +5 lb next attempt; the gate reads the full  `SetLog` set list. Applicability settled (option A): all strength movements,
-  no tag-derived rule or exception list. Design open questions (per-exercise
-  increment for isolations, distance rows, ADR-045 boundary, place-scoped vs
-  exercise-global history, 7-day increment gate) remain in the canonical
-  entry; no code until implementation is authorized.
+  no tag-derived rule or exception list. Increment settled (user, option A):
+  +5 lb for all strength movements as one tunable constant in the new model,
+  per-exercise overrides deferred. Design open questions (distance rows,
+  ADR-045 boundary, implementation details of the exercise-global history +
+  7-day gate) remain in the canonical entry; no code until implementation is
+  authorized.
 
 - **Coach notes box for curated workouts (settled 2026-12-31, ADR-060):**
   canonical entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated

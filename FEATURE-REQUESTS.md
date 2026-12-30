@@ -989,12 +989,18 @@ and one that missed the cap does not. `completed_at` UTC-normalized; not a
 `workout_week_start` week boundary. Closes the gate-combination and
 carry-forward questions; no ADR change beyond ADR-062's clarification, no code.
 
-**Open questions:** (1) per-exercise increment for movements where +5 lb is
-too coarse (certain isolation exercises); (2) how distance/sprint rows are
-handled; (3) the ADR-045 entitlement boundary for the new surfaces;
-(4) interaction with the device-test fixes' draft-seeding decision and the
-ADR-061 hold; (5) calendar-day difference vs elapsed 7×24 h, no-history first
-attempt and the mid-session set-target path (implementation details).
+**Settled (user, 2026-12-31, option A): the increment stays +5 lb for all
+strength movements** — one tunable constant in the dedicated model (e.g.
+`PROGRAM_INCREMENT_LBS = 5`); per-exercise overrides for isolation exercises
+are later tuning, not a tag-derived rule or a new definition field. ADR-043's
+compound/exception machinery stays superseded. Closes the per-exercise
+increment question.
+
+**Open questions:** (1) how distance/sprint rows are handled; (2) the ADR-045
+entitlement boundary for the new surfaces; (3) interaction with the
+device-test fixes' draft-seeding decision and the ADR-061 hold;
+(4) calendar-day difference vs elapsed 7×24 h, no-history first attempt and
+the mid-session set-target path (implementation details).
 
 **Under discussion 2026-12-31 — exercise-global history + a 7-day increment
 gate (settled by the confirmed AND gates above; no new ADR, no code):** the owner prefers
