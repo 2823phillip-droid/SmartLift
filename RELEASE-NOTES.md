@@ -7,6 +7,27 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (31) — 2026-12-31 (TestFlight)
+Workout-type kicker on Daily Bread tiles.
+ASC `ab6053a9-9336-4e4a-a4f4-ee5fe11b8184`, `Askeo-1.0-31.xcarchive`
+(`CFBundleVersion=31`), `index-B3DEUmgY.js`, external `IN_BETA_TESTING`, beta
+review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
+
+- Each Daily Bread tile now starts with a short **workout type** label above
+  the name: **"AMRAP 20m"** for John, **"Traditional Strength"** for Jericho.
+  Derived from the existing `definition` JSON (`hiit_format`,
+  `time_limit_seconds`, `round_count`) and `group_type`, with `For Rounds · N`,
+  Season and Benchmark fallbacks — no new column, entity or curation field.
+- The owner curation form's App preview shows the same kicker.
+- Bulleted Rx (one exercise per line) from build 29 remains; filters, retest
+  history and "Start this workout" unchanged.
+
+**What to test:** Workouts → The Exodus → Daily Bread; John should read
+"AMRAP 20m / John / bulleted Rx", Jericho "Traditional Strength / Jericho /
+bulleted Rx".
+
+---
+
 ## Build 1.0 (29) — 2026-12-31 (TestFlight)
 Bulleted Rx standards on Daily Bread tiles.
 ASC `3483b68f-a9ad-49fd-b749-868266c9016e`, `Askeo-1.0-29.xcarchive`

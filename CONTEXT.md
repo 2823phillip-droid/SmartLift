@@ -53,11 +53,12 @@ significance/commentary/focus_weights/conditions/atmosphere/tags + the new
 exposing `commentary` and `focus_class`. Local iOS `public/` synced with the
 latest `index-*.js` bundle by the deploy pipeline (gitignored, not shipped).
 
-**TestFlight:** build 1.0 (29) is the newest external build as of 2026-12-31 —
-ASC `3483b68f-a9ad-49fd-b749-868266c9016e`, external `IN_BETA_TESTING`, beta
+**TestFlight:** build 1.0 (31) is the newest external build as of 2026-12-31 —
+ASC `ab6053a9-9336-4e4a-a4f4-ee5fe11b8184`, external `IN_BETA_TESTING`, beta
 review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
-Ships bulleted Rx standards (one exercise per line) on Daily Bread tiles;
-`Askeo-1.0-29.xcarchive`, `index-CXwEvsUO.js`. Previous external build 28
+Ships the workout-type kicker ("AMRAP 20m" / "Traditional Strength") above the
+name on Daily Bread tiles; `Askeo-1.0-31.xcarchive`, `index-B3DEUmgY.js`.
+Previous external build 29 `3483b68f` added bulleted Rx standards. Previous external build 28
 `a782a765` made the tiles name + Rx only (`index-D4GAHSgd.js`). Previous external
 build 27 `decba19f` moved "The Exodus" to the Workouts tab, removed the Home
 benchmark tile and titled the list "Daily Bread" (`index-DDQ3Fo_3.js`). Previous external build 25 `cd62438b` carried the ADR-062
