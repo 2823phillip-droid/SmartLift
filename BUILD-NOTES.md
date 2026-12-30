@@ -393,3 +393,25 @@ Each entry records what a build did, so we know what each one contains without d
   -> `Upload succeeded`, 10 polls until VALID, beta submission, final
   `external=IN_BETA_TESTING betaReview=APPROVED`; ASC newest build is 19 and
   the Askeo External group lists it first.
+
+### Build `p9z8nqxQ` — 2026-12-30
+- **Commit:** `e9ca72f` (version bump 19 -> 20) on top of `ed1e5dd`
+  (ADR-055 volume score + required weight) and `cafa477` (deploy version-info).
+- **Minified:** YES (944.01 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 19 -> 20; TestFlight build 1.0 (20),
+  ASC `3636bd68-604c-4764-9eb6-cb7b3b1736ab`.
+- **Archive:** `Askeo-1.0-20.xcarchive`; `CFBundleVersion=20`,
+  `index-p9z8nqxQ.js` in `Products/Applications/App.app/public/assets/`,
+  `ITSAppUsesNonExemptEncryption=false`.
+- **What changed:** one volume score for all program workouts, required
+  per-round weight (0 = bodyweight, scored as 1 lb nominal), bodyweight recap
+  labels and unit-aware formatting. See RELEASE-NOTES.md build 1.0 (20).
+- **Verified:** `npm run build` + `npx cap sync ios` green; bundle and archive
+  contain `0 = bodyweight / no added load` and `Enter a weight for every round`;
+  deployed-code probe in the Fly container returned `950 volume`, `10 volume`
+  for a 0 row, `900 volume` for a carry, and the missing-weight validation
+  error; production has 0 `benchmark_results` rows so no old scores needed
+  recompute; headless `xcodebuild ... archive` **ARCHIVE SUCCEEDED**;
+  `scripts/upload-testflight.sh` -> `Upload succeeded`, 7 polls until VALID,
+  beta submission, final `external=IN_BETA_TESTING betaReview=APPROVED`;
+  ASC newest build is 20 and the Askeo External group lists it first.

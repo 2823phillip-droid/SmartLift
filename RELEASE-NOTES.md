@@ -7,6 +7,39 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (20) — 2026-12-30 (TestFlight)
+Program-side score is now volume-based and weight is required. ADR-055.
+`Askeo-1.0-20.xcarchive`, ASC
+`3636bd68-604c-4764-9eb6-cb7b3b1736ab`, `index-p9z8nqxQ.js`, external
+`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true` in the
+Askeo External group.
+
+- **Required weight:** every round row on the HIIT result screen now has a
+  weight field with unit-aware labels and conversion. Enter **0** for
+  bodyweight / no added load; the backend scores that as a 1 lb nominal so it
+  can never collide with a real load. Saving with any weight blank is blocked
+  with "Enter a weight for every round (0 = bodyweight / no added load)".
+- **Volume score:** one rule for all program workouts — Σ effective weight ×
+  reps, or × distance (meters) for carries. A weight increase now moves the
+  retest delta; delta stays derived from the score, never folded into it.
+- **History:** the Last time recap labels 0-weight rows "bodyweight" instead
+  of a fabricated lb figure, and formats real weights in the user's units
+  instead of hardcoded lbs.
+- **Settled design (not built here):** workout versions are separate curated
+  rows (body-weight / geriatric) with the same verse and commentary, different
+  exercises, per-version history and a profile flag selecting which one.
+  Switching versions starts a new baseline with no history. The flag and
+  version-aware selection are a later build; the version rows themselves are
+  owner curation writes.
+
+**What to test:** complete John, enter a weight for every round (try 0 on one
+round and a real load on another), save, then start John again — the Last time
+block should show bodyweight for the 0 row and the real weight for the loaded
+row. Redo with a heavier weight and confirm the delta moves. Trying to save
+with a blank weight should be blocked.
+
+---
+
 ## Build 1.0 (19) — 2026-12-30 (TestFlight)
 GIF tiles on the live HIIT workout page and a fix for the strength-phase
 message appearing after a benchmark completion. `Askeo-1.0-19.xcarchive`, ASC

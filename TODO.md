@@ -7,23 +7,22 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
   origin/master. Doc checkpoint 2026-12-29 (end of night; ASC re-verified).
-- **Build / TestFlight:** build 1.0 (19) is the current and newest external
-  build: `Askeo-1.0-19.xcarchive`, `index-Qn7_zv1W.js`, ASC
-  `8e10c439-34d5-4776-8f23-5c9b50495526`. ASC verified 2026-12-30: `VALID`,
+- **Build / TestFlight:** build 1.0 (20) is the current and newest external
+  build: `Askeo-1.0-20.xcarchive`, `index-p9z8nqxQ.js`, ASC
+  `3636bd68-604c-4764-9eb6-cb7b3b1736ab`. ASC verified 2026-12-30: `VALID`,
   internal + external `IN_BETA_TESTING`, beta review `APPROVED`,
   `autoNotifyEnabled=true`, first in the Askeo External group's build list.
-  Carries GIF tiles on the live HIIT workout page and the fix suppressing the
-  strength-phase prompt after a HIIT benchmark completion; previous external
-  build was 1.0 (18) (Rx standards + Start Warmup). On-device test pending.
+  Carries the ADR-055 volume score + required weight; previous external
+  build was 1.0 (19) (GIF tiles + phase-prompt fix). On-device test pending.
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
-  `/api/version` = `dc7850f` (deployed 2026-12-30T00:02:40Z UTC). Production
+  `/api/version` = `ed1e5dd` (deployed 2026-12-30T01:12:14Z UTC). Production
   Postgres verified with `significance`, `commentary`, `focus_weights`,
   `conditions`, `atmosphere`, `tags` and 1 curated workout (John);
   `/openapi.json` exposes `commentary` and `focus_class`. Alembic
   head `0007_auth_tokens` (idempotent on local SQLite). `scripts/deploy.py`
   owns the pipeline (clean tree, pytest, `npm run test:units`,
   `npm run build`, Node 22 for cap sync); CI green on master. Latest verified
-  gates: 193 backend tests, 51 frontend tests, `tsc --noEmit` clean.
+  gates: 197 backend tests, 52 frontend tests, `tsc --noEmit` clean.
 - **Auth:** the intermittent "401 Invalid token" after Google sign-in is fixed
   by the `auth_tokens` session table (migration `0007_auth_tokens`, backfills
   existing tokens) and the `/auth/` `isAuthPath` correction in `api.ts`.
