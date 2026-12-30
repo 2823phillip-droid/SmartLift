@@ -578,8 +578,8 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   Distance instead, with derived avg speed (ADR-059); sprint sets need only a
   Time standard, distance is logged by the user (ADR-061). No migration
   (`definition` is free-form JSON).
-  201 backend / 62 frontend tests, `tsc`, build. Backend deployed; frontend
-  bundle local-only, no TestFlight build.
+  201 backend / 62 frontend tests, `tsc`, build. Backend deployed
+  (`/api/version` `c7f34dc`); frontend bundle local-only, no TestFlight build.
   **Still unbuilt:** Place result
   scaling → `BenchmarkResult.scaling` (`_bind_place_result` hardcodes `"rx"`)
   and Place post-workout atmosphere / quick-tag capture.

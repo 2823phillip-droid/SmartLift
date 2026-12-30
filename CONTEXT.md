@@ -22,10 +22,11 @@ registered frontend contract gate. No schema/migration.
 
 **Gates verified:** 200 backend tests, 61 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, `scripts/deploy.py` full pipeline (health + smoke OK),
-`/api/version` = `013aee4` on both `smartlift-api.fly.dev` and `askeo.fit`,
+`/api/version` = `c7f34dc` on both `smartlift-api.fly.dev` and `askeo.fit`,
 `/openapi.json` exposes `coach_notes` and production `information_schema`
-confirms the column. Local iOS `public/` synced by the deploy pipeline
-(`index-C6_XT5ZT.js`, gitignored — not a shipped TestFlight build).
+confirms the column; deployed-code probe confirms the time-only sprint branch.
+Local iOS `public/` synced by the deploy pipeline (`index-CfjiiFSU.js`,
+gitignored — not a shipped TestFlight build).
 
 The doc set is standardized and current (ADR-026..061 in
 `memory/decisions.md`, canonical backlog in `FEATURE-REQUESTS.md`, ordered plan
@@ -57,9 +58,9 @@ field, 1.0 (20) the ADR-055 volume score, 1.0 (19) GIF tiles + phase-prompt
 fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 (`index-mhZcs7iw.js`) the ADR-030 instantiation path.
 
-**Gates verified:** 200 backend tests, 61 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 201 backend tests, 62 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0008_coach_notes`. `/api/version` =
-`013aee4` (deployed_at 2026-12-30T06:59:10Z). Production catalogue has **1 curated
+`c7f34dc` (deployed_at 2026-12-30T07:39:50Z). Production catalogue has **1 curated
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions
@@ -70,7 +71,7 @@ workout: John** (id 1). Git clean, local == origin/master.
   entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated workouts".
   ADR-044 clarified: computed advice stays off, curated prose is fine.
 - **Current task (2026-12-31):** Place strength-template slice A is shipped —
-  backend live (`/api/version` `013aee4`), curation tool usable at
+  backend live (`/api/version` `c7f34dc`), curation tool usable at
   `localhost:8787`, frontend bundle local-only (no new TestFlight build). To
   see the new pre-workout summary on the phone, a TestFlight build is still
   needed. ADR-056/057/058/059 settled the direction (fixed standard/no phase
