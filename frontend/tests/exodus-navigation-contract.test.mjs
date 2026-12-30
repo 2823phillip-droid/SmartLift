@@ -6,6 +6,7 @@ const home = readFileSync("src/pages/HomeScreen.tsx", "utf8");
 const workouts = readFileSync("src/pages/WorkoutsScreen.tsx", "utf8");
 const benchmark = readFileSync("src/pages/BenchmarkScreen.tsx", "utf8");
 const app = readFileSync("src/App.tsx", "utf8");
+const curatorHtml = readFileSync("../scripts/benchmark_curator.html", "utf8");
 
 test("ADR-064: Home benchmark tile is removed", () => {
   assert.doesNotMatch(home, /onClick=\{\(\) => navigate\("benchmarks"\)\}/);
@@ -32,7 +33,16 @@ test("ADR-064: the program screen is branded Daily Bread", () => {
 });
 
 test("ADR-064 refinement: Daily Bread tiles show only the name and Rx standards", () => {
-  assert.match(benchmark, /\{w\.rx_standards && <div className="text-\[11px\] text-slate-500 mt-1 leading-relaxed">\{w\.rx_standards\}<\/div>\}/);
+  assert.match(benchmark, /rx_standards\.split\(\/\\r\?\\n\/\)/);
+  assert.match(benchmark, /text-indigo-400">•<\/span>/);
+  assert.match(benchmark, /\{w\.rx_standards && \(/);
   assert.doesNotMatch(benchmark, /uppercase tracking-widest text-indigo-400">\{w\.group_type\}/);
   assert.doesNotMatch(benchmark, /\{w\.quarter &&/);
+  assert.doesNotMatch(benchmark, /text-slate-500 mt-1 leading-relaxed">\{w\.rx_standards\}/);
+});
+
+test("ADR-064 refinement: curation preview matches the bulleted Rx tile", () => {
+  assert.match(curatorHtml, /const rxBullets = rx\.split\(\/\\r\?\\n\/\)/);
+  assert.match(curatorHtml, /• \$\{s\}<\/div>/);
+  assert.match(curatorHtml, /\$\{rxBullets\}/);
 });

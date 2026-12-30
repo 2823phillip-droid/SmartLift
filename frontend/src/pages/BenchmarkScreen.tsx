@@ -178,7 +178,16 @@ export default function BenchmarkScreen({ onBack, onStartWorkout }: {
           >
             {/* ADR-064 refinement: the Daily Bread tile shows only the name and Rx standards. */}
             <div className="text-sm font-semibold text-slate-100">{w.name}</div>
-            {w.rx_standards && <div className="text-[11px] text-slate-500 mt-1 leading-relaxed">{w.rx_standards}</div>}
+            {w.rx_standards && (
+              <div className="mt-2 space-y-1">
+                {w.rx_standards.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line, i) => (
+                  <div key={i} className="flex gap-2 text-[11px] leading-relaxed text-slate-400">
+                    <span className="text-indigo-400">•</span>
+                    <span>{line}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </button>
         ))}
       </div>

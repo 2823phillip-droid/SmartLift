@@ -2526,9 +2526,13 @@ Workouts", filter chips and catalogue cards with `rx_standards`.
    actual workout tiles below it. **List all curated workouts for now** (the
    existing All / Places / Names / Seasons filter chips stay); a later mode will
    show only the Daily Bread. Screen-level branding is "The Exodus"; the list
-   heading is "Daily Bread". **Refinement 2026-12-31:** the tile itself shows
+   heading is "Daily Bread".   **Refinement 2026-12-31:** the tile itself shows
    only the workout name and the **Rx standards** — no `group_type` badge and
    no quarter line, matching the curation preview's Rx-only card intent.
+   **Refinement 2026-12-31 (bullets):** `rx_standards` is newline-separated in
+   the curated data, so the tile splits on newlines and renders one bullet per
+   exercise Rx line (blank lines dropped). The owner curation form's App
+   preview does the same so the preview matches the real screen copy.
 4. **Vocabulary extension:** ADR-063 defined "Daily Bread" as the display name
    for the WOD (John today, Jericho tomorrow). It now also serves as the
    section title for the workout list. This is a label, not a new entity,

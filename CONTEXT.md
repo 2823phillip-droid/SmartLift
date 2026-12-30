@@ -24,7 +24,7 @@ notes, curated Rx/verse/commentary; no phase vocabulary or duration).
 `SessionHistory` type propagation, a backend instantiation test and a
 registered frontend contract gate. No schema/migration.
 
-**Gates verified:** 213 backend tests, 73 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 213 backend tests, 74 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, `scripts/deploy.py` full pipeline (health + smoke OK),
 `/api/version` = `9825242` on both `smartlift-api.fly.dev` and `askeo.fit`,
 `/openapi.json` exposes `coach_notes` and production `information_schema`
@@ -77,7 +77,7 @@ field, 1.0 (20) the ADR-055 volume score, 1.0 (19) GIF tiles + phase-prompt
 fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 (`index-mhZcs7iw.js`) the ADR-030 instantiation path.
 
-**Gates verified:** 213 backend tests, 73 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 213 backend tests, 74 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0008_coach_notes`. `/api/version` =
 `9825242` (deployed_at 2026-12-30T07:53:01Z). Production catalogue has **2 curated
 workouts: John** (id 1, name) and **Jericho** (id 2, place — 6 strength lifts

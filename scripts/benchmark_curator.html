@@ -441,6 +441,9 @@ function renderAppPreview() {
   const group = esc(d.group_type);
   const quarter = esc(d.quarter);
   const rx = esc(d.rx_standards);
+  // ADR-064 refinement: one bullet per exercise Rx, matching the app tile.
+  const rxBullets = rx.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+    .map(s => `<div class="pv-text dim" style="font-size:11px;margin-top:4px">• ${s}</div>`).join("");
   const sig = esc(d.significance);
   const commentary = esc(d.commentary);
   const coachNotes = esc(d.coach_notes);
@@ -475,7 +478,7 @@ function renderAppPreview() {
         <div class="pv-box" style="border-color:#6366f1;background:rgba(49,46,129,.25);margin-top:12px">
           <div class="pv-row"><div class="n" style="font-size:14px;font-weight:600">${name}</div>
             <div class="pv-kicker indigo">${group}</div></div>
-          ${rx ? `<div class="pv-text dim" style="font-size:11px;margin-top:4px">${rx}</div>` : ""}
+          ${rxBullets}
         </div>
         <div class="pv-box"><div class="pv-kicker indigo">Retest history</div>
           <div style="font-size:14px;font-weight:700;margin-top:4px">${name}</div>
@@ -531,7 +534,7 @@ function renderAppPreview() {
         <div class="pv-row"><div class="n" style="font-size:14px;font-weight:600">${name}</div>
           <div class="pv-kicker indigo">${group}</div></div>
         ${quarter ? `<div class="pv-text dim" style="font-size:11px;margin-top:4px">${quarter}</div>` : ""}
-        ${rx ? `<div class="pv-text dim" style="font-size:11px;margin-top:4px">${rx}</div>` : ""}
+        ${rxBullets}
       </div>
       <div class="pv-box"><div class="pv-kicker indigo">Retest history</div>
         <div style="font-size:14px;font-weight:700;margin-top:4px">${name}</div>
