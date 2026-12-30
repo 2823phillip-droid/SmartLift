@@ -120,8 +120,22 @@ done
 
 # A VALID build plus a 204 group-add is NOT a shipped build: require external
 # delivery before exiting 0 so release docs are never written off a false pass.
-state=$(api "https://api.appstoreconnect.apple.com/v1/builds/$build_id/buildBetaDetail" \
-  | python3 -c 'import sys,json; print(json.load(sys.stdin).get("data",{}).get("attributes",{}).get("externalBuildState",""))')
+# BETA_APPROVED is a transient state (beta review approved, distribution still
+# landing); re-add the build to the group and poll instead of failing outright.
+state=""
+j=0
+while [ "$j" -lt 12 ]; do
+  state=$(api "https://api.appstoreconnect.apple.com/v1/builds/$build_id/buildBetaDetail" \
+    | python3 -c 'import sys,json; print(json.load(sys.stdin).get("data",{}).get("attributes",{}).get("externalBuildState",""))')
+  [ "$state" = "IN_BETA_TESTING" ] && break
+  if [ "$state" = "BETA_APPROVED" ] || [ "$state" = "READY_FOR_BETA_SUBMISSION" ]; then
+    api -X POST -H "Content-Type: application/json" \
+      -d "{\"data\":[{\"type\":\"builds\",\"id\":\"$build_id\"}]}" \
+      "https://api.appstoreconnect.apple.com/v1/betaGroups/$EXTERNAL_GROUP_ID/relationships/builds" >/dev/null
+    echo "==> Build approved; re-added to external group (external=$state)"
+  fi
+  j=$((j+1)); sleep 5
+done
 sub=$(api "https://api.appstoreconnect.apple.com/v1/betaAppReviewSubmissions?filter%5Bbuild%5D=$build_id" \
   | python3 -c 'import sys,json; d=json.load(sys.stdin).get("data",[]); print(d[0]["attributes"].get("betaReviewState","") if d else "NONE")')
 echo "==> Build $version ($build_id) external=$state betaReview=$sub"

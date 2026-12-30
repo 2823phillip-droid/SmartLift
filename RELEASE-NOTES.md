@@ -7,6 +7,27 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (29) — 2026-12-31 (TestFlight)
+Bulleted Rx standards on Daily Bread tiles.
+ASC `3483b68f-a9ad-49fd-b749-868266c9016e`, `Askeo-1.0-29.xcarchive`
+(`CFBundleVersion=29`), `index-CXwEvsUO.js`, external `IN_BETA_TESTING`, beta
+review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
+
+- The Rx standards on each Daily Bread tile are now **one bullet per exercise
+  line** instead of one strung-together string. `rx_standards` is
+  newline-separated in the curated data, so the tile splits it and drops blank
+  lines; the workout name stays on top (ADR-064 refinement).
+- The owner curation form's App preview renders the same bullets, so the
+  preview matches the real screen copy.
+- No backend, schema, migration or ADR vocabulary change; filters, retest
+  history and "Start this workout" are unchanged.
+
+**What to test:** Workouts → The Exodus → Daily Bread; each tile should show the
+workout name then a bulleted list with one exercise Rx per line (Jericho: six
+lifts plus the sprints).
+
+---
+
 ## Build 1.0 (28) — 2026-12-31 (TestFlight)
 Daily Bread tiles show only the name and Rx standards.
 ASC `a782a765-01c6-4ff2-97fe-5632e140ff08`, `Askeo-1.0-28.xcarchive`

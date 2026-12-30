@@ -60,4 +60,6 @@ test("upload-testflight.sh matches the build by upload time, not CFBundleVersion
   assert.match(upload, /export_started=\$\(date \+%s\)/);
   assert.match(upload, /sort=-uploadedDate/);
   assert.doesNotMatch(upload, /filter%5Bversion%5D=\$version/);
+  assert.match(upload, /BETA_APPROVED/);
+  assert.match(upload, /re-added to external group/);
 });
