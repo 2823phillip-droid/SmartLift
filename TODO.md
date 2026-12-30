@@ -592,8 +592,8 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   +5 lb next attempt; the gate reads the full  `SetLog` set list. Applicability settled (option A): all strength movements,
   no tag-derived rule or exception list. Design open questions (per-exercise
   increment for isolations, distance rows, ADR-045 boundary, place-scoped vs
-  exercise-global history) remain in the canonical entry; no code until
-  implementation is authorized.
+  exercise-global history, 7-day increment gate) remain in the canonical
+  entry; no code until implementation is authorized.
 
 - **Coach notes box for curated workouts (settled 2026-12-31, ADR-060):**
   canonical entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated

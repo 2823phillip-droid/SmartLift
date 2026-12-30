@@ -973,10 +973,43 @@ ADR-043's compound-only applicability machinery.
 too coarse (certain isolation exercises); (2) how distance/sprint rows are
 handled; (3) the ADR-045 entitlement boundary for the new surfaces;
 (4) interaction with the device-test fixes' draft-seeding decision and the
-ADR-061 hold; (5) whether the program-side model's history is place-scoped or
-exercise-global (owner's question 2026-12-31: "if the same exercise shows up
-in a different place, is the history looking at that exercise in any place or
-just the history of that place?").
+ADR-061 hold; (5) the program-side model's history scope — see the preference and proposed
+time gate below.
+
+**Under discussion 2026-12-31 — exercise-global history + a 7-day increment
+gate (refines the settled ADR-062 shape; no ADR, no code):** the owner prefers
+**exercise-global ("any")** history for individual-exercise progression —
+"I think we want it to be any though right, when it comes to tracking the
+individual exercises progress. Doing it separately, they could get way out of
+sync" — and proposes a **second gate** on time since that exercise was last
+done: `>= 7 calendar days` → increment, `< 7 days` → stay the same. This is a
+preference plus an evaluative question, not a settled decision; the lettered
+place-scoped / exercise-global / hybrid menu is retired. Grounded feasibility:
+`_do_session_targets` (`main.py:4050-4064`) and `calculate_progression`
+(`:3065-3081`) already gather all `ExerciseEntry.id`s for an
+`exercise_library_id` across all templates and all completed non-warmup
+`SetLog`s (20 most recent, `completed_at.desc()`), with no `template_id` /
+`benchmark_workout_id` filter, and each history record already carries
+`completed_at` (`:4076`, `:3091`). Progression state is per exercise via
+`SetLog`, not per session (ADR-062 / model-picker design). No existing 7-day
+increment gate: the only time gates are a `> 180` day gap forcing foundation
+(`main.py:3984-3991`) and the derived phase week clock (`weeks_in_phase`,
+`week_start_for`, `workout_week_start`). A 7-day elapsed-calendar-day gate is
+**not** a week boundary, so `workout_week_start` (ADR-023/024) does not apply.
+The recap (`PreWorkoutScreen.tsx:126`) and score/delta
+(`BenchmarkResult.benchmark_workout_id`, `main.py:5182`) stay place-scoped.
+
+**Open questions:** (1) whether the 7-day gate combines with the settled rep-cap
+gate (increment only when both pass) or replaces it; (2) whether an earned but
+skipped increment carries to the next attempt; (3) calendar-day difference vs
+elapsed 7×24 h and UTC normalization of `completed_at`; (4) no-history first
+attempt behavior; (5) distance/sprint rows under the ADR-061 hold; (6) whether
+7 is a tunable constant in the new model (e.g.
+`PROGRAM_MIN_DAYS_BETWEEN_INCREASE`); (7) how the set-target / mid-session path
+avoids bumping weight (weight must not increase mid-session).
+
+**Status:** under discussion, 2026-12-31. No ADR or code until the owner
+settles the gate semantics and authorizes implementation.
 
 **Status:** settled (ADR-062), 2026-12-31; design open questions remain above.
 No code until implementation is authorized; canonical entry here, pointer in
