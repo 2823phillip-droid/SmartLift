@@ -5264,6 +5264,41 @@ def create_benchmark_workout(
     return row
 
 
+class BenchmarkWorkoutAttachedContentUpdate(BaseModel):
+    """ADR-060: attached content stays correctable after the release lock.
+
+    The immutable standard (name, definition, rx_standards, scaling_options,
+    group_type, focus_weights) is deliberately absent. Only provided fields
+    are changed; null clears a field.
+    """
+    significance: Optional[str] = None
+    commentary: Optional[str] = None
+    coach_notes: Optional[str] = None
+
+    model_config = ConfigDict(extra="forbid")
+
+
+@app.patch("/api/benchmark-workouts/{workout_id}", response_model=BenchmarkWorkoutOut)
+def update_benchmark_attached_content(
+    workout_id: int,
+    payload: BenchmarkWorkoutAttachedContentUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_dep),
+):
+    """Admin-only attached-content edit; the benchmark standard never changes."""
+    if current_user.role != UserRole.admin:
+        raise HTTPException(status_code=403, detail="Admin only")
+    row = db.query(BenchmarkWorkout).filter(BenchmarkWorkout.id == workout_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Benchmark workout not found")
+    for field in ("significance", "commentary", "coach_notes"):
+        if field in payload.model_fields_set:
+            setattr(row, field, getattr(payload, field))
+    db.commit()
+    db.refresh(row)
+    return row
+
+
 @app.post("/api/benchmark-workouts/{workout_id}/results", response_model=BenchmarkResultOut)
 def create_benchmark_result(
     workout_id: int,

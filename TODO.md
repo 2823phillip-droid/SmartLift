@@ -15,34 +15,33 @@ for items 1 and 2: build the program-side double progression model and route
 the session/set target + auto-expand surfaces to it, instead of gating
 progression off for Places. Items 3 and 4 are unaffected.
 
-1. **Auto-expand the first exercise** in a Place live workout —
-   `ActiveWorkoutScreen` auto-expand depends on `/api/coach/session-targets`,
-   which returns `[]` for `benchmark_workout_id` templates.
-2. **Stop the 45 lbs / 8 reps defaults** on every set —
-   `fetchExerciseProgression` → `/api/progression/calculate` has no template
-   gate, so the foundation no-history estimate (`_estimate_starting_weight`
-   45.0, `rep_floor` 8) bleeds into Places whose curated rows are
-   `weight: 0, reps: 10`.
-3. **Remove the FOUNDATION banner** from the live workout —
-   `getBlockState()` + block pill at `ActiveWorkoutScreen.tsx:149-168`,
-   `:1468-1475` are ungated for program-side sessions (ADR-044/058).
-4. **Give John (id 1) coach notes** — `coach_notes` is `null` and there is no
-   PATCH/PUT endpoint for benchmark workouts or edit mode in the curation
-   form; decide an attached-content update path (ADR-060).
+1. [x] **Auto-expand the first exercise** — fixed by ADR-062 batch 1:
+   `/api/coach/session-targets` returns Place targets, so the existing loop
+   expands the first exercise. Verified on production Place session 647.
+2. [x] **Stop the 45 lbs / 8 reps defaults** — fixed by ADR-062 batch 1:
+   `/api/progression/calculate` and session targets route Places to
+   `program_place_prescription`; curated reps 10, no foundation estimate.
+3. [x] **Remove the FOUNDATION banner** — fixed by batch 2:
+   `ActiveWorkoutScreen` gates the `getBlockState()` fetch and block pill on
+   `template.benchmark_workout_id == null`.
+4. [~] **Give John (id 1) coach notes** — the update path shipped in batch 2
+   (admin-only PATCH + curation-form edit mode). **Owner action remains:** load
+   John in the curation form, enter the coach notes prose and click "Update
+   attached content". John's `coach_notes` is still null.
 
 ## Current State (as of this update)
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
   origin/master. Doc checkpoint 2026-12-31 (end of night; device test).
-- **Build / TestFlight:** build 1.0 (23) is the current and newest external
-  build: `Askeo-1.0-23.xcarchive`, `index-nTE_iysE.js`, ASC
-  `fb8ab3fb-d349-48e1-805a-c22c3e048161`. ASC verified 2026-12-31: `VALID`,
+- **Build / TestFlight:** ASC build 1.0 (24) is the newest external build:
+  `3dc79625-9068-45fa-80ad-1656dfd1fc9d`, inferred `index-nTE_iysE.js`,
   internal + external `IN_BETA_TESTING`, beta review `APPROVED`,
-  `autoNotifyEnabled=true`, first in the Askeo External group's build list.
-  Carries the Place strength template, Coach Notes, the Ready layout order and
-  time-only sprint standards (ADR-056..061). **Device test:** Ready screen
-  looks good; live-workout issues reported (see "Pick up tomorrow" below).
-  Previous external build was 1.0 (22) (canonical-meters distance fix).
+  `autoNotifyEnabled=true`, first in the Askeo External group.
+  Carries the Place strength template, Coach Notes, Ready layout order and
+  time-only sprint standards (ADR-056..061). Device test 2026-12-31: Ready
+  screen good; live-workout issues logged and fixed in ADR-062 batches 1/2
+  (deploy pending TestFlight build 25). Previous external build 1.0 (23)
+  `fb8ab3fb` was the older bundle (FOUNDATION block on Place Ready screen).
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
   `/api/version` = `9825242` (deployed 2026-12-30T07:53:01Z UTC). Production
   catalogue has 2 curated workouts: John (id 1, name) and Jericho (id 2,

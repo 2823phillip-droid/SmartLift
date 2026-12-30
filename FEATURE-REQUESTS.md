@@ -1842,9 +1842,10 @@ frontend, a session-targets branch for Places, or a change to
 `_session_progression_enabled`; and what draft values the expanded card should
 show (curated `weight: 0, reps: 10` for Jericho).
 
-**Status:** reported 2026-12-31, fix deferred. ADR-062 supplies the session /
-set target path this item needs. Canonical item here; pointer in `TODO.md` →
-"Pick up tomorrow".
+**Status:** fixed 2026-12-31 (ADR-062 batch 1): `/api/coach/session-targets`
+now returns targets for `benchmark_workout_id` templates, so the existing
+auto-expand loop fires. Verified in production on Place session 647 (7 targets).
+Canonical item here; pointer in `TODO.md` → "Pick up tomorrow".
 
 ### Live workout shows 45 lbs / 8 reps on every set of every exercise
 
@@ -1878,10 +1879,11 @@ need separate handling (`main.py` already skips them in session-targets at
 `rep_floor: 8, rep_cap: 10, next_reps: 10, suggested_weight: 0` distance
 branch at `:3046-3061`).
 
-**Status:** reported 2026-12-31, fix deferred. ADR-062's program-side model
-replaces the foundation no-history estimate, but the model's rep/increment
-tuning and distance-row handling remain open. Canonical item here; pointer in
-`TODO.md` → "Pick up tomorrow".
+**Status:** fixed 2026-12-31 (ADR-062 batch 1): `/api/progression/calculate`
+and session targets route Places to `program_place_prescription`, so the 45 lb /
+8 rep foundation defaults no longer reach a Place. Verified in production:
+curated reps 10, no `block_mode`, `rest_seconds=0`, distance rows zeroed.
+Canonical item here; pointer in `TODO.md` → "Pick up tomorrow".
 
 ### FOUNDATION banner at the top of the live workout
 
@@ -1903,7 +1905,9 @@ FOUNDATION pill on the Ready screen, not the live workout.
 fetch), or show program-specific wording; whether this is a frontend-only gate
 or needs a server-side `block-state` gate for benchmark sessions.
 
-**Status:** reported 2026-12-31, fix deferred. Canonical item here; pointer in
+**Status:** fixed 2026-12-31 (batch 2): `ActiveWorkoutScreen` skips the
+`api.getBlockState()` fetch and the block pill when
+`template.benchmark_workout_id != null`. Canonical item here; pointer in
 `TODO.md` → "Pick up tomorrow".
 
 ### Add coach notes to John (id 1)
@@ -1927,8 +1931,13 @@ for `significance`/`commentary`/`coach_notes`) plus a curation-form edit mode,
 or do a one-off controlled production DB update with a backup; and whether the
 same path should later serve the John body-weight / geriatric versions (ADR-055).
 
-**Status:** reported 2026-12-31, fix deferred. Canonical item here; pointer in
-`TODO.md` → "Pick up tomorrow".
+**Status:** fix shipped 2026-12-31 (batch 2): admin-only
+`PATCH /api/benchmark-workouts/{id}` with `BenchmarkWorkoutAttachedContentUpdate`
+(`significance` / `commentary` / `coach_notes` only, `extra="forbid"`), plus a
+curation-form edit mode (`/api/attached` proxy, workout picker, load and update
+buttons) so the owner can set John's notes. **The prose itself is owner-curated
+and has not been written** — John's `coach_notes` is still null until the owner
+enters it. Canonical item here; pointer in `TODO.md` → "Pick up tomorrow".
 
 ## Home / Stats
 

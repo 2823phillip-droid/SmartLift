@@ -41,6 +41,10 @@ fi
 [ -f "$key" ] || { echo "private key missing: $key" >&2; exit 1; }
 
 echo "==> Uploading $(basename "$ARCHIVE") with key $key_id"
+# Timestamp the export so the ASC build can be matched by upload time.
+# ASC may report a different build version than the archive's CFBundleVersion,
+# so filter[version] can silently match an older VALID build (BUGS.md).
+export_started=$(date +%s)
 rm -rf "$EXPORT_DIR"
 xcodebuild -exportArchive \
   -archivePath "$ARCHIVE" \
@@ -63,20 +67,36 @@ api() { curl -s -H "Authorization: Bearer $jwt" "$@"; }
 
 version=$(plutil -extract ApplicationProperties.CFBundleVersion raw "$ARCHIVE/Info.plist")
 
-# Poll until the upload registers as VALID. An upload that succeeds locally can
-# take minutes to appear; never re-upload from this branch.
+# Poll until the upload registers as VALID, matched by upload time (newest
+# first, within 5 minutes of the export start). Never re-upload from this
+# branch, and never select by CFBundleVersion alone.
 build_id=""
 i=0
 while [ "$i" -lt 24 ]; do
-  build_id=$(api "https://api.appstoreconnect.apple.com/v1/builds?filter%5Bapp%5D=$APP_ID&filter%5Bversion%5D=$version" \
-    | python3 -c 'import sys,json; d=json.load(sys.stdin); print(next((b["id"] for b in d.get("data",[]) if b.get("attributes",{}).get("processingState")=="VALID"), ""))' 2>/dev/null)
+  build_id=$(api "https://api.appstoreconnect.apple.com/v1/builds?filter%5Bapp%5D=$APP_ID&sort=-uploadedDate&limit=15" \
+    | python3 -c '
+import sys, json, datetime
+d = json.load(sys.stdin)
+cut = int(sys.argv[1])
+for b in d.get("data", []):
+    a = b.get("attributes", {}) or {}
+    if a.get("processingState") != "VALID":
+        continue
+    try:
+        stamp = datetime.datetime.fromisoformat((a.get("uploadedDate") or "").replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        continue
+    if stamp >= cut - 300:
+        print(b["id"])
+        break
+' "$export_started" 2>/dev/null)
   [ -n "$build_id" ] && break
   i=$((i+1))
-  echo "==> build $version not visible in ASC yet (poll $i/24); waiting 15s"
+  echo "==> uploaded build not visible in ASC yet (poll $i/24); waiting 15s"
   sleep 15
 done
-[ -n "$build_id" ] || { echo "build $version never appeared as VALID in ASC; investigate the upload, do not re-run blindly" >&2; exit 1; }
-echo "==> Build $version ($build_id) is VALID"
+[ -n "$build_id" ] || { echo "uploaded build never appeared as VALID in ASC; investigate the upload, do not re-run blindly" >&2; exit 1; }
+echo "==> Build $build_id (archive CFBundleVersion $version) is VALID"
 
 api -X POST -H "Content-Type: application/json" \
   -d "{\"data\":[{\"type\":\"builds\",\"id\":\"$build_id\"}]}" \

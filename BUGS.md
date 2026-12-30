@@ -21,11 +21,11 @@ Last updated: 2026-12-31
 - **Recovered** with a distribution-only run (group-add + beta review
   submission for 24); verified `external=IN_BETA_TESTING`, review `APPROVED`,
   24 first in the Askeo External group. See BUILD-NOTES.md / RELEASE-NOTES.md.
-- **Fix not applied** (owner deferred code work to tomorrow): match the
-  uploaded build by a stable identity instead of `CFBundleVersion` — e.g.
-  newest `VALID` build by `uploadedDate` within a short window after export, or
-  the ASC build id returned by the upload — and assert the chosen build's
-  `uploadedDate` is newer than the export timestamp before group-adding.
+- **Fixed 2026-12-31:** `scripts/upload-testflight.sh` timestamps the export
+  (`export_started`) and polls `sort=-uploadedDate&limit=15`, selecting the
+  newest `VALID` build whose `uploadedDate` is within 5 minutes of the export
+  start. `filter%5Bversion%5D=$version` is gone; the CFBundleVersion is now
+  only used for logging. `sh -n` clean; contract gate asserts the new shape.
 
 ## UI Bugs
 

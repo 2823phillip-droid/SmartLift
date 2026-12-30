@@ -4,10 +4,9 @@ last_updated: 2026-12-31
 Purpose: the live task and next actions for the current session. Rewrite this file when the task changes; if the Current Task below does not match what you are doing right now, the latest user message wins.
 
 ## Current Task
-**TestFlight build 1.0 (23) device-tested 2026-12-31; four live-workout
-fixes deferred to tomorrow.** ADR-056..062 settle the design; ADR-062 (a
-dedicated non-rotating program-side double progression model) changes the fix
-direction for the auto-expand and 45/8 items;
+**ADR-062 implemented in two batches 2026-12-31** (batch 1 deployed, batch 2
+in flight): dedicated non-rotating program-side double progression model plus
+the four device-test follow-ups. ADR-056..062 settle the design;
 canonical backlog entry is `FEATURE-REQUESTS.md` → "Strength template for a
 Place". Jericho (id 2, place) is curated and live. Ready screen looks good on
 device; the live workout has issues (auto-expand, 45 lbs / 8 reps defaults,
@@ -25,7 +24,7 @@ notes, curated Rx/verse/commentary; no phase vocabulary or duration).
 `SessionHistory` type propagation, a backend instantiation test and a
 registered frontend contract gate. No schema/migration.
 
-**Gates verified:** 212 backend tests, 66 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 213 backend tests, 69 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, `scripts/deploy.py` full pipeline (health + smoke OK),
 `/api/version` = `9825242` on both `smartlift-api.fly.dev` and `askeo.fit`,
 `/openapi.json` exposes `coach_notes` and production `information_schema`
@@ -71,7 +70,7 @@ field, 1.0 (20) the ADR-055 volume score, 1.0 (19) GIF tiles + phase-prompt
 fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 (`index-mhZcs7iw.js`) the ADR-030 instantiation path.
 
-**Gates verified:** 212 backend tests, 66 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 213 backend tests, 69 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0008_coach_notes`. `/api/version` =
 `9825242` (deployed_at 2026-12-30T07:53:01Z). Production catalogue has **2 curated
 workouts: John** (id 1, name) and **Jericho** (id 2, place — 6 strength lifts

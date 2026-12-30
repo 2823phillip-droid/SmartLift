@@ -402,3 +402,40 @@ def test_coach_notes_round_trip_as_attached_content(client):
     assert results["workout"]["coach_notes"] == note
     # No result rows were created and no score changed.
     assert results["results"] == []
+
+
+def test_patch_attached_content_is_admin_only_and_never_touches_the_standard(client):
+    uid, headers = signup(client)
+    wid = create_definition(
+        client, headers, name="John", group_type="place",
+        significance="Joshua 1:9", commentary="Be strong and courageous.",
+    ).status_code
+    assert wid == 403  # not admin yet
+    make_admin(uid)
+    created = create_definition(
+        client, headers, name="John", group_type="place",
+        significance="Joshua 1:9", commentary="Be strong and courageous.",
+    )
+    assert created.status_code == 200, created.text
+    row = created.json()
+    wid = row["id"]
+    assert row["coach_notes"] is None
+
+    body = {"coach_notes": "Today is a Traditional Strength Day. Take the rest you need."}
+    resp = client.patch(f"/api/benchmark-workouts/{wid}", json=body, headers=headers)
+    assert resp.status_code == 200, resp.text
+    out = resp.json()
+    assert out["coach_notes"] == body["coach_notes"]
+    # The immutable standard is unchanged (ADR-041/046).
+    for field in ("name", "group_type", "rx_standards", "scaling_options", "definition"):
+        assert out[field] == row[field]
+    assert out["significance"] == "Joshua 1:9" and out["commentary"] == "Be strong and courageous."
+
+    # Unknown (non-attached) fields are rejected, not silently applied.
+    bad = client.patch(f"/api/benchmark-workouts/{wid}", json={"definition": "{}"}, headers=headers)
+    assert bad.status_code == 422
+    assert client.patch("/api/benchmark-workouts/99999", json=body, headers=headers).status_code == 404
+
+    # A non-admin cannot edit attached content.
+    _, h2 = signup(client, "other@example.com")
+    assert client.patch(f"/api/benchmark-workouts/{wid}", json=body, headers=h2).status_code == 403

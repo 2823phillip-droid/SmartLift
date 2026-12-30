@@ -317,6 +317,20 @@ class Handler(BaseHTTPRequestHandler):
                 status, data = api("POST", "/api/benchmark-workouts", payload)
                 self._send(status, data)
                 return
+            if parsed.path == "/api/attached":
+                # ADR-060: attached content is correctable; the immutable
+                # standard (definition, rx_standards, etc.) is never sent.
+                wid = int(form.get("id") or 0)
+                if wid <= 0:
+                    raise ValueError("Workout id is required")
+                body = {
+                    key: (form.get(key) if form.get(key) not in (None, "") else None)
+                    for key in ("significance", "commentary", "coach_notes")
+                    if key in form
+                }
+                status, data = api("PATCH", f"/api/benchmark-workouts/{wid}", body)
+                self._send(status, data)
+                return
         except ValueError as e:
             self._send(400, {"detail": str(e)})
             return

@@ -195,6 +195,16 @@
       <div class="hint">Renders what you've typed in the app layout below — no backend write, no
         definition created. Scrolls to the preview. The form stays as it is.</div>
       <div class="msg" id="msg"></div>
+      <h2 style="margin-top:18px">Edit attached content (existing workout)</h2>
+      <label for="edit_workout">Curated workout</label>
+      <select id="edit_workout"></select>
+      <button id="attached_load" style="width:100%;margin-top:8px">Load verse / commentary / coach notes</button>
+      <button class="primary" id="attached_save" style="width:100%;margin-top:8px">Update attached content</button>
+      <div class="hint">ADR-060: verse, commentary and coach notes are attached content and stay
+        correctable after the release lock. Only those three fields are sent; the immutable
+        standard (name, definition, Rx standards, scaling, focus weights) is never edited here.
+        Empty boxes clear the field.</div>
+      <div class="msg" id="attached_msg"></div>
       <h2 style="margin-top:18px">JSON preview</h2>
       <pre id="preview">{}</pre>
       <div class="hint">This is the exact payload sent to POST /api/benchmark-workouts.</div>
@@ -835,8 +845,47 @@ async function loadExisting() {
       s.textContent = `${w.name} (${w.group_type}${w.quarter ? ", " + w.quarter : ""})`;
       box.appendChild(s);
     });
+    const sel = $("edit_workout");
+    const previous = sel.value;
+    sel.innerHTML = "";
+    rows.forEach(w => {
+      const o = document.createElement("option");
+      o.value = String(w.id); o.textContent = `${w.name} (id ${w.id}, ${w.group_type})`;
+      sel.appendChild(o);
+    });
+    if (previous) sel.value = previous;
   } catch (e) { $("existing").textContent = "Could not load: " + e.message; }
 }
+
+$("attached_load").onclick = async () => {
+  const msg = $("attached_msg"); msg.className = "msg"; msg.textContent = "Loading…";
+  try {
+    const r = await fetch("/api/benchmarks");
+    const rows = await r.json();
+    const w = rows.find(x => String(x.id) === $("edit_workout").value);
+    if (!w) { msg.className = "msg err"; msg.textContent = "Select a workout first."; return; }
+    $("significance").value = w.significance || "";
+    $("commentary").value = w.commentary || "";
+    $("coach_notes").value = w.coach_notes || "";
+    msg.className = "msg ok"; msg.textContent = `Loaded "${w.name}" attached content into the form.`;
+  } catch (e) { msg.className = "msg err"; msg.textContent = "Load failed: " + e.message; }
+};
+
+$("attached_save").onclick = async () => {
+  const msg = $("attached_msg"); msg.className = "msg"; msg.textContent = "Updating…";
+  try {
+    const body = {
+      id: Number($("edit_workout").value),
+      significance: $("significance").value,
+      commentary: $("commentary").value,
+      coach_notes: $("coach_notes").value,
+    };
+    const r = await fetch("/api/attached", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (r.ok) { msg.className = "msg ok"; msg.textContent = `Updated attached content for "${d.name}" (id ${d.id}). The standard was not changed.`; loadExisting(); }
+    else { msg.className = "msg err"; msg.textContent = "Error " + r.status + ": " + (d.detail || JSON.stringify(d)); }
+  } catch (e) { msg.className = "msg err"; msg.textContent = "Update failed: " + e.message; }
+};
 
 async function loadCoverage() {
   try {

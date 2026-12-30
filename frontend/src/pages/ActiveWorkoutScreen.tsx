@@ -146,8 +146,11 @@ export default function ActiveWorkoutScreen({
     week_number: number;
   } | null>(null);
 
-  // Fetch block state on mount
+  // Fetch block state on mount (freestyle strength only).
+  // ADR-041/058/062: program-side Places have no phase vocabulary or rotation,
+  // so no block-state fetch and no FOUNDATION pill for them.
   useEffect(() => {
+    if (template?.benchmark_workout_id != null) return;
     console.log("[ActiveWorkoutScreen] Fetching block state...");
     api.getBlockState()
       .then((data: any) => {
@@ -165,7 +168,7 @@ export default function ActiveWorkoutScreen({
       .catch((err: any) => {
         console.error("[ActiveWorkoutScreen] Block state fetch failed:", err);
       });
-  }, []);
+  }, [template]);
 
   const lastSessionFetchedRef = useRef(false);
 
@@ -1465,8 +1468,8 @@ export default function ActiveWorkoutScreen({
               </p>
             </div>
           </div>
-          {/* Block pill */}
-          {blockState && (
+          {/* Block pill — freestyle strength only; Places never show phase vocabulary. */}
+          {blockState && template?.benchmark_workout_id == null && (
             <div className="rounded-lg border border-indigo-800 bg-indigo-950/40 px-3 py-1.5 text-center">
               <div className="text-xs font-semibold text-indigo-300 uppercase tracking-wide">
                 {blockState.block_mode?.replace(/_/g, " ")?.replace(/\b\w/g, l => l.toUpperCase()) || "No Block"}
