@@ -1949,6 +1949,59 @@ buttons) so the owner can set John's notes. **The prose itself is owner-curated
 and has not been written** — John's `coach_notes` is still null until the owner
 enters it. Canonical item here; pointer in `TODO.md` → "Pick up tomorrow".
 
+## Program navigation and branding (under discussion, 2026-12-31)
+
+### Move the program to the Workouts tab; name it "The Exodus"
+
+**Idea:** "Can we move the program to the work outs tab. I want to call the
+program 'The Exodus', symbolic to the journey to a better life." The program
+name **The Exodus** is settled owner intent; *where* it lives on the Workouts
+tab and how far the rename goes are under discussion.
+
+**Grounded inventory (2026-12-31):**
+- The program is `BenchmarkScreen.tsx` — kicker "HIIT Progression", heading
+  "Benchmark Workouts", filter chips All / Places / Names / Seasons
+  (`GROUP_LABELS` at `:5-9`), catalogue from `GET /api/benchmark-workouts`.
+- It renders as a **separate view** `view === "benchmarks"` (`App.tsx:631-638`),
+  mapped to the Workouts tab in `viewToTab` (`App.tsx:90`), so the tab is
+  already highlighted while the screen is open. `App.tsx` View type (`:57`) and
+  `HomeScreen.tsx` local View type (`:149`) both include `"benchmarks"`.
+- The **only entry point** is a Home tile "Benchmarks / HIIT retests and
+  scores" (`HomeScreen.tsx:453-458`). Nothing on the Workouts tab opens it.
+- `WorkoutsScreen.tsx` is the Workouts tab content (`App.tsx:595-612`): heading
+  "Workouts" (`:252`), empty-state cards Start a Workout / Build a Workout /
+  Prebuilt Workouts (`:276-320`), then context/template groups.
+- **Naming blast radius:** user-facing "Benchmarks", "Benchmark Workouts",
+  "HIIT Progression" strings in HomeScreen / BenchmarkScreen, plus group
+  labels Places / Names / Seasons and the catalogue ratio vocabulary. The
+  ADRs (ADR-027..062) use "benchmark workout", "program side" and `group_type`
+  as **data-shape terms** (22 "program side"/"program-side" mentions); the API
+  is `/api/benchmark-workouts` with `BenchmarkWorkout` model and
+  `group_type` values place/name/season. Renaming user-facing labels to
+  "The Exodus" implies **no** backend, schema, migration or ADR-vocabulary
+  change.
+
+**Feasibility:** frontend-only. Add an entry card/section on `WorkoutsScreen`
+that navigates to `"benchmarks"`, relabel the screen and Home tile; optional
+removal of the Home tile. No new endpoint, view, type or migration is needed —
+the view, tab mapping and navigation types already exist.
+
+**Open questions:** (1) where on the Workouts tab — a top card, a section above
+the context groups, or an inline catalogue replacing the separate screen;
+(2) whether the Home tile stays as a shortcut, is relabeled, or is removed;
+(3) how far the rename goes — just the program-facing labels, or also the
+kicker/subtitle, filter chips and empty states; (4) whether the "journey to a
+better life" symbolism gets a short explanatory line on the screen or in the
+significance/verse content; (5) whether "The Exodus" replaces "Benchmarks" in
+release notes / docs vocabulary or only in the app UI; (6) ordering relative
+to the freestyle template groups; (7) entitlement (ADR-045) — the catalogue
+still calls `requires_pro` today.
+
+**Status:** under discussion, 2026-12-31. Name settled as **The Exodus**;
+placement and rename scope open. No code, no ADR, no deploy until the owner
+settles the placement question and authorizes implementation. Pointer in
+`TODO.md` → "Future work (unbuilt)".
+
 ## Home / Stats
 
 ### Volume tile with weekly / previous / average / total (implemented, 2026-12-26)
