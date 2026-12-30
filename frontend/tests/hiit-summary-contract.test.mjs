@@ -80,11 +80,12 @@ test("ADR-052: 4-key focus weights, validation and coverage display", () => {
 });
 
 test("ADR-055: required weight, 0 = 1 lb nominal, volume score, bodyweight recap", () => {
-  assert.match(post, /actual_weight: number \| undefined/);
-  assert.match(post, /fromDisplayWeight\(r\.actual_weight \?\? 0\)/);
+  assert.match(post, /const \[weights, setWeights\] = useState<Record<number, number \| undefined>>/);
+  assert.match(post, /fromDisplayWeight\(weight \?\? 0\)/);
   assert.match(post, /toDisplayWeight\(ex\.start_weight\)/);
-  assert.match(post, /Enter a weight for every round/);
-  assert.match(post, /0 = bodyweight \/ no added load/);
+  assert.match(post, /Enter a weight for every exercise/);
+  assert.match(post, /Weight used \(\{weightInputPlaceholder\(units\)\}\)/);
+  assert.match(post, /Weight is required · 0 = bodyweight \/ no added load/);
   assert.match(post, /weightInputPlaceholder\(units\)/);
   assert.match(pre, /formatWeight\(topWeight, units\)/);
   assert.match(pre, /· bodyweight/);

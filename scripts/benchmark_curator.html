@@ -385,8 +385,15 @@ function renderAppPreview() {
         : `Planned: ${reps} reps/round`;
       return `<div class="pv-move"><div class="pv-row"><div class="n">${esc(m.name || "Exercise #" + m.exercise_library_id)}</div>
         <div class="p">${esc(planned)}</div></div>
-        <div class="pv-label" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#64748b;margin:10px 0 4px">Rounds</div>
-        <div class="pv-input" style="text-align:center;font-weight:600">0</div></div>`;
+        <div class="pv-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px">
+          <div class="pv-label" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#64748b">Rounds</div>
+          <div class="pv-label" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#64748b">Weight used (lbs)</div>
+        </div>
+        <div class="pv-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="pv-input" style="text-align:center;font-weight:600">0</div>
+          <div class="pv-input" style="text-align:center;font-weight:600">lbs</div>
+        </div>
+        <div style="font-size:10px;color:#64748b;margin-top:6px">Weight is required · 0 = bodyweight / no added load</div></div>`;
     }).join("") : `<div class="pv-missing" style="margin-top:12px">Add movements in the form to see their result cards.</div>`;
     html = `
       <div style="text-align:center"><div class="pv-title" style="font-size:22px">Workout Summary</div>
@@ -400,7 +407,7 @@ function renderAppPreview() {
       <div class="pv-label">Quick Tags</div>
       <div>${["energized", "gym busy", "felt strong", "shoulder tight", "off day", "sore"].map(chip).join("")}</div>
       <div class="pv-btn">Save Result</div>`;
-    note = "Score label: 'N reps' for a Name (HIIT), 'N volume' for a Place (Σ weight×reps). Round inputs are empty until the user logs the attempt.";
+    note = "Score label: 'N volume' for every program workout (ADR-055: Σ effective weight × reps, or × distance for carries; 0 weight = 1 lb nominal bodyweight). Weight used is a required per-exercise field, visible before rounds are entered; round rows capture reps/distance.";
   }
   $("pv_phone").innerHTML = html + `<div class="hint" style="margin-top:16px;border-top:1px solid #1e293b;padding-top:12px">${esc(note)}</div>`;
 }

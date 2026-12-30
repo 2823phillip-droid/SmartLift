@@ -3,7 +3,7 @@ import { api } from "../api";
 import type { ExerciseEntry, WorkoutTemplate } from "../types";
 import { formatDistance, formatWeight, fromDisplayDistance, fromDisplayWeight, getUnitsPreference, toDisplayDistance, toDisplayWeight, weightInputPlaceholder, distanceInputPlaceholder, distanceUnitLabel } from "../utils/units";
 
-type RoundRow = { actual_weight: number | undefined; actual_reps: number; actual_distance: number };
+type RoundRow = { actual_reps: number; actual_distance: number };
 
 /**
  * ADR-032: HIIT-only post-workout summary module.
@@ -27,6 +27,9 @@ export default function HIITPostWorkoutScreen({
   const [template, setTemplate] = useState<WorkoutTemplate | null>(null);
   const [exercises, setExercises] = useState<ExerciseEntry[]>([]);
   const [rounds, setRounds] = useState<Record<number, number | undefined>>({});
+  // ADR-055: one required weight per exercise, visible before any rounds are
+  // entered. Stored in display units; converted once on save.
+  const [weights, setWeights] = useState<Record<number, number | undefined>>({});
   const [roundData, setRoundData] = useState<Record<number, RoundRow[]>>({});
   const [scaling, setScaling] = useState("rx");
   const [scalings, setScalings] = useState<string[]>(["rx"]);
@@ -66,6 +69,15 @@ export default function HIITPostWorkoutScreen({
   // Defaults come from the fixed definition; the user can change every value.
   useEffect(() => {
     if (!exercises.length) return;
+    // ADR-055: pre-fill a prescribed load in display units; otherwise leave
+    // it empty so 0 (bodyweight) is a deliberate entry, not a silent default.
+    setWeights((prev) => {
+      const next = { ...prev };
+      for (const ex of exercises) {
+        if (!(ex.id in next)) next[ex.id] = ex.start_weight > 0 ? toDisplayWeight(ex.start_weight) : undefined;
+      }
+      return next;
+    });
     setRoundData((prev) => {
       const next = { ...prev };
       for (const ex of exercises) {
@@ -76,10 +88,6 @@ export default function HIITPostWorkoutScreen({
             try { return JSON.parse(ex.per_set_data || "[]")[0] || {}; } catch { return {}; }
           })();
           next[ex.id] = Array.from({ length: count }, () => ({
-            // ADR-055: weight is required. Pre-fill a prescribed load in
-            // display units; leave it empty otherwise so 0 (bodyweight) is a
-            // deliberate entry, not a silent default.
-            actual_weight: ex.start_weight > 0 ? toDisplayWeight(ex.start_weight) : undefined,
             actual_reps: ex.reps_target,
             actual_distance: toDisplayDistance(planned.distance || 0),
           }));
@@ -98,16 +106,18 @@ export default function HIITPostWorkoutScreen({
       for (const ex of exercises) {
         const count = rounds[ex.id] || 0;
         const rows = (roundData[ex.id] || []).slice(0, count);
-        // ADR-055: weight is required on every round row (0 = bodyweight).
-        if (rows.some((r) => r.actual_weight === undefined || r.actual_weight < 0)) {
-          setError("Enter a weight for every round (0 = bodyweight / no added load).");
+        // ADR-055: weight is required per exercise (0 = bodyweight), and is
+        // written onto every round row so the backend can score each one.
+        const weight = weights[ex.id];
+        if (count > 0 && (weight === undefined || weight < 0)) {
+          setError("Enter a weight for every exercise (0 = bodyweight / no added load).");
           setSaving(false);
           return;
         }
         result[ex.id] = {
           rounds: count,
           rounds_data: rows.map((r) => ({
-            actual_weight: fromDisplayWeight(r.actual_weight ?? 0),
+            actual_weight: fromDisplayWeight(weight ?? 0),
             actual_reps: r.actual_reps,
             actual_distance: fromDisplayDistance(r.actual_distance),
           })),
@@ -162,20 +172,33 @@ export default function HIITPostWorkoutScreen({
                       : `Planned: ${formatWeight(ex.start_weight, units)} x ${ex.reps_target} reps/round`}
                 </div>
               </div>
-              <div className="space-y-1">
-                <label className="text-[10px] text-slate-500 uppercase tracking-wider">Rounds</label>
-                <input
-                  type="number" min={0}
-                  value={rounds[ex.id] ?? ""}
-                  onChange={(e) => setRounds((prev) => ({ ...prev, [ex.id]: e.target.value === "" ? undefined : Number(e.target.value) }))}
-                  placeholder="0"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-semibold text-center focus:outline-none focus:border-amber-500"
-                />
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <label className="text-[10px] text-slate-500 uppercase tracking-wider">Rounds</label>
+                  <input
+                    type="number" min={0}
+                    value={rounds[ex.id] ?? ""}
+                    onChange={(e) => setRounds((prev) => ({ ...prev, [ex.id]: e.target.value === "" ? undefined : Number(e.target.value) }))}
+                    placeholder="0"
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-semibold text-center focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] text-slate-500 uppercase tracking-wider">Weight used ({weightInputPlaceholder(units)})</label>
+                  <input
+                    type="number" min={0}
+                    value={weights[ex.id] ?? ""}
+                    onChange={(e) => setWeights((prev) => ({ ...prev, [ex.id]: e.target.value === "" ? undefined : Number(e.target.value) }))}
+                    placeholder={weightInputPlaceholder(units)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-semibold text-center focus:outline-none focus:border-amber-500"
+                  />
+                </div>
               </div>
+              <div className="text-[10px] text-slate-500">Weight is required · 0 = bodyweight / no added load</div>
               {count > 0 && (
                 <div className="space-y-2 pt-2 border-t border-slate-700/50">
                   {Array.from({ length: count }, (_, i) => {
-                    const row = roundData[ex.id]?.[i] || { actual_weight: undefined, actual_reps: 0, actual_distance: 0 };
+                    const row = roundData[ex.id]?.[i] || { actual_reps: 0, actual_distance: 0 };
                     const update = (patch: Partial<RoundRow>) =>
                       setRoundData((prev) => ({
                         ...prev,
@@ -184,15 +207,7 @@ export default function HIITPostWorkoutScreen({
                     return (
                       <div key={i} className="rounded-xl border border-slate-700 bg-slate-900/30 p-3">
                         <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Round {i + 1}</div>
-                        <div className="grid grid-cols-2 gap-2">
-                          <div className="space-y-1">
-                            <label className="text-[10px] text-slate-500 uppercase tracking-wider">Weight ({weightInputPlaceholder(units)})</label>
-                            <input type="number" min={0}
-                              value={row.actual_weight ?? ""}
-                              onChange={(e) => update({ actual_weight: e.target.value === "" ? undefined : Number(e.target.value) })}
-                              placeholder={weightInputPlaceholder(units)}
-                              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-sm text-center focus:outline-none focus:border-amber-500" />
-                          </div>
+                        <div className="grid grid-cols-1 gap-2">
                           {isDistance ? (
                             <div className="space-y-1">
                               <label className="text-[10px] text-slate-500 uppercase tracking-wider">Distance ({distanceUnitLabel(units)})</label>
@@ -209,7 +224,6 @@ export default function HIITPostWorkoutScreen({
                             </div>
                           )}
                         </div>
-                        <div className="text-[10px] text-slate-500 mt-2">0 = bodyweight / no added load</div>
                       </div>
                     );
                   })}
