@@ -344,6 +344,18 @@ function timeText(seconds) {
   const s = Math.round(Number(seconds) || 0);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
+// "0:30" / "1:05" -> seconds; a plain number is seconds ("30" = 30s).
+function parseTimeText(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s) return 0;
+  const parts = s.split(":");
+  if (parts.length === 2) {
+    const mins = Number(parts[0]) || 0, secs = Number(parts[1]) || 0;
+    return Math.max(0, Math.round(mins * 60 + secs));
+  }
+  const n = Number(s);
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+}
 function placeMovement(m) {
   const isDistance = m.measurement_type === "distance";
   return {
@@ -630,27 +642,22 @@ function renderMovements() {
           if (el) el.textContent = avgSpeedText(Number(s.distance) || 0, Number(s.time_seconds) || 0);
         };
         if (isDistance) {
-          // Distance + time (min:sec). Canonical time is seconds, matching
+          // Distance + time. Canonical time is seconds, matching
           // TemplateEditorScreen and SetLog.actual_reps for distance sets.
+          // ADR-059: one box accepts "0:30" (min:sec) or plain seconds ("30").
           if (s.time_seconds == null) s.time_seconds = 0;
           field("distance", "Distance (m)");
           const wrap = document.createElement("div");
           const l = document.createElement("label"); l.textContent = "Time (min:sec)";
-          const time = document.createElement("div");
-          time.style.cssText = "display:flex;gap:4px;align-items:center";
-          const mins = document.createElement("input");
-          mins.type = "number"; mins.step = "1"; mins.placeholder = "Min";
-          mins.value = Math.floor((Number(s.time_seconds) || 0) / 60) || "";
-          const colon = document.createElement("span"); colon.textContent = ":";
-          const secs = document.createElement("input");
-          secs.type = "number"; secs.step = "1"; secs.placeholder = "Sec";
-          secs.value = (Number(s.time_seconds) || 0) % 60 || "";
-          const commit = () => {
-            s.time_seconds = (Number(mins.value) || 0) * 60 + (Number(secs.value) || 0);
+          const time = document.createElement("input");
+          time.type = "text"; time.inputMode = "numeric"; time.placeholder = "0:30";
+          const total = Number(s.time_seconds) || 0;
+          time.value = total > 0 ? `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}` : "";
+          time.oninput = () => {
+            s.time_seconds = parseTimeText(time.value);
             refreshPreview(); renderAppPreview(); updateSpeed();
           };
-          mins.oninput = commit; secs.oninput = commit;
-          time.append(mins, colon, secs); wrap.append(l, time); row.appendChild(wrap);
+          wrap.append(l, time); row.appendChild(wrap);
           const speed = document.createElement("div");
           speed.className = "hint";
           speed.textContent = avgSpeedText(Number(s.distance) || 0, Number(s.time_seconds) || 0);
@@ -678,7 +685,9 @@ function renderMovements() {
       actions.appendChild(add);
       const hint = document.createElement("div");
       hint.className = "hint";
-      hint.textContent = "Weight & reps only — no rest timer or time cap (ADR-058).";
+      hint.textContent = isDistance
+        ? "Time (min:sec or seconds) + Distance — avg speed derived, no rest timer (ADR-059)."
+        : "Weight & reps only — no rest timer or time cap (ADR-058).";
       actions.appendChild(hint);
       el.appendChild(actions);
       box.appendChild(el);

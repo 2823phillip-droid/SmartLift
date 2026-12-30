@@ -67,6 +67,9 @@ test("ADR-059: distance-based sets use Time + Distance and derive avg speed", ()
   assert.match(curatorHtml, /timeText\(/);
   assert.match(curatorHtml, /Distance \(m\)/);
   assert.match(curatorHtml, /Time \(min:sec\)/);
+  assert.match(curatorHtml, /parseTimeText/);
+  assert.match(curatorHtml, /time\.type = "text"; time\.inputMode = "numeric"/);
+  assert.match(curatorHtml, /"0:30" \/ "1:05" -> seconds; a plain number is seconds/);
   assert.match(curatorHtml, /set-row distance/);
   assert.match(curatorPy, /is_distance = str\(raw\.get\("measurement_type"\)/);
   assert.match(curatorPy, /"time_seconds": int\(time_seconds\)/);
