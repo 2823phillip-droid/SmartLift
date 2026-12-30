@@ -2533,6 +2533,12 @@ Workouts", filter chips and catalogue cards with `rx_standards`.
    the curated data, so the tile splits on newlines and renders one bullet per
    exercise Rx line (blank lines dropped). The owner curation form's App
    preview does the same so the preview matches the real screen copy.
+   **Refinement 2026-12-31 (type kicker):** each tile starts with a short
+   workout-type label above the name — "AMRAP 20m" for John
+   (`hiit_format=amrap`, `time_limit_seconds=1200`), "Traditional Strength"
+   for Jericho (a Place), with `For Rounds · N` / Season / Benchmark fallbacks.
+   Derived from the existing `definition` JSON and `group_type`; no new column,
+   entity or curation field. The curation preview mirrors it.
 4. **Vocabulary extension:** ADR-063 defined "Daily Bread" as the display name
    for the WOD (John today, Jericho tomorrow). It now also serves as the
    section title for the workout list. This is a label, not a new entity,

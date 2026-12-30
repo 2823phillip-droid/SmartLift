@@ -46,3 +46,13 @@ test("ADR-064 refinement: curation preview matches the bulleted Rx tile", () => 
   assert.match(curatorHtml, /• \$\{s\}<\/div>/);
   assert.match(curatorHtml, /\$\{rxBullets\}/);
 });
+
+test("ADR-064 refinement: workout type kicker at the top of each tile", () => {
+  assert.match(benchmark, /function workoutTypeLabel\(w: BenchmarkWorkout\)/);
+  assert.match(benchmark, /AMRAP \$\{Math\.round\(secs \/ 60\)\}m/);
+  assert.match(benchmark, /return "Traditional Strength"/);
+  assert.match(benchmark, /`For Rounds · \$\{rounds\}`/);
+  assert.match(benchmark, /\{workoutTypeLabel\(w\)\}/);
+  assert.match(curatorHtml, /const typeLabel = esc/);
+  assert.match(curatorHtml, /<div class="pv-kicker indigo">\$\{typeLabel\}<\/div>/);
+});

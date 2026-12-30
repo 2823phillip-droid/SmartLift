@@ -438,6 +438,13 @@ function renderAppPreview() {
   const d = collect();
   const name = esc(d.name || "Workout name");
   const fmt = esc(formatLine());
+  // ADR-064 refinement: short workout-type kicker at the top of the tile.
+  const typeLabel = esc((() => {
+    if (d.group_type === "place") return "Traditional Strength";
+    if (d.hiit_format === "amrap") return `AMRAP ${Number(d.time_limit_minutes) || 20}m`;
+    if (d.hiit_format === "for_rounds") return `For Rounds · ${Number(d.round_count) || 4}`;
+    return "Benchmark";
+  })());
   const group = esc(d.group_type);
   const quarter = esc(d.quarter);
   const rx = esc(d.rx_standards);
@@ -476,6 +483,7 @@ function renderAppPreview() {
         <div class="pv-row"><div class="pv-kicker indigo">Benchmarks</div><div class="pv-sub">Filter</div></div>
         <div style="margin-top:12px">${["All", "Names", "Places", "Seasons"].map(chip).join("")}</div>
         <div class="pv-box" style="border-color:#6366f1;background:rgba(49,46,129,.25);margin-top:12px">
+          <div class="pv-kicker indigo">${typeLabel}</div>
           <div class="pv-row"><div class="n" style="font-size:14px;font-weight:600">${name}</div>
             <div class="pv-kicker indigo">${group}</div></div>
           ${rxBullets}
@@ -531,6 +539,7 @@ function renderAppPreview() {
       <div class="pv-row"><div class="pv-kicker indigo">Benchmarks</div><div class="pv-sub">Filter</div></div>
       <div style="margin-top:12px">${["All", "Names", "Places", "Seasons"].map(chip).join("")}</div>
       <div class="pv-box" style="border-color:#6366f1;background:rgba(49,46,129,.25);margin-top:12px">
+        <div class="pv-kicker indigo">${typeLabel}</div>
         <div class="pv-row"><div class="n" style="font-size:14px;font-weight:600">${name}</div>
           <div class="pv-kicker indigo">${group}</div></div>
         ${quarter ? `<div class="pv-text dim" style="font-size:11px;margin-top:4px">${quarter}</div>` : ""}

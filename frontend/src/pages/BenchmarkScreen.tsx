@@ -8,6 +8,24 @@ const GROUP_LABELS: Record<string, string> = {
   season: "Seasons",
 };
 
+/** ADR-064 refinement: short workout-type kicker for each Daily Bread tile. */
+function workoutTypeLabel(w: BenchmarkWorkout): string {
+  let def: Record<string, unknown> = {};
+  try { def = JSON.parse(w.definition || "{}") as Record<string, unknown>; } catch { /* use group_type */ }
+  const fmt = def.hiit_format;
+  if (fmt === "amrap") {
+    const secs = Number(def.time_limit_seconds || 0);
+    return secs > 0 ? `AMRAP ${Math.round(secs / 60)}m` : "AMRAP";
+  }
+  if (fmt === "for_rounds") {
+    const rounds = Number(def.round_count || 0);
+    return rounds > 0 ? `For Rounds · ${rounds}` : "For Rounds";
+  }
+  if (w.group_type === "place") return "Traditional Strength";
+  if (w.group_type === "season") return "Season";
+  return "Benchmark";
+}
+
 function scalingOptions(workout: BenchmarkWorkout): string[] {
   const options = ["rx"];
   if (workout.scaling_options) {
@@ -176,8 +194,9 @@ export default function BenchmarkScreen({ onBack, onStartWorkout }: {
                 : "border-slate-800 bg-slate-900/50 hover:border-slate-600"
             }`}
           >
-            {/* ADR-064 refinement: the Daily Bread tile shows only the name and Rx standards. */}
-            <div className="text-sm font-semibold text-slate-100">{w.name}</div>
+            {/* ADR-064 refinement: type kicker, name, then bulleted Rx standards. */}
+            <div className="text-[10px] font-semibold tracking-widest text-indigo-400">{workoutTypeLabel(w)}</div>
+            <div className="text-sm font-semibold text-slate-100 mt-0.5">{w.name}</div>
             {w.rx_standards && (
               <div className="mt-2 space-y-1">
                 {w.rx_standards.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line, i) => (
