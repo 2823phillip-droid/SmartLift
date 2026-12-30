@@ -978,6 +978,11 @@ shipped in TestFlight 1.0 (18)):** the HIIT Ready screen now shows the curated
 **Start Warmup** using the shared `WarmupScreen` before starting the session;
 the curation page's Ready preview mirrors both. Frontend-only change;
 `rx_standards` was already on `BenchmarkWorkoutOut`/`BenchmarkResultsOut`.
+**Built 2026-12-29 (shipped in TestFlight 1.0 (19)):** GIF tile beside the
+exercise name in the HIIT live-workout tiles; and the strength-phase prompt no
+longer fires after a HIIT benchmark completion (`check_advancement` now takes
+`session_id` and resolves the session's template track, ADR-026/041). 193
+backend tests, 51 frontend tests.
 **First real workout curated:** John (id 1, `name`, AMRAP 20:00, 1 John 4:18
 NLT + commentary), later corrected to `Farmers Walk 15m` Rx, `reps: 0` and
 focus `5/70/20/5`. 191 backend tests, 49 frontend tests, `tsc --noEmit`

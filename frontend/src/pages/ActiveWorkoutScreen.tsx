@@ -1287,7 +1287,9 @@ export default function ActiveWorkoutScreen({
     // Check advancement BEFORE leaving the screen. onEnd() unmounts this
     // component, so any state set after it can never render the popup.
     const summary = buildEndSummary();
-    const ready = await checkAdvancement();
+    // ADR-026/041: a HIIT/benchmark session must never open the strength-phase
+    // prompt. Pass the session so the server resolves the real template track.
+    const ready = template?.type === "hiit" ? false : await checkAdvancement();
     if (ready) {
       pendingEndRef.current = () => onEnd?.(summary);
       return;
@@ -1297,7 +1299,7 @@ export default function ActiveWorkoutScreen({
 
   const checkAdvancement = async (): Promise<boolean> => {
     try {
-      const data = await api.get(`/api/progression/advancement/check`);
+      const data = await api.get(`/api/progression/advancement/check${sessionId != null ? `?session_id=${sessionId}` : ""}`);
       if (data && data.ready_to_advance) {
         setAdvancementData({
           current_block: data.current_block,
@@ -1628,7 +1630,18 @@ export default function ActiveWorkoutScreen({
                       Exercise {idx + 1}
                     </div>
                   </div>
-                  <div className="text-lg font-semibold text-slate-100">{ex.name}</div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="text-lg font-semibold text-slate-100">{ex.name}</div>
+                    {ex.gif_url ? (
+                      <img
+                        src={resolveMediaUrl(ex.gif_url)!}
+                        alt={ex.name}
+                        className="h-12 w-12 rounded-xl object-cover border border-slate-800 bg-slate-900 shrink-0"
+                        loading="lazy"
+                        onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                      />
+                    ) : null}
+                  </div>
                   <div className="flex gap-6 text-sm text-slate-300">
                     {isDistance ? (
                       <div className="flex items-center gap-1.5">

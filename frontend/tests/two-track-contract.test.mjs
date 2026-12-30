@@ -33,7 +33,8 @@ test("HIIT sessions do not anchor the clock or receive strength coaching", () =>
   assert.match(endSession, /_session_progression_enabled/);
   assert.match(endSession, /anchor_phase_at_first_workout/);
   assert.match(main.slice(main.indexOf("def _do_session_targets")), /if not _session_progression_enabled/);
-  assert.match(main.slice(main.indexOf("def check_advancement")), /if not _progression_enabled/);
+  assert.match(main.slice(main.indexOf("def check_advancement")), /session_id: Optional\[int\] = None/);
+  assert.match(main.slice(main.indexOf("def check_advancement")), /if not _session_progression_enabled/);
 });
 
 test("Quick Setup explains both tracks without adding a question", () => {

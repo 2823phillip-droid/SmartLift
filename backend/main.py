@@ -3480,6 +3480,7 @@ class AdvancementConfirmResponse(BaseModel):
 
 @app.get("/api/progression/advancement/check", response_model=AdvancementCheckResponse)
 def check_advancement(
+    session_id: Optional[int] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_dep),
 ):
@@ -3491,9 +3492,7 @@ def check_advancement(
     """
     from rules import compute_load
 
-    # ADR-026 / plan step 2: HIIT-only users get no phase prompt, and this
-    # read must not anchor the phase clock on their behalf.
-    if not _progression_enabled(db, current_user.id):
+    def off_response():
         return AdvancementCheckResponse(
             ready_to_advance=False,
             current_block="foundation",
@@ -3504,6 +3503,22 @@ def check_advancement(
             load_threshold=60,
             message="Strength-track progression is off for this training style.",
         )
+
+    # ADR-026 / plan step 2: HIIT-only users get no phase prompt, and this
+    # read must not anchor the phase clock on their behalf. ADR-041: program-side
+    # benchmark templates use fixed prescriptions and never get the phase engine.
+    # Resolve the track from the session's actual template when the caller
+    # supplies one (ActiveWorkoutScreen does), not just the user-level style.
+    session = None
+    if session_id is not None:
+        session = db.query(WorkoutSession).filter(
+            WorkoutSession.id == session_id,
+            WorkoutSession.user_id == current_user.id,
+        ).first()
+        if not session:
+            return off_response()
+    if not _session_progression_enabled(db, current_user.id, session):
+        return off_response()
 
     ensure_phase_anchor(db, current_user.id)
     apply_pending_phase_change(db, current_user.id)

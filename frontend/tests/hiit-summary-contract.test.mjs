@@ -7,6 +7,7 @@ const pre = readFileSync("src/pages/HIITPreWorkoutScreen.tsx", "utf8");
 const post = readFileSync("src/pages/HIITPostWorkoutScreen.tsx", "utf8");
 const api = readFileSync("src/api.ts", "utf8");
 const types = readFileSync("src/types.ts", "utf8");
+const active = readFileSync("src/pages/ActiveWorkoutScreen.tsx", "utf8");
 const main = readFileSync("../backend/main.py", "utf8");
 
 test("ADR-032: App.tsx routes pre/post summary modules by template track", () => {
@@ -76,6 +77,20 @@ test("ADR-052: 4-key focus weights, validation and coverage display", () => {
   assert.match(curator, /"focus_weights": focus_weights_json\(form\)/);
   assert.match(html, /id="focus_core"/);
   assert.match(html, /loadCoverage\(\)/);
+});
+
+test("ADR-026/041: HIIT completion never opens the strength-phase prompt", () => {
+  assert.match(active, /template\?\.type === "hiit" \? false : await checkAdvancement\(\)/);
+  assert.match(active, /\?session_id=\$\{sessionId\}/);
+  assert.match(main, /session_id: Optional\[int\] = None/);
+  assert.match(main, /_session_progression_enabled\(db, current_user\.id, session\)/);
+});
+
+test("HIIT exercise tiles show the exercise gif beside the name", () => {
+  assert.match(active, /resolveMediaUrl\(ex\.gif_url\)!/);
+  assert.match(active, /h-12 w-12 rounded-xl object-cover/);
+  assert.match(types, /gif_url\?: string \| null/);
+  assert.match(main, /gif_url=_normalize_gif_url/);
 });
 
 test("ADR-029/041: Ready screen shows Rx standards and offers a warmup", () => {
