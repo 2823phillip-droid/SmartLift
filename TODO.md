@@ -33,13 +33,12 @@ progression off for Places. Items 3 and 4 are unaffected.
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
   origin/master. Doc checkpoint 2026-12-31 (end of night; device test).
-- **Build / TestFlight:** ASC build 1.0 (25) is the newest external build:
-  `cd62438b-e524-44ab-984f-770d5a8b24cd`, `index-D6DA0JGk.js`, external
+- **Build / TestFlight:** ASC build 1.0 (27) is the newest external build:
+  `decba19f-2804-4dc8-84ca-8dddb376b37c`, `index-DDQ3Fo_3.js`, external
   `IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`, first in
-  the Askeo External group. Ships ADR-062's program-side double progression
-  model and the four live-workout follow-ups (archive
-  `Askeo-1.0-26.xcarchive`, `CFBundleVersion=26`). Previous external build 24
-  carried the Place template, Coach Notes and Ready layout order.
+  the Askeo External group. Ships ADR-064 ("The Exodus" on the Workouts tab,
+  Home tile removed, "Daily Bread" list). Previous external build 25 carried
+  the ADR-062 program-side double progression model and four follow-ups.
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
   `/api/version` = `9825242` (deployed 2026-12-30T07:53:01Z UTC). Production
   catalogue has 2 curated workouts: John (id 1, name) and Jericho (id 2,

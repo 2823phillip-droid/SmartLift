@@ -7,6 +7,32 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (27) — 2026-12-31 (TestFlight)
+"The Exodus" moves to the Workouts tab; Home benchmark tile removed; Daily Bread layout.
+ASC `decba19f-2804-4dc8-84ca-8dddb376b37c`, `Askeo-1.0-27.xcarchive`
+(`CFBundleVersion=27`), `index-DDQ3Fo_3.js`, external `IN_BETA_TESTING`, beta
+review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
+
+- **Home:** the "Benchmarks" tile is gone ("just noise at this point"). The
+  Home progress graph and leaderboards stay deferred future ideas.
+- **Workouts tab:** a **"The Exodus"** card at the top is now the program entry
+  and the place workouts are started (ADR-064, placement option A).
+- **Inside the program screen:** kicker "The Exodus", heading **"Daily Bread"**,
+  with all curated workout tiles below. All / Places / Names / Seasons filters
+  remain; a later mode will show only the Daily Bread (ADR-063/064).
+- Frontend-only: no backend, schema, migration or ADR vocabulary change;
+  "Daily Bread" is a label for the workout of the day (John today, Jericho
+  tomorrow), not a new entity. The 3-test `exodus-navigation-contract` gate is
+  registered.
+
+**What to test:** open Home — no Benchmarks tile. Go to Workouts — "The Exodus"
+card at the top; tap it and confirm the title reads "Daily Bread" with John and
+Jericho tiles below and working filters. Start Jericho from there and confirm
+the live workout still auto-expands with 10-rep targets and no FOUNDATION
+banner.
+
+---
+
 ## Build 1.0 (25) — 2026-12-31 (TestFlight)
 ADR-062 program-side double progression + the four live-workout follow-ups.
 ASC `cd62438b-e524-44ab-984f-770d5a8b24cd`; archive

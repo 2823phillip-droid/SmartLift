@@ -53,11 +53,14 @@ significance/commentary/focus_weights/conditions/atmosphere/tags + the new
 exposing `commentary` and `focus_class`. Local iOS `public/` synced with the
 latest `index-*.js` bundle by the deploy pipeline (gitignored, not shipped).
 
-**TestFlight:** build 1.0 (25) is the newest external build as of 2026-12-31 —
-ASC `cd62438b-e524-44ab-984f-770d5a8b24cd`, external `IN_BETA_TESTING`, beta
+**TestFlight:** build 1.0 (27) is the newest external build as of 2026-12-31 —
+ASC `decba19f-2804-4dc8-84ca-8dddb376b37c`, external `IN_BETA_TESTING`, beta
 review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
-Ships the ADR-062 program-side double progression model and the four live-workout
-follow-ups; `Askeo-1.0-26.xcarchive` (`CFBundleVersion=26`, ASC label 25),
+Ships ADR-064: "The Exodus" on the Workouts tab, Home benchmark tile removed,
+"Daily Bread" screen listing all workouts; `Askeo-1.0-27.xcarchive`,
+`index-DDQ3Fo_3.js`. Previous external build 25 `cd62438b` carried the ADR-062
+program-side double progression model and the four live-workout follow-ups
+(`Askeo-1.0-26.xcarchive`, `CFBundleVersion=26`, ASC label 25),
 `index-D6DA0JGk.js`. Previous external build 24 `3dc79625` carried the Place
 strength template, Coach Notes, Ready-screen layout order and time-only sprint
 standards (inferred bundle `index-nTE_iysE.js` from `Askeo-1.0-23.xcarchive`,
