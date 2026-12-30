@@ -1809,6 +1809,34 @@ its own benchmark (e.g. max load) is open.
 the ordered plan is approved. The user wants the questionnaire / UI-bug /
 clone / image-upload cleanup first.
 
+## Daily Bread tile → Ready screen; retire manual "Log a result" (ADR-066, shipped 2026-12-31)
+
+**Owner's question:** "In the exodus, when I click on John or Jericho, it pops a
+screen at the bottom of the page that has 'log a result' why do we have that?
+Instead of clicking on the daily bread tile takes you straight to the ready
+screen. Why would we let a user log a result instead of just capture the result
+from a finished workout".
+
+**Root cause:** legacy ADR-029 UI. Before ADR-030 built instantiation, the
+catalogue was read-only and `POST /api/benchmark-workouts/{id}/results` was the
+only way to create a `BenchmarkResult`; the manual form seeded retest history.
+ADR-030/036/055 made results bind automatically from finished sessions (Names
+via the amrap-result PATCH, Places via `_bind_place_result` on session end), and
+ADR-060 put "Last time" history on the Ready screens. ADR-064 renamed the screen
+but left the old panel. Manual logging could write a result with no session and
+a typed score, polluting ADR-029's like-for-like deltas.
+
+**Shipped (option A):** tile click instantiates and hands off straight to the
+Ready screen; the selection panel, "Log a result" form, "Save result" and
+"Start this workout" buttons are gone; copy updated. `POST .../results` remains
+as an admin/backfill-only path with no app UI. Curation preview matches
+("Daily Bread" header, no history panel, note explains automatic capture).
+
+**Deferred:** separate read-only retest-history view (discussion option C);
+server-side hardening of the admin/backfill POST path.
+
+---
+
 ## The Exodus vs user-built templates — two separate lanes (ADR-065, shipped 2026-12-31)
 
 **Idea (owner, verbatim):** "I want the exodus program completely separate from a

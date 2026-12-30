@@ -41,6 +41,16 @@ test("ADR-064 refinement: Daily Bread tiles show only the name and Rx standards"
   assert.doesNotMatch(benchmark, /text-slate-500 mt-1 leading-relaxed">\{w\.rx_standards\}/);
 });
 
+test("ADR-066: Daily Bread tiles go straight to the Ready screen, no manual result logging", () => {
+  assert.match(benchmark, /onClick=\{\(\) => void startWorkout\(w\)\}/);
+  assert.match(benchmark, /api\.instantiateBenchmarkWorkout\(workout\.id\)/);
+  assert.match(benchmark, /onStartWorkout\(tpl\.id\)/);
+  assert.match(benchmark, /captured\s+automatically when you finish/);
+  assert.doesNotMatch(benchmark, /Log a result|Save result|Retest history|createBenchmarkResult|loadResults/);
+  assert.match(curatorHtml, /Daily Bread list/);
+  assert.doesNotMatch(curatorHtml, /Retest history|Start this workout/);
+});
+
 test("ADR-065: Workouts tab is the personal lane only", () => {
   assert.match(workouts, /t\.benchmark_workout_id == null/);
   assert.match(workouts, /const personal = \(templatesRaw \|\| \[\]\)\.filter/);

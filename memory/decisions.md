@@ -2632,6 +2632,59 @@ Pro-gate the program lane.
 
 ---
 
+## ADR-066 — Daily Bread tiles go straight to the Ready screen; result logging is automatic
+
+Status: accepted
+Date: 2026-12-31
+Tags: [benchmark-taxonomy, navigation, result-capture, ui]
+
+**Context:** The owner asked why tapping John or Jericho opens a bottom panel with
+"Log a result" instead of taking them straight to the Ready screen: "Why would we
+let a user log a result instead of just capture the result from a finished
+workout". Grounded answer: the manual form is a leftover from ADR-029, when
+`BenchmarkWorkout` was a read-only catalogue with no start-workout action, so
+`POST /api/benchmark-workouts/{id}/results` was the only way to create a
+`BenchmarkResult` and exercise same-scaling deltas. ADR-030 then added
+instantiation and deterministic auto-binding from finished sessions; ADR-036/055
+extended the auto path with conditions, atmosphere/tags and the volume score.
+ADR-064 renamed/moved the screen to "The Exodus" / "Daily Bread" without
+removing the legacy panel. Results are already bound automatically: Names in
+`PATCH /api/sessions/{id}/amrap-result` (`backend/main.py`), Places in
+`POST /api/sessions/{id}/end` -> `_bind_place_result` from SetLogs, both
+idempotent on `session_id`. The Ready screens already surface retest history
+("Last time" / "Last time — full picture", ADR-060 layout). The manual form can
+create a result with no session, no conditions and a user-typed score, which
+pollutes the like-for-like deltas ADR-029 protects. No production consumer other
+than that form calls the POST endpoint (backend tests do).
+
+**Decision:**
+1. **Tapping a Daily Bread tile goes straight to the Ready screen:**
+   `BenchmarkScreen` calls `api.instantiateBenchmarkWorkout(workout.id)` then
+   `onStartWorkout(tpl.id)`, which navigates to `pre_workout` (ADR-030 path).
+   No intermediate selection/history panel or second tap.
+2. **Remove the "Log a result" form, "Save result" button, "Retest history"
+   panel, "Start this workout" button and the stale "log a result, then retest"
+   copy from `BenchmarkScreen`. Retest history stays on the Ready screen.
+3. **`POST /api/benchmark-workouts/{id}/results` stays as an admin/backfill-only
+   path** (no app UI). `api.createBenchmarkResult` remains for tooling/tests;
+   `getBenchmarkResults` stays for the Ready screens. No backend, schema,
+   migration, scoring or ADR-029 delta-rule change.
+4. **Owner curation preview matches:** the "Retest history"/"Start this workout"
+   box is gone, the library header says "Daily Bread" (was "Benchmarks"), the
+   tab says "Daily Bread list", and its note explains the tap-to-Ready flow and
+   automatic capture.
+5. **Unchanged:** ADR-030 instantiation, ADR-036/055 auto-binding and volume
+   score, ADR-062 program-side progression, ADR-065's two-lane separation,
+   ADR-063/064 vocabulary, ADR-045 entitlement seam, ADR-061 hold.
+
+**Consequence:** Frontend + curation-form change only; one fewer tap to start a
+Daily Bread workout, one fewer way to write a bad result row. Deferred: a
+separate read-only retest-history view if users should browse past attempts
+without starting a workout (option C from the discussion), and any server-side
+hardening of the admin/backfill POST path.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -2684,3 +2737,4 @@ Pro-gate the program lane.
 - 2026-12-31 — Added ADR-063 (product vocabulary: "The Exodus" is the program, "Daily Bread" is the display name for the WOD with no new entity; Home benchmark tile is a high-level progress graph and never a start-workout entry point — starting workouts belongs in the Workouts tab, History stays a log; graph semantics, Workouts-tab placement and Home leaderboards remain undecided)
 - 2026-12-31 — Added ADR-064 ("The Exodus" ships as a Workouts-tab card, Home benchmark tile removed — supersedes ADR-063's Home graph decision; inside the screen the title says Daily Bread with all workout tiles listed for now; future Daily-Bread-only mode and two rotation-disclosure options deferred, cross-linked to ADR-038/052)
 - 2026-12-31 — Added ADR-065 (The Exodus and user-built templates/workouts are separate lanes; option A: system-managed Exodus context, personal lane filtered and write-guarded, existing instances relocated not deleted)
+- 2026-12-31 — Added ADR-066 (Daily Bread tiles go straight to the Ready screen; manual Log a result UI removed, result capture stays automatic from finished workouts; POST .../results remains admin/backfill-only)

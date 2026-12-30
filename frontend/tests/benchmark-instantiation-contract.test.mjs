@@ -38,12 +38,14 @@ test("completed sessions bind a result with the chosen scaling (ADR-029/030)", (
   assert.match(main, /Unknown scaling option for this workout/);
 });
 
-test("frontend wires the start-workout path and the scaling picker", () => {
+test("frontend wires the start-workout path and result capture", () => {
   assert.match(types, /benchmark_workout_id\?: number \| null/);
   assert.match(api, /instantiateBenchmarkWorkout:/);
   assert.match(api, /scaling\?: string/);
-  assert.match(screen, /Start this workout/);
-  assert.match(screen, /instantiateBenchmarkWorkout\(selected\.id\)/);
+  // ADR-066: the tile starts the workout directly; results are auto-bound.
+  assert.match(screen, /onClick=\{\(\) => void startWorkout\(w\)\}/);
+  assert.match(screen, /instantiateBenchmarkWorkout\(workout\.id\)/);
+  assert.doesNotMatch(screen, /Start this workout|Log a result/);
   assert.match(app, /onStartWorkout=\{\(tplId\)/);
   assert.match(app, /navigate\("pre_workout"\)/);
   assert.match(post, /Benchmark scaling/);

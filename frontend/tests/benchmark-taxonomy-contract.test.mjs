@@ -46,8 +46,9 @@ test("frontend has typed helpers and a reachable benchmark screen", () => {
   assert.match(api, /getBenchmarkResults:/);
   assert.match(api, /createBenchmarkResult:/);
   assert.match(screen, /getBenchmarkWorkouts\(\)/);
-  assert.match(screen, /formatDelta/);
-  assert.match(screen, /No benchmark workouts yet/);
+  // ADR-066: no manual result-logging UI; POST .../results stays an admin path.
+  assert.doesNotMatch(screen, /formatDelta|Log a result|Save result/);
+  assert.match(screen, /No workouts yet/);
   assert.match(app, /view === "benchmarks"/);
 });
 

@@ -329,7 +329,7 @@
     backend. Use <strong>Update preview</strong> in Actions to refresh it on
     demand without saving. <span id="pv_status" class="pv-status">Live from the form · not saved</span></div>
   <div class="tabs" id="pv_tabs">
-    <button data-view="library" class="tab-active">Benchmarks list</button>
+    <button data-view="library" class="tab-active">Daily Bread list</button>
     <button data-view="ready">Ready / pre-workout</button>
     <button data-view="result">Result entry</button>
   </div>
@@ -480,16 +480,13 @@ function renderAppPreview() {
 
     if (previewView === "library") {
       html = `
-        <div class="pv-row"><div class="pv-kicker indigo">Benchmarks</div><div class="pv-sub">Filter</div></div>
+        <div class="pv-row"><div class="pv-kicker indigo">Daily Bread</div><div class="pv-sub">Filter</div></div>
         <div style="margin-top:12px">${["All", "Names", "Places", "Seasons"].map(chip).join("")}</div>
         <div class="pv-box" style="border-color:#6366f1;background:rgba(49,46,129,.25);margin-top:12px">
           <div class="n" style="font-size:14px;font-weight:600">${name}</div>
           <div class="pv-kicker indigo" style="margin-top:4px">${typeLabel}</div>
           ${rxBullets}
-        </div>
-        <div class="pv-box"><div class="pv-kicker indigo">Retest history</div>
-          <div style="font-size:14px;font-weight:700;margin-top:4px">${name}</div>
-          <div class="pv-btn indigo">Start this workout</div></div>`;
+        </div>`;
       note = "A Place is a traditional strength benchmark: weight and reps are the only benchmark. No time cap, rounds or rest timer (ADR-058).";
     } else if (previewView === "ready") {
       html = `
@@ -535,17 +532,14 @@ function renderAppPreview() {
 
   if (previewView === "library") {
     html = `
-      <div class="pv-row"><div class="pv-kicker indigo">Benchmarks</div><div class="pv-sub">Filter</div></div>
+      <div class="pv-row"><div class="pv-kicker indigo">Daily Bread</div><div class="pv-sub">Filter</div></div>
       <div style="margin-top:12px">${["All", "Names", "Places", "Seasons"].map(chip).join("")}</div>
       <div class="pv-box" style="border-color:#6366f1;background:rgba(49,46,129,.25);margin-top:12px">
         <div class="n" style="font-size:14px;font-weight:600">${name}</div>
         <div class="pv-kicker indigo" style="margin-top:4px">${typeLabel}</div>
         ${rxBullets}
-      </div>
-      <div class="pv-box"><div class="pv-kicker indigo">Retest history</div>
-        <div style="font-size:14px;font-weight:700;margin-top:4px">${name}</div>
-        <div class="pv-btn indigo">Start this workout</div></div>`;
-    note = "This is the Benchmarks screen. Verse / passage, commentary and focus weights are not shown here — the verse and commentary appear on the Ready screen, focus weights are curation-only.";
+      </div>`;
+    note = "This is the Daily Bread list. Tapping a workout goes straight to the Ready screen (ADR-066), where the verse, commentary, coach notes, Rx standards and last time appear; results are captured automatically when the workout is finished. Focus weights are curation-only.";
   } else if (previewView === "ready") {
     html = `
       <div class="pv-row"><div class="pv-title">Ready?</div><div class="pv-sub">Back</div></div>
