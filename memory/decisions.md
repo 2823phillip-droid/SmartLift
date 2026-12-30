@@ -2381,6 +2381,24 @@ increment, shape and last-attempt source are settled above.
 movements in a Place** — no tag-derived applicability rule and no exception
 list; distance/sprint rows are excluded and handled by ADR-059/061.
 
+**Settled (user, 2026-12-31, option A confirmed): increment gate is two AND
+conditions.** To get +5 lb on the next attempt: (1) on the *last time this
+exercise was done*, **all sets hit the curated `per_set_data` reps** (10 for
+Jericho, but the cap is per-exercise from the definition, not a global 10), and
+(2) **>= 7 calendar days** have elapsed since that exercise's last completed
+set. If either fails, hold (`should_increase=False`,
+`next_weight = last_weight`). History is **exercise-global** (the owner's
+"any" preference): the last completed attempt of that `exercise_library_id`
+in any workout, read from the full `SetLog` set list of that attempt, not
+`_get_top_set`. There is **no stored earned-increment flag**: the rule is
+recomputed from the most recent prior attempt's sets at each new attempt, so an
+intervening <7-day attempt that itself hit the cap lets +5 fire at the next
+>=7-day attempt, while an intervening attempt that missed the cap does not.
+Elapsed calendar days are measured from `completed_at` (UTC-normalized); this
+is NOT the `workout_week_start` / `weeks_in_phase` week boundary (ADR-023/024).
+Closes the gate-combination and carry-forward open questions; implementation
+is still not authorized.
+
 ---
 
 ## Change Log

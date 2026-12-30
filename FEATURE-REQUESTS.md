@@ -969,12 +969,24 @@ make sense like certain isolation exercises" — that is an open **per-exercise
 increment** question (e.g. 2.5 lb for some movements), not a return to
 ADR-043's compound-only applicability machinery.
 
+**Settled (user, 2026-12-31, option A confirmed): two AND gates for +5 lb** —
+on the *last time this exercise was done*, all sets hit the curated
+`per_set_data` reps (10 for Jericho; the cap is per-exercise from the
+definition, not a global 10), AND >= 7 calendar days have elapsed since that
+exercise's last completed set; otherwise hold. History is exercise-global
+("any"), read from the full `SetLog` set list of the most recent prior attempt,
+not `_get_top_set`. No stored earned-increment flag — recomputed each attempt,
+so a <7-day attempt that hit the cap lets +5 fire at the next >=7-day attempt,
+and one that missed the cap does not. `completed_at` UTC-normalized; not a
+`workout_week_start` week boundary. Closes the gate-combination and
+carry-forward questions; no ADR change beyond ADR-062's clarification, no code.
+
 **Open questions:** (1) per-exercise increment for movements where +5 lb is
 too coarse (certain isolation exercises); (2) how distance/sprint rows are
 handled; (3) the ADR-045 entitlement boundary for the new surfaces;
 (4) interaction with the device-test fixes' draft-seeding decision and the
-ADR-061 hold; (5) the program-side model's history scope — see the preference and proposed
-time gate below.
+ADR-061 hold; (5) calendar-day difference vs elapsed 7×24 h, no-history first
+attempt and the mid-session set-target path (implementation details).
 
 **Under discussion 2026-12-31 — exercise-global history + a 7-day increment
 gate (refines the settled ADR-062 shape; no ADR, no code):** the owner prefers
