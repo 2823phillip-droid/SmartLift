@@ -2417,6 +2417,18 @@ any `1`, `2` **or missing** value holds the weight. Matches "anything but
 good" and the recap's worst-set (`Math.max`) pattern; no per-set top-set scope
 and no FoundationModel-style null skip. Implementation is still not authorized.
 
+**Implementation decisions (delegated by the owner's option-A authorization,
+2026-12-31):** calendar days mean a date difference between `now` and the
+UTC-normalized `completed_at` of the exercise's last completed set (not a
+7x24 h timedelta and not the `workout_week_start` week boundary); a no-history
+first attempt starts at 0 lbs with the curated rep target so the user picks the
+weight; distance/sprint rows emit no weight/reps targets and stay under the
+ADR-061 hold; the set-target / mid-session path sets `is_set_target=True` and
+never increases weight; `PROGRAM_INCREMENT_LBS` and
+`PROGRAM_MIN_DAYS_BETWEEN_INCREASE` are the model's tunable constants; and the
+ADR-045 entitlement seam is unchanged (the new surfaces inherit the existing
+`requires_pro` / `_is_pro` behavior, which currently allows everything).
+
 ---
 
 ## Change Log

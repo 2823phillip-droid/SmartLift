@@ -1005,6 +1005,16 @@ device-test fixes' draft-seeding decision and the ADR-061 hold;
 (4) calendar-day difference vs elapsed 7×24 h, no-history first attempt and
 the mid-session set-target path (implementation details).
 
+
+**Implementation decisions (2026-12-31, delegated):** calendar days are a date
+difference on UTC-normalized `completed_at`, not a 7x24 h window or a
+`workout_week_start` boundary; a no-history first attempt starts at 0 lbs with
+the curated rep target; distance/sprint rows emit no weight/reps targets and
+stay under the ADR-061 hold; the mid-session set-target path never increases
+weight; the increment and day threshold are the model's two tunable constants;
+the ADR-045 entitlement seam is unchanged. These close the remaining
+implementation-detail questions above.
+
 **Under discussion 2026-12-31 — exercise-global history + a 7-day increment
 gate (settled by the confirmed AND gates above; no new ADR, no code):** the owner prefers
 **exercise-global ("any")** history for individual-exercise progression —
