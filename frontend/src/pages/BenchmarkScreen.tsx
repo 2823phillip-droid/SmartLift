@@ -124,8 +124,9 @@ export default function BenchmarkScreen({ onBack, onStartWorkout }: {
     <div className="space-y-4 pb-6">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">HIIT Progression</div>
-          <h2 className="text-xl font-bold text-slate-100">Benchmark Workouts</h2>
+          {/* ADR-064: The Exodus is the program; Daily Bread is the workout list. */}
+          <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">The Exodus</div>
+          <h2 className="text-xl font-bold text-slate-100">Daily Bread</h2>
         </div>
         {onBack && (
           <button onClick={onBack} className="rounded-xl border border-slate-700 px-3 py-2 text-xs text-slate-300">

@@ -2121,11 +2121,13 @@ if it returns (explicitly deferred: "not even sure what that means or looks
 like yet"); and whether future Home leaderboard tiles sit alongside or replace
 that graph.
 
-**Status:** settled in part (ADR-063 + ADR-064), 2026-12-31 — program name,
-Daily Bread naming, Home tile removal, Workouts-tab placement and the
-Daily Bread screen layout are decided. Graph semantics, rotation disclosure
-and Home leaderboards remain under discussion. No code, no deploy until the
-owner authorizes implementation. Pointer in `TODO.md` → "Future work
+**Implemented 2026-12-31 (owner authorized option A):** Home "Benchmarks" tile
+and its `"benchmarks"` View entry removed; "The Exodus" card added at the top of
+`WorkoutsScreen` via `onOpenExodus` → `navigate("benchmarks")`; `BenchmarkScreen`
+kicker "The Exodus" and heading "Daily Bread"; all curated workouts and the
+All / Places / Names / Seasons chips retained. Registered frontend contract
+gate (3 tests). **Still under discussion:** graph semantics, rotation
+disclosure and Home leaderboards. Pointer in `TODO.md` → "Future work
 (unbuilt)".
 
 ## Home / Stats

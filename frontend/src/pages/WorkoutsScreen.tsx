@@ -40,6 +40,7 @@ export default function WorkoutsScreen({
   onOpenTransitionHistory,
   onCreateCustomExercise,
   onOpenExerciseLibrary,
+  onOpenExodus,
 }: {
   onStartWorkout: (templateId: number) => void;
   onBuildWorkout: () => void;
@@ -49,6 +50,7 @@ export default function WorkoutsScreen({
   onOpenTransitionHistory?: () => void;
   onCreateCustomExercise?: () => void;
   onOpenExerciseLibrary?: () => void;
+  onOpenExodus?: () => void;
 }) {
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
@@ -257,6 +259,19 @@ export default function WorkoutsScreen({
           Back
         </button>
       </div>
+
+      {/* ADR-064: The Exodus is the program entry on the Workouts tab. The Home
+          benchmark tile was removed; starting workouts lives here. */}
+      {onOpenExodus && (
+        <button
+          onClick={onOpenExodus}
+          className="w-full rounded-2xl border border-indigo-700 bg-indigo-950/40 hover:border-indigo-400/60 p-4 text-left transition-colors"
+        >
+          <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Program</div>
+          <div className="text-lg font-bold text-slate-100 mt-0.5">The Exodus</div>
+          <div className="text-[11px] text-slate-400 mt-1">Daily Bread and the curated workouts</div>
+        </button>
+      )}
 
       {loading && (
         <div className="text-center text-xs text-slate-500">Loading workouts...</div>

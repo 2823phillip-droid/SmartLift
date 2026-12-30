@@ -145,8 +145,7 @@ type View =
   | "custom_builder"
   | "timer"
   | "reminders"
-  | "cardio"
-  | "benchmarks";
+  | "cardio";
 
 export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) => void } = {}) {
   const navigate = onNavigate || (() => {});
@@ -450,13 +449,6 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
         >
           <div className="text-sm font-semibold text-slate-200">Cardio</div>
           <div className="text-[11px] text-slate-500 mt-1">Log runs, walks, rides</div>
-        </button>
-        <button
-          onClick={() => navigate("benchmarks")}
-          className="rounded-2xl border border-slate-700 bg-slate-900 p-4 text-left hover:border-indigo-500/60 active:scale-[0.98] transition-all"
-        >
-          <div className="text-sm font-semibold text-slate-200">Benchmarks</div>
-          <div className="text-[11px] text-slate-500 mt-1">HIIT retests and scores</div>
         </button>
       </div>
 

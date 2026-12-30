@@ -609,6 +609,7 @@ export default function App() {
                   onCreateCustomExercise={() => navigate("create_custom_exercise")}
                   onOpenExerciseLibrary={() => navigate("exercise_library")}
                   onOpenTransitionHistory={() => navigate("transition_history")}
+                  onOpenExodus={() => navigate("benchmarks")}
                 />
               )}
               {view === "profile" && (

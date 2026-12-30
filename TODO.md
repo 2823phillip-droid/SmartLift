@@ -596,7 +596,9 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   Deferred "come back to": Home progress graph / leaderboards (cross-reference
   "Season social board / cross-user competition"), and rotation disclosure —
   night-before posting of the Daily Bread or Sunday posting of the three +
-  skill work for the week (ADR-038/052). No code until authorized.
+  skill work for the week (ADR-038/052). **Implemented 2026-12-31:** Home tile
+  removed, "The Exodus" card on the Workouts tab, screen titled "Daily Bread"
+  listing all workouts; contract gate registered.
 
 - [ ] **Program-side double progression for Places (settled 2026-12-31,
   ADR-062):** canonical entry in `FEATURE-REQUESTS.md` → "Benchmark workout
