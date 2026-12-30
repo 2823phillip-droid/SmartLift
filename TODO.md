@@ -588,9 +588,12 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   (not a start-workout entry point — that belongs in the Workouts tab), backed
   by a read-only summary endpoint; no ordered journey column exists today and
   the owner has not settled what "progress" means or looks like. History tab
-  stays a plain log. Program name **Exodus**, WOD name **Daily Bread**.
-  Deferred "come back to": Home-page leaderboards (cross-reference "Season
-  social board / cross-user competition"). No code until scoped and authorized.
+  stays a plain log.  Program name **"The Exodus"** (ADR-063), **Daily Bread** = display name for
+  the workout of the day (option A, no new entity). Home progress graph and the
+  Workouts-tab program entry are two distinct surfaces; Workouts-tab placement
+  still open. Deferred "come back to": Home-page leaderboards (cross-reference
+  "Season social board / cross-user competition"). No code until scoped and
+  authorized.
 
 - [ ] **Program-side double progression for Places (settled 2026-12-31,
   ADR-062):** canonical entry in `FEATURE-REQUESTS.md` → "Benchmark workout

@@ -6,7 +6,7 @@ Purpose: the live task and next actions for the current session. Rewrite this fi
 ## Current Task
 **ADR-062 implemented in two batches 2026-12-31** (batch 1 deployed, batch 2
 in flight): dedicated non-rotating program-side double progression model plus
-the four device-test follow-ups. ADR-056..062 settle the design;
+the four device-test follow-ups. ADR-056..063 settle the design;
 canonical backlog entry is `FEATURE-REQUESTS.md` → "Strength template for a
 Place". Jericho (id 2, place) is curated and live. Ready screen looks good on
 device; the live workout has issues (auto-expand, 45 lbs / 8 reps defaults,
@@ -32,7 +32,7 @@ confirms the column; deployed-code probe confirms the time-only sprint branch.
 `index-nTE_iysE.js` is embedded in `Askeo-1.0-23.xcarchive` and shipped to
 the Askeo External group.
 
-The doc set is standardized and current (ADR-026..062 in
+The doc set is standardized and current (ADR-026..063 in
 `memory/decisions.md`, canonical backlog in `FEATURE-REQUESTS.md`, ordered plan
 in `TODO.md`, release picture in `docs/release-day-vision.md`). Stale artifacts
 live in `docs/archive/legacy/`.

@@ -2081,19 +2081,29 @@ an open design question with candidate ingredients, not a decision:
 - "Progress" here means journey / score-over-time, **not** ADR-062's +5 lb
   double progression and not the `weeks_in_phase` phase clock.
 
-**New open questions:** what "Daily Bread" labels in the product — there is no
-WOD / daily-workout entity today (`group_type` is place/name/season; ADR-038
-describes a weekly rotation of 3 benchmarks + a skill day, ADR-036 says "when
-that workout next appears as the WOD"); whether it is just display vocabulary
-for the rotation slot or needs its own entity/scheduling; whether "Exodus" or
-"The Exodus" is the exact program name; and whether the future Home leaderboard
-tiles sit alongside or replace the progress graph.
+**Settled 2026-12-31 (ADR-063, user option A):** "Daily bread is just I'm
+referring to as the WoD. If John is up, John is the Daily Bread, tomorrow,
+Jericho is the Daily Bread. Just a name for the workout of the day. And I want
+it to the 'The Exodus'." So **Daily Bread** is display vocabulary for whichever
+curated workout is the WOD that day — **no new entity, table, scheduling,
+migration or owner curation**; `group_type` place/name/season and the
+`/api/benchmark-workouts` / `BenchmarkWorkout` data shape stay. The exact
+program name is **"The Exodus"** (article confirmed). Closes the Daily Bread
+scoping question and the article question. Consequence: the Home progress graph
+and the Workouts-tab program entry are **two distinct surfaces**, since the
+Home tile must never start a workout.
 
-**Status:** under discussion, 2026-12-31. Program name and Daily Bread naming
-settled as intent; Home tile purpose settled as a non-starting high-level graph;
-graph semantics and Home leaderboards explicitly deferred. No code, no ADR, no
-deploy until the owner settles the placement/naming-scope questions and
-authorizes implementation. Pointer in `TODO.md` → "Future work (unbuilt)".
+**Open questions:** the exact Workouts-tab placement of the program entry
+(lettered menu above, still unanswered); what "progress through The Exodus"
+means and what the graph looks like (explicitly deferred); which data source
+feeds the graph; and whether future Home leaderboard tiles sit alongside or
+replace the progress graph.
+
+**Status:** settled in part (ADR-063), 2026-12-31 — program name, Daily Bread
+naming, Home tile purpose and the Home/Workouts split are decided. Placement,
+graph semantics and Home leaderboards remain under discussion. No code, no
+deploy until the owner settles the placement question and authorizes
+implementation. Pointer in `TODO.md` → "Future work (unbuilt)".
 
 ## Home / Stats
 

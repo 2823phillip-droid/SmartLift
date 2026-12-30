@@ -2431,6 +2431,65 @@ ADR-045 entitlement seam is unchanged (the new surfaces inherit the existing
 
 ---
 
+## ADR-063 — Product vocabulary: The Exodus, Daily Bread, and the Home/Workouts split
+
+Status: accepted
+Date: 2026-12-31
+Tags: [two-track, benchmark-taxonomy, naming, navigation, home, ui]
+
+**Context:** The owner is reshaping the product's user-facing vocabulary and
+navigation: "Can we move the program to the work outs tab. I want to call the
+program 'The Exodus', symbolic to the journey to a better life", then "My thought
+is the exodus benchmark would be the user being able to see their progress...
+but I don't want that tile to be where someone goes to start a workout, that
+belongs in the workouts tab. The history tab would still be there but it's
+really just a log. The benchmark tile would be a higher level graph that's easy
+to read... Exodus is the program, and the WOD we will [call] the Daily Bread",
+and finally "Yes A. Daily bread is just I'm referring to as the WoD. If John is
+up, John is the Daily Bread, tomorrow, Jericho is the Daily Bread. Just a name
+for the workout of the day. And I want it to the 'The Exodus'". Grounded state:
+`BenchmarkScreen` renders as `view === "benchmarks"` (`App.tsx:631`) and
+`viewToTab` already maps it to the Workouts tab (`App.tsx:90`), but the Home
+tile is the only entry point (`HomeScreen.tsx:453-458`); `WorkoutsScreen` has no
+link. ADR-036 already uses "when that workout next appears as the WOD", ADR-038
+sets a weekly rotation of 3 benchmarks + a skill day, and `BenchmarkWorkout`
+(`backend/models.py:394-419`) has no WOD/daily-workout or order/stage column.
+
+**Decision:**
+1. **The program is "The Exodus"** (article confirmed), symbolic to the journey
+   to a better life. This is the product name for the program side, not a new
+   data shape.
+2. **"Daily Bread" is a display name for the workout of the day (WOD)** —
+   whichever curated workout is up that day (John today, Jericho tomorrow).
+   Option A: vocabulary only, **no new entity, table, scheduling, migration or
+   owner curation**. `group_type` place/name/season,
+   `/api/benchmark-workouts`, `BenchmarkWorkout` and the ADR-027..062
+   "benchmark workout" data-shape vocabulary stay unchanged.
+3. **The Home benchmark tile is a high-level, easy-to-read progress graph** and
+   must **never** be a start-workout entry point. **Starting workouts belongs
+   in the Workouts tab**; the **History tab stays a plain session log**. The
+   Home graph tile and the Workouts-tab program entry are therefore two
+   distinct surfaces, not one control.
+4. **Unchanged:** ADR-041/046 immutable standard, ADR-029 like-for-like deltas,
+   ADR-045 entitlement seam, ADR-062's dedicated program-side double
+   progression model (the +5 lb rule — "progress" on the Home graph means
+   journey / score-over-time, not the weight increment or the `weeks_in_phase`
+   phase clock).
+
+**Consequence:** Naming is UI-only; no backend, schema, migration or ADR
+vocabulary churn. A future Home graph will need its own read-only summary
+endpoint (volume / phase-status tile precedent), not N catalogue result calls
+from a render path. **Still undecided:** what "progress through The Exodus"
+means and what the graph looks like (owner: "not even sure what that means or
+looks like yet"), which data source (BenchmarkResult vs SetLog-only
+`/api/exercise-names/progress`), the exact Workouts-tab placement of the
+program entry, and Home-page leaderboards (deferred "come back to", owned by
+the "Season social board / cross-user competition" backlog item; ADR-054's
+intended metric is the most-improved delta). No code until the placement
+question is settled and implementation is authorized.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -2480,3 +2539,4 @@ ADR-045 entitlement seam is unchanged (the new surfaces inherit the existing
 - 2026-12-31 — Added ADR-060 (`coach_notes` attached-content column that is both a personal touch and an explanation of the benchmark; ADR-044 clarified as computed vs curated advice; Ready/preview layout order Verse → Commentary → Coach Notes → Rx → history; no change to the immutable standard or score)
 - 2026-12-31 — Added ADR-061 (a sprint's Time is the curated standard and distance is logged by the user, not authored; relaxes ADR-059's curation requirement; avg speed stays derived from logged SetLog values; volume score, finisher/score design and minutes-only time input unchanged per the hold)
 - 2026-12-31 — Added ADR-062 (program-side Places use a dedicated, non-rotating double progression model — no `model_picker`, no `BlockState`, no rotation — with auto-expand, session target and set target logic like the traditional side; +5 lb, separately tunable; supersedes ADR-044 in part, amends ADR-056 decision 1 / ADR-041's no-+5 clause; immutable standard, volume score and ADR-061 hold unchanged)
+- 2026-12-31 — Added ADR-063 (product vocabulary: "The Exodus" is the program, "Daily Bread" is the display name for the WOD with no new entity; Home benchmark tile is a high-level progress graph and never a start-workout entry point — starting workouts belongs in the Workouts tab, History stays a log; graph semantics, Workouts-tab placement and Home leaderboards remain undecided)
