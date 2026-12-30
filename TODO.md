@@ -553,6 +553,13 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
+- **Strength template for a Place (under discussion, 2026-12-31):** canonical
+  entry in `FEATURE-REQUESTS.md` → "Strength template for a Place". A Place
+  already instantiates as `type="strength"` with real `ExerciseEntry` rows and
+  uses the traditional set-logging path; open question is how far "works just
+  like my traditional templates" goes (coach/phase engine, curated Ready/Result
+  content, authoring path). No code until scoped.
+
 - **ADR-055 (2026-12-30):** program-side volume score, required attempt weight
   (0 = bodyweight, scored as 1 lb nominal), delta stays derived, bodyweight
   recap labels; shipped in the scoring build. **Option A settled** for workout

@@ -1250,6 +1250,84 @@ version rows are owner curation writes and the profile flag + version-aware
 selection remain a later build. The earlier A/B/C/D bodyweight-substitution
 menu is retired. The 0→1 lb rule and per-version history are settled, not open.
 
+### Strength template for a Place (under discussion, 2026-12-31)
+
+**Idea (user):** "we need to talk about how we are going to build template for a
+place. I need a strength template like in this program that works just like my
+traditional templates already do". A Place is the program side's **traditional
+strength measuring stick** (ADR-037, e.g. Jericho 7×7 bench/deadlift/back
+squat). The user wants its strength template to behave like the freestyle
+`type="strength"` templates built in `TemplateEditorScreen` /
+`CustomWorkoutBuilderScreen`. Which layer "works just like" refers to is open.
+"This program" has no matching named source in `session_search` or the repo;
+scoping note to record on the user's answer.
+
+**Grounded inventory (verified 2026-12-31 against live code):**
+- **Instantiation already produces a traditional-shaped template.**
+  `POST /api/benchmark-workouts/{id}/instantiate` (`backend/main.py:5385`)
+  sets `type=RoutineType.strength`, `hiit_format=None`,
+  `time_limit_seconds=None`, `round_count=None` and
+  `benchmark_workout_id=<id>` for `group_type="place"`, then writes real
+  `ExerciseEntry` rows (`sets_target`, `reps_target`, `start_weight`,
+  `per_set_data`, `rest_seconds=90`, `order`) resolved from the curated
+  `definition.movements`. Idempotent per user, one link per definition.
+- **The logging path is already the traditional one.** `App.tsx` resolves
+  `selectedTemplateType` from `GET /api/templates/{id}`; anything not `"hiit"`
+  goes `PreWorkoutScreen` → `ActiveWorkoutScreen` (set grid, `SetLog` with
+  effort/form quality/warmups) → `PostWorkoutScreen` → `HistoryScreen`.
+- **The coach/progression path is deliberately off.** `_progression_enabled`
+  (`backend/main.py:3283`) returns `False` for any template carrying
+  `benchmark_workout_id`, so no session targets, no `calculate` prescriptions,
+  no FOUNDATION pill, no phase clock anchoring or advancement prompt. This is
+  ADR-041/044 (fixed benchmark prescriptions, no progression suggestion,
+  immutable standard); ADR-045 Pro gating is a separate seam.
+- **Scoring is Place-specific.** `end_session` calls `_bind_place_result`
+  (`backend/main.py:5295`) for a `type="strength"` benchmark template: Σ
+  `actual_weight × actual_reps` over non-warmup `SetLog`s, idempotent on
+  `session_id`, `scaling="rx"` hardcoded, `conditions` grouped by
+  `exercise_entry_id`. `PostWorkoutScreen` renders a scaling picker for
+  benchmark templates, but the Place binder never consumes it. Names bind via
+  `PATCH /api/sessions/{id}/amrap-result` instead.
+- **Program content lives on the HIIT screens only.** Verse/passage +
+  commentary, Rx standards, Start Warmup, GIF tiles and the last-time benchmark
+  recap (ADR-032/034/036/053) are in `HIITPreWorkoutScreen` /
+  `HIITPostWorkoutScreen`. `PreWorkoutScreen` builds its recap from
+  `api.getSessionSetLogs(last.id)` and `/api/exercise-names/last-session`
+  (`SetLog` only), so a Place gets the ordinary last-set recap but none of the
+  curated significance or per-attempt conditions/tags. `BenchmarkScreen` still
+  describes the catalogue as "Repeatable HIIT workouts" under "HIIT
+  Progression".
+- **Curation shape is HIIT-shaped.** `scripts/benchmark_curator.py` +
+  `.html` allow `group_type="place"` but always build a `definition` with
+  `hiit_format` (amrap/for_rounds), `time_limit_seconds`, `round_count` and
+  `movements` of `{exercise_library_id, reps, weight, sets?, distance?}` plus
+  `rx_standards` free text, `scaling_options`, `significance`, `commentary`
+  and 4-key `focus_weights`. For a Place, instantiate ignores the format/time/
+  round fields except `rounds = definition.round_count or 1` as each movement's
+  **default set count** — so a 7×7 Place needs `sets: 7` per movement, with
+  `hiit_format="for_rounds"` and `round_count: 7` if that default is wanted.
+  `POST /api/benchmark-workouts` is admin-only; there is no edit/delete
+  endpoint (ADR-046 phased lock, fresh rows during the build).
+- **Live state:** `/healthz` 200, `/api/version` `5018187`
+  (2026-12-30T02:02:55Z), clean tree. Production catalogue has 1 curated
+  workout (John, a **Name**); zero Place rows exist to test against.
+
+**Open questions:** (1) what "works just like my traditional templates" means —
+logging/editor only, the full coach/progression engine, or how the template is
+authored and registered as a benchmark; (2) whether Places should get the
+curated Ready/Result surfaces (significance, Rx, warmup, last-time benchmark
+recap) added to the strength path or routed to the HIIT modules; (3) whether
+the scaling picker on a Place result should feed `BenchmarkResult.scaling`
+(ADR-029 like-for-like deltas); (4) how a Place definition gets its fixed
+sets/reps/loads — curation form `sets` per movement today, or a strength-style
+template editor path; (5) which program "this program" refers to.
+
+**Status:** under discussion, 2026-12-31. No code. Canonical item here;
+one-line pointer in `TODO.md` → "Future work (unbuilt)". Cross-references:
+"Benchmark workout taxonomy / workout-definition foundation" (ADR-037..041),
+"Program-side volume score" (ADR-055), "Separate HIIT summary side"
+(ADR-032). No ADR written — this is an evaluative discussion.
+
 ### Global HIIT workout library + HIIT of the Day (under discussion, 2026-12-25)
 
 **Idea:** a CrossFit-style competitor surface: an owner-curated HIIT workout
