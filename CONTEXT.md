@@ -53,11 +53,11 @@ significance/commentary/focus_weights/conditions/atmosphere/tags + the new
 exposing `commentary` and `focus_class`. Local iOS `public/` synced with the
 latest `index-*.js` bundle by the deploy pipeline (gitignored, not shipped).
 
-**TestFlight:** build 1.0 (32) is the newest external build as of 2026-12-31 —
-ASC `51232015-779a-4fd8-9a33-18252cd54f54`, external `IN_BETA_TESTING`, beta
+**TestFlight:** build 1.0 (33) is the newest external build as of 2026-12-31 —
+ASC `c57c9fab-59eb-456b-bb0b-784184db6109`, external `IN_BETA_TESTING`, beta
 review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
-Ships the Daily Bread tile order name → type → bulleted Rx;
-`Askeo-1.0-32.xcarchive`, `index-D-bNdLPf.js`.
+Ships ADR-065's two-lane separation (The Exodus vs personal templates);
+`Askeo-1.0-33.xcarchive`, `index-xiFKflE8.js`.
 Previous external build 29 `3483b68f` added bulleted Rx standards. Previous external build 28
 `a782a765` made the tiles name + Rx only (`index-D4GAHSgd.js`). Previous external
 build 27 `decba19f` moved "The Exodus" to the Workouts tab, removed the Home

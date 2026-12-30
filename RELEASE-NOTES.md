@@ -7,6 +7,30 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (33) — 2026-12-31 (TestFlight)
+ADR-065: The Exodus and user-built templates/workouts are separate lanes.
+ASC `c57c9fab-59eb-456b-bb0b-784184db6109`, `Askeo-1.0-33.xcarchive`
+(`CFBundleVersion=33`), `index-xiFKflE8.js`, external `IN_BETA_TESTING`, beta
+review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
+
+- Fixes the "John and Jericho in my YMCA Nashville template" bleed-over.
+  Program instances now go into a system-managed "The Exodus" context instead
+  of the user's oldest gym context, and are filtered out of the personal
+  template/context lists (plus a defensive filter in the Workouts tab).
+- Personal template/context/exercise writes cannot rename, delete or edit
+  program instances (403); deleting a personal context relocates strays
+  instead of cascading.
+- Existing John/Jericho instances were **relocated, not deleted** — they remain
+  available in The Exodus, and "Start this workout" still works.
+- No schema, migration or ADR vocabulary change. ADR-062 program progression,
+  ADR-045 entitlement seam and ADR-063/064 navigation unchanged.
+
+**What to test:** Workouts tab should show only your own contexts/templates
+(YMCA Nashville clean); The Exodus → Daily Bread still lists John and Jericho
+and starts a workout; personal template editing is unaffected.
+
+---
+
 ## Build 1.0 (32) — 2026-12-31 (TestFlight)
 Daily Bread tile order: name, type, Rx.
 ASC `51232015-779a-4fd8-9a33-18252cd54f54`, `Askeo-1.0-32.xcarchive`
