@@ -33,12 +33,11 @@ progression off for Places. Items 3 and 4 are unaffected.
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
   origin/master. Doc checkpoint 2026-12-31 (end of night; device test).
-- **Build / TestFlight:** ASC build 1.0 (31) is the newest external build:
-  `ab6053a9-9336-4e4a-a4f4-ee5fe11b8184`, `index-B3DEUmgY.js`, external
+- **Build / TestFlight:** ASC build 1.0 (32) is the newest external build:
+  `51232015-779a-4fd8-9a33-18252cd54f54`, `index-D-bNdLPf.js`, external
   `IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`, first in
-  the Askeo External group. Ships the workout-type kicker on Daily Bread tiles
-  ("AMRAP 20m" / "Traditional Strength"). Previous external build 29 added
-  bulleted Rx standards.
+  the Askeo External group. Ships the Daily Bread tile order name → type →
+  bulleted Rx. Previous external build 31 added the workout-type kicker.
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
   `/api/version` = `9825242` (deployed 2026-12-30T07:53:01Z UTC). Production
   catalogue has 2 curated workouts: John (id 1, name) and Jericho (id 2,

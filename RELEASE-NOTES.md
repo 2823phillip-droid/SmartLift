@@ -7,6 +7,26 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (32) — 2026-12-31 (TestFlight)
+Daily Bread tile order: name, type, Rx.
+ASC `51232015-779a-4fd8-9a33-18252cd54f54`, `Askeo-1.0-32.xcarchive`
+(`CFBundleVersion=32`), `index-D-bNdLPf.js`, external `IN_BETA_TESTING`, beta
+review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
+
+- Each Daily Bread tile now reads **name → workout type → bulleted Rx**
+  (John: "John / AMRAP 20m / Rx lines"; Jericho: "Jericho / Traditional
+  Strength / Rx lines"). The type kicker moved below the name.
+- The owner curation form's App preview now shows the same order, and its
+  leftover `group_type` badge and quarter line were removed so the preview
+  matches the real screen copy.
+- No backend, schema, migration or ADR vocabulary change; filters, retest
+  history and "Start this workout" unchanged.
+
+**What to test:** Workouts → The Exodus → Daily Bread; both tiles should read
+name on top, type underneath, then one bullet per exercise Rx line.
+
+---
+
 ## Build 1.0 (31) — 2026-12-31 (TestFlight)
 Workout-type kicker on Daily Bread tiles.
 ASC `ab6053a9-9336-4e4a-a4f4-ee5fe11b8184`, `Askeo-1.0-31.xcarchive`
