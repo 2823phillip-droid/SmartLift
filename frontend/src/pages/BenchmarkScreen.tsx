@@ -194,9 +194,9 @@ export default function BenchmarkScreen({ onBack, onStartWorkout }: {
                 : "border-slate-800 bg-slate-900/50 hover:border-slate-600"
             }`}
           >
-            {/* ADR-064 refinement: type kicker, name, then bulleted Rx standards. */}
-            <div className="text-[10px] font-semibold tracking-widest text-indigo-400">{workoutTypeLabel(w)}</div>
-            <div className="text-sm font-semibold text-slate-100 mt-0.5">{w.name}</div>
+            {/* ADR-064 refinement: name, then workout type, then bulleted Rx standards. */}
+            <div className="text-sm font-semibold text-slate-100">{w.name}</div>
+            <div className="text-[10px] font-semibold tracking-widest text-indigo-400 mt-1">{workoutTypeLabel(w)}</div>
             {w.rx_standards && (
               <div className="mt-2 space-y-1">
                 {w.rx_standards.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line, i) => (

@@ -53,6 +53,14 @@ test("ADR-064 refinement: workout type kicker at the top of each tile", () => {
   assert.match(benchmark, /return "Traditional Strength"/);
   assert.match(benchmark, /`For Rounds · \$\{rounds\}`/);
   assert.match(benchmark, /\{workoutTypeLabel\(w\)\}/);
+  // Tile order: name, then type, then bulleted Rx.
+  const iName = benchmark.indexOf('text-slate-100">{w.name}');
+  const iType = benchmark.indexOf("{workoutTypeLabel(w)}");
+  const iRx = benchmark.indexOf("rx_standards.split");
+  assert.ok(iName >= 0 && iType > iName && iRx > iType, "tile must read name, type, Rx in that order");
   assert.match(curatorHtml, /const typeLabel = esc/);
-  assert.match(curatorHtml, /<div class="pv-kicker indigo">\$\{typeLabel\}<\/div>/);
+  assert.match(curatorHtml, /style="margin-top:4px">\$\{typeLabel\}/);
+  assert.doesNotMatch(curatorHtml, /\$\{group\}<\/div>/);
+  const pv = curatorHtml.slice(curatorHtml.indexOf("const rxBullets"));
+  assert.ok(pv.indexOf("${name}") < pv.indexOf("${typeLabel}") && pv.indexOf("${typeLabel}") < pv.indexOf("${rxBullets}"), "preview must read name, type, Rx in that order");
 });

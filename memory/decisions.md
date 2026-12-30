@@ -2539,6 +2539,11 @@ Workouts", filter chips and catalogue cards with `rx_standards`.
    for Jericho (a Place), with `For Rounds · N` / Season / Benchmark fallbacks.
    Derived from the existing `definition` JSON and `group_type`; no new column,
    entity or curation field. The curation preview mirrors it.
+   **Refinement 2026-12-31 (tile order):** the tile reads **name → workout
+   type → bulleted Rx** (the type kicker moved below the name). The curation
+   App preview now shows name → type → Rx too, with its leftover `group_type`
+   badge and quarter line removed so the preview matches the real screen
+   copy.
 4. **Vocabulary extension:** ADR-063 defined "Daily Bread" as the display name
    for the WOD (John today, Jericho tomorrow). It now also serves as the
    section title for the workout list. This is a label, not a new entity,
