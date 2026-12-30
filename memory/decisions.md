@@ -2466,10 +2466,10 @@ sets a weekly rotation of 3 benchmarks + a skill day, and `BenchmarkWorkout`
    `/api/benchmark-workouts`, `BenchmarkWorkout` and the ADR-027..062
    "benchmark workout" data-shape vocabulary stay unchanged.
 3. **The Home benchmark tile is a high-level, easy-to-read progress graph** and
-   must **never** be a start-workout entry point. **Starting workouts belongs
-   in the Workouts tab**; the **History tab stays a plain session log**. The
-   Home graph tile and the Workouts-tab program entry are therefore two
-   distinct surfaces, not one control.
+   must **never** be a start-workout entry point. **Superseded by ADR-064:**
+   the Home tile is removed entirely ("just noise at this point"), so there is
+   no Home graph tile now. The rules that stand: **starting workouts belongs in
+   the Workouts tab** and the **History tab stays a plain session log**.
 4. **Unchanged:** ADR-041/046 immutable standard, ADR-029 like-for-like deltas,
    ADR-045 entitlement seam, ADR-062's dedicated program-side double
    progression model (the +5 lb rule — "progress" on the Home graph means
@@ -2487,6 +2487,71 @@ program entry, and Home-page leaderboards (deferred "come back to", owned by
 the "Season social board / cross-user competition" backlog item; ADR-054's
 intended metric is the most-improved delta). No code until the placement
 question is settled and implementation is authorized.
+
+---
+
+## ADR-064 — The Exodus ships on the Workouts tab; Home benchmark tile removed
+
+Status: accepted
+Date: 2026-12-31
+Tags: [two-track, benchmark-taxonomy, navigation, naming, ui]
+
+**Context:** The owner picked placement option A and refined the layout: "Yes A,
+and actually just remove the benchmark tile on the homepage. Just noise at this
+point. The Exodus at the top of the workouts tab, and then in there the title
+should say Daily Bread and then actual workout tiles below. Just list all the
+workouts for now, but at some point I will only want to show the daily bread.
+Two things on this for future, either the daily bread gets posted the night
+before so people can see it, or on Sunday, we post the three + skill work for
+the week." ADR-063 had settled a Home benchmark tile as a high-level progress
+graph (never a start-workout entry point), "The Exodus" as the program name and
+"Daily Bread" as the display name for the WOD. Grounded wiring: the Home tile
+"Benchmarks / HIIT retests and scores" (`HomeScreen.tsx:453-458`) is the only
+entry to `view === "benchmarks"` (`App.tsx:631`); `viewToTab` maps that view to
+the Workouts tab (`App.tsx:90`); `WorkoutsScreen` (`App.tsx:595`) has no link;
+`BenchmarkScreen` shows the kicker "HIIT Progression", heading "Benchmark
+Workouts", filter chips and catalogue cards with `rx_standards`.
+
+**Decision:**
+1. **Supersedes ADR-063 decision 3's Home benchmark tile.** Remove the
+   "Benchmarks" tile from the Home screen entirely — "just noise at this
+   point". There is no Home progress graph or Home program shortcut now. ADR-063's
+   other rules stand: starting workouts belongs in the Workouts tab, History
+   stays a plain log, and the Home graph / leaderboard ideas are deferred.
+2. **Placement option A:** a **"The Exodus"** card at the top of
+   `WorkoutsScreen` is the entry to the program (the existing `benchmarks` view
+   relabeled), replacing the removed Home tile as the sole entry point. The
+   program screen remains the place a workout is started.
+3. **Inside the program screen:** the title says **"Daily Bread"**, with the
+   actual workout tiles below it. **List all curated workouts for now** (the
+   existing All / Places / Names / Seasons filter chips stay); a later mode will
+   show only the Daily Bread. Screen-level branding is "The Exodus"; the list
+   heading is "Daily Bread".
+4. **Vocabulary extension:** ADR-063 defined "Daily Bread" as the display name
+   for the WOD (John today, Jericho tomorrow). It now also serves as the
+   section title for the workout list. This is a label, not a new entity,
+   table, scheduling rule or owner-curation field; `group_type` and the
+   `/api/benchmark-workouts` / `BenchmarkWorkout` data shape are unchanged.
+5. **Unchanged:** ADR-041/046 immutable standard, ADR-029 like-for-like
+   deltas, ADR-045 entitlement seam, ADR-062's program-side double progression
+   model, and the ADR-027..062 "benchmark workout" data-shape vocabulary.
+6. **Deferred "come back to" (owner, explicitly future):** two rotation
+   disclosure options — (a) post the Daily Bread the night before so people can
+   see it, or (b) on Sunday post the three benchmarks + skill work for the
+   week. These are cross-linked to ADR-038's weekly rotation (3 benchmarks +
+   skill day, 2:1 Name/Place) and ADR-052's deferred rotation algorithm; they
+   gate the later "only show the Daily Bread" mode. No code now.
+
+**Consequence:** Frontend-only when implemented — remove the Home tile and its
+`"benchmarks"` entry from `HomeScreen`'s local View type, add the card +
+navigation to `WorkoutsScreen` / `App.tsx`, relabel the `BenchmarkScreen`
+heading/kicker, keep the catalogue list and filters. No backend, schema,
+migration or ADR vocabulary change. **Still undecided:** exact card
+wording/icon and whether "The Exodus" is a card or a section header; whether
+the "HIIT Progression" kicker is removed; whether the separate `benchmarks`
+view stays as-is; and how a future Daily-Bread-only mode selects the workout
+(the rotation algorithm is deferred, ADR-052). No code until implementation is
+authorized.
 
 ---
 
@@ -2540,3 +2605,4 @@ question is settled and implementation is authorized.
 - 2026-12-31 — Added ADR-061 (a sprint's Time is the curated standard and distance is logged by the user, not authored; relaxes ADR-059's curation requirement; avg speed stays derived from logged SetLog values; volume score, finisher/score design and minutes-only time input unchanged per the hold)
 - 2026-12-31 — Added ADR-062 (program-side Places use a dedicated, non-rotating double progression model — no `model_picker`, no `BlockState`, no rotation — with auto-expand, session target and set target logic like the traditional side; +5 lb, separately tunable; supersedes ADR-044 in part, amends ADR-056 decision 1 / ADR-041's no-+5 clause; immutable standard, volume score and ADR-061 hold unchanged)
 - 2026-12-31 — Added ADR-063 (product vocabulary: "The Exodus" is the program, "Daily Bread" is the display name for the WOD with no new entity; Home benchmark tile is a high-level progress graph and never a start-workout entry point — starting workouts belongs in the Workouts tab, History stays a log; graph semantics, Workouts-tab placement and Home leaderboards remain undecided)
+- 2026-12-31 — Added ADR-064 ("The Exodus" ships as a Workouts-tab card, Home benchmark tile removed — supersedes ADR-063's Home graph decision; inside the screen the title says Daily Bread with all workout tiles listed for now; future Daily-Bread-only mode and two rotation-disclosure options deferred, cross-linked to ADR-038/052)

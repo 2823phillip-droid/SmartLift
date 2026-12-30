@@ -2093,17 +2093,40 @@ scoping question and the article question. Consequence: the Home progress graph
 and the Workouts-tab program entry are **two distinct surfaces**, since the
 Home tile must never start a workout.
 
-**Open questions:** the exact Workouts-tab placement of the program entry
-(lettered menu above, still unanswered); what "progress through The Exodus"
-means and what the graph looks like (explicitly deferred); which data source
-feeds the graph; and whether future Home leaderboard tiles sit alongside or
-replace the progress graph.
+**Settled 2026-12-31 (ADR-064, user option A):** remove the Home benchmark
+tile entirely ("just noise at this point") — **supersedes ADR-063's Home graph
+decision**; the Home progress graph and Home-page leaderboards become deferred
+"come back to" items. **"The Exodus"** goes at the top of the Workouts tab as
+the program entry, and inside that screen the **title says "Daily Bread"** with
+the actual workout tiles below. **List all curated workouts for now** (existing
+All / Places / Names / Seasons chips stay); a later mode shows only the Daily
+Bread. "Daily Bread" now also serves as a section title (vocabulary extension
+of ADR-063's WOD label, still no new entity). Closes the placement question
+and retires its lettered menu.
 
-**Status:** settled in part (ADR-063), 2026-12-31 — program name, Daily Bread
-naming, Home tile purpose and the Home/Workouts split are decided. Placement,
-graph semantics and Home leaderboards remain under discussion. No code, no
-deploy until the owner settles the placement question and authorizes
-implementation. Pointer in `TODO.md` → "Future work (unbuilt)".
+**Deferred "come back to" (owner, explicitly future, cross-linked as
+prerequisites of the later Daily-Bread-only mode):** (a) post the Daily Bread
+the night before so people can see it, or (b) on Sunday post the three
+benchmarks + skill work for the week. Both are rotation-disclosure /
+scheduling questions tied to ADR-038's weekly rotation (3 benchmarks + skill
+day) and ADR-052's deferred rotation algorithm. Open questions: which cadence
+(or both), what "posted" means (notification, schedule endpoint, Home
+surface), who/what selects the workouts, and how the Daily-Bread-only mode
+picks one.
+
+**Still open:** exact card wording/icon and whether "The Exodus" is a card or
+section header; whether the "HIIT Progression" kicker is removed; whether the
+separate `benchmarks` view stays as-is; what the Home progress graph would show
+if it returns (explicitly deferred: "not even sure what that means or looks
+like yet"); and whether future Home leaderboard tiles sit alongside or replace
+that graph.
+
+**Status:** settled in part (ADR-063 + ADR-064), 2026-12-31 — program name,
+Daily Bread naming, Home tile removal, Workouts-tab placement and the
+Daily Bread screen layout are decided. Graph semantics, rotation disclosure
+and Home leaderboards remain under discussion. No code, no deploy until the
+owner authorizes implementation. Pointer in `TODO.md` → "Future work
+(unbuilt)".
 
 ## Home / Stats
 
