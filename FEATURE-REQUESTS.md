@@ -953,15 +953,20 @@ Grounded inventory of what exists today:
 with a dedicated model's own tuning (not `BLOCK_REP_TARGETS`); the shape is
 double progression via auto-expand / session target / set target logic (not a
 flat advisory suggestion); the last-attempt source is the `SetLog` recap, not
-`BenchmarkResult` conditions.
+`BenchmarkResult` conditions. **Settled (user, 2026-12-31, option A): the
+curated `per_set_data` reps are the rep cap** — hold the weight until all sets
+of the last attempt hit their curated reps (Jericho: 10 × 3), then +5 lb for
+the next attempt; the immutable definition stays authoritative, no
+model-defined rep range and no per-workout `progression` block. The gate must
+read the full last-attempt `SetLog` set list for that exercise, not
+`_get_top_set`.
 
-**Open questions:** (1) the program-side rep range and rep-cap trigger (curated
-`reps: 10` vs a model constant); (2) whether the model applies to all
-strength movements or compound-only, including ballistic exceptions (ADR-043's
-kettlebell swing id 904 is `hinge_compound`, `is_compound=1`); (3) how
-distance/sprint rows are handled; (4) the ADR-045 entitlement boundary for the
-new surfaces; (5) interaction with the device-test fixes' draft-seeding
-decision and the ADR-061 hold.
+**Open questions:** (1) whether the model applies to all strength movements
+or compound-only, including ballistic exceptions (ADR-043's kettlebell swing
+id 904 is `hinge_compound`, `is_compound=1`); (2) how distance/sprint rows are
+handled; (3) the ADR-045 entitlement boundary for the new surfaces;
+(4) interaction with the device-test fixes' draft-seeding decision and the
+ADR-061 hold.
 
 **Status:** settled (ADR-062), 2026-12-31; design open questions remain above.
 No code until implementation is authorized; canonical entry here, pointer in

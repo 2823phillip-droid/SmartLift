@@ -82,8 +82,10 @@ Git clean, local == origin/master.
   volume score and ADR-061 hold unchanged. Canonical entry in
   `FEATURE-REQUESTS.md` → "Benchmark workout taxonomy / workout-definition
   foundation", pointer in `TODO.md` → "Future work (unbuilt)". Design open
-  questions (rep range / rep-cap trigger, compound-only applicability,
-  distance rows, ADR-045 boundary) remain; implementation is not authorized.
+  questions (compound-only applicability, distance rows, ADR-045 boundary)
+  remain; implementation is not authorized. **Settled (user, 2026-12-31,
+  option A):** curated `per_set_data` reps are the rep cap — hold the weight
+  until all sets hit them, then +5 lb next attempt.
 - **Pick up tomorrow (2026-12-31, owner done for the night):** fix the four
   items in `TODO.md` → "Pick up tomorrow" and `FEATURE-REQUESTS.md` →
   "Program-side live-workout follow-ups (device test, 2026-12-31)":

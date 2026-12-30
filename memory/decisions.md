@@ -2326,6 +2326,14 @@ no auto-expand because `/api/coach/session-targets` returns `[]` for
    targets and **+5 lb** weight increase so its logic can be tuned
    independently of `FoundationModel` and `BLOCK_REP_TARGETS`. It is selected
    by a program-side track flag, never by `block_mode`.
+   **Settled (user, 2026-12-31, option A): the curated `per_set_data` reps are
+   the rep cap.** Hold the weight until all sets of the last attempt hit their
+   curated reps (Jericho: 10 × 3), then **+5 lb for the next attempt**. The
+   immutable definition stays authoritative — no model-defined rep range and
+   no per-workout `progression` block. Effort / form-quality gates are tuned
+   in the new model, not imported from `FoundationModel`. The gate needs the
+   **full last-attempt set list** for that exercise from `SetLog`, not the
+   single `_get_top_set(history)` entry the traditional models read.
 3. **The three traditional-side execution surfaces work for Places:**
    auto-expand of the first exercise (`ActiveWorkoutScreen` build effect),
    session targets (`POST /api/coach/session-targets` / `_do_session_targets`)
@@ -2362,12 +2370,11 @@ registered frontend contract gate. No Alembic revision: `definition` and
 issues 1 and 2 are no longer fixed by gating progression off for Places —
 the 45/8 bleed becomes a wiring gap in the new program-side branch, while the
 FOUNDATION banner (issue 3) and John's coach notes (issue 4) are unaffected.
-**Open questions:** the program-side rep range and rep-cap trigger (curated
-`reps: 10` vs a model constant); whether the model applies to all strength
-movements or compound-only, including ballistic exceptions (ADR-043's
-kettlebell-swing gap); how distance/sprint rows are handled; whether the
-last-attempt source is the `SetLog` recap or `BenchmarkResult` conditions;
-and the ADR-045 entitlement boundary for the new surfaces.
+**Open questions:** whether the model applies to all strength movements or
+compound-only, including ballistic exceptions (ADR-043's kettlebell-swing
+gap); how distance/sprint rows are handled; and the ADR-045 entitlement
+boundary for the new surfaces. The rep-cap trigger, increment, shape and
+last-attempt source are settled above.
 
 ---
 

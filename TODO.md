@@ -587,9 +587,11 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   `model_picker` for Places; auto-expand, session target and set target logic
   match the traditional side. Supersedes ADR-044 in part, amends ADR-056
   decision 1 / ADR-041's no-+5 clause. Immutable standard, volume score and
-  ADR-061 hold unchanged. Design open questions (rep range / rep-cap trigger,
-  compound-only applicability, distance rows, ADR-045 boundary) remain in the
-  canonical entry; no code until implementation is authorized.
+  ADR-061 hold unchanged. **Settled (user, 2026-12-31, option A):** curated
+  `per_set_data` reps are the rep cap — hold until all sets hit them, then
+  +5 lb next attempt; the gate reads the full `SetLog` set list. Design open
+  questions (compound-only applicability, distance rows, ADR-045 boundary)
+  remain in the canonical entry; no code until implementation is authorized.
 
 - **Coach notes box for curated workouts (settled 2026-12-31, ADR-060):**
   canonical entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated
