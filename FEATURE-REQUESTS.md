@@ -1379,7 +1379,11 @@ array + `rest_seconds=0`, `PreWorkoutScreen` "Last time — full picture" with
 per-set weight/reps, effort, form quality and all pre/post notes, curated
 content block, `SessionHistory` type propagation, a backend instantiation test
 and a registered frontend contract gate. 198 backend / 57 frontend tests,
-`tsc --noEmit` clean, build OK. Deploy + docs pending at this checkpoint.
+`tsc --noEmit` clean, build OK. **Deployed 2026-12-31:** `scripts/deploy.py`
+full pipeline, `/api/version` `a896d77` on both domains, health/smoke OK,
+deployed-code probe confirmed the per-set array and `rest_seconds=0`. The
+frontend bundle (`index-BdI3rRgS.js`) is local-only — no new TestFlight build,
+so the new pre-workout summary needs an archive/upload to reach the phone.
 
 **Open questions:** (1) whether a Place result's scaling picker feeds
 `BenchmarkResult.scaling` (ADR-029 like-for-like deltas; ADR-056 assumes yes,
@@ -1388,8 +1392,9 @@ atmosphere / quick tags into `BenchmarkResult` (unwired); (3) whether the
 in-app curated surfaces stay as `PreWorkoutScreen` branches or become a
 Place-specific module.
 
-**Status:** design settled (ADR-056/057/058); slice A implemented and verified
-locally, deploy pending. Canonical item here; one-line pointer in `TODO.md` →
+**Status:** design settled (ADR-056/057/058); slice A implemented, tested and
+deployed to the backend 2026-12-31. Frontend bundle local-only until a
+TestFlight build ships. Canonical item here; one-line pointer in `TODO.md` →
 "Future work (unbuilt)".
 Cross-references:
 "Benchmark workout taxonomy / workout-definition foundation" (ADR-037..041),

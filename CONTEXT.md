@@ -4,12 +4,33 @@ last_updated: 2026-12-29
 Purpose: the live task and next actions for the current session. Rewrite this file when the task changes; if the Current Task below does not match what you are doing right now, the latest user message wins.
 
 ## Current Task
-**Design + foundation checkpoint 2026-12-29; user done for the night, picking up tomorrow to build a few workouts.**
+**Place strength-template slice A shipped 2026-12-31 (backend deploy; frontend
+bundle local-only, no TestFlight build).** ADR-056/057/058 settle the design;
+canonical backlog entry is `FEATURE-REQUESTS.md` → "Strength template for a
+Place". No code work in flight.
 
-The doc set is standardized and current (ADR-033..052 in
+**Built and deployed 2026-12-31:** the curation form's `group_type`-derived
+traditional set grid (per-set weight/reps, Add/Remove Set, traditional
+Ready/Result App previews), `build_payload`'s per-set Place definition shape
+(`hiit_format`/`round_count`/`time_limit_seconds` all null),
+`instantiate_benchmark_workout` reading that array into
+`ExerciseEntry.per_set_data` with `rest_seconds=0`, and `PreWorkoutScreen`'s
+"Last time — full picture" (per-set weight/reps, effort, form quality, pre/post
+notes, curated Rx/verse/commentary; no phase vocabulary or duration).
+`SessionHistory` type propagation, a backend instantiation test and a
+registered frontend contract gate. No schema/migration.
+
+**Gates verified:** 198 backend tests, 57 frontend tests, `tsc --noEmit` clean,
+`npm run build` OK, `scripts/deploy.py` full pipeline (health + smoke OK),
+`/api/version` = `a896d77` on both `smartlift-api.fly.dev` and `askeo.fit`,
+deployed-code probe confirmed the per-set array and `rest_seconds=0` in the
+live container. Local iOS `public/` synced by the deploy pipeline
+(`index-BdI3rRgS.js`, gitignored — not a shipped TestFlight build).
+
+The doc set is standardized and current (ADR-026..058 in
 `memory/decisions.md`, canonical backlog in `FEATURE-REQUESTS.md`, ordered plan
 in `TODO.md`, release picture in `docs/release-day-vision.md`). Stale artifacts
-live in `docs/archive/legacy/`. No code work is in flight.
+live in `docs/archive/legacy/`.
 
 **Built and deployed 2026-12-29:** the program-side foundation slice
 (`significance`, per-attempt conditions/atmosphere/tags, volume scoring for
@@ -36,20 +57,21 @@ field, 1.0 (20) the ADR-055 volume score, 1.0 (19) GIF tiles + phase-prompt
 fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 (`index-mhZcs7iw.js`) the ADR-030 instantiation path.
 
-**Gates verified:** 197 backend tests, 53 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 198 backend tests, 57 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0007_auth_tokens`. `/api/version` =
-`5018187` (2026-12-30T02:02:55Z). Production catalogue has **1 curated
+`a896d77` (deployed_at 2026-12-30T05:34:11Z). Production catalogue has **1 curated
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions
-- **Current task (2026-12-31):** Place strength-template slice A is built and
-  locally verified; the deploy pipeline runs next. ADR-056/057/058 settled the
-  direction (fixed standard/no phase engine, `group_type`-derived traditional
-  set grid, not time based, weight & reps only, full last-attempt pre-workout
-  summary). Canonical backlog entry in `FEATURE-REQUESTS.md` → "Strength
-  template for a Place". "This program" is scoped to
-  `scripts/benchmark_curator.html` at localhost:8787. **Still unbuilt:** Place
-  result scaling → `BenchmarkResult.scaling` and Place post-workout
+- **Current task (2026-12-31):** Place strength-template slice A is shipped —
+  backend live (`/api/version` `a896d77`), curation tool usable at
+  `localhost:8787`, frontend bundle local-only (no new TestFlight build). To
+  see the new pre-workout summary on the phone, a TestFlight build is still
+  needed. ADR-056/057/058 settled the direction (fixed standard/no phase
+  engine, `group_type`-derived traditional set grid, not time based, weight &
+  reps only, full last-attempt pre-workout summary). Canonical backlog entry in
+  `FEATURE-REQUESTS.md` → "Strength template for a Place". **Still unbuilt:**
+  Place result scaling → `BenchmarkResult.scaling` and Place post-workout
   atmosphere / quick-tag capture.
 - **Settled (2026-12-30, ADR-055):** the scoring hold is lifted. Volume score
   with required weight (0 = bodyweight, 1 lb nominal) is implemented; the
@@ -65,7 +87,9 @@ workout: John** (id 1). Git clean, local == origin/master.
   with three views (Benchmarks list, Ready / pre-workout, Result entry) that
   renders what has been typed as it will appear in the app. The Verse / passage
   and Commentary textareas (ADR-053) show up as two blocks on the Ready view.
-  Insert workouts one at a time
+  Selecting **Place** now switches the form to a traditional strength set grid
+  (per-set weight/reps, Add/Remove Set) with traditional Ready/Result previews;
+  Names/Seasons keep AMRAP / For Rounds. Insert workouts one at a time
   as they are ready — insertion is an admin data write, not an app build.
   Hermes can insert content sent over Slack. Do NOT curate the placeholder
   "John AMRAP exercise 1/2/3" simulation rows into production.

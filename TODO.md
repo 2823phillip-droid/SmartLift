@@ -564,7 +564,9 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   "Last time — full picture" shows per-set weight/reps, effort, form quality
   and all pre/post notes, plus curated Rx / verse / commentary; no phase
   vocabulary or duration. No migration (`definition` is free-form JSON).
-  198 backend / 57 frontend tests, `tsc`, build. **Still unbuilt:** Place result
+  198 backend / 57 frontend tests, `tsc`, build. Backend deployed
+  (`/api/version` `a896d77`); frontend bundle local-only, no TestFlight build.
+  **Still unbuilt:** Place result
   scaling → `BenchmarkResult.scaling` (`_bind_place_result` hardcodes `"rx"`)
   and Place post-workout atmosphere / quick-tag capture.
 
