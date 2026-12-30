@@ -584,10 +584,13 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   Workouts tab and named **The Exodus** ("symbolic to the journey to a better
   life"). Currently the `benchmarks` view is reached only from a Home tile;
   `viewToTab` already maps it to the Workouts tab. Placement on the tab, Home
-  tile fate and rename scope are open. **Refinement:** the Home tile could be a
-  benchmark tile showing the user's progression through The Exodus (coverage /
-  retest deltas), backed by a read-only summary endpoint; no ordered journey
-  column exists today. No code until scoped and authorized.
+  tile fate and rename scope are open.  **Refinement:** the Home tile is a high-level, easy-to-read **progress graph**
+  (not a start-workout entry point — that belongs in the Workouts tab), backed
+  by a read-only summary endpoint; no ordered journey column exists today and
+  the owner has not settled what "progress" means or looks like. History tab
+  stays a plain log. Program name **Exodus**, WOD name **Daily Bread**.
+  Deferred "come back to": Home-page leaderboards (cross-reference "Season
+  social board / cross-user competition"). No code until scoped and authorized.
 
 - [ ] **Program-side double progression for Places (settled 2026-12-31,
   ADR-062):** canonical entry in `FEATURE-REQUESTS.md` → "Benchmark workout

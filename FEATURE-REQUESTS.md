@@ -2037,10 +2037,63 @@ release notes / docs vocabulary or only in the app UI; (6) ordering relative
 to the freestyle template groups; (7) entitlement (ADR-045) — the catalogue
 still calls `requires_pro` today.
 
-**Status:** under discussion, 2026-12-31. Name settled as **The Exodus**;
-placement and rename scope open. No code, no ADR, no deploy until the owner
-settles the placement question and authorizes implementation. Pointer in
-`TODO.md` → "Future work (unbuilt)".
+**Refinement 2026-12-31 — product vocabulary and Home tile purpose (owner):**
+"My thought is the exodus benchmark would be the user being able to see their
+progress, we would have to build that out, I'm not even sure what that means or
+looks like yet, but I don't want that tile to be where someone goes to start a
+workout, that belongs in the workouts tab. The history tab would still be there
+but it's really just a log. The benchmark tile would be a higher level graph
+that's easy to read. I have some other ideas about leader boards in the future
+that will be on the home page, but for now. Exodus is the program, and the WOD
+we will [call] the Daily Bread."
+
+Settled intent from this refinement:
+- **Exodus is the program** (earlier phrased "The Exodus"; exact article to
+  confirm). The **Daily Bread** is the name for the WOD.
+- The Home **benchmark tile is a high-level, easy-to-read progress graph**,
+  **not** an entry point to start a workout. Starting workouts belongs in the
+  **Workouts tab** — this constrains option A/B above (the tile may still be
+  tappable for detail, but no Start Workout action).
+- The **History tab stays** as a plain session log; no change implied.
+- **Leaderboards on the Home page are a deferred "come back to" idea**, not
+  current scope. Cross-reference: the existing "Season social board /
+  cross-user competition" entry owns leaderboard scope (ADR-028 keeps results
+  per-user, ADR-054's intended metric is the most-improved delta, ranking
+  across scaled vs Rx is open). Do not fold this into the benchmark tile item;
+  it gates a later Home-page step.
+
+**Explicitly deferred ("I'm not even sure what that means or looks like yet"):**
+what "progress through Exodus" means and what the graph looks like. Recorded as
+an open design question with candidate ingredients, not a decision:
+- `BenchmarkResult` rows (`score`, `score_value`, `delta`, `scaling`,
+  `completed_at`) — deltas never cross scaling (ADR-029); Places bind volume
+  through `_bind_place_result`.
+- `/api/exercise-names/progress` is per-user and reads `SetLog` only, so it
+  does not see HIIT `amrap_result` JSON or `BenchmarkResult` rows; a single
+  graph over the whole program needs a source decision.
+- `BenchmarkWorkout` has no order/stage/completion column (ADR-038 rotation and
+  ADR-052's rotation algorithm are deferred), so there is no "position in the
+  program" to plot.
+- Precedent for a computed Home surface: the volume tile
+  (`/api/volume-stats`) and phase-status tile (`/api/progression/phase-status`)
+  are read-only summary endpoints. A graph tile should get its own read-only
+  summary endpoint rather than N result calls from a render path.
+- "Progress" here means journey / score-over-time, **not** ADR-062's +5 lb
+  double progression and not the `weeks_in_phase` phase clock.
+
+**New open questions:** what "Daily Bread" labels in the product — there is no
+WOD / daily-workout entity today (`group_type` is place/name/season; ADR-038
+describes a weekly rotation of 3 benchmarks + a skill day, ADR-036 says "when
+that workout next appears as the WOD"); whether it is just display vocabulary
+for the rotation slot or needs its own entity/scheduling; whether "Exodus" or
+"The Exodus" is the exact program name; and whether the future Home leaderboard
+tiles sit alongside or replace the progress graph.
+
+**Status:** under discussion, 2026-12-31. Program name and Daily Bread naming
+settled as intent; Home tile purpose settled as a non-starting high-level graph;
+graph semantics and Home leaderboards explicitly deferred. No code, no ADR, no
+deploy until the owner settles the placement/naming-scope questions and
+authorizes implementation. Pointer in `TODO.md` → "Future work (unbuilt)".
 
 ## Home / Stats
 
