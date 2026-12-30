@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { ExerciseEntry, WorkoutTemplate } from "../types";
-import { formatDistance, formatWeight, fromDisplayDistance, fromDisplayWeight, getUnitsPreference, toDisplayDistance, toDisplayWeight, weightInputPlaceholder, distanceInputPlaceholder, distanceUnitLabel } from "../utils/units";
+import { formatWeight, fromDisplayWeight, getUnitsPreference, toDisplayWeight, weightInputPlaceholder } from "../utils/units";
 
 type RoundRow = { actual_reps: number; actual_distance: number };
+
+/** ADR-041: program-side distances are fixed prescriptions in canonical meters. */
+const formatWorkoutDistance = (meters: number) => `${Number(Number(meters).toFixed(2))} m`;
 
 /**
  * ADR-032: HIIT-only post-workout summary module.
@@ -89,7 +92,7 @@ export default function HIITPostWorkoutScreen({
           })();
           next[ex.id] = Array.from({ length: count }, () => ({
             actual_reps: ex.reps_target,
-            actual_distance: toDisplayDistance(planned.distance || 0),
+            actual_distance: planned.distance || 0,
           }));
         }
       }
@@ -119,7 +122,7 @@ export default function HIITPostWorkoutScreen({
           rounds_data: rows.map((r) => ({
             actual_weight: fromDisplayWeight(weight ?? 0),
             actual_reps: r.actual_reps,
-            actual_distance: fromDisplayDistance(r.actual_distance),
+            actual_distance: r.actual_distance,
           })),
         };
       }
@@ -166,7 +169,7 @@ export default function HIITPostWorkoutScreen({
                 <div className="text-sm font-semibold text-slate-100">{ex.name}</div>
                 <div className="text-xs text-slate-500">
                   {isDistance
-                    ? `Planned: ${formatDistance(planned.distance, units)} per round`
+                    ? `Planned: ${formatWorkoutDistance(planned.distance)} per round`
                     : isBodyweight
                       ? `Planned: ${ex.reps_target} reps/round`
                       : `Planned: ${formatWeight(ex.start_weight, units)} x ${ex.reps_target} reps/round`}
@@ -210,9 +213,9 @@ export default function HIITPostWorkoutScreen({
                         <div className="grid grid-cols-1 gap-2">
                           {isDistance ? (
                             <div className="space-y-1">
-                              <label className="text-[10px] text-slate-500 uppercase tracking-wider">Distance ({distanceUnitLabel(units)})</label>
+                              <label className="text-[10px] text-slate-500 uppercase tracking-wider">Distance (m)</label>
                               <input type="number" value={row.actual_distance ?? ""} onChange={(e) => update({ actual_distance: Number(e.target.value) || 0 })}
-                                placeholder={distanceInputPlaceholder(units)}
+                                placeholder="Meters"
                                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-sm text-center focus:outline-none focus:border-amber-500" />
                             </div>
                           ) : (

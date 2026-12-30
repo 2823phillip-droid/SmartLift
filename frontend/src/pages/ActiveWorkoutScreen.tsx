@@ -1646,7 +1646,7 @@ export default function ActiveWorkoutScreen({
                     {isDistance ? (
                       <div className="flex items-center gap-1.5">
                         <span className="text-slate-500">Distance/round:</span>
-                        <span className="font-semibold text-slate-100">{formatDistance(setData.distance, getUnitsPreference())}</span>
+                        <span className="font-semibold text-slate-100">{Number(Number(setData.distance).toFixed(2))} m</span>
                       </div>
                     ) : isBodyweight ? (
                       <div className="flex items-center gap-1.5">

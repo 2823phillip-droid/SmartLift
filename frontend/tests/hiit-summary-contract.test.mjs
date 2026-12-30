@@ -79,6 +79,18 @@ test("ADR-052: 4-key focus weights, validation and coverage display", () => {
   assert.match(html, /loadCoverage\(\)/);
 });
 
+test("ADR-041: program-side distances stay canonical meters (no miles conversion)", () => {
+  assert.doesNotMatch(post, /toDisplayDistance|fromDisplayDistance|formatDistance/);
+  assert.match(post, /formatWorkoutDistance/);
+  assert.match(post, /Distance \(m\)/);
+  assert.match(post, /placeholder="Meters"/);
+  assert.match(post, /actual_distance: planned\.distance \|\| 0/);
+  assert.match(post, /actual_distance: r\.actual_distance/);
+  assert.match(active, /Number\(setData\.distance\)\.toFixed\(2\)\)\} m/);
+  const html = readFileSync("../scripts/benchmark_curator.html", "utf8");
+  assert.match(html, /Planned: \$\{dist\} m per round/);
+});
+
 test("ADR-055: required weight, 0 = 1 lb nominal, volume score, bodyweight recap", () => {
   assert.match(post, /const \[weights, setWeights\] = useState<Record<number, number \| undefined>>/);
   assert.match(post, /fromDisplayWeight\(weight \?\? 0\)/);
