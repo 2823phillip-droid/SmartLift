@@ -1526,7 +1526,7 @@ def _ensure_exodus_context(db: Session, user_id: int):
         Context.user_id == user_id,
         Context.name == EXODUS_CONTEXT_NAME,
         Context.description == EXODUS_CONTEXT_DESCRIPTION,
-    ).first()
+    ).order_by(Context.id).first()
     if ctx:
         return ctx
     ctx = Context(
@@ -1581,11 +1581,33 @@ def _relocate_program_instances(db: Session) -> int:
     return changed
 
 
+def _prune_duplicate_exodus_contexts(db: Session) -> int:
+    """ADR-065: two machines booting together can create duplicate contexts."""
+    rows = db.query(Context).filter(
+        Context.name == EXODUS_CONTEXT_NAME,
+        Context.description == EXODUS_CONTEXT_DESCRIPTION,
+    ).order_by(Context.id).all()
+    seen: set = set()
+    removed = 0
+    for c in rows:
+        if c.user_id in seen:
+            if db.query(WorkoutTemplate).filter(WorkoutTemplate.context_id == c.id).count() == 0:
+                db.delete(c)
+                removed += 1
+        else:
+            seen.add(c.user_id)
+    if removed:
+        db.commit()
+    return removed
+
+
 def _backfill_exodus_contexts() -> int:
     """ADR-065 startup guard: relocate pre-existing program instances."""
     from db import SessionLocal
     with SessionLocal() as db:
-        return _relocate_program_instances(db)
+        moved = _relocate_program_instances(db)
+        pruned = _prune_duplicate_exodus_contexts(db)
+        return moved + pruned
 
 
 def _next_unique_template_name(db: Session, user_id: int, context_id: int, name: str) -> str:

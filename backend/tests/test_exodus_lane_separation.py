@@ -192,3 +192,25 @@ def test_relocate_program_instances_moves_legacy_rows(client):
     db = TestSession()
     assert db.query(WorkoutTemplate).filter(WorkoutTemplate.id == legacy_id).count() == 1
     db.close()
+
+
+def test_prune_duplicate_exodus_contexts_removes_only_empty_extras():
+    db = TestSession()
+    for i in range(3):
+        db.add(Context(
+            user_id=1, name=main_module.EXODUS_CONTEXT_NAME,
+            description=main_module.EXODUS_CONTEXT_DESCRIPTION, order=999,
+        ))
+    db.commit()
+    ids = [c.id for c in db.query(Context).order_by(Context.id).all()]
+    # Give the second duplicate a program instance so it cannot be pruned.
+    db.add(WorkoutTemplate(
+        user_id=1, context_id=ids[1], name="John", type="hiit", benchmark_workout_id=7,
+    ))
+    db.commit()
+    removed = main_module._prune_duplicate_exodus_contexts(db)
+    assert removed == 1
+    remaining = [c.id for c in db.query(Context).order_by(Context.id).all()]
+    assert remaining == [ids[0], ids[1]]
+    assert main_module._prune_duplicate_exodus_contexts(db) == 0
+    db.close()
