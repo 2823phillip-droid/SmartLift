@@ -1669,6 +1669,129 @@ its own benchmark (e.g. max load) is open.
 the ordered plan is approved. The user wants the questionnaire / UI-bug /
 clone / image-upload cleanup first.
 
+## Program-side live-workout follow-ups (device test, 2026-12-31)
+
+Owner tested TestFlight build 1.0 (23) on device: "The ready screen looks good,
+but the live workout has some issues." Four items to pick up tomorrow (user:
+"we will fix it tomorrow"). Investigated 2026-12-31; **no code, no ADR, no
+deploy**. Cross-references: "Strength template for a Place" (ADR-056..059/061),
+"Coach notes box for curated workouts" (ADR-060), ADR-041 fixed standard and
+ADR-044 no progression suggestion on the program side.
+
+### Auto-expand the first exercise in a Place live workout
+
+**Reported:** "I want the first exercise to auto expand".
+
+**Grounded findings:** `ActiveWorkoutScreen.tsx:83` starts
+`expandedExerciseId` at `null`. The auto-expand `useEffect`
+(`:384-518`) only calls `setExpandedExerciseId` inside the session-targets loop
+(`:479-510`, specifically `:507`), which iterates `sessionTargetsData` from
+`api.getSessionTargets(sessionId)` (`:457`). For a Place,
+`POST /api/coach/session-targets` returns `[]`: `_do_session_targets` gates on
+`_session_progression_enabled` (`main.py:3956`), which resolves through
+`_progression_enabled` (`main.py:3287-3304`) and returns `False` for templates
+with `benchmark_workout_id` (`:3291-3292`, ADR-041). Empty targets means no
+prescriptions and no expansion. The `targets.length === 0` branch (`:401-438`)
+does set the first exercise, but only when every exercise already has its full
+set count logged. `expandTimeoutRef` (`:133`) is cleared at `:391-394` and
+`:523-525` but never assigned a timeout — no fallback. Curated
+`ExerciseEntry.per_set_data` is read only by `parseSetSuggestions` (`:567-576`)
+inside `logSet` (`:924-928`) for `suggested_weight`/`suggested_reps` metadata;
+`getNextSetTarget` (`:578-590`) prefers `prescriptions` and returns
+`{weight: 0, reps: 0}` when empty, so the curated set grid never seeds drafts
+or expansion.
+
+**Open questions:** expand from `per_set_data` / the template's first exercise
+rather than session targets; should the gate be `benchmark_workout_id` in the
+frontend, a session-targets branch for Places, or a change to
+`_session_progression_enabled`; and what draft values the expanded card should
+show (curated `weight: 0, reps: 10` for Jericho).
+
+**Status:** reported 2026-12-31, fix deferred. Canonical item here; pointer in
+`TODO.md` → "Pick up tomorrow".
+
+### Live workout shows 45 lbs / 8 reps on every set of every exercise
+
+**Reported:** "all of the sets in all of the exercises are defaulting at 45lbs
+and 8reps" (Jericho's curated rows are `weight: 0, reps: 10`; the sprints are
+`{"time_seconds": 60}` ×3).
+
+**Grounded findings:** `fetchExerciseProgression` (`ActiveWorkoutScreen.tsx:305-339`)
+POSTs `/api/progression/calculate` for every exercise, called unconditionally at
+`:223`. That endpoint (`main.py:2978-2996`) calls
+`_progression_enabled(db, current_user.id)` **without a template**, so the
+benchmark-template exclusion (`main.py:3291-3292`) does not apply. It proceeds
+to `model_picker` (`:3154-3162`) with the foundation preset
+(`BLOCK_REP_TARGETS["foundation"]` = `rep_floor: 8, rep_cap: 10, increment: 5`;
+`progression.py:2432`, `:2615`). With no history, the foundation branch
+(`progression.py:3048-3065`) returns `_estimate_starting_weight` = **45.0** for
+compound exercises (`progression.py:3840-3857`) and `next_reps=reps_target or 8`
+(`:3059`). The frontend writes those into `draftWeight` / `draftReps` at
+`ActiveWorkoutScreen.tsx:324-330` and into `exerciseProgression` state, which
+`logSet` falls back to (`:876-878`, `:989`) and `SortableExerciseCard` receives
+as `repFloor` / `repCap` / `shouldIncrease` (`:1816-1818`). In short, the
+phase engine's no-history defaults bleed into a Place whose prescriptions
+should be fixed and curated (ADR-041/044/056).
+
+**Open questions:** gate the progression fetch on `benchmark_workout_id`, or
+have `/api/progression/calculate` resolve the session template; and whether
+Place drafts should come from `per_set_data` (with `weight: 0` meaning "user
+picks the weight", ADR-054) instead of any progression fallback. Distance rows
+need separate handling (`main.py` already skips them in session-targets at
+`:4020-4025`, and `/api/progression/calculate` returns a fixed
+`rep_floor: 8, rep_cap: 10, next_reps: 10, suggested_weight: 0` distance
+branch at `:3046-3061`).
+
+**Status:** reported 2026-12-31, fix deferred. Canonical item here; pointer in
+`TODO.md` → "Pick up tomorrow".
+
+### FOUNDATION banner at the top of the live workout
+
+**Reported:** "At the top of the live workout, I see a FOUNDATION banner, so it
+seems that some of that is bleeding over".
+
+**Grounded findings:** `ActiveWorkoutScreen.tsx:149-168` fetches
+`api.getBlockState()` on mount unconditionally, and the header's block pill
+(`:1468-1475`) renders whenever `blockState` is set, showing
+`block_mode` title-cased (e.g. "Foundation"). There is no
+`benchmark_workout_id` / program-side gate on either the fetch or the render.
+`PreWorkoutScreen.tsx:112` describes the FOUNDATION pill as "freestyle strength
+only", so the pre-workout side is scoped while the live workout is not. ADR-044
+(no progression suggestion on the program side) and ADR-058 (no phase
+vocabulary on a Place) point the same way; the standing UI preference puts the
+FOUNDATION pill on the Ready screen, not the live workout.
+
+**Open questions:** hide the block pill for benchmark templates (and skip its
+fetch), or show program-specific wording; whether this is a frontend-only gate
+or needs a server-side `block-state` gate for benchmark sessions.
+
+**Status:** reported 2026-12-31, fix deferred. Canonical item here; pointer in
+`TODO.md` → "Pick up tomorrow".
+
+### Add coach notes to John (id 1)
+
+**Reported:** "we will also need to go fix John to have the coach notes too".
+
+**Grounded findings:** John's live row has `coach_notes = null` (verified via
+`GET /api/benchmark-workouts`); `significance`, `commentary` and
+`rx_standards` are populated. There is **no PATCH/PUT endpoint** for benchmark
+workouts — the routes are GET list (`main.py:5096`), POST create (`:5113`),
+POST/GET results (`:5135`, `:5168`) and instantiate (`:5391`). The curation
+form only POSTs new rows (`scripts/benchmark_curator.py:315-319`) and has no
+load/edit-existing-workout flow. ADR-060 declares `coach_notes` attached
+content that stays correctable after the release lock, but no endpoint
+implements that correction yet. ADR-041/046 keep the standard immutable; a
+name with `coach_notes` already set cannot be re-created under the same name
+(409 duplicate).
+
+**Open questions:** add a narrow attached-content update endpoint (e.g. PATCH
+for `significance`/`commentary`/`coach_notes`) plus a curation-form edit mode,
+or do a one-off controlled production DB update with a backup; and whether the
+same path should later serve the John body-weight / geriatric versions (ADR-055).
+
+**Status:** reported 2026-12-31, fix deferred. Canonical item here; pointer in
+`TODO.md` → "Pick up tomorrow".
+
 ## Home / Stats
 
 ### Volume tile with weekly / previous / average / total (implemented, 2026-12-26)

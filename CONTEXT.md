@@ -4,11 +4,13 @@ last_updated: 2026-12-31
 Purpose: the live task and next actions for the current session. Rewrite this file when the task changes; if the Current Task below does not match what you are doing right now, the latest user message wins.
 
 ## Current Task
-**Place strength template + Coach Notes shipped 2026-12-31, including
-TestFlight build 1.0 (23).** ADR-056/057/058/059/060/061 settle the design;
+**TestFlight build 1.0 (23) device-tested 2026-12-31; four live-workout
+fixes deferred to tomorrow.** ADR-056/057/058/059/060/061 settle the design;
 canonical backlog entry is `FEATURE-REQUESTS.md` → "Strength template for a
-Place". Jericho (id 2, place) is curated and live; its first device test is
-pending. No code work in flight.
+Place". Jericho (id 2, place) is curated and live. Ready screen looks good on
+device; the live workout has issues (auto-expand, 45 lbs / 8 reps defaults,
+FOUNDATION banner), plus John's missing coach notes. Investigated and logged,
+no code work in flight — owner is done for the night.
 
 **Built and deployed 2026-12-31:** the curation form's `group_type`-derived
 traditional set grid (per-set weight/reps, Add/Remove Set, traditional
@@ -55,7 +57,8 @@ template, Coach Notes, the Ready-screen layout order and time-only sprint
 standards — `Askeo-1.0-23.xcarchive`, `index-nTE_iysE.js`, ASC
 `fb8ab3fb-d349-48e1-805a-c22c3e048161`, internal + external
 `IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`, first in
-the Askeo External group. On-device test pending. Build 1.0 (22) carried the
+the Askeo External group. Device-tested 2026-12-31: Ready screen good;
+live-workout follow-ups logged for tomorrow. Build 1.0 (22) carried the
 canonical-meters fix (`index-BO0_Bg8k.js`), 1.0 (21) the always-visible weight
 field, 1.0 (20) the ADR-055 volume score, 1.0 (19) GIF tiles + phase-prompt
 fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
@@ -69,6 +72,19 @@ workouts: John** (id 1, name) and **Jericho** (id 2, place — 6 strength lifts
 Git clean, local == origin/master.
 
 ## Next Actions
+- **Pick up tomorrow (2026-12-31, owner done for the night):** fix the four
+  items in `TODO.md` → "Pick up tomorrow" and `FEATURE-REQUESTS.md` →
+  "Program-side live-workout follow-ups (device test, 2026-12-31)":
+  (1) auto-expand the first exercise in a Place live workout — the auto-expand
+  path depends on `/api/coach/session-targets`, which returns `[]` for
+  `benchmark_workout_id` templates; (2) stop 45 lbs / 8 reps defaults —
+  `fetchExerciseProgression` → `/api/progression/calculate` has no template
+  gate, so foundation no-history estimates bleed into Places;
+  (3) remove the FOUNDATION banner — `getBlockState()` + block pill are ungated
+  in `ActiveWorkoutScreen.tsx:149-168`, `:1468-1475`; (4) add coach notes to
+  John (id 1), which has `coach_notes = null` and no PATCH/PUT update path.
+  Grounded findings and open questions are in the canonical items. No code,
+  ADR or deploy from the investigation.
 - **Curated and live (2026-12-31):** Jericho (id 2, place), verified through
   `GET /api/benchmark-workouts` — `coach_notes`, Rx standards, verse and 2028-char
   commentary landed; definition flags null, 7 movements, focus 100, sprint sets
@@ -82,7 +98,8 @@ Git clean, local == origin/master.
 - **Current task (2026-12-31):** Place strength template + Coach Notes shipped —
   backend live (`/api/version` `9825242`), curation tool usable at
   `localhost:8787`, TestFlight build 1.0 (23) with `index-nTE_iysE.js`
-  distributed to the Askeo External group; first device test pending.
+  distributed to the Askeo External group; Ready screen verified good on
+  device, live-workout fixes pending.
   ADR-056/057/058/059/060/061 settled the direction (fixed standard/no phase
   engine, `group_type`-derived traditional set grid, not time based, weight &
   reps only, distance sets use time + distance, full last-attempt pre-workout

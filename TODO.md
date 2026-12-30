@@ -1,28 +1,51 @@
 # TODO
-last_updated: 2026-12-29
+last_updated: 2026-12-31
 
 Purpose: roadmap and phase plan. Architecture detail belongs in memory/progression-glossary.md; decisions belong in memory/decisions.md; session history belongs in memory/session-log.md. The "What We Just Learned" and "Architecture Decision" sections are reference notes, not plan items.
+
+## Pick up tomorrow (device test, 2026-12-31)
+
+Owner is done for the night. Evidence and open questions for each are in
+`FEATURE-REQUESTS.md` → "Program-side live-workout follow-ups (device test,
+2026-12-31)" (canonical). Investigated, **not fixed** — "we will fix it
+tomorrow".
+
+1. **Auto-expand the first exercise** in a Place live workout —
+   `ActiveWorkoutScreen` auto-expand depends on `/api/coach/session-targets`,
+   which returns `[]` for `benchmark_workout_id` templates.
+2. **Stop the 45 lbs / 8 reps defaults** on every set —
+   `fetchExerciseProgression` → `/api/progression/calculate` has no template
+   gate, so the foundation no-history estimate (`_estimate_starting_weight`
+   45.0, `rep_floor` 8) bleeds into Places whose curated rows are
+   `weight: 0, reps: 10`.
+3. **Remove the FOUNDATION banner** from the live workout —
+   `getBlockState()` + block pill at `ActiveWorkoutScreen.tsx:149-168`,
+   `:1468-1475` are ungated for program-side sessions (ADR-044/058).
+4. **Give John (id 1) coach notes** — `coach_notes` is `null` and there is no
+   PATCH/PUT endpoint for benchmark workouts or edit mode in the curation
+   form; decide an attached-content update path (ADR-060).
 
 ## Current State (as of this update)
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
-  origin/master. Doc checkpoint 2026-12-29 (end of night; ASC re-verified).
-- **Build / TestFlight:** build 1.0 (22) is the current and newest external
-  build: `Askeo-1.0-22.xcarchive`, `index-BO0_Bg8k.js`, ASC
-  `bc3b7921-b6c0-4fc1-a02f-84322e9dc395`. ASC verified 2026-12-30: `VALID`,
+  origin/master. Doc checkpoint 2026-12-31 (end of night; device test).
+- **Build / TestFlight:** build 1.0 (23) is the current and newest external
+  build: `Askeo-1.0-23.xcarchive`, `index-nTE_iysE.js`, ASC
+  `fb8ab3fb-d349-48e1-805a-c22c3e048161`. ASC verified 2026-12-31: `VALID`,
   internal + external `IN_BETA_TESTING`, beta review `APPROVED`,
   `autoNotifyEnabled=true`, first in the Askeo External group's build list.
-  Carries the canonical-meters program-side distance fix; previous external
-  build was 1.0 (21) (always-visible weight field). On-device test pending.
+  Carries the Place strength template, Coach Notes, the Ready layout order and
+  time-only sprint standards (ADR-056..061). **Device test:** Ready screen
+  looks good; live-workout issues reported (see "Pick up tomorrow" below).
+  Previous external build was 1.0 (22) (canonical-meters distance fix).
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
-  `/api/version` = `5018187` (deployed 2026-12-30T02:02:55Z UTC). Production
-  Postgres verified with `significance`, `commentary`, `focus_weights`,
-  `conditions`, `atmosphere`, `tags` and 1 curated workout (John);
-  `/openapi.json` exposes `commentary` and `focus_class`. Alembic
-  head `0007_auth_tokens` (idempotent on local SQLite). `scripts/deploy.py`
-  owns the pipeline (clean tree, pytest, `npm run test:units`,
-  `npm run build`, Node 22 for cap sync); CI green on master. Latest verified
-  gates: 197 backend tests, 53 frontend tests, `tsc --noEmit` clean.
+  `/api/version` = `9825242` (deployed 2026-12-30T07:53:01Z UTC). Production
+  catalogue has 2 curated workouts: John (id 1, name) and Jericho (id 2,
+  place). `/openapi.json` exposes `coach_notes`; Alembic head
+  `0008_coach_notes` (idempotent on local SQLite). `scripts/deploy.py` owns the
+  pipeline (clean tree, pytest, `npm run test:units`, `npm run build`, Node 22
+  for cap sync); CI green on master. Latest verified gates: 201 backend tests,
+  62 frontend tests, `tsc --noEmit` clean.
 - **Auth:** the intermittent "401 Invalid token" after Google sign-in is fixed
   by the `auth_tokens` session table (migration `0007_auth_tokens`, backfills
   existing tokens) and the `/auth/` `isAuthPath` correction in `api.ts`.
