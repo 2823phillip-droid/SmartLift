@@ -86,6 +86,14 @@
   .pv-status { display: inline-block; margin-top: 8px; padding: 3px 9px; border-radius: 999px;
                background: #064e3b; color: #6ee7b7; font-size: 11px; }
   .sub a { color: #818cf8; }
+  .hidden { display: none !important; }
+  .set-row { display: grid; grid-template-columns: 22px 1fr 1fr auto; gap: 8px;
+             align-items: center; margin-top: 8px; }
+  .set-row .idx { font-size: 11px; font-weight: 700; color: #64748b; text-align: center; }
+  .set-row label { margin: 0 0 3px; }
+  .set-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .pv-set { display: flex; justify-content: space-between; gap: 8px; font-size: 11px;
+            color: #94a3b8; padding: 4px 0; border-top: 1px solid #1e293b; }
   @media (max-width: 900px) { .formats, .grid { grid-template-columns: minmax(0, 1fr); } }
   .grid > div, .formats > div { min-width: 0; }
 </style>
@@ -106,15 +114,23 @@
           <option value="name">Name</option><option value="place">Place</option><option value="season">Season</option>
         </select></div>
         <div><label>Quarter (seasons)</label><input id="quarter" placeholder="2026-Q1"></div>
-        <div><label>Format</label><select id="hiit_format">
+        <div class="hiit-only"><label>Format</label><select id="hiit_format">
           <option value="amrap">AMRAP</option><option value="for_rounds">For Rounds</option>
         </select><div class="hint">Only the two built formats are selectable. See the
           HIIT format reference below for EMOM, Tabata and the rest.</div></div>
       </div>
       <div class="row">
-        <div><label>Time cap (minutes)</label><input id="time_limit_minutes" type="number" step="1" min="1" value="20"></div>
-        <div><label>Rounds (For Rounds)</label><input id="round_count" type="number" step="1" min="1" value="3"></div>
+        <div class="hiit-only"><label>Time cap (minutes)</label><input id="time_limit_minutes" type="number" step="1" min="1" value="20"></div>
+        <div class="hiit-only"><label>Rounds (For Rounds)</label><input id="round_count" type="number" step="1" min="1" value="3"></div>
         <div><label>Scaling options (comma separated)</label><input id="scaling_options" placeholder="scaled, beginner"></div>
+      </div>
+      <div class="place-only hidden">
+        <label>Traditional strength template</label>
+        <div class="hint">ADR-057/058: a Place is not time based. No format, time
+          cap, rounds or rest timer — users take as much rest as they need. Add
+          sets per exercise below; <strong>weight and reps are the only
+          benchmark</strong>. Effort and form quality are logged during the
+          workout for history, not curated here.</div>
       </div>
       <div class="row">
         <div><label>Season label</label><input id="season_label"></div>
@@ -201,6 +217,15 @@
       <p>A fixed number of rounds through a circuit. Log the weight and reps you actually did in each
         round. This is NOT classic "rounds for time" — elapsed time is not scored.</p>
       <div class="score">Score: total reps (Names) or total volume Σ weight×reps (Places).</div>
+    </div>
+    <div class="format">
+      <div class="top"><span class="fname">Traditional / Strength</span><span class="badge built">Built · Places</span></div>
+      <p>A traditional strength template: named exercises with a set grid of weight
+        and reps each. Not time based — no clock, time cap, rounds or prescribed
+        rest; users take as much rest as they need. Effort, form quality and
+        pre/post notes are captured during the workout for the last-time summary.</p>
+      <div class="score">Score: weight × reps (volume). Selected by
+        <code>group_type="place"</code>, not by a HIIT format (ADR-057/058).</div>
     </div>
     <div class="format">
       <div class="top"><span class="fname">EMOM</span><span class="badge reserved">Reserved · intervals</span></div>
@@ -291,6 +316,30 @@
 <script>
 const $ = (id) => document.getElementById(id);
 let movements = [];
+const isPlace = () => $("group_type").value === "place";
+
+// ADR-057: a Place movement carries an ordered per-set array, mirroring the
+// traditional template editor's weight/reps set grid. ADR-058: no time or rest.
+function placeMovement(m) {
+  return {
+    exercise_library_id: m.id, name: m.name,
+    sets: (m.perSets || []).map(s => ({
+      weight: Number(s.weight || 0),
+      reps: Number(s.reps || 0),
+      distance: s.distance === "" || s.distance == null ? undefined : Number(s.distance),
+    })),
+  };
+}
+
+function syncGroupType() {
+  const place = isPlace();
+  document.querySelectorAll(".hiit-only").forEach(el => el.classList.toggle("hidden", place));
+  document.querySelectorAll(".place-only").forEach(el => el.classList.toggle("hidden", !place));
+  $("hiit_format").disabled = place;
+  $("time_limit_minutes").disabled = place;
+  $("round_count").disabled = place;
+  renderMovements(); refreshPreview(); renderAppPreview();
+}
 
 function collect() {
   return {
@@ -310,7 +359,7 @@ function collect() {
     focus_lower: $("focus_lower").value,
     focus_cardio: $("focus_cardio").value,
     focus_core: $("focus_core").value,
-    movements: movements.map(m => ({
+    movements: isPlace() ? movements.map(placeMovement) : movements.map(m => ({
       exercise_library_id: m.id, name: m.name,
       reps: Number(m.reps), weight: Number(m.weight || 0),
       sets: m.sets === "" || m.sets == null ? undefined : Number(m.sets),
@@ -324,6 +373,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c =>
 let previewView = "library";
 
 function formatLine() {
+  // ADR-058: Places are not time based — never show a clock or round count.
+  if (isPlace()) return `Traditional Strength · ${movements.length} exercise(s) · weight & reps`;
   const f = $("hiit_format").value;
   if (f === "amrap") return `AMRAP ${Number($("time_limit_minutes").value) || 20}:00`;
   if (f === "for_rounds") return `For Rounds — ${Number($("round_count").value) || 4} rounds`;
@@ -343,6 +394,72 @@ function renderAppPreview() {
   const chip = (t) => `<span class="pv-chip">${esc(t)}</span>`;
   const moves = d.movements || [];
   let html = "", note = "";
+
+  if (isPlace()) {
+    // ADR-057/058: traditional strength preview — set grid of weight & reps,
+    // effort/form quality/notes for the last-time picture, no clock or rest.
+    const setRows = (m) => (m.sets || []).map((s, i) => {
+      const dist = Number(s.distance || 0);
+      const planned = dist > 0 ? `${dist} m` : `${Number(s.weight || 0)} lbs × ${Number(s.reps || 0)} reps`;
+      return `<div class="pv-set"><span>Set ${i + 1}</span><span>${esc(planned)}</span></div>`;
+    }).join("");
+    const cards = moves.length ? moves.map(m =>
+      `<div class="pv-move"><div class="pv-row"><div class="n">${esc(m.name || "Exercise #" + m.exercise_library_id)}</div>
+        <div class="p">${(m.sets || []).length} sets</div></div>${setRows(m)}</div>`
+    ).join("") : `<div class="pv-missing" style="margin-top:12px">Add movements in the form to see their set grid.</div>`;
+
+    if (previewView === "library") {
+      html = `
+        <div class="pv-row"><div class="pv-kicker indigo">Benchmarks</div><div class="pv-sub">Filter</div></div>
+        <div style="margin-top:12px">${["All", "Names", "Places", "Seasons"].map(chip).join("")}</div>
+        <div class="pv-box" style="border-color:#6366f1;background:rgba(49,46,129,.25);margin-top:12px">
+          <div class="pv-row"><div class="n" style="font-size:14px;font-weight:600">${name}</div>
+            <div class="pv-kicker indigo">${group}</div></div>
+          ${rx ? `<div class="pv-text dim" style="font-size:11px;margin-top:4px">${rx}</div>` : ""}
+        </div>
+        <div class="pv-box"><div class="pv-kicker indigo">Retest history</div>
+          <div style="font-size:14px;font-weight:700;margin-top:4px">${name}</div>
+          <div class="pv-btn indigo">Start this workout</div></div>`;
+      note = "A Place is a traditional strength benchmark: weight and reps are the only benchmark. No time cap, rounds or rest timer (ADR-058).";
+    } else if (previewView === "ready") {
+      html = `
+        <div class="pv-row"><div class="pv-title">Ready?</div><div class="pv-sub">Back</div></div>
+        <div style="text-align:center;margin-top:14px">
+          <div style="font-size:17px;font-weight:600">${name}</div><div class="pv-sub">${fmt}</div></div>
+        ${rx ? `<div class="pv-box"><div class="pv-kicker indigo">Rx standards</div>
+          <div class="pv-text" style="margin-top:8px">${rx}</div></div>` : ""}
+        ${sig ? `<div class="pv-box indigo"><div class="pv-kicker indigo">Verse / Passage</div>
+          <div class="pv-text" style="margin-top:8px">${sig}</div></div>` : ""}
+        ${commentary ? `<div class="pv-box"><div class="pv-kicker indigo">Commentary</div>
+          <div class="pv-text" style="margin-top:8px">${commentary}</div></div>` : ""}
+        <div class="pv-box"><div class="pv-kicker indigo">Last time · ${name}</div>
+          ${cards}
+          <div class="pv-text dim" style="margin-top:8px">Effort and form quality from last time's sets · pre-workout notes · post-workout notes · quick tags</div></div>
+        <div class="pv-label">How are you feeling?</div>
+        <div class="pv-input">Tired but ready, sore from yesterday, feeling strong...</div>
+        <div class="pv-label">Quick Tags</div>
+        <div>${["tired", "good", "sore", "strong", "off day"].map(chip).join("")}</div>
+        <div class="pv-btn indigo">Start Warmup</div>
+        <div class="pv-btn">Start Workout</div>`;
+      note = "ADR-058: the pre-workout summary gives a clear picture of how the last attempt went — weight & reps per set, effort, form quality, pre/post notes and tags. Retests compare Σ weight × reps (volume); no progression suggestion (ADR-044).";
+    } else {
+      html = `
+        <div style="text-align:center"><div class="pv-title" style="font-size:22px">Workout Summary</div>
+          <div class="pv-sub">${name} · ${fmt}</div></div>
+        ${cards}
+        <div class="pv-box"><div class="pv-kicker indigo">Effort &amp; form quality</div>
+          <div class="pv-text dim" style="margin-top:8px">Logged per set during the workout (1-10 effort, clean / struggled / broke) for history and the next pre-workout summary.</div></div>
+        ${scalings.length ? `<div class="pv-box"><div class="pv-kicker indigo">Benchmark scaling</div>
+          <div class="pv-input" style="margin-top:8px">rx${scalings.map(s => " / " + esc(s)).join("")}</div>
+          <div class="pv-text dim" style="font-size:11px;margin-top:4px">Your score is compared only with previous results at the same scaling.</div></div>` : ""}
+        <div class="pv-label">Pre &amp; post workout notes</div>
+        <div class="pv-input">Felt strong, gym was busy, left shoulder tight...</div>
+        <div class="pv-btn">Save Result</div>`;
+      note = "ADR-057/058: weight and reps are the only benchmark. Volume score is Σ weight × reps (ADR-055). Rest is user-controlled — no timer or clock on a Place.";
+    }
+    $("pv_phone").innerHTML = html + `<div class="hint" style="margin-top:16px;border-top:1px solid #1e293b;padding-top:12px">${esc(note)}</div>`;
+    return;
+  }
 
   if (previewView === "library") {
     html = `
@@ -448,6 +565,50 @@ function renderMovements() {
     });
     head.appendChild(title); head.appendChild(controls);
     el.appendChild(head);
+    if (isPlace()) {
+      // ADR-057/058: traditional strength set grid. One weight/reps row per
+      // set, add/remove set, no rest or time fields (not time based).
+      if (!m.perSets) m.perSets = [
+        { weight: 0, reps: 10 }, { weight: 0, reps: 10 }, { weight: 0, reps: 10 },
+      ];
+      m.perSets.forEach((s, si) => {
+        const row = document.createElement("div");
+        row.className = "set-row";
+        const idx = document.createElement("div");
+        idx.className = "idx"; idx.textContent = si + 1;
+        row.appendChild(idx);
+        [["weight", "Weight (lbs)"], ["reps", "Reps"]].forEach(([key, label]) => {
+          const wrap = document.createElement("div");
+          const l = document.createElement("label"); l.textContent = label;
+          const inp = document.createElement("input");
+          inp.type = "number"; inp.step = "any"; inp.value = s[key] ?? "";
+          inp.oninput = () => { s[key] = inp.value; refreshPreview(); renderAppPreview(); };
+          wrap.appendChild(l); wrap.appendChild(inp); row.appendChild(wrap);
+        });
+        const del = document.createElement("button");
+        del.className = "tiny"; del.textContent = "✕";
+        del.onclick = () => { m.perSets.splice(si, 1); renderMovements(); refreshPreview(); };
+        row.appendChild(del);
+        el.appendChild(row);
+      });
+      const actions = document.createElement("div");
+      actions.className = "set-actions";
+      const add = document.createElement("button");
+      add.className = "tiny"; add.textContent = "+ Add Set";
+      add.onclick = () => {
+        const last = m.perSets[m.perSets.length - 1] || { weight: 0, reps: 10 };
+        m.perSets.push({ weight: last.weight, reps: last.reps });
+        renderMovements(); refreshPreview();
+      };
+      actions.appendChild(add);
+      const hint = document.createElement("div");
+      hint.className = "hint";
+      hint.textContent = "Weight & reps only — no rest timer or time cap (ADR-058).";
+      actions.appendChild(hint);
+      el.appendChild(actions);
+      box.appendChild(el);
+      return;
+    }
     const nums = document.createElement("div");
     nums.className = "row";
     [["reps", "Reps", m.reps], ["sets", "Sets (Places)", m.sets], ["weight", "Weight (lbs)", m.weight], ["distance", "Distance (m)", m.distance]].forEach(([key, label, val]) => {
@@ -498,7 +659,8 @@ async function runExerciseSearch() {
       item.appendChild(document.createTextNode(ex.name));
       item.appendChild(meta);
       item.onclick = () => {
-        movements.push({ id: ex.id, name: ex.name, reps: 10, sets: "", weight: 0, distance: "" });
+        movements.push({ id: ex.id, name: ex.name, reps: 10, sets: "", weight: 0, distance: "",
+          perSets: [{ weight: 0, reps: 10 }, { weight: 0, reps: 10 }, { weight: 0, reps: 10 }] });
         $("exercise_results").innerHTML = "";
         $("exercise_q").value = "";
         renderMovements(); refreshPreview();
@@ -534,6 +696,7 @@ function refreshPreview() {
   }, 250);
 }
 document.querySelectorAll("input, select, textarea").forEach(el => el.addEventListener("input", () => { refreshPreview(); renderAppPreview(); }));
+$("group_type").addEventListener("change", syncGroupType);
 
 $("preview_btn").onclick = () => {
   // Refresh both previews from the current form. refreshPreview calls the
@@ -608,6 +771,7 @@ function refreshFocusSum() {
 document.querySelectorAll("input, select, textarea").forEach(el => el.addEventListener("input", refreshFocusSum));
 
 renderMovements(); refreshPreview(); refreshFocusSum(); renderAppPreview(); loadExisting(); loadCoverage();
+syncGroupType();
 </script>
 </body>
 </html>

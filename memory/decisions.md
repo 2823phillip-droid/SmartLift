@@ -2045,22 +2045,23 @@ a template. `instantiate_benchmark_workout` currently writes identical
 **Decision:**
 1. **Form, derived from `group_type="place"`:** hide Format, time cap and
    round count; show a traditional per-exercise set editor with N set rows,
-   each with weight and reps (distance/time for distance movements), add /
-   remove set controls, and a per-exercise rest-seconds override.
+   each with weight and reps (distance/time for distance movements) and add /
+   remove set controls. **The rest-seconds override stated here is superseded
+   by ADR-058**: Places are not time based, so no rest is curated.
    `HIIT_FORMATS` validation applies to Names/Seasons only.
 2. **Definition shape:** a Place `movement` carries an ordered array of
-   per-set prescriptions plus optional `rest_seconds`; `instantiate_benchmark_workout`
-   writes them into `ExerciseEntry.per_set_data`, `sets_target`,
-   `reps_target`, `start_weight` and `rest_seconds`. Non-Place definitions
+   per-set prescriptions; `instantiate_benchmark_workout` writes them into
+   `ExerciseEntry.per_set_data`, `sets_target`, `reps_target` and
+   `start_weight`. Rest is not curated (ADR-058). Non-Place definitions
    keep the current integer `sets` shape, so John and the test fixtures do
    not change. `definition` stays free-form JSON; **no Alembic revision or
    SQLite guard** is needed, and no production rows need migration (only
    John, a Name, exists).
-3. **Effort, form quality and rest timers are not curated.** They come from
-   the traditional execution path the Place already uses: `SortableExerciseCard`
-   captures effort/form quality into `SetLog`, and the rest timer reads
-   `ExerciseEntry.rest_seconds` / `global_rest_seconds`. This is the field
-   mapping behind the owner's sketch — no new definition fields for them.
+3. **Effort and form quality are not curated.** They come from the
+   traditional execution path the Place already uses: `SortableExerciseCard`
+   captures them into `SetLog`. The rest-timer sentence from this ADR is
+   superseded by ADR-058 — Places are not time based and no rest timer is
+   prescribed. No new definition fields for any of these.
 4. The curation form's live **App preview gets traditional Ready/Result
    views** when `group_type="place"` (set grid instead of Rounds / "Weight
    used"), consistent with ADR-056's curated-surface direction. ADR-056's
@@ -2072,8 +2073,66 @@ preview), `instantiate_benchmark_workout` in `backend/main.py`, and new
 tests for Place per-set instantiation; no production migration, no frontend
 app build needed to unblock curation. ADR-041's fixed standard now includes
 the per-set array, so changing it means a new named workout (ADR-046 phased
-lock still applies during the build). Implementation is **not yet
-authorized** — the open question is the size of the first deployable slice.
+lock still applies during the build).
+
+---
+
+## ADR-058 — Places are not time based; the pre-workout summary is the last-attempt picture
+
+Status: accepted
+Date: 2026-12-31
+Tags: [two-track, benchmark-taxonomy, curation, strength, ui, history]
+
+**Context:** The owner authorized the first deployable slice and then set the
+rules for what a Place actually is: "the places are not time based, the users
+can take as much rest as they need. These are strength workouts designed to
+focus on strength. The form quality and the effort are for history purposes
+for the user. so they can see the last time I did this workout, me effort
+level was x, my quality was this. Same with all the pre and post notes, all
+of that needs to show up on the pre workout summary so the user can have a
+clear picture of how the last workout went. The only benchmark here is weight
+and reps." Grounded facts: `SetLog.effort` is 1-10, `SetLog.form_quality` is
+0 clean / 1 struggled / 2 broke, and `SessionHistoryOut` already returns
+`pre_workout_mood`, `pre_workout_tags`, `pre_workout_notes` and
+`post_workout_notes`. `PreWorkoutScreen` builds its Coach Recap from
+`api.getSessions()` and `api.getSessionSetLogs(last.id)`. In
+`ActiveWorkoutScreen` a rest timer starts only when `rest > 0`, and while it
+runs `onExpand={() => !isResting && expandExercise(exercise)}` blocks
+expanding an exercise — so a prescribed rest value does gate the user.
+
+**Decision:**
+1. **Places are not time based.** A Place definition carries
+   `hiit_format: None`, `round_count: None`, `time_limit_seconds: None`; the
+   curation form hides Format / time cap / rounds for `group_type="place"`,
+   and `instantiate_benchmark_workout` writes `rest_seconds=0` on every Place
+   `ExerciseEntry`. Rest is entirely user-controlled — no countdown, no
+   gate, no prescribed rest. **Supersedes ADR-057's per-exercise rest-seconds
+   override**; the rest of ADR-057 (per-set array, group_type-derived form,
+   traditional previews, no migration) stands.
+2. **The only benchmark is weight and reps.** Retests compare Σ weight × reps
+   (ADR-040/055 volume), not time, rounds or a clock. ADR-044's no-progression
+   suggestion and ADR-041's fixed standard are unchanged. The Ready screen
+   drops duration / "lasted X" and the phase vocabulary for Places.
+3. **Effort, form quality and all pre/post notes are history data**, captured
+   during the workout (`SetLog`, `WorkoutSession`) and never authored in a
+   definition. The Place **pre-workout summary must show the whole last-attempt
+   picture**: per-set weight × reps, per-set effort, form quality, pre-workout
+   mood/notes/tags, post-workout notes, plus the volume line. Curated Rx
+   standards, verse/passage and commentary also appear on the strength Ready
+   screen (ADR-056 part 2).
+4. No phase vocabulary for Places: `PreWorkoutScreen` skips the block-state /
+   FOUNDATION pill when `benchmark_workout_id` is set (ADR-041/044).
+
+**Consequence:** Implemented in `PreWorkoutScreen` (Place "Last time — full
+picture" and notes blocks, curated-content block, `formQualityLabel`, hidden
+duration/phase), `types.ts` (`SessionHistory` pre/post notes),
+`instantiate_benchmark_workout` (`rest_seconds=0`), the curation form and its
+traditional App preview, plus a backend instantiation test and a registered
+frontend contract gate. No schema or Alembic revision. **Still unbuilt:** the
+Place result's scaling picker is shown on `PostWorkoutScreen` but
+`_bind_place_result` still hardcodes `scaling="rx"`; the Place post-workout
+capture (atmosphere / quick tags into `BenchmarkResult`) is not wired. No
+production rows needed changing (1 curated workout, John, a Name).
 
 ---
 
@@ -2121,3 +2180,4 @@ authorized** — the open question is the size of the first deployable slice.
 - 2026-12-30 — Added ADR-055 (volume score for all program workouts, required weight with 0 = 1 lb nominal, delta stays derived, separate version rows with per-version history; amends ADR-040, closes ADR-054's open tension)
 - 2026-12-31 — Added ADR-056 (option A for Places: fixed standard/no phase engine stays, curated Ready/Result surfaces move onto the strength path; the curation form's missing traditional template option is the gap, its shape still under discussion)
 - 2026-12-31 — Added ADR-057 (Place curation derives from `group_type` and mirrors the traditional strength template's per-set grid; per-set array in free-form `definition`, effort/form quality/rest stay execution-time `SetLog`/`ExerciseEntry` fields, no migration; implementation not yet authorized)
+- 2026-12-31 — Added ADR-058 (Places are not time based: `hiit_format`/rounds/time cap null, `rest_seconds=0`, supersedes ADR-057's rest override; the only benchmark is weight and reps; the Place pre-workout summary must carry the full last-attempt picture — effort, form quality, pre/post notes — plus curated Rx/verse/commentary; no phase vocabulary)

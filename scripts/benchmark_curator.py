@@ -119,7 +119,10 @@ def build_payload(form):
         raise ValueError("Name is required")
     if group_type not in GROUP_TYPES:
         raise ValueError("group_type must be place, name or season")
-    if hiit_format not in HIIT_FORMATS:
+    # ADR-057/058: Places are traditional strength templates, not time-based
+    # HIIT formats. The HIIT-formats check applies to Names/Seasons only.
+    is_place = group_type == "place"
+    if not is_place and hiit_format not in HIIT_FORMATS:
         raise ValueError("hiit_format must be amrap or for_rounds")
 
     movements = []
@@ -129,6 +132,39 @@ def build_payload(form):
             lib_id = int(lib_id)
         except (TypeError, ValueError):
             raise ValueError(f"Movement {i + 1}: pick an exercise from the search results")
+        if is_place:
+            # ADR-057: an ordered per-set array, one weight/reps prescription
+            # per set, mirroring TemplateEditorScreen's set grid. ADR-058: no
+            # time cap, rounds or rest seconds are curated for a Place.
+            raw_sets = raw.get("sets")
+            if not isinstance(raw_sets, list) or not raw_sets:
+                raise ValueError(f"Movement {i + 1}: add at least one set")
+            sets = []
+            for j, row in enumerate(raw_sets):
+                if not isinstance(row, dict):
+                    raise ValueError(f"Movement {i + 1}, set {j + 1}: invalid set")
+                try:
+                    weight = float(row.get("weight") or 0)
+                    reps = int(row.get("reps") or 0)
+                    distance_raw = row.get("distance")
+                    distance = float(distance_raw) if distance_raw not in (None, "") else None
+                except (TypeError, ValueError):
+                    raise ValueError(f"Movement {i + 1}, set {j + 1}: weight, reps and distance must be numbers")
+                # Distance-based movements (e.g. Farmers Walk) have no rep target:
+                # the app logs distance + time instead. Reps stay optional for them.
+                if reps <= 0 and (distance is None or distance <= 0):
+                    raise ValueError(f"Movement {i + 1}, set {j + 1}: set reps, or a distance for a distance-based movement")
+                item = {"weight": weight, "reps": reps}
+                if distance is not None and distance > 0:
+                    item["distance"] = distance
+                sets.append(item)
+            movement = {"exercise_library_id": lib_id, "sets": sets,
+                        "reps": sets[0]["reps"], "weight": sets[0]["weight"]}
+            if raw.get("name"):
+                movement["name"] = str(raw["name"])
+            movements.append(movement)
+            continue
+        # Name/Season shape: one prescription, integer set count.
         try:
             reps = int(raw.get("reps") or 0)
             weight = float(raw.get("weight") or 0)
@@ -158,13 +194,13 @@ def build_payload(form):
 
     time_limit = raw_number(form.get("time_limit_minutes"))
     round_count = raw_number(form.get("round_count"))
-    if hiit_format == "amrap" and time_limit is None:
+    if not is_place and hiit_format == "amrap" and time_limit is None:
         time_limit = 20  # minutes, only used to derive seconds below
 
     definition = {
-        "hiit_format": hiit_format,
-        "round_count": int(round_count) if (hiit_format == "for_rounds" and round_count is not None) else None,
-        "time_limit_seconds": int(time_limit * 60) if (hiit_format == "amrap" and time_limit is not None) else None,
+        "hiit_format": None if is_place else hiit_format,
+        "round_count": int(round_count) if (not is_place and hiit_format == "for_rounds" and round_count is not None) else None,
+        "time_limit_seconds": int(time_limit * 60) if (not is_place and hiit_format == "amrap" and time_limit is not None) else None,
         "movements": movements,
     }
 

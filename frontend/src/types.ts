@@ -146,6 +146,9 @@ export interface SessionHistory extends Session {
   template_id?: number;
   pre_workout_mood?: string;
   pre_workout_tags: string[];
+  /** ADR-058: surfaced on the Place pre-workout summary. */
+  pre_workout_notes?: string;
+  post_workout_notes?: string;
   status: string;
   template_name?: string;
   context_name?: string;

@@ -1359,21 +1359,44 @@ form expression, (2) required `sets` / hidden HIIT inputs, (3) traditional
 preview views, and (4) module vs branches (deferred to the implementation
 sequence).
 
-**Open questions:** (1) size of the first deployable slice (implementation
-authorization, the final lettered question); (2) whether a Place result's
-scaling picker feeds `BenchmarkResult.scaling` (ADR-029 like-for-like deltas;
-ADR-056 assumes yes, implementation shape open); (3) whether the in-app
-curated surfaces are a Place-specific module or branches inside
-`PreWorkoutScreen` / `PostWorkoutScreen`.
+**Settled (user, 2026-12-31, option A → ADR-058; slice A authorized and
+built):** Places are **not time based** — no format, time cap, rounds, clock or
+rest timer; users take as much rest as they need. `instantiate_benchmark_workout`
+writes `rest_seconds=0` for Places (the rest timer only starts when `rest > 0`
+and gates exercise expansion while running). **The only benchmark is weight and
+reps** (Σ weight × reps volume, ADR-040/055). Effort, form quality and all
+pre/post notes are **history data, not authored**, and must all appear on the
+Place pre-workout summary so the user sees a clear picture of how the last
+workout went; curated Rx standards / verse / commentary also move onto the
+strength Ready screen (ADR-056 part 2). No phase vocabulary or duration on a
+Place Ready screen. ADR-058 supersedes ADR-057's rest-seconds override.
 
-**Status:** design settled 2026-12-31 (ADR-056 + ADR-057); **implementation not
-authorized** — the hold remains until the final lettered question is answered.
-Canonical item here; one-line pointer in `TODO.md` → "Future work (unbuilt)".
+**Implementation status (2026-12-31, slice A):** built and locally verified —
+curation form's `group_type`-derived traditional set grid with Add/Remove Set,
+traditional Ready/Result App previews, `build_payload` per-set definition shape
+(`hiit_format`/rounds/time cap null), `instantiate_benchmark_workout` per-set
+array + `rest_seconds=0`, `PreWorkoutScreen` "Last time — full picture" with
+per-set weight/reps, effort, form quality and all pre/post notes, curated
+content block, `SessionHistory` type propagation, a backend instantiation test
+and a registered frontend contract gate. 198 backend / 57 frontend tests,
+`tsc --noEmit` clean, build OK. Deploy + docs pending at this checkpoint.
+
+**Open questions:** (1) whether a Place result's scaling picker feeds
+`BenchmarkResult.scaling` (ADR-029 like-for-like deltas; ADR-056 assumes yes,
+`_bind_place_result` still hardcodes `"rx"`); (2) Place post-workout capture of
+atmosphere / quick tags into `BenchmarkResult` (unwired); (3) whether the
+in-app curated surfaces stay as `PreWorkoutScreen` branches or become a
+Place-specific module.
+
+**Status:** design settled (ADR-056/057/058); slice A implemented and verified
+locally, deploy pending. Canonical item here; one-line pointer in `TODO.md` →
+"Future work (unbuilt)".
 Cross-references:
 "Benchmark workout taxonomy / workout-definition foundation" (ADR-037..041),
 "Program-side volume score" (ADR-055), "Separate HIIT summary side"
-(ADR-032). ADR-056 + ADR-057 hold the settled direction and the traditional
-set-grid shape; only the first deployable slice remains open.
+(ADR-032). ADR-056/057/058 hold the settled direction, the traditional
+set-grid shape and the not-time-based / last-attempt-summary rules; the Place
+scaling + post-workout capture remains open.
 
 ### Global HIIT workout library + HIIT of the Day (under discussion, 2026-12-25)
 

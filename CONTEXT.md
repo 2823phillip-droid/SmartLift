@@ -42,17 +42,15 @@ fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions
-- **Current design discussion (2026-12-31, design settled):** the
-  owner-only curation form expresses a **traditional strength template for a
-  Place**. ADR-056 settled option A (fixed standard/no phase engine stays,
-  curated Ready/Result surfaces move onto the strength path, template-editor
-  authoring rejected); ADR-057 settled deriving it from `group_type="place"`
-  with a per-set weight/reps grid mirroring `TemplateEditorScreen`, effort /
-  form quality / rest coming free from the traditional execution path, no
-  migration. "This program" is scoped to `scripts/benchmark_curator.html` at
-  localhost:8787. Canonical backlog entry in `FEATURE-REQUESTS.md` →
-  "Strength template for a Place". **Hold:** implementation is not authorized —
-  final lettered question is the size of the first deployable slice.
+- **Current task (2026-12-31):** Place strength-template slice A is built and
+  locally verified; the deploy pipeline runs next. ADR-056/057/058 settled the
+  direction (fixed standard/no phase engine, `group_type`-derived traditional
+  set grid, not time based, weight & reps only, full last-attempt pre-workout
+  summary). Canonical backlog entry in `FEATURE-REQUESTS.md` → "Strength
+  template for a Place". "This program" is scoped to
+  `scripts/benchmark_curator.html` at localhost:8787. **Still unbuilt:** Place
+  result scaling → `BenchmarkResult.scaling` and Place post-workout
+  atmosphere / quick-tag capture.
 - **Settled (2026-12-30, ADR-055):** the scoring hold is lifted. Volume score
   with required weight (0 = bodyweight, 1 lb nominal) is implemented; the
   version-isolation shape is option A (separate curated rows, same

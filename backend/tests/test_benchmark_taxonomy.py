@@ -270,3 +270,54 @@ def test_completed_session_binds_a_benchmark_result_with_scaling(client):
     assert len(client.get(f"/api/benchmark-workouts/{wid}/results", headers=headers).json()["results"]) == 1
     assert client.patch(f"/api/sessions/{sid}/amrap-result",
                         json={"amrap_result": amrap, "scaling": "bogus"}, headers=headers).status_code == 400
+
+
+def test_place_instantiates_a_traditional_per_set_strength_template(client):
+    """ADR-057/058: Places are not time based and curate per-set weight/reps."""
+    uid, headers = signup(client)
+    make_admin(uid)
+    ids = add_exercises(["Dumbbell Goblet Squat", "Dumbbell Deadlift"])
+    definition = {
+        "hiit_format": None,
+        "round_count": None,
+        "time_limit_seconds": None,
+        "movements": [
+            {"exercise_library_id": ids["Dumbbell Goblet Squat"], "sets": [
+                {"weight": 40, "reps": 7}, {"weight": 45, "reps": 7}, {"weight": 45, "reps": 7},
+            ]},
+            {"exercise_library_id": ids["Dumbbell Deadlift"], "sets": [
+                {"weight": 50, "reps": 7}, {"weight": 55, "reps": 7}, {"weight": 55, "reps": 7},
+            ]},
+        ],
+    }
+    wid = create_definition(client, headers, name="Jericho", group_type="place",
+                            definition=json.dumps(definition)).json()["id"]
+    resp = client.post(f"/api/benchmark-workouts/{wid}/instantiate", headers=headers)
+    assert resp.status_code == 200, resp.text
+    tpl = resp.json()
+    assert tpl["type"] == "strength"
+    assert tpl["hiit_format"] is None
+    assert tpl["time_limit_seconds"] is None
+    assert tpl["round_count"] is None
+    assert len(tpl["exercises"]) == 2
+    first = tpl["exercises"][0]
+    assert first["sets_target"] == 3
+    assert first["reps_target"] == 7
+    assert first["start_weight"] == 40
+    # ADR-058: no prescribed or enforced rest timer; rest is user-controlled.
+    assert first["rest_seconds"] == 0
+    per_set = json.loads(first["per_set_data"])
+    assert [s["weight"] for s in per_set] == [40, 45, 45]
+    assert [s["reps"] for s in per_set] == [7, 7, 7]
+    second = json.loads(tpl["exercises"][1]["per_set_data"])
+    assert [s["weight"] for s in second] == [50, 55, 55]
+
+    # Legacy single-prescription Place definitions still instantiate.
+    legacy = {"movements": [{"exercise_library_id": ids["Dumbbell Deadlift"],
+                             "reps": 5, "weight": 100, "sets": 4}]}
+    wid2 = create_definition(client, headers, name="Nineveh", group_type="place",
+                             definition=json.dumps(legacy)).json()["id"]
+    tpl2 = client.post(f"/api/benchmark-workouts/{wid2}/instantiate", headers=headers).json()
+    assert tpl2["exercises"][0]["sets_target"] == 4
+    assert len(json.loads(tpl2["exercises"][0]["per_set_data"])) == 4
+    assert tpl2["exercises"][0]["rest_seconds"] == 0

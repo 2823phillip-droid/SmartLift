@@ -4,6 +4,13 @@ import type { SessionHistory, SetLog } from "../types";
 import { lbsToKg, getUnitsPreference } from "../utils/units";
 import WarmupScreen from "./WarmupScreen";
 
+interface RecapSet {
+  weight: number;
+  reps: number;
+  effort: number | null;
+  formQuality: string | null;
+}
+
 interface RecapExercise {
   name: string;
   setsDone: number;
@@ -16,7 +23,17 @@ interface RecapExercise {
   hitTarget: boolean;
   feltHard: boolean;
   feltEasy: boolean;
+  /** ADR-058: worst logged form quality across last time's sets, for history. */
+  formQuality: string | null;
+  sets: RecapSet[];
 }
+
+const formQualityLabel = (value: number | null): string | null => {
+  if (value == null) return null;
+  if (value === 0) return "Clean";
+  if (value === 1) return "Struggled";
+  return "Broke";
+};
 
 export default function PreWorkoutScreen({
   templateId,
@@ -39,6 +56,15 @@ export default function PreWorkoutScreen({
     exercises: RecapExercise[];
     vibe: string;
     hasHistory: boolean;
+    /** ADR-058: a Place's last-attempt picture for the pre-workout summary. */
+    isPlace: boolean;
+    preMood: string | null;
+    preTags: string[];
+    preNotes: string | null;
+    postNotes: string | null;
+    significance: string | null;
+    commentary: string | null;
+    rxStandards: string | null;
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
@@ -51,17 +77,30 @@ export default function PreWorkoutScreen({
     let cancelled = false;
     const load = async () => {
       try {
-        // Fetch template to determine type (strength vs HIIT)
+        // Fetch template to determine track and whether this is a curated Place.
         let templateType: string | null = null;
+        let isPlace = false;
+        let significance: string | null = null;
+        let commentary: string | null = null;
+        let rxStandards: string | null = null;
         try {
           const tpl = await api.getTemplate(templateId);
           templateType = tpl.type;
+          isPlace = tpl.type === "strength" && tpl.benchmark_workout_id != null;
+          if (isPlace && tpl.benchmark_workout_id != null) {
+            // ADR-056: curated content also belongs on the strength Ready screen.
+            const info = await api.getBenchmarkResults(tpl.benchmark_workout_id);
+            significance = info.workout.significance;
+            commentary = info.workout.commentary;
+            rxStandards = info.workout.rx_standards;
+          }
         } catch (e) {
           console.error("[PreWorkoutScreen] Failed to fetch template:", e);
         }
 
-        // Fetch block-state for the FOUNDATION pill (strength templates only)
-        if (templateType === "strength") {
+        // Fetch block-state for the FOUNDATION pill (freestyle strength only).
+        // ADR-041/058: a Place has no phase engine or phase vocabulary.
+        if (templateType === "strength" && !isPlace) {
           try {
             const bs = await api.getBlockState();
             setBlockState({ block_mode: bs.block_mode, phase: bs.phase, week_number: bs.week_number, phase_description: bs.phase_description });
@@ -93,6 +132,14 @@ export default function PreWorkoutScreen({
             exercises: [],
             vibe,
             hasHistory: false,
+            isPlace,
+            preMood: null,
+            preTags: [],
+            preNotes: null,
+            postNotes: null,
+            significance,
+            commentary,
+            rxStandards,
           });
           setLoading(false);
           return;
@@ -147,6 +194,17 @@ export default function PreWorkoutScreen({
           if (feltHard) hardCount++;
           if (feltEasy) easyCount++;
 
+          const formQualities = sets.filter((s) => s.form_quality != null).map((s) => s.form_quality as number);
+          const formQuality = formQualities.length
+            ? formQualityLabel(Math.max(...formQualities))
+            : null;
+          const recapSets: RecapSet[] = sets.map((s) => ({
+            weight: toDisplayWeight(s.actual_weight || 0),
+            reps: s.actual_reps || 0,
+            effort: s.effort ?? null,
+            formQuality: formQualityLabel(s.form_quality ?? null),
+          }));
+
           exercisesRecap.push({
             name: nameMap[eid] || `Exercise ${eid}`,
             setsDone: sets.length,
@@ -159,6 +217,8 @@ export default function PreWorkoutScreen({
             hitTarget,
             feltHard,
             feltEasy,
+            formQuality,
+            sets: recapSets,
           });
         }
 
@@ -193,6 +253,14 @@ export default function PreWorkoutScreen({
           exercises: exercisesRecap,
           vibe,
           hasHistory: true,
+          isPlace,
+          preMood: last.pre_workout_mood ?? null,
+          preTags: last.pre_workout_tags ?? [],
+          preNotes: last.pre_workout_notes ?? null,
+          postNotes: last.post_workout_notes ?? null,
+          significance,
+          commentary,
+          rxStandards,
         });
       } catch (err) {
         setRecap({
@@ -204,6 +272,14 @@ export default function PreWorkoutScreen({
           exercises: [],
           vibe: "Could not load last session recap right now.",
           hasHistory: false,
+          isPlace: false,
+          preMood: null,
+          preTags: [],
+          preNotes: null,
+          postNotes: null,
+          significance: null,
+          commentary: null,
+          rxStandards: null,
         });
         console.error("[PreWorkoutScreen] recap failed", err);
       } finally {
@@ -278,13 +354,13 @@ export default function PreWorkoutScreen({
           <div className="space-y-3">
             <p className="text-sm text-indigo-200 leading-relaxed">
               You last did this workout <span className="text-indigo-100 font-semibold">{recap.daysAgo === 0 ? "today" : recap.daysAgo === 1 ? "yesterday" : `${recap.daysAgo} days ago`}</span>
-              {recap.duration && <span className="text-indigo-300"> · lasted {recap.duration}</span>}
+              {!recap.isPlace && recap.duration && <span className="text-indigo-300"> · lasted {recap.duration}</span>}
               {" · "}
               <span className="text-indigo-100 font-semibold">{recap.totalSets} sets</span>
               {" · "}
               avg effort <span className="text-indigo-100 font-semibold">{recap.avgEffort != null ? `E${recap.avgEffort}/10` : "not logged"}</span>
               {" · "}
-              <span className="text-indigo-100 font-semibold">{recap.totalVolume.toLocaleString()} lbs</span> total volume
+              <span className="text-indigo-100 font-semibold">{recap.totalVolume.toLocaleString()}</span> {recap.isPlace ? "volume (Σ weight × reps)" : "lbs total volume"}
             </p>
 
             <div className="space-y-1.5">
@@ -302,6 +378,7 @@ export default function PreWorkoutScreen({
                       effort {ex.avgEffort != null ? `E${ex.avgEffort}/10` : "not logged"}
                       {ex.feltHard && <span className="text-rose-300 ml-1">· felt hard</span>}
                       {ex.feltEasy && <span className="text-emerald-300 ml-1">· felt easy</span>}
+                      {ex.formQuality && <span className="text-indigo-300 ml-1">· form: {ex.formQuality}</span>}
                     </div>
                   </div>
                 </div>
@@ -314,6 +391,70 @@ export default function PreWorkoutScreen({
           </div>
         )}
       </div>
+
+      {/* ADR-056: curated content on the strength Ready screen for Places. */}
+      {recap?.isPlace && (recap.rxStandards || recap.significance || recap.commentary) && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
+          {recap.rxStandards && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Rx standards</div>
+              <p className="text-sm text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap">{recap.rxStandards}</p>
+            </div>
+          )}
+          {recap.significance && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Verse / Passage</div>
+              <p className="text-sm text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap">{recap.significance}</p>
+            </div>
+          )}
+          {recap.commentary && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Commentary</div>
+              <p className="text-sm text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap">{recap.commentary}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ADR-058: the Place's pre-workout summary gives a clear picture of how
+          the last attempt went — weight & reps per set, effort, form quality,
+          and every pre/post note. Not time based; no rest or clock shown. */}
+      {recap?.isPlace && recap.hasHistory && (
+        <div className="rounded-2xl border border-indigo-800/60 bg-indigo-950/30 p-4 space-y-3">
+          <div className="text-xs text-indigo-400 font-semibold uppercase tracking-wider">Last time — full picture</div>
+          {recap.exercises.map((ex) => (
+            <div key={ex.name} className="rounded-xl border border-indigo-800/40 bg-indigo-950/20 p-3">
+              <div className="text-xs font-semibold text-indigo-100">{ex.name}</div>
+              <div className="mt-2 space-y-1">
+                {ex.sets.map((s, i) => (
+                  <div key={i} className="flex items-center justify-between gap-2 text-[11px] text-indigo-300">
+                    <span>Set {i + 1} · {Math.round(s.weight)} × {s.reps} reps</span>
+                    <span>
+                      {s.effort != null ? `E${s.effort}/10` : "effort not logged"}
+                      {s.formQuality ? ` · ${s.formQuality}` : ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          {(recap.preMood || recap.preNotes || recap.preTags.length > 0 || recap.postNotes) && (
+            <div className="space-y-2 pt-2 border-t border-indigo-800/50">
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Notes from last time</div>
+              {recap.preMood && <p className="text-xs text-indigo-200 leading-relaxed">How I felt: {recap.preMood}</p>}
+              {recap.preNotes && <p className="text-xs text-indigo-200 leading-relaxed">Pre-workout: {recap.preNotes}</p>}
+              {recap.preTags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {recap.preTags.map((t) => (
+                    <span key={t} className="rounded-full border border-indigo-800/60 px-2 py-0.5 text-[10px] text-indigo-300">{t}</span>
+                  ))}
+                </div>
+              )}
+              {recap.postNotes && <p className="text-xs text-indigo-200 leading-relaxed">Post-workout: {recap.postNotes}</p>}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="space-y-2">
         <label className="text-sm font-semibold">How are you feeling?</label>

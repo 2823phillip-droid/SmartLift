@@ -553,18 +553,20 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
-- **Strength template for a Place (design settled 2026-12-31, ADR-056 +
-  ADR-057):** canonical entry in `FEATURE-REQUESTS.md` → "Strength template
-  for a Place". A Place already instantiates as `type="strength"` with real
-  `ExerciseEntry` rows and uses the traditional set-logging path. **Settled:**
-  fixed standard + no phase engine stays, curated Ready/Result surfaces move
-  onto the strength path, template-editor authoring rejected; the owner-only
-  curation form derives a traditional template from `group_type="place"` —
-  named exercises with per-set weight/reps rows, Add/Remove Set and rest
-  override, mirroring `TemplateEditorScreen`. Effort/form quality/rest come
-  free at execution (`SetLog`, `ExerciseEntry.rest_seconds`). No migration
-  (`definition` is free-form JSON). **Gate:** implementation not authorized —
-  final lettered question on the size of the first deployable slice.
+- **Strength template for a Place (slice A built 2026-12-31, ADR-056/057/058):**
+  canonical entry in `FEATURE-REQUESTS.md` → "Strength template for a Place".
+  A Place is a `type="strength"` template instantiated from an owner-curated
+  definition; the curation form now derives a **traditional strength template**
+  from `group_type="place"` — named exercises with per-set weight/reps rows,
+  Add/Remove Set, traditional Ready/Result App previews. Places are **not time
+  based** (`hiit_format`/rounds/time cap null, `rest_seconds=0`, user rests as
+  long as needed); the only benchmark is weight × reps. `PreWorkoutScreen`'s
+  "Last time — full picture" shows per-set weight/reps, effort, form quality
+  and all pre/post notes, plus curated Rx / verse / commentary; no phase
+  vocabulary or duration. No migration (`definition` is free-form JSON).
+  198 backend / 57 frontend tests, `tsc`, build. **Still unbuilt:** Place result
+  scaling → `BenchmarkResult.scaling` (`_bind_place_result` hardcodes `"rx"`)
+  and Place post-workout atmosphere / quick-tag capture.
 
 - **ADR-055 (2026-12-30):** program-side volume score, required attempt weight
   (0 = bodyweight, scored as 1 lb nominal), delta stays derived, bodyweight

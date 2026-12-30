@@ -5455,14 +5455,45 @@ def instantiate_benchmark_workout(
     db.flush()
 
     for index, movement, lib in resolved:
-        # A distance-based movement has no rep target: the app logs distance +
-        # time instead (measurement_type="distance"). Keep reps 0 rather than
-        # falling back to the default 10 for those.
-        reps = int(movement.get("reps") or (0 if movement.get("distance") else 10))
-        weight = float(movement.get("weight") or 0)
-        distance = movement.get("distance")
-        set_count = max(1, int(movement.get("sets") or rounds))
-        per_set = [{"weight": weight, "reps": reps, "distance": distance} for _ in range(set_count)]
+        if is_place:
+            # ADR-057/058: a Place is a traditional strength template. Its
+            # definition carries an ordered array of per-set prescriptions
+            # (weight + reps, distance for carries) instead of one prescription
+            # replicated across N identical sets. Places are not time based:
+            # rest_seconds=0 means no rest timer is prescribed or enforced, so
+            # the user can rest as long as they need (ADR-058).
+            raw_sets = movement.get("sets")
+            if isinstance(raw_sets, list) and raw_sets:
+                per_set = []
+                for row in raw_sets:
+                    if not isinstance(row, dict):
+                        raise HTTPException(status_code=400, detail="Invalid set in Place definition")
+                    per_set.append({
+                        "weight": float(row.get("weight") or 0),
+                        "reps": int(row.get("reps") or 0),
+                        "distance": row.get("distance"),
+                    })
+            else:
+                # Legacy single-prescription Place definitions stay valid.
+                reps = int(movement.get("reps") or (0 if movement.get("distance") else 10))
+                weight = float(movement.get("weight") or 0)
+                distance = movement.get("distance")
+                set_count = max(1, int(movement.get("sets") or rounds))
+                per_set = [{"weight": weight, "reps": reps, "distance": distance} for _ in range(set_count)]
+            set_count = len(per_set)
+            reps = int(per_set[0]["reps"] or 0)
+            weight = float(per_set[0]["weight"] or 0)
+            rest_seconds = 0
+        else:
+            # A distance-based movement has no rep target: the app logs distance +
+            # time instead (measurement_type="distance"). Keep reps 0 rather than
+            # falling back to the default 10 for those.
+            reps = int(movement.get("reps") or (0 if movement.get("distance") else 10))
+            weight = float(movement.get("weight") or 0)
+            distance = movement.get("distance")
+            set_count = max(1, int(movement.get("sets") or rounds))
+            per_set = [{"weight": weight, "reps": reps, "distance": distance} for _ in range(set_count)]
+            rest_seconds = 90
         db.add(ExerciseEntry(
             user_id=current_user.id,
             template_id=tpl.id,
@@ -5471,7 +5502,7 @@ def instantiate_benchmark_workout(
             sets_target=set_count,
             reps_target=reps,
             start_weight=weight,
-            rest_seconds=90,
+            rest_seconds=rest_seconds,
             is_overridden=False,
             order=index,
             per_set_data=json.dumps(per_set),
