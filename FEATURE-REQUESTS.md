@@ -2,7 +2,7 @@
 
 Purpose: requested features and their status. Use BUGS.md for active defects.
 
-Last updated: 2026-12-28
+Last updated: 2026-12-30
 
 ## AI / Integrations
 
@@ -981,14 +981,19 @@ the curation page's Ready preview mirrors both. Frontend-only change;
 **Built 2026-12-29 (shipped in TestFlight 1.0 (19)):** GIF tile beside the
 exercise name in the HIIT live-workout tiles; and the strength-phase prompt no
 longer fires after a HIIT benchmark completion (`check_advancement` now takes
-`session_id` and resolves the session's template track, ADR-026/041). 193
-backend tests, 51 frontend tests.
+`session_id` and resolves the session's template track, ADR-026/041).
+**Built 2026-12-30 (end of day, through TestFlight 1.0 (22)):** ADR-055 volume
+score with required per-exercise weight (0 = bodyweight, 1 lb nominal),
+always-visible "Weight used" field on the result screen, and canonical meters
+for program-side distances (`Farmers Walk 15m` no longer shows `0.01 mi`).
+Version rows settled as option A (separate curated rows, per-version history,
+profile flag selects one); profile flag + version-aware selection unbuilt.
 **First real workout curated:** John (id 1, `name`, AMRAP 20:00, 1 John 4:18
 NLT + commentary), later corrected to `Farmers Walk 15m` Rx, `reps: 0` and
-focus `5/70/20/5`. 191 backend tests, 49 frontend tests, `tsc --noEmit`
-clean. No rotation solver or weekly threshold (ADR-052 deferred). Still
-unbuilt: ADR-031 skill format and the deferred step 9 rotation/weekly
-threshold.
+focus `5/70/20/5`. 197 backend tests, 53 frontend tests, `tsc --noEmit`
+clean; newest build 1.0 (22), `/api/version` `5018187`. No rotation solver
+or weekly threshold (ADR-052 deferred). Still unbuilt: ADR-031 skill format,
+the deferred step 9 rotation/weekly threshold, and the profile version flag.
 
 **Product model recap (user, 2026-12-28 — consolidation, no new decision):**
 one app, three capabilities plus a product split:

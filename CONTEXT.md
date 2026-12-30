@@ -62,12 +62,13 @@ workout: John** (id 1). Git clean, local == origin/master.
   "John AMRAP exercise 1/2/3" simulation rows into production.
 - **Open decisions:** John's `focus_weights` are `5/70/20/5` and its Rx
   standards end with `Farmers Walk 15m` (both corrected with a production
-  backup). Still open: the clarification that `focus_weights.cardio` includes
-  (not just cardio-classed exercises) is not yet recorded as an ADR; and
-  ADR-054 left the Places/ADR-040 volume-score tension open. Auto-deriving
+  backup). ADR-055 closed ADR-054's Places/ADR-040 volume-score tension (one
+  volume rule for all program workouts). Still open: the clarification that
+  `focus_weights.cardio` includes HIIT-format conditioning (not just
+  cardio-classed exercises) is not yet recorded as an ADR. Auto-deriving
   focus weights from movement classes is rejected (it zeroes cardio for
   Names).
-- **Before on-device testing:** install TestFlight build 1.0 (17) — already
+- **Before on-device testing:** install TestFlight build 1.0 (22) — already
   shipped (see Current Task) — then do Product → Clean Build Folder (Shift+Cmd+K)
   and Run in Xcode if testing a local build.
 - **Deferred by ADR-052:** the deterministic rotation algorithm, weekly
@@ -81,8 +82,8 @@ workout: John** (id 1). Git clean, local == origin/master.
 
 ## Standing Notes
 - Knowledge hierarchy is in `memory-index.md`; read it before starting work.
-- History lives in `memory/changelog.md` (newest first) and
-  `memory/session-log.md`; this file is current-state only.
+- History lives in `memory/changelog.md` (chronological table, newest rows at
+  the bottom) and `memory/session-log.md`; this file is current-state only.
 - Never fall back to a local backend; production is `https://askeo.fit/api`.
 - Health endpoint is `/healthz` (NOT `/api/healthz`).
 - `fly ssh console` works for read-only production DB queries; use it to verify

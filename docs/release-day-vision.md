@@ -4,8 +4,9 @@ Date: 2026-12-28
 Purpose: the product picture for what ships on release day. Design reference,
 not the ordered build plan (that is `TODO.md` and
 `docs/two-track-progression-plan.md`) and not the decision log
-(`memory/decisions.md`). Decisions live in ADR-026 through ADR-045; the
-canonical backlog is `FEATURE-REQUESTS.md`.
+(`memory/decisions.md`). Decisions live in ADR-026 through ADR-055; the
+canonical backlog is `FEATURE-REQUESTS.md`. See the "Current state" note at
+the end for what has actually shipped since this picture was written.
 
 ## One app, three capabilities, two tiers
 
@@ -90,15 +91,18 @@ want a program to follow rather than build their own.
   TestFlight grandfathering — deferred.
 - MCP server (deferred; canonical item in `FEATURE-REQUESTS.md` →
   "AI / Integrations").
-- Curated workout **content**: the catalogue ships empty (0 rows) by design;
+- Curated workout **content**: the catalogue shipped empty (0 rows) by design;
   the owner identifies Names/Places, loads, movements and verses in a
-  curation session. No names or loads are invented by the agent.
+  curation session, inserting workouts one at a time as they are ready. No
+  names or loads are invented by the agent. **Current state (2026-12-30):** 1
+  curated workout (John), plus a settled shape for body-weight / geriatric
+  version rows that the owner will curate next.
 - Two-track plan steps 5, 6, 8, 9 (structured routine builder, HIIT
   history/graph/Load, user progression preferences, global HIIT library /
   rotation) are unbuilt; whether each is in v1 is a scope decision tracked in
   `TODO.md`.
-- ADR-031 skill-session format and ADR-032 HIIT pre/post summary modules are
-  settled but unbuilt and are part of the Pro pre-workout experience.
+- ADR-031 skill-session format is settled but unbuilt. **ADR-032 HIIT pre/post
+  summary modules are built and shipped** (TestFlight build 1.0 (17) onward).
 
 ## Nuances that must survive the build
 
@@ -110,15 +114,36 @@ want a program to follow rather than build their own.
   Adding the significance column is a normal additive migration that changes
   no workout's standard (built 2026-12-28 as Alembic
   `0004_program_foundation`). The backend foundation slice, the ADR-032
-  pre/post summary modules and the ADR-049/052 focus-weight slice are built;
-  the ADR-031 skill format and the deferred rotation algorithm are still
-  unbuilt, production Postgres needs the next deploy for the columns, and a
-  fresh iOS bundle must be synced for device testing.
-- `PreWorkoutScreen` and the Home progress graph read `SetLog` only, so
-  user-built HIIT history shows what was logged but has no Ready-screen recap,
-  Home graph or comparable retest delta until step 6 / ADR-032 modules land.
+  pre/post summary modules, the ADR-049/052 focus-weight slice and the
+  ADR-055 volume score are built and deployed; production Postgres has the
+  columns and the `auth_tokens` session table; the ADR-031 skill format and
+  the deferred rotation algorithm are still unbuilt; TestFlight build 1.0 (22)
+  is the newest external build.
+- Program-side readiness: Rx standards, verse/passage + commentary, Start
+  Warmup, GIF tiles, a required per-exercise weight field and canonical meters
+  are all on the HIIT flow. Workout versions are settled as separate curated
+  rows (option A); the profile flag that selects one is not built yet.
+- `PreWorkoutScreen` and the Home progress graph read `SetLog` only; the
+  ADR-032 modules give program-side HIIT its own Ready-screen recap, while
+  step 6 (user-built HIIT history/graph) remains unbuilt.
 - "The bible" is the user's naming-standard source, not an importable dataset
   (ADR-027).
 - Weekly whole-body balance, significance field shape/tag vocabulary and where
   curation validation lives are secondary open questions in the canonical
   backlog entry; none changes a named workout's standard.
+
+## Current state (2026-12-30, end of day)
+
+The picture above still holds as design intent; these are the shipped facts
+since it was written. Authoritative live state lives in `CONTEXT.md`, `TODO.md`
+and `memory-index.md`.
+
+- TestFlight build 1.0 (22) is the newest external build (`index-BO0_Bg8k.js`,
+  ASC `bc3b7921-b6c0-4fc1-a02f-84322e9dc395`, external `IN_BETA_TESTING`,
+  beta review `APPROVED`); `/api/version` = `5018187` on Fly.
+- Gates: 197 backend tests, 53 frontend tests, `tsc --noEmit` clean, Alembic
+  head `0007_auth_tokens`.
+- One curated workout (John). Owner curates the body-weight and geriatric
+  version rows next; the profile flag / version-aware selection is not built.
+- Deferred: payment mechanics, ADR-031 skill format, ADR-052 rotation
+  algorithm and weekly threshold, Season social board.
