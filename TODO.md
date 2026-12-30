@@ -577,8 +577,8 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   vocabulary or duration. Distance-based movements (e.g. Run) use Time and
   Distance instead, with derived avg speed (ADR-059). No migration
   (`definition` is free-form JSON).
-  199 backend / 58 frontend tests, `tsc`, build. Backend deployed
-  (`/api/version` `fe22561`); frontend bundle local-only, no TestFlight build.
+  200 backend / 61 frontend tests, `tsc`, build. Backend deployed
+  (`/api/version` `013aee4`); frontend bundle local-only, no TestFlight build.
   **Still unbuilt:** Place result
   scaling → `BenchmarkResult.scaling` (`_bind_place_result` hardcodes `"rx"`)
   and Place post-workout atmosphere / quick-tag capture.

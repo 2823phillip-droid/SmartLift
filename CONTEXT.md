@@ -20,14 +20,14 @@ notes, curated Rx/verse/commentary; no phase vocabulary or duration).
 `SessionHistory` type propagation, a backend instantiation test and a
 registered frontend contract gate. No schema/migration.
 
-**Gates verified:** 199 backend tests, 58 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 200 backend tests, 61 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, `scripts/deploy.py` full pipeline (health + smoke OK),
-`/api/version` = `fe22561` on both `smartlift-api.fly.dev` and `askeo.fit`,
-deployed-code probe confirmed the place distance branch and `time_seconds` in
-the live container. Local iOS `public/` synced by the deploy pipeline
-(`index-DwvHUYo7.js`, gitignored — not a shipped TestFlight build).
+`/api/version` = `013aee4` on both `smartlift-api.fly.dev` and `askeo.fit`,
+`/openapi.json` exposes `coach_notes` and production `information_schema`
+confirms the column. Local iOS `public/` synced by the deploy pipeline
+(`index-C6_XT5ZT.js`, gitignored — not a shipped TestFlight build).
 
-The doc set is standardized and current (ADR-026..059 in
+The doc set is standardized and current (ADR-026..060 in
 `memory/decisions.md`, canonical backlog in `FEATURE-REQUESTS.md`, ordered plan
 in `TODO.md`, release picture in `docs/release-day-vision.md`). Stale artifacts
 live in `docs/archive/legacy/`.
@@ -57,9 +57,9 @@ field, 1.0 (20) the ADR-055 volume score, 1.0 (19) GIF tiles + phase-prompt
 fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 (`index-mhZcs7iw.js`) the ADR-030 instantiation path.
 
-**Gates verified:** 199 backend tests, 58 frontend tests, `tsc --noEmit` clean,
-`npm run build` OK, Alembic head `0007_auth_tokens`. `/api/version` =
-`fe22561` (deployed_at 2026-12-30T06:19:13Z). Production catalogue has **1 curated
+**Gates verified:** 200 backend tests, 61 frontend tests, `tsc --noEmit` clean,
+`npm run build` OK, Alembic head `0008_coach_notes`. `/api/version` =
+`013aee4` (deployed_at 2026-12-30T06:59:10Z). Production catalogue has **1 curated
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions
@@ -70,7 +70,7 @@ workout: John** (id 1). Git clean, local == origin/master.
   entry in `FEATURE-REQUESTS.md` → "Coach notes box for curated workouts".
   ADR-044 clarified: computed advice stays off, curated prose is fine.
 - **Current task (2026-12-31):** Place strength-template slice A is shipped —
-  backend live (`/api/version` `fe22561`), curation tool usable at
+  backend live (`/api/version` `013aee4`), curation tool usable at
   `localhost:8787`, frontend bundle local-only (no new TestFlight build). To
   see the new pre-workout summary on the phone, a TestFlight build is still
   needed. ADR-056/057/058/059 settled the direction (fixed standard/no phase
