@@ -371,3 +371,25 @@ Each entry records what a build did, so we know what each one contains without d
   -> `Upload succeeded`, 7 polls until VALID, beta submission, final
   `external=IN_BETA_TESTING betaReview=APPROVED`; ASC newest build is 18 and
   the Askeo External group lists it first.
+
+### Build `Qn7_zv1W` — 2026-12-30
+- **Commit:** `7179f17` (version bump 18 -> 19) on top of `dc7850f`
+  (GIF tile + phase-prompt fix) and `55570ea` (deploy version-info).
+- **Minified:** YES (943.03 kB)
+- **iOS build:** `CURRENT_PROJECT_VERSION` 18 -> 19; TestFlight build 1.0 (19),
+  ASC `8e10c439-34d5-4776-8f23-5c9b50495526`.
+- **Archive:** `Askeo-1.0-19.xcarchive`; `CFBundleVersion=19`,
+  `index-Qn7_zv1W.js` in `Products/Applications/App.app/public/assets/`,
+  `ITSAppUsesNonExemptEncryption=false`.
+- **What changed:** gif tile beside the exercise name in the HIIT live-workout
+  tiles (`ex.gif_url` + `resolveMediaUrl`), and `check_advancement` now takes
+  `session_id` so a HIIT/benchmark completion never opens the strength-phase
+  prompt (ADR-026/041). See RELEASE-NOTES.md build 1.0 (19).
+- **Verified:** `npm run build` + `npx cap sync ios` green; bundle and archive
+  contain `?session_id=` and the gif tile classes; production smoke test of
+  `/api/progression/advancement/check?session_id=...` returns the off response
+  while the no-session path still reports `Week 1 of 6 minimum`; headless
+  `xcodebuild ... archive` **ARCHIVE SUCCEEDED**; `scripts/upload-testflight.sh`
+  -> `Upload succeeded`, 10 polls until VALID, beta submission, final
+  `external=IN_BETA_TESTING betaReview=APPROVED`; ASC newest build is 19 and
+  the Askeo External group lists it first.

@@ -7,6 +7,34 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (19) — 2026-12-30 (TestFlight)
+GIF tiles on the live HIIT workout page and a fix for the strength-phase
+message appearing after a benchmark completion. `Askeo-1.0-19.xcarchive`, ASC
+`8e10c439-34d5-4776-8f23-5c9b50495526`, `index-Qn7_zv1W.js`, external
+`IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true` in the
+Askeo External group.
+
+- **GIF tile:** each HIIT exercise tile now shows the exercise gif beside its
+  name (`ex.gif_url` through `resolveMediaUrl`, hiding on load error). The
+  backend already populated `gif_url` from `ExerciseLibrary` in
+  `list_template_exercises`, so no data change.
+- **Phase-prompt fix:** finishing a program-side HIIT benchmark no longer shows
+  the "Phase Complete / Phase Check-in" popup with the Foundation-phase prose.
+  `GET /api/progression/advancement/check` gated only on the user-level
+  `training_style`, so a strength/mixed-style user got the prompt on a HIIT
+  session. It now takes `session_id` and resolves the session's actual template
+  track via `_session_progression_enabled` (ADR-026/041); the frontend passes
+  the session id and skips the check for `type=hiit`. Strength-track phase
+  prompts are unchanged.
+
+**What to test:** open Home → Benchmarks → John → "Start this workout" → Start
+Workout. Confirm a gif appears beside each exercise name on the live workout
+page. Mark John complete; you should go straight to the result screen with no
+"Phase Complete" popup. Repeat on a strength-style account (e.g. your wife's)
+that previously showed the Foundation message.
+
+---
+
 ## Build 1.0 (18) — 2026-12-29 (TestFlight)
 HIIT Ready screen now shows the workout's Rx standards and offers a warmup
 before the session. `Askeo-1.0-18.xcarchive`, ASC

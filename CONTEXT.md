@@ -20,23 +20,24 @@ curation-form inputs and an advisory 30/30/30/10 coverage display, plus the
 ADR-053 verse/passage + commentary split, the 12-format definitions reference
 and the live three-view App preview on the curation page, plus the 4-class
 exercise filters, the distance-only movement fix and ADR-054. Full
-`scripts/deploy.py` pipeline completed: `/api/version` = `b5fccd9`
-(2026-12-29T23:06:13Z), health/smoke OK, production Postgres confirmed with
+`scripts/deploy.py` pipeline completed: `/api/version` = `dc7850f`
+(2026-12-30T00:02:40Z), health/smoke OK, production Postgres confirmed with
 significance/commentary/focus_weights/conditions/atmosphere/tags + the new
 `auth_tokens` session table and **1 curated workout (John)**, `/openapi.json`
 exposing `commentary` and `focus_class`. Local iOS `public/` synced with the
 latest `index-*.js` bundle by the deploy pipeline (gitignored, not shipped).
 
-**TestFlight:** build 1.0 (18) shipped 2026-12-29 with the Rx standards +
-Start Warmup work — `Askeo-1.0-18.xcarchive`, `index-la41nmy_.js`, ASC
-`269f7923-1ce1-457d-9cc3-563d8c35d320`, internal + external
+**TestFlight:** build 1.0 (19) shipped 2026-12-30 with the GIF tiles and the
+phase-prompt fix — `Askeo-1.0-19.xcarchive`, `index-Qn7_zv1W.js`, ASC
+`8e10c439-34d5-4776-8f23-5c9b50495526`, internal + external
 `IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`.
-On-device test pending. Build 1.0 (17) carried the auth fix, 1.0 (16)
-(`index-mhZcs7iw.js`) the ADR-030 instantiation path.
+On-device test pending. Build 1.0 (18) carried Rx standards + Start Warmup,
+1.0 (17) the auth fix, 1.0 (16) (`index-mhZcs7iw.js`) the ADR-030
+instantiation path.
 
-**Gates verified:** 191 backend tests, 49 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 193 backend tests, 51 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0007_auth_tokens`. `/api/version` =
-`b5fccd9` (2026-12-29T23:06:13Z). Production catalogue has **1 curated
+`dc7850f` (2026-12-30T00:02:40Z). Production catalogue has **1 curated
 workout: John** (id 1). Git clean, local == origin/master.
 
 ## Next Actions

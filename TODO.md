@@ -7,22 +7,23 @@ Purpose: roadmap and phase plan. Architecture detail belongs in memory/progressi
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
   origin/master. Doc checkpoint 2026-12-29 (end of night; ASC re-verified).
-- **Build / TestFlight:** build 1.0 (18) is the current and newest external
-  build: `Askeo-1.0-18.xcarchive`, `index-la41nmy_.js`, ASC
-  `269f7923-1ce1-457d-9cc3-563d8c35d320`. ASC verified 2026-12-29: `VALID`,
+- **Build / TestFlight:** build 1.0 (19) is the current and newest external
+  build: `Askeo-1.0-19.xcarchive`, `index-Qn7_zv1W.js`, ASC
+  `8e10c439-34d5-4776-8f23-5c9b50495526`. ASC verified 2026-12-30: `VALID`,
   internal + external `IN_BETA_TESTING`, beta review `APPROVED`,
   `autoNotifyEnabled=true`, first in the Askeo External group's build list.
-  Carries Rx standards + Start Warmup on the HIIT Ready screen; previous
-  external build was 1.0 (17) (auth fix). On-device test pending.
+  Carries GIF tiles on the live HIIT workout page and the fix suppressing the
+  strength-phase prompt after a HIIT benchmark completion; previous external
+  build was 1.0 (18) (Rx standards + Start Warmup). On-device test pending.
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
-  `/api/version` = `b5fccd9` (deployed 2026-12-29T23:06:13Z UTC). Production
+  `/api/version` = `dc7850f` (deployed 2026-12-30T00:02:40Z UTC). Production
   Postgres verified with `significance`, `commentary`, `focus_weights`,
   `conditions`, `atmosphere`, `tags` and 1 curated workout (John);
   `/openapi.json` exposes `commentary` and `focus_class`. Alembic
   head `0007_auth_tokens` (idempotent on local SQLite). `scripts/deploy.py`
   owns the pipeline (clean tree, pytest, `npm run test:units`,
   `npm run build`, Node 22 for cap sync); CI green on master. Latest verified
-  gates: 191 backend tests, 49 frontend tests, `tsc --noEmit` clean.
+  gates: 193 backend tests, 51 frontend tests, `tsc --noEmit` clean.
 - **Auth:** the intermittent "401 Invalid token" after Google sign-in is fixed
   by the `auth_tokens` session table (migration `0007_auth_tokens`, backfills
   existing tokens) and the `/auth/` `isAuthPath` correction in `api.ts`.
