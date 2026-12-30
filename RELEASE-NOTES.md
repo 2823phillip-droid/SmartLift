@@ -7,6 +7,25 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (28) — 2026-12-31 (TestFlight)
+Daily Bread tiles show only the name and Rx standards.
+ASC `a782a765-01c6-4ff2-97fe-5632e140ff08`, `Askeo-1.0-28.xcarchive`
+(`CFBundleVersion=28`), `index-D4GAHSgd.js`, external `IN_BETA_TESTING`, beta
+review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
+
+- Under "Daily Bread", each workout tile now shows the workout name and its
+  **Rx standards** only — the `group_type` badge and quarter line are gone
+  (ADR-064 refinement). All workouts and the All / Places / Names / Seasons
+  filter chips still work; tapping a tile still opens retest history and
+  "Start this workout".
+- Frontend-only; no backend, schema, migration or ADR vocabulary change.
+
+**What to test:** Workouts → The Exodus → Daily Bread; each tile should read
+just the workout name and its Rx text, with no group badge or quarter. Filters
+and Start this workout still work.
+
+---
+
 ## Build 1.0 (27) — 2026-12-31 (TestFlight)
 "The Exodus" moves to the Workouts tab; Home benchmark tile removed; Daily Bread layout.
 ASC `decba19f-2804-4dc8-84ca-8dddb376b37c`, `Askeo-1.0-27.xcarchive`
