@@ -25,6 +25,15 @@ import { getUnitsPreference, toDisplayWeight, type UnitsPreference } from "../ut
 
 const WIDGETS_KEY = "askeo.widgets";
 
+/** ADR-067: read-only Home sections; empty sections show an invitation. */
+const EXODUS_INVITE = "Want to try Exodus? A workout Program built and designed to combine your spiritual and physical fitness journey.";
+const COACH_INVITE = "Looking for something more Traditional? Build your own workouts and let our digital Coach help you progress using various progression models.";
+
+function formatResultDate(value: string): string {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString();
+}
+
 /** Volume is canonical lbs·reps; convert once at the display boundary. */
 function formatVolume(valueLbsReps: number, units: UnitsPreference): string {
   const value = toDisplayWeight(valueLbsReps, units);
@@ -162,6 +171,10 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
   const [loadPct, setLoadPct] = useState<number | null>(null);
   const [deloadMode, setDeloadMode] = useState<string | null>(null);
   const [phaseRec, setPhaseRec] = useState<{ current_phase: string; recommended_phase: string; reason: string; confidence: string; should_switch: boolean } | null>(null);
+  // ADR-067: no program flag — section state is read from live, read-only data.
+  const [sectionsLoading, setSectionsLoading] = useState(true);
+  const [exodusSummary, setExodusSummary] = useState<{ name: string; score: string | null; completed_at: string; retests: number } | null>(null);
+  const [coachActive, setCoachActive] = useState(false);
 
   const filteredWidgets = useMemo(
     () => widgets.map((w) => ({ ...w, points: filterPoints(w.points, timeframe) })),
@@ -229,6 +242,46 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
         setLastError(msg.slice(0, 300));
       }
     });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      // ADR-067: participation comes from data, never a profile flag.
+      // ADR-065 filters /api/templates to personal templates only, so a
+      // personal template is a clean coach-lane signal. Benchmark results
+      // are the Exodus-lane signal; both endpoints are read-only.
+      try {
+        const rows = await api.getBenchmarkWorkouts();
+        const lists = await Promise.all(
+          (rows ?? []).map((w) => api.getBenchmarkResults(w.id).catch(() => null))
+        );
+        const entries: Array<{ name: string; score: string | null; completed_at: string }> = [];
+        (rows ?? []).forEach((w, i) => {
+          const list = lists[i];
+          if (list) {
+            for (const r of list.results) {
+              entries.push({
+                name: w.name,
+                score: r.score ?? (r.score_value !== null ? String(r.score_value) : null),
+                completed_at: r.completed_at,
+              });
+            }
+          }
+        });
+        entries.sort((a, b) => b.completed_at.localeCompare(a.completed_at));
+        if (!cancelled) {
+          setExodusSummary(entries.length ? { ...entries[0], retests: entries.length } : null);
+        }
+      } catch { /* leave the invitation in place */ }
+      try {
+        const tpls = await api.getTemplatesAcrossAll();
+        if (!cancelled) setCoachActive(Array.isArray(tpls) && tpls.length > 0);
+      } catch { /* leave the invitation in place */ }
+      if (!cancelled) setSectionsLoading(false);
+    };
+    void load();
     return () => { cancelled = true; };
   }, []);
 
@@ -309,35 +362,8 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
         <p className="text-slate-400 text-sm">Track progress at a glance. Add widgets below.</p>
       </div>
 
-      {/* Current phase status — read-only, from /progression/phase-status */}
-      {phaseStatus && phaseStatus.progression_enabled !== false && (
-        <div className="rounded-2xl border border-indigo-800/60 bg-indigo-950/30 p-4">
-          <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400 mb-2">Current Phase</div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-lg font-bold text-slate-100">
-              {phaseStatus.block_mode.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
-            </div>
-            <div className="text-xs font-semibold text-indigo-300 shrink-0">
-              Week {phaseStatus.week_number} of {phaseStatus.min_weeks}
-            </div>
-          </div>
-          <div className="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-indigo-400 transition-all"
-              style={{ width: `${Math.min(100, (phaseStatus.week_number / phaseStatus.min_weeks) * 100)}%` }}
-            />
-          </div>
-          <div className="text-[11px] text-slate-400 mt-2">
-            {!phaseStatus.anchored
-              ? "Complete your first workout to start the phase clock."
-              : phaseStatus.pending_phase_change
-                ? `${phaseStatus.next_block.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())} starts ${phaseStatus.workout_week_start.charAt(0).toUpperCase() + phaseStatus.workout_week_start.slice(1)} ${phaseStatus.phase_change_effective ?? ""}`
-                : phaseStatus.is_last_week
-                  ? `Last week — ${phaseStatus.next_block.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())} can start ${phaseStatus.workout_week_start.charAt(0).toUpperCase() + phaseStatus.workout_week_start.slice(1)} ${phaseStatus.earliest_transition ?? ""}`
-                  : `Earliest next phase: ${phaseStatus.workout_week_start.charAt(0).toUpperCase() + phaseStatus.workout_week_start.slice(1)} ${phaseStatus.earliest_transition ?? ""}`}
-          </div>
-        </div>
-      )}
+      {/* ADR-067: global tiles stay global — no lane scoping, no flag. */}
+      <div className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Your training at a glance</div>
 
       {/* Stats row */}
       <div className="grid grid-cols-2 gap-3">
@@ -401,28 +427,95 @@ export default function HomeScreen({ onNavigate }: { onNavigate?: (view: View) =
         </div>
       </div>
 
+      {/* ADR-067: two read-only sections, no program flag. Section state is
+          derived from live, read-only data (benchmark results / personal
+          templates), never stored on the profile. */}
+      <section className="space-y-3">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">The Exodus</div>
+          <div className="text-[11px] text-slate-500 mt-0.5">Your spiritual and physical fitness journey</div>
+        </div>
+        {sectionsLoading ? (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 text-xs text-slate-500">Loading…</div>
+        ) : exodusSummary ? (
+          <div className="rounded-2xl border border-indigo-800/60 bg-indigo-950/30 p-4">
+            <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400 mb-2">Your last Daily Bread</div>
+            <div className="text-lg font-bold text-slate-100">{exodusSummary.name}</div>
+            <div className="text-sm text-slate-300 mt-1">{exodusSummary.score ?? "—"}</div>
+            <div className="text-[11px] text-slate-500 mt-2">
+              {formatResultDate(exodusSummary.completed_at)} · {exodusSummary.retests} result{exodusSummary.retests === 1 ? "" : "s"} logged
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+            <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400 mb-2">Invitation</div>
+            <p className="text-xs text-slate-300 leading-relaxed">{EXODUS_INVITE}</p>
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">Coach Progression</div>
+          <div className="text-[11px] text-slate-500 mt-0.5">Traditional training with progression models</div>
+        </div>
+        {coachActive && phaseStatus && phaseStatus.progression_enabled !== false && (
+          <div className="rounded-2xl border border-indigo-800/60 bg-indigo-950/30 p-4">
+            <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400 mb-2">Current Phase</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-lg font-bold text-slate-100">
+                {phaseStatus.block_mode.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
+              </div>
+              <div className="text-xs font-semibold text-indigo-300 shrink-0">
+                Week {phaseStatus.week_number} of {phaseStatus.min_weeks}
+              </div>
+            </div>
+            <div className="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-indigo-400 transition-all"
+                style={{ width: `${Math.min(100, (phaseStatus.week_number / phaseStatus.min_weeks) * 100)}%` }}
+              />
+            </div>
+            <div className="text-[11px] text-slate-400 mt-2">
+              {!phaseStatus.anchored
+                ? "Complete your first workout to start the phase clock."
+                : phaseStatus.pending_phase_change
+                  ? `${phaseStatus.next_block.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())} starts ${phaseStatus.workout_week_start.charAt(0).toUpperCase() + phaseStatus.workout_week_start.slice(1)} ${phaseStatus.phase_change_effective ?? ""}`
+                  : phaseStatus.is_last_week
+                    ? `Last week — ${phaseStatus.next_block.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())} can start ${phaseStatus.workout_week_start.charAt(0).toUpperCase() + phaseStatus.workout_week_start.slice(1)} ${phaseStatus.earliest_transition ?? ""}`
+                    : `Earliest next phase: ${phaseStatus.workout_week_start.charAt(0).toUpperCase() + phaseStatus.workout_week_start.slice(1)} ${phaseStatus.earliest_transition ?? ""}`}
+            </div>
+          </div>
+        )}
+        {!coachActive && !sectionsLoading && (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+            <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400 mb-2">Invitation</div>
+            <p className="text-xs text-slate-300 leading-relaxed">{COACH_INVITE}</p>
+          </div>
+        )}
+        {coachActive && phaseRec && phaseRec.should_switch && (
+          <div className="rounded-2xl border border-indigo-800 bg-indigo-950/40 p-5 space-y-3">
+            <div className="text-xs text-indigo-400 font-semibold uppercase tracking-widest">Coach Recommendation</div>
+            <div className="text-sm text-slate-200">
+              Consider switching from <span className="font-semibold capitalize">{phaseRec.current_phase}</span> to{" "}
+              <span className="font-semibold capitalize text-indigo-300">{phaseRec.recommended_phase}</span> progression.
+            </div>
+            <div className="text-xs text-slate-400 leading-relaxed">{phaseRec.reason}</div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setPhaseRec(null)}
+                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 active:scale-[0.98] transition-all"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
       {lastError && !statsLoading && (
         <div className="rounded-xl border border-rose-800 bg-rose-950/40 p-3 text-xs text-rose-300">
           STATS_DIAG: {lastError}
-        </div>
-      )}
-
-      {phaseRec && phaseRec.should_switch && (
-        <div className="rounded-2xl border border-indigo-800 bg-indigo-950/40 p-5 space-y-3">
-          <div className="text-xs text-indigo-400 font-semibold uppercase tracking-widest">Coach Recommendation</div>
-          <div className="text-sm text-slate-200">
-            Consider switching from <span className="font-semibold capitalize">{phaseRec.current_phase}</span> to{" "}
-            <span className="font-semibold capitalize text-indigo-300">{phaseRec.recommended_phase}</span> progression.
-          </div>
-          <div className="text-xs text-slate-400 leading-relaxed">{phaseRec.reason}</div>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPhaseRec(null)}
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 active:scale-[0.98] transition-all"
-            >
-              Dismiss
-            </button>
-          </div>
         </div>
       )}
 
