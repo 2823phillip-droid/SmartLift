@@ -576,12 +576,15 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
-- [ ] **Retire the standalone Cardio Log tile and screen (settled 2026-12-31,
-  ADR-068):** canonical entry in `FEATURE-REQUESTS.md` → "Retire the standalone
-  Cardio Log tile and screen". Remove the Home tile, `CardioScreen` and their
-  View/viewToTab/render wiring; **keep** all distance/measurement_type,
-  FOCUS_CLASSES and fitness-profile cardio work (keep-list in ADR-068). 0
-  production rows, so no data cleanup. Implementation is not authorized.
+- [ ] **Cardio quick-log into History/streak, retire standalone backend (under
+  discussion, 2026-12-31):** canonical entry in `FEATURE-REQUESTS.md` →
+  "Cardio quick-log: external cardio into History/streak, retire standalone
+  backend" (reframes the ADR-068 retirement). Log external cardio without a
+  template into a template-less `WorkoutSession` so it appears in History and
+  counts toward the streak; retire `/api/cardio`. **Keep** all
+  distance/measurement_type, FOCUS_CLASSES and fitness-profile cardio work
+  (keep-list in ADR-068). 0 production rows, so no data cleanup. Implementation
+  is not authorized; design questions are open.
 
 - [x] **Home layout: two read-only sections with invitations (shipped
   2026-12-31, ADR-067, build 1.0 (35)):** canonical entry in

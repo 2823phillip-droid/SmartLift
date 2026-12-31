@@ -87,15 +87,17 @@ workouts: John** (id 1, name) and **Jericho** (id 2, place — 6 strength lifts
 Git clean, local == origin/master.
 
 ## Next Actions
-- **Settled, no code (2026-12-31, ADR-068):** retire the standalone "Cardio"
-  tile on Home and `CardioScreen` — an unused freestyle cardio log with 0
-  production rows that sits outside both ADR-065 lanes and ADR-067's read-only
-  Home. Canonical entry in `FEATURE-REQUESTS.md` → "Retire the standalone
-  Cardio Log tile and screen", pointer in `TODO.md` → "Future work (unbuilt)".
-  **Keep-list:** `measurement_type='distance'` work, `_get_measurement_type`
-  cardio keywords, distance inputs, `formatAvgSpeed`, `FOCUS_CLASSES` "cardio",
-  `FitnessProfileIn` `cardio_*` fields. Implementation is **not authorized**;
-  removal scope (frontend-only vs full backend) is open.
+- **Under discussion, no code (2026-12-31):** quick external-cardio log that
+  writes into the normal session/history path (template-less `WorkoutSession`
+  already counts for the streak) and retires the standalone `/api/cardio`
+  backend. Reframes ADR-068's "retire everything" direction, which is paused.
+  Canonical entry in `FEATURE-REQUESTS.md` → "Cardio quick-log: external cardio
+  into History/streak, retire standalone backend", pointer in `TODO.md` →
+  "Future work (unbuilt)". **Keep-list:** `measurement_type='distance'` work,
+  `_get_measurement_type` cardio keywords, distance inputs, `formatAvgSpeed`,
+  `FOCUS_CLASSES` "cardio", `FitnessProfileIn` `cardio_*` fields. Implementation
+  is **not authorized**; where the cardio-specific fields live and whether a
+  Home logging entry fits ADR-067's read-only rule are open.
 - **Shipped (2026-12-31, ADR-067, build 1.0 (35)):** Home is two read-only
   labeled sections ("The Exodus" / "Coach Progression") under a global stats
   band, with no program flag on the profile; streak, load meter and volume stay

@@ -2806,6 +2806,16 @@ sections — an undecided third lane. Shipped in TestFlight build 1.0 (2) as
    ADR-059/061 distance and sprint behavior, ADR-029 deltas, ADR-055 volume
    score, ADR-062 program progression, ADR-045 entitlement seam.
 
+**Re-evaluation 2026-12-31 (under discussion, not a reversal):** the owner
+later reframed the idea — "this time could serve as someone who does external
+cardio ... doesn't want to create a workout in a template just to put a run ...
+log a history and tie that into the streak, then get rid of the current
+backend". A template-less `WorkoutSession` already counts toward the streak
+(`get_streak` has no template check), so the quick-log direction is feasible
+without a migration; where the cardio-specific fields would live is open. The
+canonical backlog entry was patched in place to *under discussion* and this
+ADR's retirement direction is paused until a direction is chosen. No code.
+
 **Consequence:** Design direction settled; **no code until implementation is
 authorized**. A frontend-only retirement is the smallest change; removing the
 backend endpoints/model/schemas/debug field is a separate, larger scope

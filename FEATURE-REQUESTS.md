@@ -1809,10 +1809,11 @@ its own benchmark (e.g. max load) is open.
 the ordered plan is approved. The user wants the questionnaire / UI-bug /
 clone / image-upload cleanup first.
 
-## Retire the standalone Cardio Log tile and screen (settled 2026-12-31, ADR-068; unbuilt)
+## Cardio quick-log: external cardio into History/streak, retire standalone backend (under discussion, 2026-12-31)
 
-**Status:** direction settled (owner, option A), **implementation not
-authorized** — design/docs checkpoint only. ADR-068 is canonical.
+**Status:** **under discussion** (reframed 2026-12-31), **implementation not
+authorized** — no code. ADR-068's "retire everything" direction is paused
+pending this re-evaluation; this is the single canonical entry for the idea.
 
 **Question (owner):** "Can you look at that cardio tile on the home page. What
 is that, just a freestyle log of a cardio session?"
@@ -1831,8 +1832,29 @@ production rows**. Screen is light-themed in a dark app, hardcoded miles,
 `alert()` feedback, no Back button. Shipped in build 1.0 (2) as "Cardio
 Logging". No backend tests reference the cardio log endpoints.
 
-**Settled decision:** retire the tile and screen (option A). It is an unused
-third logging path outside both ADR-065 lanes and ADR-067's read-only Home.
+**Reframed direction (owner, 2026-12-31, verbatim):** "I guess this time could
+serve as someone who does external cardio from the app and wants to add it here
+for logging purposes, but doesn't want to create a workout in a template just
+to put a run. Can we use this to log a history and tie that into the streak,
+then get rid of the current backend." Interpretation: keep a lightweight
+"log a run without building a template" entry point, write it into the normal
+session/history path so it counts toward the streak, and retire the standalone
+`/api/cardio` backend. This is a hedged direction, not a settled decision.
+
+**Grounded feasibility (verified 2026-12-31):** `SessionCreate.template_id` is
+already optional (`main.py:724-728`), `WorkoutSession.template_id` is nullable
+(`models.py:185`), `POST /api/sessions` + `POST /api/sessions/{id}/end` work
+without a template (no phase clock / result binding — `end_session` guards on
+`template_id`), `GET /api/sessions` returns `template_name=None`, and
+`HistoryScreen` falls back to `Session #<id>` (`:238`, `:283`, `:356`).
+`GET /api/stats/streak` (`main.py:2633-2659`) counts **any** completed
+`WorkoutSession` (`ended_at is not null`) by distinct `started_at` date, with
+no template check — so a template-less session already extends the streak.
+No migration is needed for the streak tie-in. **Gap:** `HistoryScreen` does not
+render `pre_workout_notes` / `post_workout_notes`, so cardio details placed in
+session notes would not show up in History; no `SetLog` rows means the quick
+log contributes nothing to volume or the load meter (consistent with ADR-067's
+global stats).
 
 **Explicit keep-list (do NOT remove):** `measurement_type='distance'` in
 `sync_exercise_library`, `_get_measurement_type()` cardio keywords,
@@ -1842,9 +1864,16 @@ third logging path outside both ADR-065 lanes and ADR-067's read-only Home.
 `FOCUS_RATIO_TARGET`, and `FitnessProfileIn` `cardio_*` fields. These carry the
 ADR-059/061 program-side distance/sprint work.
 
-**Open questions:** removal scope (frontend-only vs also backend
-endpoints/model/schemas/debug field); whether Timer/Reminders stay in the
-utility shortcut grid.
+**Open questions:** where the cardio-specific fields (type, duration, distance,
+pace) live once `cardio_logs` is retired — session notes (no schema change but
+not shown in History), a new `WorkoutSession` column (migration), or nothing
+structured at all; whether History needs to label these sessions "Cardio" rather
+than "Session #N"; whether the quick log should write `SetLog`s and therefore
+feed volume/load; whether a Home tile that opens a logging screen fits ADR-067's
+read-only Home rule; removal scope for the old backend (frontend-only vs
+endpoints/model/schemas/debug field/relationships); whether Timer/Reminders
+stay in the utility shortcut grid; and whether ADR-068 is superseded or amended
+once a direction is chosen.
 
 ---
 
