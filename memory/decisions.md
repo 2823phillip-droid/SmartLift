@@ -2761,6 +2761,61 @@ deferred per ADR-064.
 
 ---
 
+## ADR-068 — Retire the standalone Cardio Log tile and screen
+
+Status: accepted (direction settled; implementation not authorized)
+Date: 2026-12-31
+Tags: [home, ui, cleanup, two-track, result-capture]
+
+**Context:** The owner asked what the Home "Cardio" tile is — "just a freestyle
+log of a cardio session?" Grounded answer: yes. Home tile (`HomeScreen.tsx:540`)
+navigates to `view === "cardio"` (`App.tsx:631`, mapped to the History tab in
+`viewToTab`, `App.tsx:89`) and renders `CardioScreen.tsx`: 8 preset type chips,
+required integer minutes, optional distance in miles, notes, live estimated
+pace, "Log Cardio" -> `POST /api/cardio`, plus "Recent Logs" from
+`GET /api/cardio`. Backend `cardio_logs` (`models.py:244-260`) stores
+`cardio_type`, `duration_minutes`, `distance_miles`, `calories`,
+`avg_heart_rate`, `notes`, optional `session_id` / `exercise_library_id`, with
+`pace_min_per_mile` derived on read; `GET`/`POST`/`DELETE /api/cardio` in
+`main.py:5164-5257` (delete has no UI control). No `WorkoutSession`, `SetLog`,
+template, progression, score, retest or Daily Bread link; it does not feed
+streak, load meter or volume. `session_id` is never set by the UI; production
+has **0 cardio log rows**. The screen is old (light `bg-white` theme in a dark
+app, hardcoded miles / `/mi` ignoring `getUnitsPreference()`, `alert()` feedback,
+no Back button) and sits in Home's utility shortcut grid outside both ADR-067
+sections — an undecided third lane. Shipped in TestFlight build 1.0 (2) as
+"Cardio Logging" (`RELEASE-NOTES.md`, `BUGS.md`).
+
+**Decision:**
+1. **Retire it (option A):** remove the Home "Cardio" tile and `CardioScreen`,
+   plus their `View` / `viewToTab` / render wiring. The app should not offer an
+   unused third logging path that contradicts ADR-065's two-lane separation and
+   ADR-067's read-only Home.
+2. **Keep-list (explicit, do not remove):** everything cardio-related that is
+   NOT the standalone log — `measurement_type='distance'` assignment in
+   `sync_exercise_library`, `_get_measurement_type()` cardio keywords,
+   `backend/migration_measurement_type.py`, distance inputs in
+   `ActiveWorkoutScreen` / `TemplateEditorScreen` / `HistoryScreen`,
+   `formatAvgSpeed` and the units contract, `FOCUS_CLASSES` "cardio" and
+   `FOCUS_RATIO_TARGET` (curation focus ratios), and `FitnessProfileIn`'s
+   `cardio_*` questionnaire fields. These carry the program-side distance/sprint
+   work (ADR-059/061) and must survive a name-driven cut.
+3. **No data migration or cleanup needed:** 0 production rows; retirement is a
+   code/UI removal, not a data operation.
+4. **Unchanged:** ADR-067 Home sections, ADR-065 two-lane separation,
+   ADR-059/061 distance and sprint behavior, ADR-029 deltas, ADR-055 volume
+   score, ADR-062 program progression, ADR-045 entitlement seam.
+
+**Consequence:** Design direction settled; **no code until implementation is
+authorized**. A frontend-only retirement is the smallest change; removing the
+backend endpoints/model/schemas/debug field is a separate, larger scope
+(`CardioLog` relationships on `User` and `WorkoutSession`, `DebugRecentResponse`,
+startup/migration guards), and `DEBUG` session output would lose its `cardio`
+array. **Still undecided:** exact removal scope (frontend-only vs full backend
+retirement), and whether the utility shortcut grid should keep Timer/Reminders.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -2816,3 +2871,4 @@ deferred per ADR-064.
 - 2026-12-31 — Added ADR-066 (Daily Bread tiles go straight to the Ready screen; manual Log a result UI removed, result capture stays automatic from finished workouts; POST .../results remains admin/backfill-only)
 - 2026-12-31 — Added ADR-067 (Home is two read-only sections, no program flag, global stats stay global; first-run invitation copy settled; design only, implementation not authorized)
 - 2026-12-31 — ADR-067 implemented and shipped in TestFlight build 1.0 (35); Consequence records the derived-participation and tile-inventory decisions that settled its open questions
+- 2026-12-31 — Added ADR-068 (retire the standalone Cardio Log tile and screen; keep-list for distance/measurement_type work; direction only, implementation not authorized)

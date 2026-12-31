@@ -1809,6 +1809,45 @@ its own benchmark (e.g. max load) is open.
 the ordered plan is approved. The user wants the questionnaire / UI-bug /
 clone / image-upload cleanup first.
 
+## Retire the standalone Cardio Log tile and screen (settled 2026-12-31, ADR-068; unbuilt)
+
+**Status:** direction settled (owner, option A), **implementation not
+authorized** — design/docs checkpoint only. ADR-068 is canonical.
+
+**Question (owner):** "Can you look at that cardio tile on the home page. What
+is that, just a freestyle log of a cardio session?"
+
+**Grounded inventory (verified 2026-12-31):** `HomeScreen.tsx:540` tile ->
+`App.tsx:631` `view === "cardio"` -> `CardioScreen.tsx` (preset type chips,
+required minutes, optional miles, notes, live estimated pace, "Recent Logs"),
+`viewToTab` maps it to the History tab (`App.tsx:89`). Backend: `cardio_logs`
+table (`models.py:244-260`), `CardioLogCreate` / `CardioLogOut`
+(`main.py:858-885`) and `GET`/`POST`/`DELETE /api/cardio` (`main.py:5164-5257`);
+`pace_min_per_mile` derived on read; `DELETE` has no UI control. Debug session
+output carries a `cardio` array (`DebugCardioItem`, `main.py:4576-4593`,
+`:4651-4653`). No session, SetLog, template, progression, score or retest link;
+does not feed streak/load/volume. `session_id` never set by the UI; **0
+production rows**. Screen is light-themed in a dark app, hardcoded miles,
+`alert()` feedback, no Back button. Shipped in build 1.0 (2) as "Cardio
+Logging". No backend tests reference the cardio log endpoints.
+
+**Settled decision:** retire the tile and screen (option A). It is an unused
+third logging path outside both ADR-065 lanes and ADR-067's read-only Home.
+
+**Explicit keep-list (do NOT remove):** `measurement_type='distance'` in
+`sync_exercise_library`, `_get_measurement_type()` cardio keywords,
+`backend/migration_measurement_type.py`, distance inputs in
+`ActiveWorkoutScreen` / `TemplateEditorScreen` / `HistoryScreen`,
+`formatAvgSpeed` + units contract, `FOCUS_CLASSES` "cardio" /
+`FOCUS_RATIO_TARGET`, and `FitnessProfileIn` `cardio_*` fields. These carry the
+ADR-059/061 program-side distance/sprint work.
+
+**Open questions:** removal scope (frontend-only vs also backend
+endpoints/model/schemas/debug field); whether Timer/Reminders stay in the
+utility shortcut grid.
+
+---
+
 ## Daily Bread tile → Ready screen; retire manual "Log a result" (ADR-066, shipped 2026-12-31)
 
 **Owner's question:** "In the exodus, when I click on John or Jericho, it pops a

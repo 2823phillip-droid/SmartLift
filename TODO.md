@@ -576,6 +576,13 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
+- [ ] **Retire the standalone Cardio Log tile and screen (settled 2026-12-31,
+  ADR-068):** canonical entry in `FEATURE-REQUESTS.md` → "Retire the standalone
+  Cardio Log tile and screen". Remove the Home tile, `CardioScreen` and their
+  View/viewToTab/render wiring; **keep** all distance/measurement_type,
+  FOCUS_CLASSES and fitness-profile cardio work (keep-list in ADR-068). 0
+  production rows, so no data cleanup. Implementation is not authorized.
+
 - [x] **Home layout: two read-only sections with invitations (shipped
   2026-12-31, ADR-067, build 1.0 (35)):** canonical entry in
   `FEATURE-REQUESTS.md` → "Home layout: two read-only sections with
