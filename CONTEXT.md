@@ -24,7 +24,7 @@ notes, curated Rx/verse/commentary; no phase vocabulary or duration).
 `SessionHistory` type propagation, a backend instantiation test and a
 registered frontend contract gate. No schema/migration.
 
-**Gates verified:** 218 backend tests, 77 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 218 backend tests, 83 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, `scripts/deploy.py` full pipeline (health + smoke OK),
 `/api/version` = `9825242` on both `smartlift-api.fly.dev` and `askeo.fit`,
 `/openapi.json` exposes `coach_notes` and production `information_schema`
@@ -53,11 +53,11 @@ significance/commentary/focus_weights/conditions/atmosphere/tags + the new
 exposing `commentary` and `focus_class`. Local iOS `public/` synced with the
 latest `index-*.js` bundle by the deploy pipeline (gitignored, not shipped).
 
-**TestFlight:** build 1.0 (34) is the newest external build as of 2026-12-31 —
-ASC `26b57682-7f8b-4584-83b3-105b0c2248b9`, external `IN_BETA_TESTING`, beta
+**TestFlight:** build 1.0 (35) is the newest external build as of 2026-12-31 —
+ASC `6671425a-6bbb-4d88-bf50-c04ea5ed6925`, external `IN_BETA_TESTING`, beta
 review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
-Ships ADR-066 (Daily Bread tiles go straight to the Ready screen);
-`Askeo-1.0-34.xcarchive`, `index-DWoQxqjs.js`.
+Ships ADR-067 (two read-only Home sections with invitations);
+`Askeo-1.0-35.xcarchive`, `index-TqoKEeco.js`.
 Previous external build 29 `3483b68f` added bulleted Rx standards. Previous external build 28
 `a782a765` made the tiles name + Rx only (`index-D4GAHSgd.js`). Previous external
 build 27 `decba19f` moved "The Exodus" to the Workouts tab, removed the Home
@@ -79,7 +79,7 @@ field, 1.0 (20) the ADR-055 volume score, 1.0 (19) GIF tiles + phase-prompt
 fix, 1.0 (18) Rx standards + Start Warmup, 1.0 (17) the auth fix, 1.0 (16)
 (`index-mhZcs7iw.js`) the ADR-030 instantiation path.
 
-**Gates verified:** 218 backend tests, 77 frontend tests, `tsc --noEmit` clean,
+**Gates verified:** 218 backend tests, 83 frontend tests, `tsc --noEmit` clean,
 `npm run build` OK, Alembic head `0008_coach_notes`. `/api/version` =
 `9825242` (deployed_at 2026-12-30T07:53:01Z). Production catalogue has **2 curated
 workouts: John** (id 1, name) and **Jericho** (id 2, place — 6 strength lifts
@@ -87,14 +87,13 @@ workouts: John** (id 1, name) and **Jericho** (id 2, place — 6 strength lifts
 Git clean, local == origin/master.
 
 ## Next Actions
-- **Settled, no code (2026-12-31, ADR-067):** Home is two read-only labeled
-  sections ("The Exodus" / "Coach Progression") with no program flag on the
-  profile; streak, load meter and volume stay global; first-run shows both
-  sections' tiles as invitations (owner copy in ADR-067 / FEATURE-REQUESTS.md).
-  Canonical entry in `FEATURE-REQUESTS.md` → "Home layout: two read-only
-  sections with invitations", pointer in `TODO.md` → "Future work (unbuilt)".
-  Implementation is **not authorized** — docs checkpoint only. Layout is
-  provisional; exact tile inventory and how invitations retire are open.
+- **Shipped (2026-12-31, ADR-067, build 1.0 (35)):** Home is two read-only
+  labeled sections ("The Exodus" / "Coach Progression") under a global stats
+  band, with no program flag on the profile; streak, load meter and volume stay
+  global; empty sections show the owner's invitation copy. Section state is
+  derived from live read-only data (benchmark results / personal templates).
+  Canonical entry in `FEATURE-REQUESTS.md`, `TODO.md` checkbox closed. Layout
+  is provisional ("at least for now") pending device test.
 - **Settled (2026-12-31, ADR-062, no code):** program-side Places use a
   dedicated, non-rotating double progression model — no `model_picker`, no
   `BlockState`, +5 lb, separately tunable — with auto-expand, session target

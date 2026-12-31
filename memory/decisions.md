@@ -2687,7 +2687,7 @@ hardening of the admin/backfill POST path.
 
 ## ADR-067 — Home is two read-only sections; no program flag, global stats stay global
 
-Status: accepted (design settled; implementation not authorized)
+Status: accepted (implemented 2026-12-31, TestFlight build 1.0 (35))
 Date: 2026-12-31
 Tags: [home, navigation, layout, two-track, benchmark-taxonomy, ui]
 
@@ -2738,15 +2738,26 @@ on templates -> sessions; ADR-045 `_is_pro` is the entitlement seam.
    progression, ADR-065 two-lane separation, ADR-063/064 vocabulary and
    navigation, ADR-066 tap-to-Ready, ADR-061 hold.
 
-**Consequence:** Design settled; **no code, no deploy, no TestFlight build**
-until implementation is authorized. No schema, migration, endpoint or API
-shape change is implied by this ADR — the intended change is a frontend Home
-layout plus the two invitation strings. **Still undecided:** exact tile
-inventory inside each section (ADR-063's progress graph and Home leaderboards
-remain deferred), how an invitation tile retires once a section has data
-without reintroducing a flag, section headings/order/copy polish, and whether
-the two-section layout survives device testing. A later Daily-Bread-only mode
-and rotation disclosure (night-before / Sunday) stay deferred per ADR-064.
+**Consequence:** Design settled 2026-12-31; **implemented 2026-12-31**
+(`c856d84`) and shipped in TestFlight build 1.0 (35). No schema, migration,
+endpoint or API shape change — frontend Home layout plus the two invitation
+strings only. **Implementation decisions settling the open questions:**
+- Invitations retire from **live read-only data**, never a stored flag: the
+  Exodus section reads `GET /api/benchmark-workouts` + each workout's
+  `/results`; the Coach section reads `GET /api/templates` (personal-only after
+  ADR-065). No participation label is written to the profile.
+- Tile inventory: Exodus = "Your last Daily Bread" read-only summary (latest
+  workout, score, date, result count) or the invitation; Coach = existing
+  "Current Phase" tile + Coach Recommendation or the invitation. ADR-063's
+  progress graph and Home leaderboards remain deferred.
+- The global band (Streak / Load / Volume) sits above both sections; sections
+  contain no `navigate()` or write calls, so Home stays read-only. Contract
+  gate `frontend/tests/home-sections-contract.test.mjs` pins the copy, order,
+  derived-not-flagged state and read-only rule.
+**Still undecided:** section headings/order/copy polish and whether the
+two-section layout survives device testing ("at least for now"). A later
+Daily-Bread-only mode and rotation disclosure (night-before / Sunday) stay
+deferred per ADR-064.
 
 ---
 

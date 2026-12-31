@@ -7,6 +7,32 @@ Testers: check this before testing a new build to see what changed.
 
 ---
 
+## Build 1.0 (35) — 2026-12-31 (TestFlight)
+ADR-067: Home is two read-only sections.
+ASC `6671425a-6bbb-4d88-bf50-c04ea5ed6925`, `Askeo-1.0-35.xcarchive`
+(`CFBundleVersion=35`), `index-TqoKEeco.js`, external `IN_BETA_TESTING`, beta
+review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
+
+- Home now has a global band ("Your training at a glance": Streak, Load,
+  Volume) and two labeled sections: **The Exodus** and **Coach Progression**.
+  Both sections are **read-only** — no start-workout or result-logging actions.
+- **No program flag.** Section state is derived from live, read-only data:
+  benchmark results for The Exodus (`GET /api/benchmark-workouts` +
+  per-workout `/results`), and personal templates for Coach Progression
+  (`GET /api/templates`, already lane-filtered by ADR-065). No profile field,
+  no entitlement gate, no new endpoint or schema change.
+- Each section shows a read-only tile when there's data (Exodus: "Your last
+  Daily Bread" with latest score + result count; Coach: "Current Phase" /
+  Foundation tile + Coach Recommendation), and an **invitation** when empty,
+  using the owner's copy.
+- Streak, load meter and volume stay global (all sessions/all sets), unchanged.
+
+**What to test:** open Home; the global band should be at the top, then The
+Exodus and Coach Progression sections. Neither section should have a button
+that starts a workout or logs a result.
+
+---
+
 ## Build 1.0 (34) — 2026-12-31 (TestFlight)
 ADR-066: Daily Bread tiles go straight to the Ready screen.
 ASC `26b57682-7f8b-4584-83b3-105b0c2248b9`, `Askeo-1.0-34.xcarchive`

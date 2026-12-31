@@ -33,12 +33,11 @@ progression off for Places. Items 3 and 4 are unaffected.
 
 - **Git HEAD:** master HEAD (see `git log -1`), clean tree, local ==
   origin/master. Doc checkpoint 2026-12-31 (end of night; device test).
-- **Build / TestFlight:** ASC build 1.0 (34) is the newest external build:
-  `26b57682-7f8b-4584-83b3-105b0c2248b9`, `index-DWoQxqjs.js`, external
+- **Build / TestFlight:** ASC build 1.0 (35) is the newest external build:
+  `6671425a-6bbb-4d88-bf50-c04ea5ed6925`, `index-TqoKEeco.js`, external
   `IN_BETA_TESTING`, beta review `APPROVED`, `autoNotifyEnabled=true`, first in
-  the Askeo External group. Ships ADR-066 (Daily Bread tiles go straight to the
-  Ready screen, manual result logging retired). Previous external build 33
-  shipped ADR-065's two-lane separation.
+  the Askeo External group. Ships ADR-067 (two read-only Home sections with
+  invitations). Previous external build 34 shipped ADR-066's tap-to-Ready.
 - **Deploy status:** backend on Fly (smartlift-api), `/healthz` ok,
   `/api/version` = `9825242` (deployed 2026-12-30T07:53:01Z UTC). Production
   catalogue has 2 curated workouts: John (id 1, name) and Jericho (id 2,
@@ -577,12 +576,13 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
-- [ ] **Home layout: two read-only sections with invitations (settled
-  2026-12-31, ADR-067; unbuilt):** canonical entry in `FEATURE-REQUESTS.md` →
-  "Home layout: two read-only sections with invitations". No program flag;
-  streak/load/volume stay global; "The Exodus" and "Coach Progression"
-  sections with owner-supplied invitation copy; Home tiles read-only. Layout
-  is provisional ("at least for now") and implementation is not authorized.
+- [x] **Home layout: two read-only sections with invitations (shipped
+  2026-12-31, ADR-067, build 1.0 (35)):** canonical entry in
+  `FEATURE-REQUESTS.md` → "Home layout: two read-only sections with
+  invitations". No program flag; streak/load/volume stay global; "The Exodus"
+  and "Coach Progression" sections with owner-supplied invitation copy; Home
+  tiles read-only. Section state derived from live read-only data. Layout is
+  provisional ("at least for now") pending device test.
 
 - [ ] **"The Exodus" program navigation / branding (under discussion,
   2026-12-31):** canonical entry in `FEATURE-REQUESTS.md` → "Move the program

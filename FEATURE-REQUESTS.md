@@ -2193,10 +2193,11 @@ disclosure and Home leaderboards. Pointer in `TODO.md` → "Future work
 
 ## Home / Stats
 
-### Home layout: two read-only sections with invitations (settled 2026-12-31, ADR-067; unbuilt)
+### Home layout: two read-only sections with invitations (shipped 2026-12-31, ADR-067, build 1.0 (35))
 
-**Status:** settled design, **implementation not authorized** — design/docs
-checkpoint only. ADR-067 is canonical for the decision.
+**Status:** shipped 2026-12-31 in TestFlight build 1.0 (35) (`c856d84`).
+ADR-067 is canonical for the decision; implementation decisions that settled
+the open questions are recorded there.
 
 **Idea (owner):** "We need to brainstorm on the homepage and the layout. I have
 a foundation tracker, the streak, and the load meter. These are all the
@@ -2234,10 +2235,17 @@ lane boundary is `benchmark_workout_id`.
 5. **Home tiles stay read-only** (decision 6): no start-workout or result
    logging on Home (ADR-063/064/066); History stays a plain log.
 
-**Open questions:** exact tile inventory per section (ADR-063 progress graph,
-Home leaderboards deferred); how an invitation tile retires once a section has
-data without reintroducing a flag; section headings/order/copy; whether the
-two-section layout survives device testing.
+**Implemented:** global band ("Your training at a glance": Streak / Load /
+Volume) above two labeled read-only sections. The Exodus section shows a
+"Your last Daily Bread" summary from `GET /api/benchmark-workouts` + per-workout
+`/results`, or the invitation; the Coach Progression section shows the existing
+"Current Phase" tile + Coach Recommendation from `GET /api/templates`
+(personal-only after ADR-065), or the invitation. No flag, no new endpoint, no
+backend change. Contract gate `frontend/tests/home-sections-contract.test.mjs`.
+
+**Remaining:** section headings/order/copy polish and whether the two-section
+layout survives device testing ("at least for now"). ADR-063 progress graph and
+Home leaderboards stay deferred.
 
 ---
 
