@@ -2685,6 +2685,71 @@ hardening of the admin/backfill POST path.
 
 ---
 
+## ADR-067 — Home is two read-only sections; no program flag, global stats stay global
+
+Status: accepted (design settled; implementation not authorized)
+Date: 2026-12-31
+Tags: [home, navigation, layout, two-track, benchmark-taxonomy, ui]
+
+**Context:** The owner opened a Home/layout brainstorm: "I have a foundation
+tracker, the streak, and the load meter. These are all the traditional program
+right. Do we make a flag on the profile of what program the user is doing? ...
+If they're doing both, do we have some kind of separation on the home page".
+Grounded inventory: `HomeScreen.tsx` renders a "Current Phase" (Foundation)
+tile from `/api/progression/phase-status` (`BlockState`, gated by
+`strength_progression_enabled(_training_style)`), a stats row with Streak
+(`/api/stats/streak`, all completed `WorkoutSession` rows) and Load
+(`/api/progression/coach-state` `coach_load_pct` from all non-warmup `SetLog`
+rows), plus a Volume tile (`/api/stats/volume`, all sets). Only the phase tile
+is coach-progression-specific; streak/load/volume are global aggregates that
+already mix both lanes — the Home analogue of the template bleed ADR-065 fixed.
+There is **no program-membership flag** on the profile today: `training_style`
+(ADR-026, `AppSetting`) is a progression-track summary for surfaces with no
+template in view, `coach_progression` gates phase prompts, `fitness_profile` is
+goals/equipment/modality JSON. ADR-065's lane boundary is `benchmark_workout_id`
+on templates -> sessions; ADR-045 `_is_pro` is the entitlement seam.
+
+**Decision:**
+1. **No program flag.** A user can do The Exodus, the coach-progression model,
+   or both; participation is not a profile field, not an entitlement, and not
+   derived into a stored label. This keeps "everyone can participate in The
+   Exodus" true without a gate.
+2. **Global aggregates stay global.** Streak, load meter and volume keep their
+   current all-session/all-set definitions and are not lane-scoped or split by
+   `benchmark_workout_id`. No backend stats changes.
+3. **Home is two labeled sections (option A, "at least for now"):** "The
+   Exodus" and "Coach Progression", with the global tiles shared at the top.
+   The owner may change the layout after seeing it on device; this is a
+   provisional layout choice, not a locked contract.
+4. **First-run / empty state: render the tiles for both sections and invite
+   the user into each.** Owner-supplied invitation copy:
+   - The Exodus: "Want to try Exodus? A workout Program built and designed to
+     combine your spiritual and physical fitness journey."
+   - Coach Progression: "Looking for something more Traditional? Build your
+     own workouts and let our digital Coach help you progress using various
+     progression models." (owner's dictation cleaned of a stray "how".)
+   Invitations are content, not a flag or a forced onboarding step.
+5. **Home tiles stay read-only** (settled, option 6). No start-workout or
+   result-logging actions on Home — starting workouts belongs in the Workouts
+   tab (ADR-063/064), results are captured automatically from finished
+   workouts (ADR-066), and the History tab stays a plain log.
+6. **Unchanged:** ADR-026 `training_style`, ADR-029 like-for-like deltas,
+   ADR-045 entitlement seam, ADR-055 volume score, ADR-062 program-side double
+   progression, ADR-065 two-lane separation, ADR-063/064 vocabulary and
+   navigation, ADR-066 tap-to-Ready, ADR-061 hold.
+
+**Consequence:** Design settled; **no code, no deploy, no TestFlight build**
+until implementation is authorized. No schema, migration, endpoint or API
+shape change is implied by this ADR — the intended change is a frontend Home
+layout plus the two invitation strings. **Still undecided:** exact tile
+inventory inside each section (ADR-063's progress graph and Home leaderboards
+remain deferred), how an invitation tile retires once a section has data
+without reintroducing a flag, section headings/order/copy polish, and whether
+the two-section layout survives device testing. A later Daily-Bread-only mode
+and rotation disclosure (night-before / Sunday) stay deferred per ADR-064.
+
+---
+
 ## Change Log
 
 - 2026-07-31 — Normalized all entries to ADR format with status/tags/consequence
@@ -2738,3 +2803,4 @@ hardening of the admin/backfill POST path.
 - 2026-12-31 — Added ADR-064 ("The Exodus" ships as a Workouts-tab card, Home benchmark tile removed — supersedes ADR-063's Home graph decision; inside the screen the title says Daily Bread with all workout tiles listed for now; future Daily-Bread-only mode and two rotation-disclosure options deferred, cross-linked to ADR-038/052)
 - 2026-12-31 — Added ADR-065 (The Exodus and user-built templates/workouts are separate lanes; option A: system-managed Exodus context, personal lane filtered and write-guarded, existing instances relocated not deleted)
 - 2026-12-31 — Added ADR-066 (Daily Bread tiles go straight to the Ready screen; manual Log a result UI removed, result capture stays automatic from finished workouts; POST .../results remains admin/backfill-only)
+- 2026-12-31 — Added ADR-067 (Home is two read-only sections, no program flag, global stats stay global; first-run invitation copy settled; design only, implementation not authorized)

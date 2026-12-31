@@ -577,6 +577,13 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
 
 ## Future work (unbuilt)
 
+- [ ] **Home layout: two read-only sections with invitations (settled
+  2026-12-31, ADR-067; unbuilt):** canonical entry in `FEATURE-REQUESTS.md` →
+  "Home layout: two read-only sections with invitations". No program flag;
+  streak/load/volume stay global; "The Exodus" and "Coach Progression"
+  sections with owner-supplied invitation copy; Home tiles read-only. Layout
+  is provisional ("at least for now") and implementation is not authorized.
+
 - [ ] **"The Exodus" program navigation / branding (under discussion,
   2026-12-31):** canonical entry in `FEATURE-REQUESTS.md` → "Move the program
   to the Workouts tab; name it 'The Exodus'". Owner wants the program on the

@@ -2193,6 +2193,54 @@ disclosure and Home leaderboards. Pointer in `TODO.md` → "Future work
 
 ## Home / Stats
 
+### Home layout: two read-only sections with invitations (settled 2026-12-31, ADR-067; unbuilt)
+
+**Status:** settled design, **implementation not authorized** — design/docs
+checkpoint only. ADR-067 is canonical for the decision.
+
+**Idea (owner):** "We need to brainstorm on the homepage and the layout. I have
+a foundation tracker, the streak, and the load meter. These are all the
+traditional program right. Do we make a flag on the profile of what program the
+user is doing? If they want to do exodus, they have different items on the home
+page, if they are doing the coach progression model, they get the coach
+progression tiles like Foundation and load meter. If they're doing both, do we
+have some kind of separation on the home page".
+
+**Grounded inventory (verified 2026-12-31):** `HomeScreen.tsx` "Current Phase"
+tile <- `/api/progression/phase-status` (`BlockState`,
+`strength_progression_enabled(_training_style)`); Streak <- `/api/stats/streak`
+(all completed `WorkoutSession` rows); Load <- `/api/progression/coach-state`
+`coach_load_pct` (all non-warmup `SetLog` rows); Volume <- `/api/stats/volume`
+(all sets, weight x reps). Only the phase tile is coach-progression-specific;
+the other three already mix both lanes. No program flag exists: `training_style`
+AppSetting (ADR-026) is a progression-track summary, `coach_progression` gates
+phase prompts, `fitness_profile` is goals/equipment/modality JSON. ADR-065's
+lane boundary is `benchmark_workout_id`.
+
+**Settled decisions:**
+1. **No profile flag.** Both programs available to everyone; no capability or
+   entitlement gate, no derived stored label.
+2. **Global stats stay global** (decision 3): streak, load meter and volume are
+   not lane-scoped; no backend stats changes.
+3. **Two labeled Home sections** ("The Exodus" / "Coach Progression"), global
+   tiles shared up top (decision 4, option A, "at least for now" — owner may
+   change after device test).
+4. **First-run empty state shows both sections' tiles as invitations**, using
+   owner copy: "Want to try Exodus? A workout Program built and designed to
+   combine your spiritual and physical fitness journey." and "Looking for
+   something more Traditional? Build your own workouts and let our digital
+   Coach help you progress using various progression models." (dictation typo
+   cleaned). Invitations are content, not a flag or forced onboarding.
+5. **Home tiles stay read-only** (decision 6): no start-workout or result
+   logging on Home (ADR-063/064/066); History stays a plain log.
+
+**Open questions:** exact tile inventory per section (ADR-063 progress graph,
+Home leaderboards deferred); how an invitation tile retires once a section has
+data without reintroducing a flag; section headings/order/copy; whether the
+two-section layout survives device testing.
+
+---
+
 ### Volume tile with weekly / previous / average / total (implemented, 2026-12-26)
 
 **Idea:** the Home stats row's "Total volume" tile is a lifetime cumulative

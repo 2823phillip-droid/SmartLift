@@ -87,6 +87,14 @@ workouts: John** (id 1, name) and **Jericho** (id 2, place — 6 strength lifts
 Git clean, local == origin/master.
 
 ## Next Actions
+- **Settled, no code (2026-12-31, ADR-067):** Home is two read-only labeled
+  sections ("The Exodus" / "Coach Progression") with no program flag on the
+  profile; streak, load meter and volume stay global; first-run shows both
+  sections' tiles as invitations (owner copy in ADR-067 / FEATURE-REQUESTS.md).
+  Canonical entry in `FEATURE-REQUESTS.md` → "Home layout: two read-only
+  sections with invitations", pointer in `TODO.md` → "Future work (unbuilt)".
+  Implementation is **not authorized** — docs checkpoint only. Layout is
+  provisional; exact tile inventory and how invitations retire are open.
 - **Settled (2026-12-31, ADR-062, no code):** program-side Places use a
   dedicated, non-rotating double progression model — no `model_picker`, no
   `BlockState`, +5 lb, separately tunable — with auto-expand, session target
