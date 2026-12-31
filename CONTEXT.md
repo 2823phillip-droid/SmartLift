@@ -93,7 +93,8 @@ Git clean, local == origin/master.
   global; empty sections show the owner's invitation copy. Section state is
   derived from live read-only data (benchmark results / personal templates).
   Canonical entry in `FEATURE-REQUESTS.md`, `TODO.md` checkbox closed. Layout
-  is provisional ("at least for now") pending device test.
+  Device-tested 2026-12-31: owner confirmed "Yes that looks good", so the
+  two-section layout stands as the current Home design.
 - **Settled (2026-12-31, ADR-062, no code):** program-side Places use a
   dedicated, non-rotating double progression model — no `model_picker`, no
   `BlockState`, +5 lb, separately tunable — with auto-expand, session target

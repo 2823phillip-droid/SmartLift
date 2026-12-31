@@ -2243,9 +2243,11 @@ Volume) above two labeled read-only sections. The Exodus section shows a
 (personal-only after ADR-065), or the invitation. No flag, no new endpoint, no
 backend change. Contract gate `frontend/tests/home-sections-contract.test.mjs`.
 
-**Remaining:** section headings/order/copy polish and whether the two-section
-layout survives device testing ("at least for now"). ADR-063 progress graph and
-Home leaderboards stay deferred.
+**Device-tested 2026-12-31:** owner confirmed "Yes that looks good" — the
+two-section layout stands as the current Home design.
+
+**Remaining:** section headings/order/copy polish (owner may still change the
+layout later). ADR-063 progress graph and Home leaderboards stay deferred.
 
 ---
 

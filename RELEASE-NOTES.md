@@ -31,6 +31,9 @@ review `APPROVED`, `autoNotifyEnabled=true`, first in the Askeo External group.
 Exodus and Coach Progression sections. Neither section should have a button
 that starts a workout or logs a result.
 
+**Device-tested 2026-12-31:** owner confirmed "Yes that looks good" — the
+two-section layout stands as the current Home design.
+
 ---
 
 ## Build 1.0 (34) — 2026-12-31 (TestFlight)
