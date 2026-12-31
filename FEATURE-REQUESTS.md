@@ -1864,6 +1864,24 @@ global stats).
 `FOCUS_RATIO_TARGET`, and `FitnessProfileIn` `cardio_*` fields. These carry the
 ADR-059/061 program-side distance/sprint work.
 
+**Refinement 2026-12-31 (owner, verbatim):** "Yes let's call it external cardio
+maybe? Then log run walk bike etc under that section in history". Reading:
+provisional feature/section label **"External Cardio"**, with run / walk / bike
+(and the other `CARDIO_TYPES`) logged as entries under one "External Cardio"
+section in History, rather than each quick log becoming its own `Session #N`
+group. This is a hedged naming preference plus a concrete grouping requirement,
+not yet a settled ADR or implementation authorization.
+
+**Grounded History mechanics (verified 2026-12-31):** `HistoryScreen` has three
+view modes (`by_workout`, `by_date`, `by_exercise`); `groupedByWorkout`
+(`:280-290`) keys on `s.template_name || templates[s.id] || "Session ${id}"`,
+so a template-less session currently gets its own `Session N` group.
+`SessionHistoryOut.template_name` is derived in `list_sessions` from
+`s.template.name` (`main.py:2293-2300`) — there is no label field for a
+non-template session. `sessionTitle()` (`:355-367`) and `HistoryScreen`'s
+session cards would need a label/subtype to show "Run / Walk / Bike" inside an
+"External Cardio" group; notes are not rendered in History.
+
 **Open questions:** where the cardio-specific fields (type, duration, distance,
 pace) live once `cardio_logs` is retired — session notes (no schema change but
 not shown in History), a new `WorkoutSession` column (migration), or nothing
@@ -1872,8 +1890,11 @@ than "Session #N"; whether the quick log should write `SetLog`s and therefore
 feed volume/load; whether a Home tile that opens a logging screen fits ADR-067's
 read-only Home rule; removal scope for the old backend (frontend-only vs
 endpoints/model/schemas/debug field/relationships); whether Timer/Reminders
-stay in the utility shortcut grid; and whether ADR-068 is superseded or amended
-once a direction is chosen.
+stay in the utility shortcut grid; whether "External Cardio" is a History
+group name (with subtypes as card titles) or a fourth view mode; what field
+carries the label/subtype on `SessionHistoryOut` (a derived virtual
+`template_name`, a new session column, or session notes); and whether ADR-068 is
+superseded or amended once a direction is chosen.
 
 ---
 

@@ -2814,7 +2814,9 @@ backend". A template-less `WorkoutSession` already counts toward the streak
 (`get_streak` has no template check), so the quick-log direction is feasible
 without a migration; where the cardio-specific fields would live is open. The
 canonical backlog entry was patched in place to *under discussion* and this
-ADR's retirement direction is paused until a direction is chosen. No code.
+ADR's retirement direction is paused until a direction is chosen. **Refinement
+2026-12-31:** provisional label "External Cardio", with run/walk/bike logged
+under one "External Cardio" section in History. No code.
 
 **Consequence:** Design direction settled; **no code until implementation is
 authorized**. A frontend-only retirement is the smallest change; removing the

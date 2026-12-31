@@ -583,8 +583,11 @@ To add Hypertrophy support: define HYPERTROPHY_PARAMS, call same functions. No l
   template into a template-less `WorkoutSession` so it appears in History and
   counts toward the streak; retire `/api/cardio`. **Keep** all
   distance/measurement_type, FOCUS_CLASSES and fitness-profile cardio work
-  (keep-list in ADR-068). 0 production rows, so no data cleanup. Implementation
-  is not authorized; design questions are open.
+  (keep-list in ADR-068). 0 production rows, so no data cleanup. **Refinement:**
+  provisional label "External Cardio"; run/walk/bike subtypes logged under one
+  "External Cardio" section in History (currently `groupedByWorkout` keys on
+  `template_name`, so a label/subtype field is needed). Implementation is not
+  authorized; design questions are open.
 
 - [x] **Home layout: two read-only sections with invitations (shipped
   2026-12-31, ADR-067, build 1.0 (35)):** canonical entry in

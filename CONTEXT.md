@@ -97,7 +97,11 @@ Git clean, local == origin/master.
   `_get_measurement_type` cardio keywords, distance inputs, `formatAvgSpeed`,
   `FOCUS_CLASSES` "cardio", `FitnessProfileIn` `cardio_*` fields. Implementation
   is **not authorized**; where the cardio-specific fields live and whether a
-  Home logging entry fits ADR-067's read-only rule are open.
+  Home logging entry fits ADR-067's read-only rule are open. **Refinement
+  2026-12-31:** provisional label "External Cardio", with run/walk/bike logged
+  under one "External Cardio" section in History; `HistoryScreen`'s
+  `groupedByWorkout` keys on `template_name`, so grouping needs a label/subtype
+  field.
 - **Shipped (2026-12-31, ADR-067, build 1.0 (35)):** Home is two read-only
   labeled sections ("The Exodus" / "Coach Progression") under a global stats
   band, with no program flag on the profile; streak, load meter and volume stay
