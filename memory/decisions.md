@@ -2815,3 +2815,4 @@ deferred per ADR-064.
 - 2026-12-31 — Added ADR-065 (The Exodus and user-built templates/workouts are separate lanes; option A: system-managed Exodus context, personal lane filtered and write-guarded, existing instances relocated not deleted)
 - 2026-12-31 — Added ADR-066 (Daily Bread tiles go straight to the Ready screen; manual Log a result UI removed, result capture stays automatic from finished workouts; POST .../results remains admin/backfill-only)
 - 2026-12-31 — Added ADR-067 (Home is two read-only sections, no program flag, global stats stay global; first-run invitation copy settled; design only, implementation not authorized)
+- 2026-12-31 — ADR-067 implemented and shipped in TestFlight build 1.0 (35); Consequence records the derived-participation and tile-inventory decisions that settled its open questions
